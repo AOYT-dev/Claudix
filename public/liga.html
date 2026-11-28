@@ -608,6 +608,8 @@ Claudix.ready(function () {
   var GFX = { hi: true, scale: 1 };
   // реалистичные лица героев (в «Лаборатории лиц» переключается кнопкой «Было / Стало»)
   var REAL = true;
+  // планшеты и телефоны: волос вдвое меньше, пряди толще — выглядит так же, а строится и рисуется в два раза легче
+  var HAIR_K = (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 0.5 : 1, HAIR_W = HAIR_K < 1 ? 1.45 : 1;
   if (window.CLAUDIX_LAB) GFX.hi = true;   // в лаборатории всегда максимальное качество
   try { var gfxSaved = localStorage.getItem("liga-gfx"); GFX.hi = gfxSaved ? gfxSaved === "hi" : !(window.matchMedia && matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700); } catch (e) { /* по умолчанию высокая */ }
 
@@ -1672,7 +1674,7 @@ Claudix.ready(function () {
         while (vert && sstep(0.85, 0.15, rt[1]) > 0.5 && rtry++ < 40) rt = rootAt(0.06);   // у вертикальной причёски пучки только сверху
         var lo = rt[0], la = rt[1], root = headPt(lo, la, P), nn = headNormal(lo, la, P);
         // спереди и на макушке пучки стоят торчком, на затылке ложатся вниз и короче
-        var back = sstep(0.1, -0.7, Math.cos(lo)) * sstep(1.0, 0.3, la), gd = nn.clone(), L, t1, t2, NS = 72, low = 0;
+        var back = sstep(0.1, -0.7, Math.cos(lo)) * sstep(1.0, 0.3, la), gd = nn.clone(), L, t1, t2, NS = Math.round(72 * HAIR_K), low = 0;
         if (vert) {
           // вертикально: на макушке и спереди пучки стоят прямо вверх, ниже по бокам и сзади — зачёсаны вверх вдоль головы
           // и вливаются в верхние, у шеи короче и без цветных кончиков
@@ -1696,12 +1698,12 @@ Claudix.ready(function () {
             p.addScaledVector(gd, L * lk * u).addScaledVector(curl, L * lk * u * u).addScaledVector(t1, wb * Math.sin(u * Math.PI)).addScaledVector(t2, wb2 * Math.sin(u * Math.PI));
             pts.push(p);
           }
-          addStrand(pts, 0.0014 + rnd() * 0.0007, 0.5 + 0.42 * low, 0.7 + rnd() * 0.5);
+          addStrand(pts, (0.0014 + rnd() * 0.0007) * HAIR_W, 0.5 + 0.42 * low, 0.7 + rnd() * 0.5);
         }
       }
       if (vert) {
         // бока и затылок: отдельные волоски, зачёсанные вверх вдоль головы и уходящие под пучки — ровная фактура без кисточек
-        for (var bu = 0; bu < 3200; bu++) {
+        for (var bu = 0; bu < 3200 * HAIR_K; bu++) {
           var rb = rootAt(0.005), lowb = sstep(0.95, 0.3, rb[1]); if (rnd() > lowb + 0.08) continue;
           var pb = headPt(rb[0], rb[1], P), nb = headNormal(rb[0], rb[1], P), offb = 0.003 + rnd() * 0.009, db = UP.clone().addScaledVector(nb, -UP.dot(nb));
           if (db.lengthSq() < 1e-4) continue;
@@ -1714,7 +1716,7 @@ Claudix.ready(function () {
         }
       }
       // короткий подшёрсток между пучками — кожа головы не просвечивает
-      for (var fi = 0; fi < 1600; fi++) {
+      for (var fi = 0; fi < 1600 * HAIR_K; fi++) {
         var r2 = rootAt(0.02), p0 = headPt(r2[0], r2[1], P), n0 = headNormal(r2[0], r2[1], P), d0 = n0.clone(); if (vert) d0.y += 0.9; else { d0.y += 0.5; d0.z -= 1.2; } d0.normalize();
         var l0 = 0.02 + rnd() * 0.025, pts2 = [];
         for (var j2 = 0; j2 <= 3; j2++) { var u2 = j2 / 3; pts2.push(p0.clone().addScaledVector(n0, 0.002 + 0.004 * u2).addScaledVector(d0, l0 * u2)); }
@@ -1722,7 +1724,7 @@ Claudix.ready(function () {
       }
     } else if (style === "slick") {
       // зачёсанные назад: каждая прядь ползёт по коже головы от линии роста к затылку, слои лежат друг на друге
-      var NSL = 3400;
+      var NSL = Math.round(3400 * HAIR_K);
       for (var k = 0; k < NSL; k++) {
         var r3 = rootAt(0.005), p1 = headPt(r3[0], r3[1], P), n1 = headNormal(r3[0], r3[1], P), off = 0.004 + rnd() * 0.02 + 0.012 * sstep(0.3, 1.2, r3[1]);
         var pts3 = [], cur = p1.clone().addScaledVector(n1, off), d = V().set((rnd() - 0.5) * 0.15, 0.25, -1);
@@ -1735,11 +1737,11 @@ Claudix.ready(function () {
           pts3.push(cur.clone());
           if (la3 < (F.hairBack == null ? -0.5 : F.hairBack) + 0.05) break;
         }
-        if (pts3.length >= 3) addStrand(pts3, 0.0014 + rnd() * 0.0006, 2, 0.62 + rnd() * 0.5);
+        if (pts3.length >= 3) addStrand(pts3, (0.0014 + rnd() * 0.0006) * HAIR_W, 2, 0.62 + rnd() * 0.5);
       }
     }
     // пушок у линии роста волос: короткие тонкие волоски растут от края вверх-назад, край не выглядит как шлем
-    for (var hi = 0; hi < 900; hi++) {
+    for (var hi = 0; hi < 900 * HAIR_K; hi++) {
       var hlo = (rnd() * 2 - 1) * 1.45, hla = hairline(hlo, F) + 0.01 + rnd() * rnd() * 0.08, hp = headPt(hlo, hla, P), hn = headNormal(hlo, hla, P), hd = V().set(0, 1, style === "slick" ? -1.4 : -0.6);
       hd.addScaledVector(hn, -hd.dot(hn)).normalize(); var hlen = 0.012 + rnd() * 0.02, hpts = [];
       for (var hj = 0; hj <= 3; hj++) { var hu = hj / 3; hpts.push(hp.clone().addScaledVector(hn, 0.0015 + 0.003 * hu).addScaledVector(hd, hlen * hu)); }
@@ -1756,7 +1758,7 @@ Claudix.ready(function () {
     var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     var SXs = 1 / (HW * P.w), SYs = 1 / (HH * P.h), SZs = 1 / (HD * P.d), tp = new THREE.Vector3(), tn = new THREE.Vector3(), d = new THREE.Vector3(), side = new THREE.Vector3(), out = new THREE.Vector3();
     function project(p, off) { var x = p.x * SXs, y = p.y * SYs, z = p.z * SZs, l = Math.sqrt(x * x + y * y + z * z) || 1, lo = Math.atan2(x, z), la = Math.asin(Math.max(-1, Math.min(1, y / l))); headPt(lo, la, P, tp); headNormal(lo, la, P, tn); p.copy(tp).addScaledVector(tn, off); }
-    for (var k = 0; k < 2600; k++) {
+    for (var k = 0; k < 2600 * HAIR_K; k++) {
       var lo = (rnd() * 2 - 1) * 1.5, la = -0.2 - rnd() * 1.1; if (cover(lo, la) < 0.5 + rnd() * 0.4) continue;
       var root = headPt(lo, la, P), n0 = headNormal(lo, la, P), stache = la > -0.42, off0 = 0.0015 + rnd() * 0.012;
       var cur = root.clone().addScaledVector(n0, off0), pts = [cur.clone()];
