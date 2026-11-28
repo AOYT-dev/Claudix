@@ -1808,7 +1808,8 @@ Claudix.ready(function () {
   // ---------- голова в сборе: сфера + веки + нос + уши + шея одной геометрией ----------
   function buildHead(P, opt) {
     opt = opt || {};
-    var parts = [{ g: headSphere(P, opt.low ? 32 : P.sc ? 120 : 48, opt.low ? 24 : P.sc ? 110 : 36) }], rEye = 0.031 * (P.eyeS || 1) * (P.sc ? 0.94 : 1), eyes = [];
+    var MH = opt.mouthHole, mouthCover = MH ? function (lon, lat) { var d = Math.pow(lon / MH[0], 2) + Math.pow((lat - MH[2]) / MH[1], 2); return sstep(0.6, 1.45, d); } : undefined;
+    var parts = [{ g: headSphere(P, opt.low ? 32 : P.sc ? 120 : 48, opt.low ? 24 : P.sc ? 110 : 36, 0, mouthCover) }], rEye = 0.031 * (P.eyeS || 1) * (P.sc ? 0.94 : 1), eyes = [];
     var nv = new THREE.Vector3(), pv = new THREE.Vector3(), hairs = [], tears = [];
     [-1, 1].forEach(function (s) {
       var lon = s * 0.4 * (P.eyeSp || 1), lat = 0.068;
@@ -2251,7 +2252,7 @@ Claudix.ready(function () {
       noNose: true, noEars: true, eyeGlow: 0xd8b0ff, eyeSlant: 0.62, eyeScale: [1.55, 0.48], maw: true,
       // реалистичная Бездна: череп обтянут тёмной кожей, острые скулы и провалы под ними, вместо носа — плоская переносица
       // с двумя щелями, тонкий безгубый рот, глубокие глазницы со светящимися глазами, фиолетовые трещины светятся сквозь кожу
-      real: { sculpt: true, cold: true, face: { skin: 0x150f22, blotch: 0.22, mouthSlit: 0.5 }, head: { nose: 0.32, noseW: 0.62, lips: 0.15, mouthD: 1, hollow: 1, cheek: 2.1, brow: 2.4, socket: 2.0, jaw: 0.9, chin: 1.45 } },
+      real: { sculpt: true, cold: true, face: { skin: 0x150f22, blotch: 0.22, mouthSlit: 0.62 }, head: { nose: 0.32, noseW: 0.62, lips: 0, hollow: 1, cheek: 2.1, brow: 2.4, socket: 2.0, jaw: 0.9, chin: 1.45 } },
       hair: "none", horns: 0x0c0810, hornTip: 0xb070ff, crown: 0xa060ff,
       suit: { base: 0x14101f, side: 0x0c0a14, muscle: 1.2, belt: null, emblem: "void", emblemS: 0.07, emblemC: [0xa860ff, 0x000000], glow: true, seams: false,
         paint: function (U) { cracks(U, 0x9a50ff, 26, 7); } },
@@ -2467,6 +2468,7 @@ Claudix.ready(function () {
     M.strand = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.3 });
     M.strand.userData.kk = true; M.strand.onBeforeCompile = kkHook; M.strand.customProgramCacheKey = kkKey;
     M.lash = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.5 });
+    M.throat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.6, emissive: col(0x2a0838), emissiveIntensity: 0.6 });
     M.hoodIn = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: THREE.BackSide, envMapIntensity: 0.15 });
     M.hoodOut = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.02, map: T("fabric") });
     M.hair = REAL && GFX.hi && K && K.big ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.02, side: THREE.DoubleSide, sheen: new THREE.Color(0.22, 0.2, 0.18) })
@@ -2814,7 +2816,7 @@ Claudix.ready(function () {
       face = paintFace(F);
       var hopt = { noNose: K.noNose, noEars: K.noEars, lidDrop: K.style === "zombie" ? 0.25 : 0, noseSw: F.maskNose ? SW.mask : null, low: !big,
         lashC: new THREE.Color(F.brow != null ? F.brow : 0x1a1410).multiplyScalar(0.55).getHex(), browF: F.brow != null && !F.noBrow ? F : null };
-      if (K.style === "abyss") { hopt.noLids = true; hopt.neckSw = SW.skin; }
+      if (K.style === "abyss") { hopt.noLids = true; hopt.neckSw = SW.skin; if (P.sc) hopt.mouthHole = [0.5, 0.15, -0.47]; }
       var HB = buildHead(P, hopt);
       tb.add("head", "skin", HB.geo);
       if (HB.hairs) HB.hairs.forEach(function (hg) { tb.add("head", "lash", hg); });
@@ -2953,23 +2955,32 @@ Claudix.ready(function () {
         var mLat = P.sc ? -0.474 : -0.5, mp = headPt(0, mLat, P); info.maw = [0, mp.y, mp.z - 0.012];
         var slit = new THREE.Shape(); slit.moveTo(-0.11, 0.004); slit.quadraticCurveTo(0, -0.03, 0.11, 0.004); slit.quadraticCurveTo(0, 0.03, -0.11, 0.004);
         if (P.sc) {
-          // реалистичная пасть: вырезана в лице. Внутри тёмная глотка с тусклым свечением, зубы тонкие, неровные,
-          // желтоватые, сидят чуть глубже кожи — каждый поставлен ровно по поверхности лица, ничего не торчит
-          var mo = info.maw, toothC = 0xb9ad96, sv = new THREE.Vector3();
-          var surf = function (x, y) { var la = mLat + y / (HH * P.h), lo = Math.asin(Math.max(-1, Math.min(1, x / (HW * P.w * Math.cos(la) * 0.95)))); headPt(lo, la, P, sv); return sv.z - mo[2]; };
-          var throat = new THREE.PlaneGeometry(0.2, 0.026, 24, 4), ta2 = throat.attributes.position;
-          for (var q2 = 0; q2 < ta2.count; q2++) { var qx = ta2.getX(q2), qy = ta2.getY(q2) * (1 - Math.pow(qx / 0.1, 2) * 0.7); ta2.setY(q2, qy); ta2.setZ(q2, surf(qx, qy) - 0.012); }
-          throat.computeVertexNormals();
-          tb.add("maw", "glow", throat, null, glowCol(0x3a0a5a, 0.55));
-          var tr2 = 1;
-          for (var tt3 = 0; tt3 < 16; tt3++) {
-            tr2 = (tr2 * 16807) % 2147483647; var rr2 = (tr2 % 1000) / 1000;
-            var txx = -0.088 + tt3 * 0.0117, curve = Math.pow(txx / 0.1, 2), len = (0.012 + rr2 * 0.008) * (1 - curve * 0.45) * (Math.abs(txx) > 0.025 && Math.abs(txx) < 0.045 ? 1.5 : 1);
-            var tU = new THREE.CylinderGeometry(0.0012, 0.0036, len, 5); tU.translate(0, -len / 2, 0);
-            tb.add("mawU", "cloth", tU, M4(txx, 0.0105 - curve * 0.005, surf(txx, 0.0105 - curve * 0.005) + 0.0006, 0.08, 0, (rr2 - 0.5) * 0.25), toothC);
-            var tD = new THREE.CylinderGeometry(0.0012, 0.0034, len * 0.85, 5); tD.translate(0, len * 0.85 / 2, 0);
-            tb.add("mawD", "cloth", tD, M4(txx + 0.0058, -0.0105 + curve * 0.005, surf(txx + 0.0058, -0.0105 + curve * 0.005) + 0.0006, -0.08, 0, (0.5 - rr2) * 0.25), toothC);
+          // реалистичная пасть: в коже дыра с завёрнутыми внутрь краями, за ней глотка — влажный тёмный мешок,
+          // который уходит вглубь головы и светится в глубине. Зубы растут кольцами из стенок горла и смотрят наружу:
+          // в глубине короткие, ближе к краю длинные, первое кольцо вылезает из пасти
+          var AX = 0.09, AY = 0.044, DEP = 0.08, toothC = 0xcdbf9e;
+          var cup = new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), ca2 = cup.attributes.position, cc2 = [], cIn = col(0x3a0c2c), cDeep = col(0x150418);
+          for (var q2 = 0; q2 < ca2.count; q2++) {
+            var px2 = ca2.getX(q2), py2 = ca2.getY(q2), pz2 = ca2.getZ(q2);   // полусфера вершиной вверх → поворачиваем вглубь головы (−z)
+            ca2.setXYZ(q2, px2 * AX, pz2 * AY, -py2 * DEP - 0.002);
+            var dk = py2; cc2.push(cIn.r + (cDeep.r - cIn.r) * dk, cIn.g + (cDeep.g - cIn.g) * dk, cIn.b + (cDeep.b - cIn.b) * dk);
           }
+          cup.setAttribute("color", new THREE.Float32BufferAttribute(cc2, 3)); cup.computeVertexNormals();
+          tb.add("maw", "throat", cup);
+          tb.add("maw", "glow", sph(0.014, 12, 8), M4(0, 0, -DEP + 0.008, 0, 0, 0, 1.5, 0.7, 0.4), glowCol(0x5a1890, 0.9));   // свечение в глубине горла
+          var tr2 = 7, rnd2 = function () { tr2 = (tr2 * 16807) % 2147483647; return (tr2 - 1) / 2147483646; };
+          [[0.14, 18, 0.04, "mawU"], [0.42, 14, 0.034, "maw"], [0.7, 10, 0.026, "maw"]].forEach(function (ring) {
+            var dep = ring[0], N = ring[1], L0 = ring[2], rs = Math.sqrt(Math.max(0.05, 1 - dep * dep));
+            for (var tk = 0; tk < N; tk++) {
+              var an = (tk + rnd2() * 0.4) / N * Math.PI * 2, ex = Math.cos(an), ey = Math.sin(an);
+              var root = new THREE.Vector3(ex * AX * rs * 0.96, ey * AY * rs * 0.96, -dep * DEP - 0.002);
+              // зуб смотрит к центру горла и наружу из пасти
+              var dir = new THREE.Vector3(-ex * 0.75, -ey * 1.15, 0.42 - dep * 0.2).normalize(), len = L0 * (0.75 + rnd2() * 0.5) * (Math.abs(ex) > 0.85 ? 0.8 : 1);
+              var tg = new THREE.CylinderGeometry(0.0008, 0.0042, len, 6); tg.translate(0, len / 2, 0);
+              var tm = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir)).setPosition(root);
+              tb.add(ring[3] === "mawU" ? (ey >= 0 ? "mawU" : "mawD") : "maw", "cloth", tg, tm, toothC);
+            }
+          });
         } else {
         tb.add("maw", "glow", new THREE.ShapeGeometry(slit, 10), M4(0, 0, 0.0), glowCol(K.mawC || 0xb050ff, 2.0));
         for (var tt2 = 0; tt2 < 10; tt2++) {
