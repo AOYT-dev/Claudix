@@ -1007,7 +1007,7 @@ Claudix.ready(function () {
   }
   // рельеф лица: спинка и кончик носа, крылья ноздрей, губы с ложбинкой над верхней, складки у носа, ямка подбородка
   function sculpt(lon, lat, P) {
-    var nk = P.nose, nw = P.noseW, r = 0, a, b, s, t, h, w, E = Math.exp, ag = P.age || 0, ov = P.oval || 0;
+    var nk = P.nose, nw = P.noseW, r = 0, a, b, s, t, h, w, E = Math.exp, ag = Math.max(P.age || 0, P.hollow || 0), ov = P.oval || 0, lpk = P.lips == null ? 1 : P.lips;
     // перед лица плоский и широкий: лоб вертикальнее, челюстная дуга и подбородок выдвинуты вперёд, как у живого человека
     var front = E(-Math.pow(lon / 0.72, 4));
     // взрослый мужчина: лоб покатый, надбровье выступает сплошным валиком, челюсть широкая с углами, подбородок квадратный
@@ -1043,9 +1043,9 @@ Claudix.ready(function () {
     // губы: ложбинка над верхней, верхняя губа с бугорком, нижняя полнее, линия рта, ямка под губой
     a = lon / 0.03; b = (lat + 0.37) / 0.05; r -= 0.006 * E(-a * a - b * b);
     var lw = 0.245;
-    b = (lat + 0.44) / 0.024; r += 0.016 * E(-Math.pow(lon / lw, 4) - b * b) * (1 + 0.1 * E(-Math.pow(lon / 0.05, 2)));
-    b = (lat + 0.508) / 0.03; r += 0.026 * E(-Math.pow(lon / (lw * 0.85), 4) - b * b);
-    b = (lat + 0.474) / 0.014; r -= 0.014 * E(-Math.pow(lon / lw, 4) - b * b);
+    b = (lat + 0.44) / 0.024; r += 0.016 * lpk * E(-Math.pow(lon / lw, 4) - b * b) * (1 + 0.1 * E(-Math.pow(lon / 0.05, 2)));
+    b = (lat + 0.508) / 0.03; r += 0.026 * lpk * E(-Math.pow(lon / (lw * 0.85), 4) - b * b);
+    b = (lat + 0.474) / 0.014; r -= (0.014 + 0.012 * (1 - lpk)) * E(-Math.pow(lon / lw, 4) - b * b);
     b = (lat + 0.6) / 0.04; r -= 0.016 * E(-Math.pow(lon / 0.15, 2) - b * b);
     var sp = P.sport || 0;
     if (sp) {
@@ -1128,7 +1128,7 @@ Claudix.ready(function () {
       blob(s * 0.6, -0.2, 0.26, 0.17, red, 0.22 * (F.blush == null ? 1 : F.blush));
       blob(s * 0.4, 0.08, 0.26, 0.15, F.socket || dark, F.socketA || 0.32);
       blob(s * 0.4, 0.2, 0.25, 0.07, dark, 0.22);
-      blob(s * 1.45, -0.05, 0.16, 0.22, red, 0.3);
+      blob(s * 1.45, -0.05, 0.16, 0.22, red, 0.3 * (F.blush == null ? 1 : F.blush));
     });
     blob(0, -0.15, 0.1, 0.12, red, 0.25);
     g.fillStyle = (function () { var gr = g.createLinearGradient(0, Y(-0.55), 0, Y(-1.2)); gr.addColorStop(0, rgbStr(dark, 1, 0)); gr.addColorStop(1, rgbStr(dark, 1, 0.45)); return gr; })();
@@ -1378,14 +1378,15 @@ Claudix.ready(function () {
   // направление пряди — в uv (углы), шейдер блеска восстанавливает его
   function tanUV(d, out) { out.push(Math.atan2(d.z, d.x) / (Math.PI * 2) + 0.5, Math.acos(Math.max(-1, Math.min(1, d.y))) / Math.PI); }
   function makeSkinMat(face, K) {
-    var hero = REAL && GFX.hi && K && K.big, em = face && face.em;
+    var hero = REAL && GFX.hi && K && K.big, em = face && face.em, cold = !!(K && K.real && K.real.cold);
     var o = { map: face ? face.map : null, color: face ? 0xffffff : col(0xd8b090), roughness: face && face.rough ? 1 : 0.56, roughnessMap: face && face.rough ? face.rough : null, metalness: 0,
       emissiveMap: em || null, emissive: em ? new THREE.Color(1, 1, 1) : new THREE.Color(0, 0, 0) };
     if (!hero) return new THREE.MeshStandardMaterial(o);
     o.normalMap = poreNormals(); o.normalScale = new THREE.Vector2(0.09, 0.09); o.clearcoat = 0.14; o.clearcoatRoughness = 0.36;
-    o.sheen = new THREE.Color(0.1, 0.075, 0.07);       // пушок: мягкий светлый ореол по краю лица
+    o.sheen = cold ? new THREE.Color(0.07, 0.035, 0.12) : new THREE.Color(0.1, 0.075, 0.07);       // пушок: мягкий светлый ореол по краю лица
     o.envMapIntensity = 0.9;
-    var m = new THREE.MeshPhysicalMaterial(o); m.userData.sss = true; m.onBeforeCompile = sssHook; m.customProgramCacheKey = sssKey;
+    var m = new THREE.MeshPhysicalMaterial(o);
+    if (!cold) { m.userData.sss = true; m.onBeforeCompile = sssHook; m.customProgramCacheKey = sssKey; }
     return m;
   }
   // линия роста волос: спереди высоко, над ушами открыто, сзади низко
@@ -2233,6 +2234,9 @@ Claudix.ready(function () {
         },
         paint: function (g, X, Y, R, sc) { g.strokeStyle = "rgba(120,60,200,0.6)"; g.lineWidth = 2 * sc; [[0.2, 0.5, 0.1, 0.25, 0.25, 0.1], [-0.25, 0.55, -0.12, 0.3, -0.3, 0.12]].forEach(function (c) { g.beginPath(); g.moveTo(X(c[0]), Y(c[1])); g.lineTo(X(c[2]), Y(c[3])); g.lineTo(X(c[4]), Y(c[5])); g.stroke(); }); } },
       noNose: true, noEars: true, eyeGlow: 0xd8b0ff, eyeSlant: 0.62, eyeScale: [1.55, 0.48], maw: true,
+      // реалистичная Бездна: череп обтянут тёмной кожей, острые скулы и провалы под ними, вместо носа — плоская переносица
+      // с двумя щелями, тонкий безгубый рот, глубокие глазницы со светящимися глазами, фиолетовые трещины светятся сквозь кожу
+      real: { sculpt: true, cold: true, face: { skin: 0x150f22, blotch: 0.22 }, head: { nose: 0.32, noseW: 0.62, lips: 0.15, hollow: 1, cheek: 2.1, brow: 2.4, socket: 2.0, jaw: 0.9, chin: 1.45 } },
       hair: "none", horns: 0x0c0810, hornTip: 0xb070ff, crown: 0xa060ff,
       suit: { base: 0x14101f, side: 0x0c0a14, muscle: 1.2, belt: null, emblem: "void", emblemS: 0.07, emblemC: [0xa860ff, 0x000000], glow: true, seams: false,
         paint: function (U) { cracks(U, 0x9a50ff, 26, 7); } },
@@ -2621,7 +2625,7 @@ Claudix.ready(function () {
     var sleeve = K.skinArms ? (F ? F.skin : 0xd0a080) : K.sleeve, skinC = F ? F.skin : 0xd8b090;
     var info = { headY: K.headY || 1.14, eyesY: 0, cape: K.cape || null, glowPts: {}, kind: kind, style: K.style };
     var P = headParams(K.head);
-    if (REAL && GFX.hi && big && !K.noNose && K.face) P.sc = 1;   // героям — вылепленное лицо: нос, губы, ноздри прямо в поверхности головы
+    if (REAL && GFX.hi && big && (!K.noNose || (K.real && K.real.sculpt)) && K.face) P.sc = 1;   // героям — вылепленное лицо: нос, губы, ноздри прямо в поверхности головы
     if (P.sc) { P.h *= 1.04; P.nose *= 1.1; P.noseW *= 1.08; P.neck = (P.neck || 1) * 1.14; P.jaw = Math.max(P.jaw, 1.05); info.headK = 0.84; info.headY -= 0.4 * (1 - info.headK); }
     if (P.sc && K.real) { if (K.real.face && F) Object.assign(F, K.real.face); if (K.real.head) Object.assign(P, K.real.head); if (F && K.real.face && K.real.face.skin != null) { skinC = F.skin; if (K.skinArms) sleeve = F.skin; } }
 
@@ -2933,11 +2937,14 @@ Claudix.ready(function () {
         // пасть: тёмная щель с зубами и свечением изнутри — открывается при атаке
         var mp = headPt(0, -0.5, P); info.maw = [0, mp.y, mp.z - 0.012];
         var slit = new THREE.Shape(); slit.moveTo(-0.11, 0.004); slit.quadraticCurveTo(0, -0.03, 0.11, 0.004); slit.quadraticCurveTo(0, 0.03, -0.11, 0.004);
-        tb.add("maw", "glow", new THREE.ShapeGeometry(slit, 10), M4(0, 0, 0.0), glowCol(K.mawC || 0xb050ff, 2.0));
+        // у вылепленного лица пасть повторяет изгиб лица: края уходят назад, зубы не висят перед щеками
+        var bend = P.sc ? 3.2 : 0, slitG = new THREE.ShapeGeometry(slit, 10);
+        if (bend) { var sa = slitG.attributes.position; for (var si2 = 0; si2 < sa.count; si2++) sa.setZ(si2, -bend * sa.getX(si2) * sa.getX(si2)); slitG.computeVertexNormals(); }
+        tb.add("maw", "glow", slitG, M4(0, 0, 0.0), glowCol(K.mawC || 0xb050ff, 2.0));
         for (var tt2 = 0; tt2 < 10; tt2++) {
-          var tx = -0.085 + tt2 * 0.019, ty = Math.abs(tx) * 0.12, tooth = new THREE.ConeGeometry(0.006, 0.028 - Math.abs(tx) * 0.08, 4);
-          tb.add("mawU", "cloth", tooth, M4(tx, 0.012 - ty, 0.006, Math.PI, 0, 0), K.teethC || 0xe8e0f0);
-          tb.add("mawD", "cloth", tooth.clone(), M4(tx + 0.0095, -0.012 + ty, 0.006), K.teethC || 0xe8e0f0);
+          var tx = -0.085 + tt2 * 0.019, ty = Math.abs(tx) * 0.12, tooth = new THREE.ConeGeometry(0.006, 0.028 - Math.abs(tx) * 0.08, 4), tz = 0.006 - bend * tx * tx;
+          tb.add("mawU", "cloth", tooth, M4(tx, 0.012 - ty, tz, Math.PI, 0, 0), K.teethC || 0xe8e0f0);
+          tb.add("mawD", "cloth", tooth.clone(), M4(tx + 0.0095, -0.012 + ty, 0.006 - bend * (tx + 0.0095) * (tx + 0.0095)), K.teethC || 0xe8e0f0);
         }
       }
     }
