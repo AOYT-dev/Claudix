@@ -2939,9 +2939,20 @@ Claudix.ready(function () {
       if (K.horns != null) {
         [-1, 1].forEach(function (s) {
           var hp = headPt(s * 0.62, 0.62, P), pts = [hp.clone().add(new THREE.Vector3(0, -0.02, 0)), hp.clone().add(new THREE.Vector3(s * 0.08, 0.12, -0.06)), hp.clone().add(new THREE.Vector3(s * 0.14, 0.26, -0.2)), hp.clone().add(new THREE.Vector3(s * 0.12, 0.42, -0.4)), hp.clone().add(new THREE.Vector3(s * 0.06, 0.5, -0.55))];
-          var horn = tubeAlong(pts, 0.05, 0.004, 22);
+          var HS = P.sc ? 72 : 22, HR = P.sc ? 20 : 8, horn;
+          if (P.sc) {
+            // гладкий рог: корень уходит в череп, круглое сечение, к концу ровно сужается в острие
+            pts[0] = hp.clone().addScaledVector(headNormal(s * 0.62, 0.62, P), -0.035);
+            var hc = new THREE.CatmullRomCurve3(pts, false, "centripetal"); horn = new THREE.TubeGeometry(hc, HS, 1, HR, false);
+            var hpos = horn.attributes.position;
+            for (var hi2 = 0; hi2 <= HS; hi2++) {
+              var ht = hi2 / HS, hc0 = hc.getPointAt(ht), hr = 0.05 * Math.pow(1 - ht, 0.85) * (1 - 0.15 * ht) + 0.0015;
+              for (var hj = 0; hj <= HR; hj++) { var hk = hi2 * (HR + 1) + hj; hpos.setXYZ(hk, hc0.x + (hpos.getX(hk) - hc0.x) * hr, hc0.y + (hpos.getY(hk) - hc0.y) * hr, hc0.z + (hpos.getZ(hk) - hc0.z) * hr); }
+            }
+            horn.computeVertexNormals();
+          } else horn = tubeAlong(pts, 0.05, 0.004, 22);
           var ha = horn.attributes.position, A = col(K.horns), Bc = glowCol(K.hornTip, 1.2), cc = new Float32Array(ha.count * 3);
-          for (var i2 = 0; i2 < ha.count; i2++) { var tt = Math.floor(i2 / 9) / 22, w = Math.pow(Math.max(0, tt - 0.6) / 0.4, 2); cc[i2 * 3] = A.r + (Bc.r - A.r) * w; cc[i2 * 3 + 1] = A.g + (Bc.g - A.g) * w; cc[i2 * 3 + 2] = A.b + (Bc.b - A.b) * w; }
+          for (var i2 = 0; i2 < ha.count; i2++) { var tt = Math.floor(i2 / (HR + 1)) / HS, w = Math.pow(Math.max(0, tt - 0.6) / 0.4, 2); cc[i2 * 3] = A.r + (Bc.r - A.r) * w; cc[i2 * 3 + 1] = A.g + (Bc.g - A.g) * w; cc[i2 * 3 + 2] = A.b + (Bc.b - A.b) * w; }
           horn.setAttribute("color", new THREE.BufferAttribute(cc, 3));
           tb.add("head", "hard", horn);
         });
