@@ -609,7 +609,11 @@ Claudix.ready(function () {
   // реалистичные лица героев (в «Лаборатории лиц» переключается кнопкой «Было / Стало»)
   var REAL = true;
   // планшеты и телефоны: волос вдвое меньше, пряди толще — выглядит так же, а строится и рисуется в два раза легче
-  var HAIR_K = (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 0.5 : 1, HAIR_W = HAIR_K < 1 ? 1.45 : 1;
+  // Качество волос подбирается под устройство: сначала везде максимум. Если устройство не тянет (кадры проседают или
+  // герой строится слишком долго), запоминаем «облегчённо» — со следующего запуска волос вдвое меньше, пряди толще.
+  var HAIR_Q = "full"; try { HAIR_Q = localStorage.getItem("liga-hairq") || "full"; } catch (e) { /* без памяти — максимум */ }
+  var HAIR_K = HAIR_Q === "lite" ? 0.5 : 1, HAIR_W = HAIR_K < 1 ? 1.45 : 1;
+  function hairLite(why) { if (HAIR_Q === "lite") return; HAIR_Q = "lite"; try { localStorage.setItem("liga-hairq", "lite"); } catch (e) { /* ничего */ } if (window.__LG_TEST__) console.log("hair lite:", why); }
   if (window.CLAUDIX_LAB) GFX.hi = true;   // в лаборатории всегда максимальное качество
   try { var gfxSaved = localStorage.getItem("liga-gfx"); GFX.hi = gfxSaved ? gfxSaved === "hi" : !(window.matchMedia && matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700); } catch (e) { /* по умолчанию высокая */ }
 
@@ -868,7 +872,7 @@ Claudix.ready(function () {
   }
 
   // ---------- разрешение: на слабом телефоне само чуть снижается ----------
-  var perf = { acc: 0, n: 0, t: 0, good: 0 };
+  var perf = { acc: 0, n: 0, t: 0, good: 0, bad: 0 };
   function basePixelRatio() {
     var w = stageEl.clientWidth || 800, h = stageEl.clientHeight || 600, dpr = window.devicePixelRatio || 1;
     var cap = GFX.hi ? 2 : 1.5, maxPx = GFX.hi ? 2.6e6 : 1.2e6;
@@ -879,6 +883,7 @@ Claudix.ready(function () {
     perf.acc += dt; perf.n++;
     if (perf.acc < 2) return;
     var avg = perf.acc / perf.n; perf.acc = 0; perf.n = 0;
+    if (avg > 1 / 26 && GFX.scale <= 0.62 && REAL && GFX.hi) { if (++perf.bad >= 3) hairLite("fps " + Math.round(1 / avg)); } else perf.bad = 0;
     if (avg > 1 / 38 && GFX.scale > 0.62) { GFX.scale = Math.max(0.62, GFX.scale * 0.86); applyPixelRatio(); perf.good = 0; }
     else if (avg < 1 / 56 && GFX.scale < 1) { if (++perf.good >= 3) { GFX.scale = Math.min(1, GFX.scale * 1.08); applyPixelRatio(); perf.good = 0; } }
     else perf.good = 0;
@@ -2599,6 +2604,11 @@ Claudix.ready(function () {
     });
   }
   function buildTemplate(kind, variant) {
+    var bt0 = performance.now(), btR = buildTemplateCore(kind, variant), btMs = performance.now() - bt0;
+    if (REAL && GFX.hi && btR.P && btR.P.sc && btMs > 2500) hairLite("build " + Math.round(btMs) + " ms");
+    return btR;
+  }
+  function buildTemplateCore(kind, variant) {
     var K = KIND[kind] || KIND.thug, B = BODY[K.body] || BODY.hero, tb = new TB(), v = variant || 0;
     var F = K.face ? Object.assign({}, K.face) : null, S = K.suit ? Object.assign({}, K.suit) : null;
     if (kind === "thug") { F.skin = THUG_SKIN[v % 3]; F.iris = THUG_IRIS[v % 3]; S.base = THUG_HOOD[v % 3]; S.side = new THREE.Color(S.base).multiplyScalar(0.85).getHex(); }
