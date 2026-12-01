@@ -1919,16 +1919,41 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     var fg2 = new THREE.TorusGeometry(S.wR + 0.03, 0.045, 6, 16, 1.3); fg2.rotateZ(Math.PI / 2 - 0.4); fg2.rotateY(Math.PI / 2); fg2.scale(1.7, 1, 1);
     var fender = new THREE.Mesh(fg2, paint); fender.castShadow = true; fork.add(fender);
     var rSpin = wheel(false); rSpin.position.set(0, S.wR, S.axR); inner.add(rSpin);
-    // гонщик в обтекаемой посадке: шлем цвета мотоцикла с тёмным визором, кожаный комбинезон, колени к баку
+    // пасхалка: за рулём Эстрипера — Вирус из Лиги Улиц, только всё зелёное у него стало фиолетовым.
+    // Без шлема: торчащие вверх пряди с фиолетовыми кончиками, светящиеся глаза, хмурые брови; чёрный костюм с фиолетовыми кольцами и знаком вируса
     var rider = new THREE.Group(); inner.add(rider);
-    var helmet = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 14), paint); helmet.position.set(0, 1.27, 0.26); helmet.scale.set(1, 0.95, 1.12); helmet.castShadow = true; rider.add(helmet);
-    var visor = new THREE.Mesh(new THREE.SphereGeometry(0.143, 20, 10, Math.PI / 2 - 1.05, 2.1, 1.2, 0.55), std(0x08090c, 0.05, 0.6, { envMapIntensity: 2 })); visor.position.copy(helmet.position); visor.scale.copy(helmet.scale); visor.rotation.y = 0; rider.add(visor);
+    var neon = new THREE.MeshStandardMaterial({ color: col(0xa45cff), emissive: col(0x9b4dff), emissiveIntensity: 1.3, roughness: 0.35 });
+    var skin = std(0xcc9a70, 0.62, 0), hairD = std(0x16121c, 0.7, 0.05), hx = 0, hy = 1.25, hz = 0.27;
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 16), skin); head.position.set(hx, hy, hz); head.scale.set(0.92, 1.12, 1.0); head.castShadow = true; rider.add(head);
+    var jaw = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 10), skin); jaw.position.set(hx, hy - 0.06, hz + 0.03); jaw.scale.set(1, 0.8, 1.05); rider.add(jaw);
+    var stub = new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 10, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.45), std(0x6a5448, 0.9, 0, { transparent: true, opacity: 0.45 })); stub.position.copy(jaw.position); stub.scale.copy(jaw.scale); rider.add(stub);
+    var neck = limb([hx, 1.15, 0.12], [hx, hy - 0.05, hz - 0.04], 0.05, 0.045, skin, rider, 10);
+    var cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.46), hairD); cap.position.set(hx, hy + 0.012, hz - 0.01); cap.scale.set(0.95, 1.1, 1.05); rider.add(cap);
+    // вертикальные пряди: тёмный низ, фиолетовые кончики
+    var tuftG = new THREE.ConeGeometry(0.026, 0.12, 5), tipG = new THREE.ConeGeometry(0.014, 0.06, 5);
+    for (var tf = 0; tf < 15; tf++) {
+      var ta = tf * 2.4, tr = 0.025 + 0.06 * Math.sqrt(tf / 15), tx = hx + Math.cos(ta) * tr, tzz = hz - 0.01 + Math.sin(ta) * tr * 1.1, th = 0.07 + 0.04 * ((tf * 7) % 5) / 4;
+      var ty = hy + 0.1 - tr * 0.55;
+      var tuft = new THREE.Mesh(tuftG, hairD); tuft.position.set(tx, ty + th * 0.4, tzz); tuft.scale.set(1, th / 0.12, 1); tuft.rotation.set(Math.sin(ta) * 0.25, 0, -Math.cos(ta) * 0.25); rider.add(tuft);
+      var tip = new THREE.Mesh(tipG, neon); tip.position.set(tx - Math.cos(ta) * 0.25 * th * 0.9, ty + th * 0.92, tzz + Math.sin(ta) * 0.25 * th * 0.9); tip.rotation.copy(tuft.rotation); rider.add(tip);
+    }
+    [-1, 1].forEach(function (sd) {
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), neon); eye.position.set(hx + sd * 0.035, hy + 0.012, hz + 0.093); rider.add(eye);
+      var brow = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.015), hairD); brow.position.set(hx + sd * 0.036, hy + 0.04, hz + 0.095); brow.rotation.z = sd * 0.35; rider.add(brow);
+      // светящиеся кольца на запястьях и щиколотках
+      var ringW = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.01, 6, 16), neon); ringW.position.set(sd * 0.265, 0.96, 0.4); ringW.rotation.set(0.3, sd * 0.25, 0); rider.add(ringW);
+      var ringA = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.011, 6, 16), neon); ringA.position.set(sd * 0.2, 0.58, -0.17); ringA.rotation.x = Math.PI / 2 - 0.6; rider.add(ringA);
+    });
+    // знак вируса на спине: кружок с шипами
+    var emb = new THREE.Group(); emb.position.set(0, 1.19, -0.14); emb.rotation.x = -1.0; rider.add(emb);
+    var core = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 18), neon); emb.add(core);
+    for (var sp2 = 0; sp2 < 8; sp2++) { var spk = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.03, 0.006), neon), an2 = sp2 / 8 * Math.PI * 2; spk.position.set(Math.cos(an2) * 0.055, Math.sin(an2) * 0.055, 0); spk.rotation.z = an2 - Math.PI / 2; emb.add(spk); var dot = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 4), neon); dot.position.set(Math.cos(an2) * 0.072, Math.sin(an2) * 0.072, 0); emb.add(dot); }
     var torso = limb([0, 0.98, -0.36], [0, 1.18, 0.08], 0.15, 0.17, suit, rider, 14); torso.scale.set(1.15, 1, 0.85);
     var hump = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), paint); hump.position.set(0, 1.24, -0.12); hump.scale.set(1, 0.7, 1.4); rider.add(hump);
     [-1, 1].forEach(function (sd) {
       limb([sd * 0.17, 1.17, 0.06], [sd * 0.23, 1.0, 0.26], 0.05, 0.045, suit, rider);
       limb([sd * 0.23, 1.0, 0.26], [sd * 0.27, 0.95, 0.44], 0.045, 0.04, suit, rider);
-      var glove = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), suitHi); glove.position.set(sd * 0.28, 0.95, 0.46); rider.add(glove);
+      var glove = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), suit); glove.position.set(sd * 0.28, 0.95, 0.46); rider.add(glove);
       limb([sd * 0.11, 0.98, -0.32], [sd * 0.2, 0.86, 0.06], 0.075, 0.06, suit, rider);
       limb([sd * 0.2, 0.86, 0.06], [sd * 0.2, 0.52, -0.2], 0.055, 0.045, suit, rider);
       var boot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.22), dark); boot.position.set(sd * 0.21, 0.5, -0.16); rider.add(boot);
