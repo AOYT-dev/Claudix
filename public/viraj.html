@@ -2462,7 +2462,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
         var ma = a.model.mass || 1, mb = b.model.mass || 1, ta = mb / (ma + mb), tb = ma / (ma + mb);
         var nx = dx / d, nz = dz / d, push = 3.6 - d; a.x -= nx * push * ta; a.z -= nz * push * ta; b.x += nx * push * tb; b.z += nz * push * tb;
         var rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
-        if (rv < 0 && -rv > 7.5) { if (window.__CR__ && ((a.model.moto && !a.crash) || (b.model.moto && !b.crash))) window.__CR__.car.push(+(-rv).toFixed(1)); if (a.model.moto) bikeCrash(a); if (b.model.moto) bikeCrash(b); }
+        if (rv < 0 && -rv > 9) { if (window.__CR__ && ((a.model.moto && !a.crash) || (b.model.moto && !b.crash))) window.__CR__.car.push(+(-rv).toFixed(1)); if (a.model.moto) bikeCrash(a); if (b.model.moto) bikeCrash(b); }
         if (rv < 0) { a.vx += nx * rv * ta; a.vz += nz * rv * ta; b.vx -= nx * rv * tb; b.vz -= nz * rv * tb; if (-rv > 8 && (a === player || b === player)) shake = 0.35; if (-rv > 3 && (a === player || b === player)) { sndHit(-rv / 20, false); buzz(-rv > 8 ? "heavy" : "medium"); } }
       }
     }
