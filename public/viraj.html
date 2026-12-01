@@ -2422,7 +2422,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
       var sgn = Math.sign(r.lat), over = Math.abs(r.lat) - lim;
       r.x -= p.nx * sgn * over; r.z -= p.nz * sgn * over;
       var vn = r.vx * p.nx + r.vz * p.nz;
-      if (vn * sgn > 0 && r.model.moto && Math.abs(vn) > crashLimit(r)) bikeCrash(r);
+      if (vn * sgn > 0 && r.model.moto && Math.abs(vn) > crashLimit(r)) { if (window.__CR__ && !r.crash) window.__CR__.wall.push(+Math.abs(vn).toFixed(1)); bikeCrash(r); }
       if (vn * sgn > 0) { var bo = r.model.bounce || 1.4, hk = r.model.hitKeep || 0.93; r.vx -= p.nx * vn * bo; r.vz -= p.nz * vn * bo; r.vx *= hk; r.vz *= hk; if (Math.abs(vn) > 9 && r === player) { shake = 0.5; toast("Удар!"); } if (Math.abs(vn) > 5 && r === player) { sndHit(Math.abs(vn) / 22, true); buzz(Math.abs(vn) > 9 ? "heavy" : "medium"); } if (Math.abs(vn) > 5 && player && Math.hypot(r.x - player.x, r.z - player.z) < 60) sparkBurst(r.x + p.nx * sgn * 1.1, r.z + p.nz * sgn * 1.1, -p.nx * sgn, -p.nz * sgn); }
       var hd = Math.atan2(r.vx, r.vz), ad = angDiff(p.h, r.h); r.h += ad * Math.min(1, dt * 1.5);
     } else if (Math.abs(r.lat) > W / 2) { r.vx *= 1 - 0.4 * dt; r.vz *= 1 - 0.4 * dt; }
@@ -2462,7 +2462,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
         var ma = a.model.mass || 1, mb = b.model.mass || 1, ta = mb / (ma + mb), tb = ma / (ma + mb);
         var nx = dx / d, nz = dz / d, push = 3.6 - d; a.x -= nx * push * ta; a.z -= nz * push * ta; b.x += nx * push * tb; b.z += nz * push * tb;
         var rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
-        if (rv < 0 && -rv > 5.2) { if (a.model.moto) bikeCrash(a); if (b.model.moto) bikeCrash(b); }
+        if (rv < 0 && -rv > 5.2) { if (window.__CR__ && ((a.model.moto && !a.crash) || (b.model.moto && !b.crash))) window.__CR__.car.push(+(-rv).toFixed(1)); if (a.model.moto) bikeCrash(a); if (b.model.moto) bikeCrash(b); }
         if (rv < 0) { a.vx += nx * rv * ta; a.vz += nz * rv * ta; b.vx -= nx * rv * tb; b.vz -= nz * rv * tb; if (-rv > 8 && (a === player || b === player)) shake = 0.35; if (-rv > 3 && (a === player || b === player)) { sndHit(-rv / 20, false); buzz(-rv > 8 ? "heavy" : "medium"); } }
       }
     }
