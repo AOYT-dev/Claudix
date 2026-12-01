@@ -643,7 +643,7 @@ export class Room {
       ws.serializeAttachment(a);
       const q = this.raceQueueInfo(m.n);
       if (q.length >= m.n) {
-        const group = q.slice(0, m.n), id = Math.random().toString(36).slice(2, 10), track = Math.floor(Math.random() * 5);
+        const group = q.slice(0, m.n), id = Math.random().toString(36).slice(2, 10), track = Math.floor(Math.random() * 9);
         const players = group.map((w) => { const b = w.deserializeAttachment(); return { u: b.u, n: b.n, car: b.car }; });
         const uids = players.map((p) => p.u);
         group.forEach((w, slot) => {
