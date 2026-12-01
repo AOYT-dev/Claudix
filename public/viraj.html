@@ -1863,7 +1863,8 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     RIDER.wait.push(cb);
     if (RIDER.loading || !THREE.GLTFLoader) return;
     RIDER.loading = true;
-    new THREE.GLTFLoader().load("models/virus_rider.glb", function (g) {
+    // на быстрой графике — облегчённая причёска, на высокой — все пряди, как в Лиге Улиц
+    new THREE.GLTFLoader().load(GFX.hi ? "models/virus_rider.glb" : "models/virus_rider_lite.glb", function (g) {
       g.scene.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.geometry.userData.keep = true; o.material.userData.shared = true; if (o.material.map) o.material.map.anisotropy = 4; } });
       RIDER.glb = g.scene; RIDER.wait.splice(0).forEach(function (f) { f(g.scene); });
     }, undefined, function () { RIDER.loading = false; RIDER.wait = []; });
