@@ -1975,7 +1975,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     rider.userData.p0 = rider.position.clone(); rider.userData.home = inner;
     // настоящая модель Вируса из Лиги Улиц (перекрашена в фиолетовый) подгружается и заменяет упрощённого
     var procKids = rider.children.slice();
-    riderModel(function (sc) { var v = sc.clone(); v.position.set(0, 0.99, -0.34); rider.add(v); procKids.forEach(function (o) { o.visible = false; }); });
+    riderModel(function (sc) { var v = sc.clone(); v.position.set(0, 0.96, -0.34); rider.add(v); procKids.forEach(function (o) { o.visible = false; }); });
     // мягкая тень
     var sh = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 2.5), mats.shadow); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.06; root.add(sh);
     var gm = new THREE.Sprite(new THREE.SpriteMaterial({ map: T("glow"), color: col(0xfff2d0), transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending })); gm.scale.set(1.3, 1.3, 1); gm.position.set(0, 0.76, 1.2); gm.visible = false; inner.add(gm);
