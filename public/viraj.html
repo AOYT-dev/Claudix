@@ -2365,7 +2365,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     var others = MODELS.filter(function (m, i) { return i !== selected && !m.plain && (wide || !m.s2); }).sort(function () { return Math.random() - 0.5; }).slice(0, 2).concat([{ id: "x", name: "", color: 0x8c4fd6, maxV: 68, accel: 27, turn: 2.0, grip: 5.4, desc: [] }]);
     var nm = NAMES.slice().sort(function () { return Math.random() - 0.5; });
     // соперники не слабее тебя: их скорость и разгон тянутся к твоей машине с тюнингом (чем дальше, тем ближе и выше)
-    var ref = player.model, K = (mode === "camp" && season === 1 ? 0.98 : 0.94) + 0.08 * DIFF, POW = 1.02 + 0.12 * DIFF, mix = function (a, b) { return a * 0.25 + b * 0.75; };
+    var ref = player.model, K = (mode === "camp" ? (season === 1 ? 1.0 : 1.04) : 1.0) + 0.07 * DIFF, POW = 1.02 + 0.12 * DIFF, mix = function (a, b) { return a * 0.25 + b * 0.75; };
     others.forEach(function (m, i) {
       var mm = Object.assign({}, m, { maxV: mix(m.maxV * POW, ref.maxV * K * rnd(0.98, 1.02)), accel: mix(m.accel * POW, ref.accel * K * rnd(0.97, 1.03)), grip: Math.max(m.grip, ref.grip * 0.95), turn: Math.max(m.turn, ref.turn * 0.9) });
       var rc = mkRacer(mm, false, nm[i]); rc.skill = rnd(RIVAL - 0.02, RIVAL + 0.02); rc.pow = 1; racers.push(rc);
@@ -2379,18 +2379,18 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
 
   // ---------- кампания: сезон 1 ----------
   var EVENTS = [
-    { track: 0, laps: 2, skill: 0.9, name: "Первый выезд" }, { track: 1, laps: 3, skill: 0.92, name: "Широкая дельта" },
-    { track: 2, laps: 3, skill: 0.94, name: "Каньонные петли" }, { track: 3, laps: 3, skill: 0.96, name: "Огни ночного круга" },
-    { track: 0, laps: 4, skill: 0.97, name: "Закат на износ" }, { track: 1, laps: 4, skill: 0.98, name: "Дельта без жалости" },
-    { track: 2, laps: 4, skill: 0.99, name: "Каньон: вторая попытка" }, { track: 4, laps: 5, skill: 1.0, name: "Финал сезона" }
+    { track: 0, laps: 2, skill: 0.95, name: "Первый выезд" }, { track: 1, laps: 3, skill: 0.96, name: "Широкая дельта" },
+    { track: 2, laps: 3, skill: 0.97, name: "Каньонные петли" }, { track: 3, laps: 3, skill: 0.98, name: "Огни ночного круга" },
+    { track: 0, laps: 4, skill: 0.99, name: "Закат на износ" }, { track: 1, laps: 4, skill: 1.0, name: "Дельта без жалости" },
+    { track: 2, laps: 4, skill: 1.01, name: "Каньон: вторая попытка" }, { track: 4, laps: 5, skill: 1.02, name: "Финал сезона" }
   ];
   // сезон 2: девять заездов на девяти трассах, открывается после финала первого сезона
   var EVENTS2 = [
-    { track: 5, laps: 3, skill: 0.96, name: "Ледяной старт" }, { track: 8, laps: 3, skill: 0.965, name: "Лазурный спринт" },
-    { track: 0, laps: 4, skill: 0.97, name: "Закат: реванш" }, { track: 6, laps: 3, skill: 0.975, name: "Неоновая ночь" },
-    { track: 2, laps: 4, skill: 0.98, name: "Каньон без тормозов" }, { track: 7, laps: 3, skill: 0.985, name: "Огненное кольцо" },
-    { track: 1, laps: 4, skill: 0.99, name: "Дельта на пределе" }, { track: 3, laps: 4, skill: 1.0, name: "Ночной круг: призраки" },
-    { track: 4, laps: 5, skill: 1.02, name: "Финал сезона 2" }
+    { track: 5, laps: 3, skill: 1.0, name: "Ледяной старт" }, { track: 8, laps: 3, skill: 1.005, name: "Лазурный спринт" },
+    { track: 0, laps: 4, skill: 1.01, name: "Закат: реванш" }, { track: 6, laps: 3, skill: 1.015, name: "Неоновая ночь" },
+    { track: 2, laps: 4, skill: 1.02, name: "Каньон без тормозов" }, { track: 7, laps: 3, skill: 1.025, name: "Огненное кольцо" },
+    { track: 1, laps: 4, skill: 1.03, name: "Дельта на пределе" }, { track: 3, laps: 4, skill: 1.035, name: "Ночной круг: призраки" },
+    { track: 4, laps: 5, skill: 1.04, name: "Финал сезона 2" }
   ];
   var camp = [0, 0, 0, 0, 0, 0, 0, 0], camp2 = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   try { var cs = JSON.parse(store("viraj-camp") || "[]"); if (Array.isArray(cs)) camp = camp.map(function (v, i) { return cs[i] | 0; }); } catch (e) { /* ничего */ }
