@@ -1312,10 +1312,10 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     { id: "bull", name: "Бык", up: 2, price: 9000, color: 0x2f6fd6, maxV: 70, accel: 26, turn: 2.0, grip: 6.5, desc: [3, 4, 5] },
     { id: "wasp", name: "Оса", up: 1.5, price: 4500, color: 0xf2c230, maxV: 66, accel: 29, turn: 2.35, grip: 5.2, desc: [2, 5, 4] },
     // сезон 2: всё только за монеты
-    { id: "estriper", name: "Эстрипер", up: 2.6, price: 22000, color: 0x7b2fd6, s2: true, moto: true, mass0: 0.55, maxV: 89.7, accel: 37, turn: 2.75, grip: 5.6, desc: [] },
-    { id: "mammoth", name: "Мамонт", up: 1.8, price: 12000, color: 0x3f5a2c, s2: true, mass0: 2.3, keep0: 0.97, maxV: 64, accel: 22, turn: 1.75, grip: 6.2, desc: [] },
-    { id: "ghost", name: "Призрак", up: 2.2, price: 15000, color: 0xe9eef3, s2: true, maxV: 74, accel: 35, turn: 2.05, grip: 5.8, desc: [] },
-    { id: "comet", name: "Комета", up: 3, price: 30000, color: 0xff6a1a, s2: true, maxV: 92, accel: 32, turn: 2.1, grip: 7.2, desc: [] }
+    { id: "estriper", name: "Эстрипер", up: 2.6, price: 45000, engK: 0.04, color: 0x7b2fd6, s2: true, moto: true, mass0: 0.55, maxV: 89.7, accel: 37, turn: 2.75, grip: 5.6, desc: [] },
+    { id: "mammoth", name: "Мамонт", up: 1.8, price: 20000, color: 0x3f5a2c, s2: true, mass0: 2.3, keep0: 0.97, maxV: 64, accel: 22, turn: 1.75, grip: 6.2, desc: [] },
+    { id: "ghost", name: "Призрак", up: 2.2, price: 30000, color: 0xe9eef3, s2: true, maxV: 74, accel: 35, turn: 2.05, grip: 5.8, desc: [] },
+    { id: "comet", name: "Комета", up: 3, price: 50000, engK: 0.07, color: 0xff6a1a, s2: true, maxV: 92, accel: 32, turn: 2.1, grip: 7.2, desc: [] }
   ];
   // тюнинг: 5 уровней на каждую деталь, у каждой машины свой
   var UPS = [
@@ -1332,7 +1332,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
   function effModel(m, over) {
     var L = function (u) { return over && over[u] !== undefined ? over[u] : upLv(m.id, u); };
     return Object.assign({}, m, {
-      maxV: m.maxV * (1 + 0.05 * L("eng")), accel: m.accel * (1 + 0.08 * L("turbo")),
+      maxV: m.maxV * (1 + (m.engK || 0.05) * L("eng")), accel: m.accel * (1 + 0.08 * L("turbo")),
       grip: m.grip * (1 + 0.1 * L("tire")), turn: m.turn * (1 + 0.06 * L("steer")),
       mass: (m.mass0 || 1) * (1 + 0.12 * L("body")), hitKeep: Math.min(0.99, (m.keep0 || 0.93) + 0.012 * L("body")), bounce: 1.4 - 0.06 * L("body"),
       nV: 1.3 + 0.05 * L("npow"), nA: 1.8 + 0.12 * L("npow"), nDrain: 0.35 / (1 + 0.2 * L("ncap")), nFill: 0.04 * (1 + 0.25 * L("nfill"))
@@ -2396,8 +2396,8 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
   function s2open() { return camp[EVENTS.length - 1] >= 1; }
   if (s2open()) season = 1;
   // призы кампании: с каждым этапом больше; за первый проезд ещё бонус
-  function campWin(i) { return season ? 1400 + 500 * i : 600 + 450 * i; }
-  function campFirst(i) { return season ? 700 + 250 * i : 300 + 200 * i; }
+  function campWin(i) { return season ? 4000 + 1500 * i : 600 + 450 * i; }
+  function campFirst(i) { return season ? 2000 + 800 * i : 300 + 200 * i; }
   function unlocked(i) { return i === 0 ? (!season || s2open()) : CP()[i - 1] >= 1; }
   function totalStars() { return CP().reduce(function (a, b) { return a + b; }, 0); }
   function grantCars() {
