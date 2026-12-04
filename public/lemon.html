@@ -502,6 +502,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <script src="lang.js"></script>
 <script src="claudix.js"></script>
+<script src="gamepad.js"></script>
 <script>/*i18n*/
 Claudix.ready(function () {
   "use strict";
@@ -871,6 +872,8 @@ Claudix.ready(function () {
   window.addEventListener("pagehide", save);
   tick(function (t) { last = t; tick(frame); });
 });
+  // геймпад: A/✕ — тапнуть лимон или нажать выбранную кнопку, крестовина или стик — двигаться по кнопкам
+  if (window.CXPad) CXPad.nav({ home: function () { return document.getElementById("lemon"); } });
 </script>
 
 </body>

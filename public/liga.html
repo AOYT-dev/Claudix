@@ -6357,9 +6357,9 @@ Claudix.ready(function () {
   window.addEventListener("keyup", function (e) { input.keys[e.code] = false; });
 
   // ---------- геймпад (Xbox, PlayStation, MFi) ----------
-  // Левый стик — ходьба, R2/RT — удар, R1/RB — способность, L1/LB — вторая способность,
+  // Левый стик — ходьба, R2/RT — удар, R1/RB — способность, L1/LB и L2/LT — вторая способность,
   // A/✕ — «Войти» и дальше по сюжету, B/○ и Start — пауза и закрыть, X/□ — щит, Y/△ — быстрые удары, крестовина — стрелки.
-  var PAD_KEYS = { 7: "KeyJ", 5: "KeyK", 4: "KeyL", 0: "Enter", 1: "Escape", 9: "Escape", 2: "KeyF", 3: "KeyR", 12: "ArrowUp", 13: "ArrowDown", 14: "ArrowLeft", 15: "ArrowRight" };
+  var PAD_KEYS = { 7: "KeyJ", 5: "KeyK", 4: "KeyL", 6: "KeyL", 0: "Enter", 1: "Escape", 9: "Escape", 2: "KeyF", 3: "KeyR", 12: "ArrowUp", 13: "ArrowDown", 14: "ArrowLeft", 15: "ArrowRight" };
   var padPrev = {}, padStick = false;
   function padKey(type, code) { try { window.dispatchEvent(new KeyboardEvent(type, { code: code, key: code, bubbles: true, cancelable: true })); } catch (err) { /* старый браузер */ } }
   function padPoll() {

@@ -294,6 +294,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
 </script>
 <script src="lang.js"></script>
 <script src="claudix.js"></script>
+<script src="gamepad.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script>
@@ -2530,7 +2531,8 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
       else if (r === player && state === "race") {
         var th = (keys.KeyW || keys.ArrowUp || touch.g || touch.n ? 1 : 0) - (keys.KeyS || keys.ArrowDown || touch.b ? 1 : 0); // кнопка нитро на экране сама жмёт газ
         var st = (keys.KeyA || keys.ArrowLeft || touch.l ? 1 : 0) - (keys.KeyD || keys.ArrowRight || touch.r ? 1 : 0);
-        drive(r, th, st, keys.Space || touch.h, keys.ShiftLeft || keys.ShiftRight || touch.n, dt);
+        th = clamp(th + padIn.th, -1, 1); st = clamp(st + padIn.st, -1, 1);
+        drive(r, th, st, keys.Space || touch.h || padIn.h, keys.ShiftLeft || keys.ShiftRight || touch.n || padIn.n, dt);
       } else if (r === player) drive(r, 0, 0, true, false, dt);
       else if (r.net) netCar(r, dt);
       else ai(r, dt);
@@ -2686,6 +2688,27 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
   });
   window.addEventListener("keyup", function (e) { keys[e.code] = false; });
   window.addEventListener("blur", function () { keys = {}; });
+  // геймпад: RT/R2 — газ, B/○ и X/□ — тормоз, левый стик — руль, LB/L1, LT/L2 и A/✕ — дрифт,
+  // L3 (нажать левый стик), RB/R1 и Y/△ — нитро, Start — пауза, Select — вернуть машину на трассу. В меню — крестовина и A.
+  var padIn = { th: 0, st: 0, h: false, n: false }, padPrev = {};
+  if (window.CXPad) {
+    CXPad.nav({
+      active: function () { return paused || !(state === "race" || state === "count"); },
+      home: function () { if (!$("pause").hidden) return $("resumeBtn"); if (!$("result").hidden) return !$("nextBtn").hidden ? $("nextBtn") : $("againBtn"); return null; }
+    });
+    CXPad.onFrame(function (gp) {
+      var D = function (b) { return CXPad.down(gp, b); }, V = function (b) { var x = gp.buttons[b]; return x ? Math.max(x.value || 0, x.pressed ? 1 : 0) : 0; };
+      var ax = gp.axes[0] || 0; if (Math.abs(ax) < 0.15) ax = 0;
+      padIn.th = Math.max(V(7), D(12) ? 1 : 0) - (D(1) || D(2) || D(13) ? 1 : 0);
+      padIn.st = clamp(-ax + (D(14) ? 1 : 0) - (D(15) ? 1 : 0), -1, 1);
+      padIn.h = D(4) || D(6) || D(0); padIn.n = D(10) || D(5) || D(3);
+      var start = D(9), sel = D(8);
+      if (start && !padPrev.s && (state === "race" || state === "count")) { if (paused) resume(); else pause(); }
+      if (sel && !padPrev.r && player && state === "race" && !paused) resetCar();
+      padPrev.s = start; padPrev.r = sel;
+    });
+    window.addEventListener("gamepaddisconnected", function () { padIn = { th: 0, st: 0, h: false, n: false }; });
+  }
   function hold(id, k) { var el = $(id); el.addEventListener("pointerdown", function (e) { e.preventDefault(); touch[k] = true; el.classList.add("on"); try { el.setPointerCapture(e.pointerId); } catch (er) { /* ничего */ } }); ["pointerup", "pointercancel"].forEach(function (n) { el.addEventListener(n, function () { touch[k] = false; el.classList.remove("on"); }); }); }
   hold("tL", "l"); hold("tR", "r"); hold("tG", "g"); hold("tB", "b"); hold("tN", "n"); hold("tH", "h");
   if (window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0) { $("touch").classList.add("on"); document.body.classList.add("touchy"); }
