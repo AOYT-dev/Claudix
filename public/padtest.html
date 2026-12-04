@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Тест геймпада · Claudix</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; min-height: 100vh; background: #07181d; color: #eef6f7; font: 16px/1.45 system-ui, sans-serif; padding: 20px 16px; box-sizing: border-box; }
+h1 { margin: 0 0 6px; font-size: 1.4rem; }
+p { margin: 0 0 14px; color: #94b0b6; }
+#st { font-weight: 800; font-size: 1.1rem; margin-bottom: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.b { padding: 10px 6px; border-radius: 10px; background: #12303a; text-align: center; font-weight: 700; font-size: .9rem; }
+.b.on { background: #39d3ff; color: #04232c; }
+.ax { margin-top: 14px; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>Тест геймпада</h1>
+<p>Подключи джойстик и нажми на нём любую кнопку. Нажатые кнопки загораются голубым.</p>
+<div id="st">Геймпад не виден. Нажми любую кнопку на джойстике.</div>
+<div class="grid" id="g"></div>
+<div class="ax" id="ax"></div>
+<script>
+var NAMES = ["A / ✕", "B / ○", "X / □", "Y / △", "LB / L1", "RB / R1", "LT / L2", "RT / R2", "Select", "Start", "L3", "R3", "↑", "↓", "←", "→", "Home"];
+var st = document.getElementById("st"), g = document.getElementById("g"), ax = document.getElementById("ax");
+var events = 0;
+window.addEventListener("gamepadconnected", function () { events++; });
+function tick() {
+  requestAnimationFrame(tick);
+  if (!navigator.getGamepads) { st.textContent = "Этот браузер не умеет работать с геймпадом"; return; }
+  var list = navigator.getGamepads(), gp = null, n = 0;
+  for (var i = 0; i < list.length; i++) if (list[i]) { n++; if (!gp && list[i].connected) gp = list[i]; }
+  if (!gp) { st.textContent = "Геймпад не виден. Нажми любую кнопку на джойстике. (событий подключения: " + events + ")"; g.innerHTML = ""; ax.textContent = ""; return; }
+  st.textContent = "Виден: " + gp.id + " · раскладка: " + (gp.mapping || "нестандартная") + " · кнопок " + gp.buttons.length;
+  var h = "";
+  for (var b = 0; b < gp.buttons.length; b++) {
+    var x = gp.buttons[b], on = x.pressed || x.value > 0.35;
+    h += '<div class="b' + (on ? " on" : "") + '">' + (NAMES[b] || "#" + b) + (x.value > 0 && x.value < 1 ? " " + x.value.toFixed(2) : "") + "</div>";
+  }
+  g.innerHTML = h;
+  ax.textContent = "Стики: " + Array.prototype.map.call(gp.axes, function (v) { return v.toFixed(2); }).join("  ");
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
