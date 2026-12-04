@@ -527,6 +527,8 @@
 "ВЗЛОМ": "HACKED",
 "ОДЕРЖИМ": "POSSESSED",
 "Некого": "No target",
+"Геймпад подключён": "Gamepad connected",
+"R2 — удар · R1 и L1 — способности": "R2 — hit · R1 and L1 — abilities",
 "связь потеряна": "connection lost",
 "ВЗЛОМ: управление сбито": "HACKED: controls scrambled",
 "Весь урон героя растёт: удары, способности и огонь.": "All your hero's damage grows: strikes, abilities and fire.",

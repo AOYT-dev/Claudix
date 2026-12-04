@@ -6356,6 +6356,27 @@ Claudix.ready(function () {
   });
   window.addEventListener("keyup", function (e) { input.keys[e.code] = false; });
 
+  // ---------- геймпад (Xbox, PlayStation, MFi) ----------
+  // Левый стик — ходьба, R2/RT — удар, R1/RB — способность, L1/LB — вторая способность,
+  // A/✕ — «Войти» и дальше по сюжету, B/○ и Start — пауза и закрыть, X/□ — щит, Y/△ — быстрые удары, крестовина — стрелки.
+  var PAD_KEYS = { 7: "KeyJ", 5: "KeyK", 4: "KeyL", 0: "Enter", 1: "Escape", 9: "Escape", 2: "KeyF", 3: "KeyR", 12: "ArrowUp", 13: "ArrowDown", 14: "ArrowLeft", 15: "ArrowRight" };
+  var padPrev = {}, padStick = false;
+  function padKey(type, code) { try { window.dispatchEvent(new KeyboardEvent(type, { code: code, key: code, bubbles: true, cancelable: true })); } catch (err) { /* старый браузер */ } }
+  function padPoll() {
+    var list = navigator.getGamepads ? navigator.getGamepads() : null, gp = null;
+    if (list) for (var i = 0; i < list.length; i++) if (list[i] && list[i].connected) { gp = list[i]; break; }
+    if (!gp) { if (padStick) { input.jx = input.jy = 0; padStick = false; } for (var c in padPrev) if (padPrev[c]) { padPrev[c] = false; padKey("keyup", PAD_KEYS[c]); } return; }
+    for (var b in PAD_KEYS) {
+      var btn = gp.buttons[b], on = !!btn && (btn.pressed || btn.value > 0.35);
+      if (on !== !!padPrev[b]) { padPrev[b] = on; padKey(on ? "keydown" : "keyup", PAD_KEYS[b]); }
+    }
+    if (joyId !== null) return; // пальцем по экранному джойстику — он главнее
+    var ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, l = Math.hypot(ax, ay);
+    if (l > 0.2) { var k = Math.min(1, (l - 0.2) / 0.75) / l; input.jx = ax * k; input.jy = ay * k; padStick = true; }
+    else if (padStick) { input.jx = input.jy = 0; padStick = false; }
+  }
+  window.addEventListener("gamepadconnected", function () { banner(TR("Геймпад подключён"), TR("R2 — удар · R1 и L1 — способности")); });
+
   // ---------- камера ----------
   var camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
   function camScale() { var a = camera.aspect; return a < 1.25 ? Math.min(1.9, 1.25 / a) : 1; }
@@ -8307,6 +8328,7 @@ Claudix.ready(function () {
   var lastT = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);
+    padPoll();
     var dt = (now - lastT) / 1000; lastT = now;
     if (dt > 0.05) dt = 0.05;
     if (dt <= 0) return;
