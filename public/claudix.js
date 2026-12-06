@@ -237,6 +237,17 @@
     resetPassword: function (token, pw) { return api("/api/reset", "POST", { token: token, password: pw }).then(function (r) { return r.status === 200 ? { ok: true, name: r.data.name } : { ok: false, code: (r.data && r.data.error) || "server" }; }, function () { return { ok: false, code: "network" }; }); },
     login: function (name, pw) { return authCall("/api/login", name, pw); },
     top: top, logout: logout, deleteAccount: deleteAccount, nameFree: nameFree, validate: validate,
-    onConflict: function (fn) { conflictCb = fn; }
+    onConflict: function (fn) { conflictCb = fn; },
+    // Claudix Токены: кошелёк, цены магазина и покупка (списывает и выдаёт сервер)
+    wallet: function () { return api("/api/wallet").then(function (r) { return r.status === 200 ? r.data : null; }, function () { return null; }); },
+    buy: function (item) {
+      // сначала досылаем несохранённый прогресс, чтобы покупка легла поверх свежего сохранения
+      var s = session();
+      var jobs = s ? Object.keys(GAMES).map(function (g) { if (timers[g]) { clearTimeout(timers[g]); timers[g] = null; } return lsGet(dirtyKey(g, s.user)) === "1" ? flush(g) : null; }) : [];
+      return Promise.all(jobs).then(function () { return api("/api/shop/buy", "POST", { item: item }); }).then(function (r) {
+        if (r.status !== 200) return { ok: false, code: (r.data && r.data.error) || "server" };
+        return pullAll().then(function () { return { ok: true, tokens: r.data.tokens }; });
+      }, function () { return { ok: false, code: "network" }; });
+    }
   };
 })();

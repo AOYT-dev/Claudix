@@ -153,6 +153,23 @@ h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1
 .soon { border-style: dashed; background: transparent; justify-content: center; align-items: center; text-align: center; min-height: 220px; padding: 24px; gap: 8px; display: flex; flex-direction: column; }
 .soon h3 { font-size: 1.1rem; color: var(--muted); }
 
+/* ---------- Claudix Токены ---------- */
+.tok { width: 22px; height: 22px; border-radius: 50%; flex: none; display: inline-block; vertical-align: middle; background: radial-gradient(circle at 35% 30%, #fff6c2 0 12%, #ffd23f 35%, #e09a12 100%); box-shadow: inset 0 0 0 2px rgba(150, 90, 0, .45); position: relative; }
+.tok::after { content: ""; position: absolute; inset: 0; background: linear-gradient(45deg, transparent 44%, #8a4b00 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, #8a4b00 44% 56%, transparent 56%); -webkit-mask: radial-gradient(circle, #000 34%, transparent 35%); mask: radial-gradient(circle, #000 34%, transparent 35%); }
+.tokchip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--fg); text-decoration: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tokbal { display: flex; align-items: center; gap: 14px; }
+.tokbal .tok { width: 46px; height: 46px; }
+.tokn { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.packs, .shopgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.pack, .sitem { display: grid; gap: 6px; padding: 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); text-align: left; font: inherit; color: var(--fg); }
+.pack b, .sitem b { font-size: 1rem; }
+.pack span, .sitem span { color: var(--muted); font-size: .85rem; }
+.sitem button, .pack button { margin-top: 4px; padding: 9px; border-radius: 10px; border: 0; cursor: pointer; font: inherit; font-weight: 800; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.sitem button .tok { width: 16px; height: 16px; }
+.sitem button.sure { background: #ffd23f; color: #2a1c00; }
+.sitem button:disabled, .pack button:disabled { opacity: .55; cursor: default; background: var(--surface-2); color: var(--muted); }
+.shop-h { margin: 6px 0 0; font-size: 1rem; }
+
 /* ---------- Аккаунт ---------- */
 .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
 .tab { border: 0; border-radius: 9px; padding: 9px; background: transparent; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
@@ -259,7 +276,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
       <div class="wm" aria-label="Claudix">Claudi<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 L20 20 M20 4 L4 20" style="stroke:var(--accent)" stroke-width="5" stroke-linecap="round" fill="none"/></svg></div>
       <span class="alpha">АЛЬФА 0.6</span>
     </div>
-    <div style="display:flex;align-items:center;gap:10px"><span class="cx-lang-slot"></span><button class="chip" id="chip" type="button" aria-label="Аккаунт"><div class="avatar" id="avatar">Г</div><span id="chipName">Гость</span></button></div>
+    <div style="display:flex;align-items:center;gap:10px"><span class="cx-lang-slot"></span><a class="tokchip" id="tokChip" href="#shop" hidden aria-label="Токены"><span class="tok" aria-hidden="true"></span><b id="tokChipN">0</b></a><button class="chip" id="chip" type="button" aria-label="Аккаунт"><div class="avatar" id="avatar">Г</div><span id="chipName">Гость</span></button></div>
   </header>
 
   <section class="intro">
@@ -419,6 +436,29 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     </div>
   </section>
 
+  <section class="sec" id="shop" aria-labelledby="shopH">
+    <h2 id="shopH">Claudix Токены</h2>
+    <div class="panel">
+      <div class="tokbal"><span class="tok" aria-hidden="true"></span><div><div class="tokn" id="tokN">0</div><p class="hint" style="margin:2px 0 0">Один кошелёк на все игры Claudix.</p></div></div>
+      <p class="hint" id="shopGuest" style="margin:0">Войди в аккаунт ниже, чтобы у тебя был кошелёк токенов.</p>
+      <h3 class="shop-h">Купить токены</h3>
+      <div class="packs">
+        <div class="pack"><b>100 токенов</b><span id="pk1">99 ₽</span><button type="button" disabled>Скоро</button></div>
+        <div class="pack"><b>550 токенов</b><span id="pk2">499 ₽ · +10% в подарок</span><button type="button" disabled>Скоро</button></div>
+        <div class="pack"><b>1 200 токенов</b><span id="pk3">999 ₽ · +20% в подарок</span><button type="button" disabled>Скоро</button></div>
+      </div>
+      <p class="hint" style="margin:0">Оплата скоро появится. А пока токены можно получить в подарок от разработчика.</p>
+      <h3 class="shop-h">Потратить токены</h3>
+      <div class="tabs" role="tablist" aria-label="Игра">
+        <button class="tab" id="spLemon" role="tab" type="button" aria-selected="true">Лимонный Икс</button>
+        <button class="tab" id="spLiga" role="tab" type="button" aria-selected="false">Лига Улиц</button>
+        <button class="tab" id="spViraj" role="tab" type="button" aria-selected="false">Вираж-9</button>
+      </div>
+      <div class="shopgrid" id="shopGrid" aria-live="polite"></div>
+      <p class="msg" id="shopMsg" role="status"></p>
+    </div>
+  </section>
+
   <section class="sec">
     <h2>Таблица лидеров</h2>
     <div class="panel">
@@ -505,7 +545,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
         </div>
         <div class="stack" id="devPanel" hidden>
           <div class="field"><label for="devNick">Ник игрока</label><input type="text" id="devNick" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-          <div class="field"><label for="devGame">Игра</label><select id="devGame"><option value="liga">Лига Улиц</option><option value="lemon">Лимонный Икс</option><option value="viraj">Вираж-9</option></select></div>
+          <div class="field"><label for="devGame">Игра</label><select id="devGame"><option value="tokens">Claudix Токены</option><option value="liga">Лига Улиц</option><option value="lemon">Лимонный Икс</option><option value="viraj">Вираж-9</option></select></div>
           <div class="field" id="devKindRow"><label for="devKind">Подарок</label><select id="devKind"><option value="money">Монеты</option><option value="hero">Герой</option><option value="sp">Скиллпойнты ★</option></select></div>
           <div class="field" id="devLKindRow" hidden><label for="devLKind">Подарок</label><select id="devLKind"><option value="money">Лимоны</option><option value="x">Иксы</option><option value="ps">Скорость в секунду</option></select></div>
           <div class="field" id="devPsRow" hidden><label for="devPs">Сколько лимонов в секунду добавить</label><input type="number" id="devPs" min="1" value="1000" inputmode="numeric"><p class="hint">Это скорость без иксов: в игре она ещё умножится на иксы игрока. Выдаётся заводами, плантациями и деревьями.</p><div class="chips"><button type="button" class="uchip" data-ps="1000">1 000</button><button type="button" class="uchip" data-ps="1000000">Миллион</button><button type="button" class="uchip" data-ps="1000000000">Миллиард</button><button type="button" class="uchip" data-ps="1000000000000">Триллион</button><button type="button" class="uchip" data-ps="1e33">Дециллион</button><button type="button" class="uchip" data-ps="1e50">10⁵⁰</button><button type="button" class="uchip" data-ps="1e100">Гугол</button><button type="button" class="uchip" data-ps="1e150">10¹⁵⁰</button><button type="button" class="uchip" data-ps="1e200">Гугол²</button></div></div>
@@ -636,6 +676,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     else setMode(mode);
     paintChip(); paintStats();
     if (window.__boardReady) paintBoard();
+    if (window.__shopPaint) window.__shopPaint(true);
   }
   function setMode(m) {
     mode = m;
@@ -811,6 +852,69 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   if (session()) C.validate().then(function (ok) { return ok ? C.pullAll() : false; }).then(paintView);
 })();
 
+// ---------- Claudix Токены: кошелёк и магазин (цены и списание — на сервере) ----------
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, C = window.Claudix;
+  var LX = [2, 3, 5, 10, 20, 50, 100, 300, 1000];
+  var HEROES = [["storm", "Шторм-Джей"], ["shade", "Тень-9"], ["graviton", "Гравитон"], ["flame", "Пламень"], ["abyss", "Бездна"], ["virus", "Вирус"], ["phantom", "Фантом"], ["titan", "Титан"], ["chronos", "Хронос"], ["sol", "Сол"]];
+  var ITEMS = {
+    lemon: LX.map(function (x, i) { return { id: "lemon-x" + i, name: TR("Икс") + " ×" + x, sub: TR("Сразу умножает все лимоны"), tier: i }; })
+      .concat([{ id: "lemon-inf", name: TR("Икс без конца"), sub: TR("Ещё ×2 ко всему. Можно брать много раз") }]),
+    liga: [{ id: "liga-5k", name: "5 000", sub: TR("монет Лиги Улиц") }, { id: "liga-25k", name: "25 000", sub: TR("монет Лиги Улиц") }, { id: "liga-100k", name: "100 000", sub: TR("монет Лиги Улиц") }]
+      .concat(HEROES.map(function (h) { return { id: "hero-" + h[0], name: TR(h[1]), sub: TR("Герой Лиги Улиц"), hero: h[0] }; })),
+    viraj: [{ id: "viraj-10k", name: "10 000", sub: TR("монет Виража-9") }, { id: "viraj-50k", name: "50 000", sub: TR("монет Виража-9") }, { id: "viraj-200k", name: "200 000", sub: TR("монет Виража-9") }]
+  };
+  var ERR = { no_tokens: "Не хватает токенов", owned: "Это у тебя уже есть", network: "Нет связи с сервером", unauthorized: "Войди в аккаунт заново", slow_down: "Слишком много покупок подряд, подожди минутку", busy: "Игра сейчас сохраняется, попробуй ещё раз" };
+  var tab = "lemon", tokens = 0, prices = null, sure = null, sureT, busy = false;
+  if (window.CLX && CLX.lang === "en") { $("pk1").textContent = "$0.99"; $("pk2").textContent = "$4.99 · " + TR("+10% в подарок"); $("pk3").textContent = "$9.99 · " + TR("+20% в подарок"); }
+  function fmt(n) { return Number(n || 0).toLocaleString(window.CLX ? CLX.LOCALE : "ru-RU"); }
+  function local(game) { var s = C.session(); if (!s) return {}; try { return JSON.parse(localStorage.getItem(C.saveKey(game, s.user)) || "{}") || {}; } catch (e) { return {}; } }
+  function owned(it) {
+    if (it.hero) { var o = local("liga").owned; return Array.isArray(o) && o.indexOf(it.hero) >= 0; }
+    if (it.tier != null) { var t = local("lemon").tiers; return Array.isArray(t) && !!t[it.tier]; }
+    return false;
+  }
+  function say(t, ok) { $("shopMsg").textContent = t ? TR(t) : ""; $("shopMsg").className = "msg" + (ok === true ? " ok" : ok === false ? " bad" : ""); }
+  function paintBal() { var s = !!C.session(); $("tokN").textContent = fmt(tokens); $("tokChipN").textContent = fmt(tokens); $("tokChip").hidden = !s; $("shopGuest").hidden = s; }
+  function paint() {
+    var s = !!C.session();
+    ["Lemon", "Liga", "Viraj"].forEach(function (k) { $("sp" + k).setAttribute("aria-selected", String(tab === k.toLowerCase())); });
+    $("shopGrid").innerHTML = ITEMS[tab].map(function (it) {
+      var price = prices ? prices[it.id] : null, has = s && owned(it), label, dis = !s || price == null || has || busy;
+      if (has) label = TR("Уже есть");
+      else if (sure === it.id) label = TR("Точно? Купить");
+      else label = '<span class="tok" aria-hidden="true"></span>' + (price == null ? "…" : fmt(price));
+      return '<div class="sitem"><b>' + it.name + "</b><span>" + it.sub + '</span><button type="button" data-id="' + it.id + '"' + (sure === it.id ? ' class="sure"' : "") + (dis ? " disabled" : "") + ">" + label + "</button></div>";
+    }).join("");
+    paintBal();
+  }
+  function load() {
+    if (!C.session()) { tokens = 0; paint(); return; }
+    C.wallet().then(function (w) { if (w) { tokens = w.tokens; prices = w.shop; } paint(); });
+  }
+  $("shopGrid").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-id]"); if (!b || b.disabled) return;
+    var id = b.getAttribute("data-id"), price = prices && prices[id];
+    if (sure !== id) {
+      // покупка в два нажатия, чтобы не потратить токены случайно
+      if (price > tokens) { say(ERR.no_tokens, false); return; }
+      sure = id; clearTimeout(sureT); sureT = setTimeout(function () { sure = null; paint(); }, 5000); say(""); paint(); return;
+    }
+    sure = null; clearTimeout(sureT); busy = true; say("Покупаю…"); paint();
+    C.buy(id).then(function (r) {
+      busy = false;
+      if (r.ok) { tokens = r.tokens; say("Готово! Покупка уже в игре", true); if (C.buzz) C.buzz("success"); }
+      else say(ERR[r.code] || "Не получилось, попробуй ещё раз", false);
+      paint();
+    });
+  });
+  ["Lemon", "Liga", "Viraj"].forEach(function (k) { $("sp" + k).addEventListener("click", function () { tab = k.toLowerCase(); sure = null; say(""); paint(); }); });
+  window.__shopPaint = function (reload) { if (reload) load(); else paint(); };
+  load();
+  // вернулись на вкладку (например, после игры) — обновим баланс
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+})();
+
 // ---------- окно разработчика: подарки игрокам по нику (код проверяет сервер, тут он только в памяти вкладки) ----------
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -832,7 +936,8 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     var g = $("devGame").value, k = g === "liga" ? $("devKind").value : g === "lemon" ? $("devLKind").value : "money";
     $("devKindRow").hidden = g !== "liga"; $("devLKindRow").hidden = g !== "lemon"; $("devXRow").hidden = k !== "x"; $("devPsRow").hidden = k !== "ps"; $("devInfRow").hidden = k !== "x" || $("devX").value !== "inf";
     $("devAmtRow").hidden = k !== "money"; $("devHeroRow").hidden = k !== "hero"; $("devSpRow").hidden = k !== "sp";
-    $("devAmtLbl").textContent = g === "lemon" ? "Сколько лимонов" : "Сколько монет";
+    $("devAmtLbl").textContent = g === "tokens" ? "Сколько токенов (с минусом — забрать)" : g === "lemon" ? "Сколько лимонов" : "Сколько монет";
+    if (g === "tokens") $("devAmt").removeAttribute("min"); else $("devAmt").setAttribute("min", "1");
     $("devQuick").hidden = g !== "lemon";
   }
   $("devOpen").onclick = open; $("devOut").onclick = close;
@@ -861,6 +966,10 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
       if (xv === "inf") { p.inf = Math.floor(+$("devInf").value || 0); if (p.inf < 1 || p.inf > 900) { say($("devMsg"), "Впиши от 1 до 900", false); return; } what = "«Икс без конца» ×2 " + p.inf + " раз (Лимонный Икс)"; }
       else if (xv === "all") { p.tiers = LX.map(function (_, i) { return i; }); what = "все иксы (Лимонный Икс)"; }
       else { p.tiers = [+xv]; what = "икс ×" + LX[+xv] + " (Лимонный Икс)"; }
+    } else if (g === "tokens") {
+      p.amount = Math.trunc(+$("devAmt").value || 0);
+      if (!p.amount || Math.abs(p.amount) > 1e9) { say($("devMsg"), "Впиши число от 1 до 1 000 000 000 (или с минусом)", false); return; }
+      what = (p.amount > 0 ? bigAmt(p.amount) + " токенов" : "минус " + bigAmt(-p.amount) + " токенов");
     } else if (g !== "liga") { p.amount = Math.floor(+$("devAmt").value || 0); what = bigAmt(p.amount) + (g === "lemon" ? " лимонов" : " монет") + " (" + $("devGame").selectedOptions[0].text + ")"; }
     else if (k === "money") { p.money = Math.floor(+$("devAmt").value || 0); what = p.money + " монет (Лига Улиц)"; }
     else if (k === "hero") { p.hero = $("devHero").value; what = "героя " + HEROES[p.hero]; }
@@ -869,7 +978,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     call(p).then(function (r) {
       $("devSend").disabled = false;
       if (r.status === 200 && r.j.ok) {
-        say($("devMsg"), "Готово: " + r.j.name + " получит " + what, true);
+        say($("devMsg"), "Готово: " + r.j.name + " получит " + what + (g === "tokens" ? ". Теперь у него " + bigAmt(r.j.total) + " токенов" : ""), true);
         var li = document.createElement("li"); li.textContent = new Date().toLocaleTimeString("ru-RU") + " · " + r.j.name + " ← " + what; $("devLog").insertBefore(li, $("devLog").firstChild);
       } else say($("devMsg"), ERR[r.j.error] || "Ошибка " + r.status, false);
     }, function () { $("devSend").disabled = false; say($("devMsg"), "Нет связи с сервером", false); });

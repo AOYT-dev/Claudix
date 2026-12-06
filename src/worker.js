@@ -13,6 +13,9 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS saves (uid TEXT NOT NULL, game TEXT NOT NULL, data TEXT NOT NULL, updated INTEGER NOT NULL, score REAL NOT NULL DEFAULT 0, PRIMARY KEY (uid, game))",
   "CREATE TABLE IF NOT EXISTS fails (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS resets (th TEXT PRIMARY KEY, uid TEXT NOT NULL, exp INTEGER NOT NULL)",
+  // Claudix Токены: один кошелёк на все игры. tlog — история (покупки, подарки разработчика).
+  "CREATE TABLE IF NOT EXISTS wallets (uid TEXT PRIMARY KEY, tokens INTEGER NOT NULL DEFAULT 0)",
+  "CREATE TABLE IF NOT EXISTS tlog (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, delta INTEGER NOT NULL, what TEXT NOT NULL, t INTEGER NOT NULL)",
 ];
 const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
 const RESET_MS = 3600 * 1000;
@@ -153,6 +156,61 @@ function validSave(str) {
 
 // ---- подарки от разработчика (меняют сохранение Лиги Улиц игрока) ----
 const LIGA_HEROES = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta"];
+
+// ---- магазин за токены: цена в токенах и что игрок получает (то же, что подарок разработчика) ----
+const SHOP = {
+  "liga-5k": { price: 50, game: "liga", money: 5000 },
+  "liga-25k": { price: 200, game: "liga", money: 25000 },
+  "liga-100k": { price: 700, game: "liga", money: 100000 },
+  "viraj-10k": { price: 50, game: "viraj", amount: 10000 },
+  "viraj-50k": { price: 200, game: "viraj", amount: 50000 },
+  "viraj-200k": { price: 700, game: "viraj", amount: 200000 },
+  "lemon-inf": { price: 100, game: "lemon", inf: 1 },
+};
+[20, 30, 50, 80, 120, 200, 300, 500, 900].forEach((price, i) => { SHOP["lemon-x" + i] = { price, game: "lemon", tiers: [i] }; });
+Object.entries({ storm: 30, shade: 60, graviton: 100, flame: 150, abyss: 250, virus: 350, phantom: 400, titan: 450, chronos: 500, sol: 900 })
+  .forEach(([hero, price]) => { SHOP["hero-" + hero] = { price, game: "liga", hero }; });
+const MAX_TOKENS = 1e9;
+
+async function tokensOf(env, uid) {
+  const r = await env.DB.prepare("SELECT tokens FROM wallets WHERE uid = ?1").bind(uid).first();
+  return r ? r.tokens : 0;
+}
+// разработчик: добавить (или забрать, если минус) токены игроку
+async function tokensTo(env, b) {
+  const name = typeof b.name === "string" ? b.name.trim() : "";
+  if (!NAME_RE.test(name)) return fail("bad_name", 400);
+  const uid = name.toLowerCase();
+  const u = await env.DB.prepare("SELECT name FROM users WHERE uid = ?1").bind(uid).first();
+  if (!u) return fail("no_user", 404);
+  const amount = Math.trunc(+b.amount || 0);
+  if (!amount) return fail("empty", 400);
+  if (Math.abs(amount) > MAX_TOKENS) return fail("bad_amount", 400);
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO wallets (uid, tokens) VALUES (?1, 0) ON CONFLICT(uid) DO NOTHING").bind(uid),
+    env.DB.prepare("UPDATE wallets SET tokens = MIN(?2, MAX(0, tokens + ?3)) WHERE uid = ?1").bind(uid, MAX_TOKENS, amount),
+    env.DB.prepare("INSERT INTO tlog (uid, delta, what, t) VALUES (?1, ?2, 'dev', ?3)").bind(uid, amount, Date.now()),
+  ]);
+  return json({ ok: true, name: u.name, game: "tokens", amount, total: await tokensOf(env, uid) });
+}
+// игрок: купить товар из SHOP. Сначала списываем токены (только если хватает), потом выдаём; не получилось — возвращаем.
+async function buyItem(env, me, id) {
+  const it = Object.prototype.hasOwnProperty.call(SHOP, id) ? SHOP[id] : null;
+  if (!it) return fail("bad_item", 404);
+  const row = await env.DB.prepare("SELECT data FROM saves WHERE uid = ?1 AND game = ?2").bind(me.uid, it.game).first();
+  let o = {}; if (row) { try { o = JSON.parse(row.data) || {}; } catch (e) { o = {}; } }
+  if (it.hero && (it.hero === "cobalt" || (Array.isArray(o.owned) && o.owned.includes(it.hero)))) return fail("owned", 409);
+  if (it.tiers && Array.isArray(o.tiers) && o.tiers[it.tiers[0]]) return fail("owned", 409);
+  const r = await env.DB.prepare("UPDATE wallets SET tokens = tokens - ?2 WHERE uid = ?1 AND tokens >= ?2").bind(me.uid, it.price).run();
+  if (r.meta.changes !== 1) return fail("no_tokens", 402);
+  const g = await giftTo(env, Object.assign({ name: me.name }, it));
+  if (g.status !== 200) {
+    await env.DB.prepare("UPDATE wallets SET tokens = tokens + ?2 WHERE uid = ?1").bind(me.uid, it.price).run();
+    return g;
+  }
+  await env.DB.prepare("INSERT INTO tlog (uid, delta, what, t) VALUES (?1, ?2, ?3, ?4)").bind(me.uid, -it.price, "buy:" + id, Date.now()).run();
+  return json({ ok: true, item: id, tokens: await tokensOf(env, me.uid) });
+}
 async function giftTo(env, b) {
   const name = typeof b.name === "string" ? b.name.trim() : "";
   if (!NAME_RE.test(name)) return fail("bad_name", 400);
@@ -351,7 +409,8 @@ async function route(req, env) {
     if (await blocked(env, "a:" + ip, 8, 600e3)) return fail("slow_down", 429);
     const key = req.headers.get("x-admin-key") || "";
     if (!same(await sha(key), await sha(String(env.ADMIN_KEY)))) { await bump(env, "a:" + ip, 600e3); return fail("bad_key", 401); }
-    return giftTo(env, await body(req));
+    const gb = await body(req);
+    return gb.game === "tokens" ? tokensTo(env, gb) : giftTo(env, gb);
   }
 
   if (path === "/api/room" || path === "/api/race") {
@@ -392,6 +451,18 @@ async function route(req, env) {
     return json({ ok: true });
   }
 
+  // кошелёк токенов и цены магазина
+  if (req.method === "GET" && path === "/api/wallet") {
+    const shop = {}; for (const k in SHOP) shop[k] = SHOP[k].price;
+    return json({ tokens: await tokensOf(env, me.uid), shop });
+  }
+  if (req.method === "POST" && path === "/api/shop/buy") {
+    if (await blocked(env, "b:" + me.uid, 40, 60e3)) return fail("slow_down", 429);
+    await bump(env, "b:" + me.uid, 60e3);
+    const b = await body(req, 2000);
+    return buyItem(env, me, typeof b.item === "string" ? b.item : "");
+  }
+
   if (req.method === "GET" && path === "/api/saves") {
     const rows = await env.DB.prepare("SELECT game, data, updated FROM saves WHERE uid = ?1").bind(me.uid).all();
     const out = {};
@@ -429,6 +500,8 @@ async function route(req, env) {
       env.DB.prepare("DELETE FROM saves WHERE uid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM sessions WHERE uid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM resets WHERE uid = ?1").bind(me.uid),
+      env.DB.prepare("DELETE FROM wallets WHERE uid = ?1").bind(me.uid),
+      env.DB.prepare("DELETE FROM tlog WHERE uid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM users WHERE uid = ?1").bind(me.uid),
     ]);
     return json({ ok: true });
