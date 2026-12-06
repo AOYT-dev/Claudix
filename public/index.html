@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>if (window.CLAUDIX_APP) document.documentElement.setAttribute("data-theme", "dark");</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/app-icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,7 +54,7 @@
     --muted: #94b0b6;
     --accent: #ff5a8c;
     --on-accent: #1d0610;
-    --accent-edge: var(--accent-edge);
+    --accent-edge: #d93a6c;
     --cool: #58d6ff;
     --tag-line: rgba(88, 214, 255, 0.4);
     --well: rgba(0, 0, 0, 0.24);
@@ -64,6 +65,27 @@
     --silver: #cfd8dc;
     --accent-text: #ff5a8c;
   }
+}
+/* в приложении — всегда тёмная (приложение не знает тему iPad) */
+:root[data-theme="dark"] {
+  --bg: #07181d;
+  --surface: #0e272e;
+  --surface-2: #143640;
+  --line: rgba(255, 255, 255, 0.11);
+  --fg: #eef6f7;
+  --muted: #94b0b6;
+  --accent: #ff5a8c;
+  --on-accent: #1d0610;
+  --accent-edge: #d93a6c;
+  --cool: #58d6ff;
+  --tag-line: rgba(88, 214, 255, 0.4);
+  --well: rgba(0, 0, 0, 0.24);
+  --me-bg: rgba(255, 90, 140, 0.16);
+  --me-line: rgba(255, 90, 140, 0.55);
+  --bad: #ff8da8;
+  --ok: #7ff0b4;
+  --silver: #cfd8dc;
+  --accent-text: #ff5a8c;
 }
 
 * { box-sizing: border-box; }
