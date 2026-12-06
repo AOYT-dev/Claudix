@@ -1,5 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="alternate" type="text/html" hreflang="ru" href="/books/" title="Все книги текстом">
+<link rel="alternate" type="text/html" hreflang="en" href="/books/en/" title="All books as text">
 <link rel="apple-touch-icon" href="/app-icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Claudix">
@@ -43,6 +45,7 @@ button{font:inherit;color:inherit}
 .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .lib-head h1{margin:0;font-size:clamp(32px,6vw,44px);font-weight:800;letter-spacing:-.02em;text-wrap:balance}
 .lib-head p{margin:0;color:var(--muted);font-size:16px}
+.txtlink{margin:28px 0 8px;text-align:center;font-size:14px}.txtlink a{color:var(--muted)}
 .cont{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:var(--surface);border-radius:16px;padding:18px;box-shadow:0 1px 0 var(--line)}
 .cont .cover{width:96px}
 .cont-txt{min-width:0;display:flex;flex-direction:column;gap:8px}
@@ -202,6 +205,7 @@ button{font:inherit;color:inherit}
   <section class="shelf"><div class="shelf-h"><h2 data-i18n="shImp">Импульс</h2><span data-i18n="shImpS">серия · 16+</span></div><div class="grid" id="g-imp"></div></section>
   <section class="shelf"><div class="shelf-h"><h2 data-i18n="shLg">Лига Улиц</h2><span data-i18n="shLgS">полные книги и досье героев</span></div><div id="g-league" class="subshelves"><div class="sub"><h3 class="sub-h" data-i18n="full">Полные книги</h3><div class="grid" id="g-league-full"></div></div><div class="sub"><h3 class="sub-h" data-i18n="files">Досье</h3><div class="grid" id="g-league-dos"></div></div></div></section>
   <section class="shelf"><div class="shelf-h"><h2 data-i18n="shWip">Пишется</h2><span data-i18n="shWipS">появятся, когда будут закончены</span></div><div class="grid" id="g-wip"></div></section>
+  <p class="txtlink" id="txtLink"><a href="/books/" data-i18n="txt">Все книги простым текстом — для поиска и ИИ</a></p>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -7646,12 +7650,12 @@ if (SESS && window.Claudix) Claudix.ready(function () { loadS(); renderLibrary()
 
 // ================= ЯЗЫК =================
 var UI = {
-  ru: { title: "Claudix Книги", eyebrow: "Книги", lib: "Библиотека", libSub: "Вся вселенная AOYT в книгах. Открой обложку и листай.", shImp: "Импульс", shImpS: "серия · 16+", shLg: "Лига Улиц", shLgS: "полные книги и досье героев", full: "Полные книги", files: "Досье", shWip: "Пишется", shWipS: "появятся, когда будут закончены",
+  ru: { title: "Claudix Книги", eyebrow: "Книги", lib: "Библиотека", libSub: "Вся вселенная AOYT в книгах. Открой обложку и листай.", txt: "Все книги простым текстом — для поиска и ИИ", shImp: "Импульс", shImpS: "серия · 16+", shLg: "Лига Улиц", shLgS: "полные книги и досье героев", full: "Полные книги", files: "Досье", shWip: "Пишется", shWipS: "появятся, когда будут закончены",
     tight: "Плотно", loose: "Свободно", auto: "Авто", system: "Системный", toc: "Оглавление", soon: "Скоро", wip: "Пишется", fileSfx: " (досье)", file: "Досье", isNew: "Новая", done: "Прочитано",
     start: "Начни отсюда", cont: "Продолжить чтение", firstSub: "Первая книга серии «Импульс» · 16+", readPct: "Прочитано {n}%", read: "Читать", goOn: "Продолжить",
     tCopied: "Ссылка на «{t}» скопирована", tCopyFail: "Не получилось скопировать: {u}", tWarn: "Сначала прочитай все остальные книги: «Импульс» 1–3 и всю «Лигу Улиц». Уверен? Нажми ещё раз", tWip: "«{t}» ещё пишется. Появится, когда автор закончит", tSoon: "«{t}» скоро появится в библиотеке", tTr: "«{t}»: перевод скоро", ch: "Глава {n}", bonus: "Бонус", end: "КОНЕЦ", next: "Дальше: «{t}»", nextBtn: "Дальше: {t} →",
     pages: "Стр. {a} из {n}", left: " · осталось {k} стр. в главе", chEnd: " · конец главы", credits: "{s} · 16+<br>Сюжет: AOYT · Claudix Книги", q1: "«", q2: "»" },
-  en: { title: "Claudix Books", eyebrow: "Books", lib: "Library", libSub: "The whole AOYT universe in books. Open a cover and turn the pages.", shImp: "Impulse", shImpS: "series · 16+", shLg: "Street League", shLgS: "full books and hero files", full: "Full books", files: "Hero files", shWip: "In progress", shWipS: "coming when they're finished",
+  en: { title: "Claudix Books", eyebrow: "Books", lib: "Library", libSub: "The whole AOYT universe in books. Open a cover and turn the pages.", txt: "All books as plain text — for search and AI", shImp: "Impulse", shImpS: "series · 16+", shLg: "Street League", shLgS: "full books and hero files", full: "Full books", files: "Hero files", shWip: "In progress", shWipS: "coming when they're finished",
     tight: "Compact", loose: "Relaxed", auto: "Auto", system: "System", toc: "Contents", soon: "Soon", wip: "In progress", fileSfx: " (file)", file: "File", isNew: "New", done: "Finished",
     start: "Start here", cont: "Continue reading", firstSub: "Book one of the Impulse series · 16+", readPct: "{n}% read", read: "Read", goOn: "Continue",
     tCopied: "Link to “{t}” copied", tCopyFail: "Couldn't copy: {u}", tWarn: "Read all the other books first: Impulse 1–3 and all of Street League. Sure? Tap again", tWip: "“{t}” is still being written. It'll appear when the author finishes it", tSoon: "“{t}” is coming to the library soon", tTr: "“{t}”: English translation coming soon", ch: "Chapter {n}", bonus: "Bonus", end: "THE END", next: "Next: “{t}”", nextBtn: "Next: {t} →",
@@ -7676,6 +7680,7 @@ function Q(t) { return L("q1") + t + L("q2"); }
 function applyLang() {
   document.documentElement.lang = LANG; document.title = L("title");
   Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) { el.textContent = L(el.getAttribute("data-i18n")); });
+  var tl = $("txtLink"); if (tl) { tl.hidden = !!window.CLAUDIX_APP; tl.firstChild.href = LANG === "en" ? "/books/en/" : "/books/"; }
   Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"), function (el) { el.classList.toggle("on", el.getAttribute("data-lang") === LANG); });
   FLOWS_LANG();
 }
