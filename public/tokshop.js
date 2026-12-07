@@ -25,8 +25,9 @@
     return false;
   }
 
-  var css = ".cxtok-coin{width:1.1em;height:1.1em;border-radius:50%;flex:none;display:inline-block;vertical-align:-.18em;position:relative;background:radial-gradient(circle at 35% 30%,#fff6c2 0 12%,#ffd23f 35%,#e09a12 100%);box-shadow:inset 0 0 0 .1em rgba(150,90,0,.45)}" +
-    ".cxtok-coin::after{content:'';position:absolute;inset:0;background:linear-gradient(45deg,transparent 44%,#8a4b00 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#8a4b00 44% 56%,transparent 56%);-webkit-mask:radial-gradient(circle,#000 34%,transparent 35%);mask:radial-gradient(circle,#000 34%,transparent 35%)}" +
+  // золотой токен с чёрным знаком Cx (как иконка Claudix)
+  var COIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.36' cy='.3' r='.78'%3E%3Cstop offset='0' stop-color='%23fff4b8'/%3E%3Cstop offset='.4' stop-color='%23ffd23f'/%3E%3Cstop offset='1' stop-color='%23d08a0b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='20' cy='20' r='19' fill='url(%23g)' stroke='%23a5650a' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='15.6' fill='none' stroke='%23b8770c' stroke-opacity='.45' stroke-width='1'/%3E%3Cpath d='M24.6 13.6 A8.6 8.6 0 1 0 24.6 26.4' fill='none' stroke='%23111' stroke-width='4.6' stroke-linecap='round'/%3E%3Cpath d='M25.4 18.9 L30.6 24.1 M30.6 18.9 L25.4 24.1' stroke='%23111' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E\")";
+  var css = ".cxtok-coin{width:1.1em;height:1.1em;flex:none;display:inline-block;vertical-align:-.18em;background:" + COIN + " center/contain no-repeat}" +
     ".cxtok-btn{display:inline-flex;align-items:center;gap:.4em;cursor:pointer;font-weight:800;font-variant-numeric:tabular-nums}" +
     "#cxtok{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(3,8,12,.72);font:15px/1.4 system-ui,-apple-system,sans-serif;color:#eef6f7}" +
     "#cxtok[hidden]{display:none}" +
