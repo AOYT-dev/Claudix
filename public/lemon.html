@@ -365,6 +365,7 @@ h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1
   .cube-hint { display: block !important; text-align: center !important; font-weight: bold !important; margin-top: 6px !important; }
   .ground { display: none !important; }
 }
+.tokbtn { justify-self: start; align-self: start; padding: 8px 14px 8px 9px; border-radius: 999px; border: 2px solid #d4a80a; background: #fff6c8; color: #3a2a00; font: inherit; font-size: 1rem; }
 </style>
 
 <style>
@@ -473,6 +474,7 @@ document.addEventListener("DOMContentLoaded", function () {
     </section>
 
     <section class="shop">
+      <button class="tokbtn" id="tokBtn" type="button"></button>
       <div class="bulk" id="bulk" role="group" aria-label="Сколько прокачек за раз"><span>Покупать по:</span><button type="button" data-n="1">×1</button><button type="button" data-n="5">×5</button><button type="button" data-n="25">×25</button><button type="button" data-n="100">×100</button></div>
       <div class="block">
         <h2>Иксы</h2>
@@ -503,6 +505,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <script src="lang.js"></script>
 <script src="claudix.js"></script>
 <script src="gamepad.js"></script>
+<script src="tokshop.js"></script>
 <script>/*i18n*/
 Claudix.ready(function () {
   "use strict";
@@ -566,6 +569,7 @@ Claudix.ready(function () {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* ничего */ }
     if (SESSION) Claudix.push("lemon");
   }
+  if (window.CXTok) CXTok.mount(document.getElementById("tokBtn"), { game: "lemon", save: save });
 
   // ---------- формулы ----------
   function mult() {

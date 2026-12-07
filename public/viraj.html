@@ -226,6 +226,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     <h1><b>Вираж</b>-9 <small style="font-size:1.2rem;color:var(--dim);letter-spacing:.14em">сезон 2</small></h1>
     <p>Три круга против трёх соперников. Выбери машину и держи линию, а нитро прибереги для прямых.</p>
     <p id="coinsP"></p>
+    <p><button type="button" id="tokBtn" style="background:none;border:1px solid #ffd23f;color:#ffd23f;border-radius:999px;padding:6px 14px 6px 8px;font:inherit;font-size:1rem"></button></p>
     <p><button type="button" id="gfxBtn" style="background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:6px 12px;opacity:.7;cursor:pointer;margin-right:8px">Графика</button><button type="button" id="resetBtn" style="background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:6px 12px;opacity:.7;cursor:pointer">Сбросить прогресс</button></p>
     <div class="cars" id="cars"></div>
     <div class="row"><button class="btn" id="tabCamp" type="button">Кампания</button><button class="btn sec" id="tabQuick" type="button">Быстрая гонка</button><button class="btn sec" id="tabTune" type="button">Тюнинг</button><button class="btn sec" id="tabOnline" type="button">Онлайн</button></div>
@@ -295,6 +296,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
 <script src="lang.js"></script>
 <script src="claudix.js"></script>
 <script src="gamepad.js"></script>
+<script src="tokshop.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script>
@@ -325,6 +327,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     Object.keys(LEGACY).forEach(function (k) { var raw = lsGet(k); if (raw === null) return; moved = true; var f = LEGACY[k]; try { SAVE[f[0]] = f[1] === "json" ? JSON.parse(raw) : f[1] === "num" ? +raw : raw; } catch (e) { /* битое поле пропускаем */ } });
     if (moved) { persist(); Object.keys(LEGACY).concat(["viraj-car"]).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* ничего */ } }); }
   }
+  if (window.CXTok) CXTok.mount(document.getElementById("tokBtn"), { game: "viraj", save: function () { persist(); } });
   function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { /* ничего */ } if (SESSION && window.Claudix) Claudix.push("viraj"); }
   function store(k, v) {
     var f = LEGACY[k];

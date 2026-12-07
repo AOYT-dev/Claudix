@@ -37,6 +37,8 @@
 
   // ---------- облачные сохранения ----------
   var base = {}, lastSent = {}, timers = {}, inflight = {}, enabled = false, conflictCb = null;
+  // frozen: после покупки в игре страница сейчас перезапустится — старый прогресс из памяти игры не отправляем
+  var frozen = false;
 
   function normalized(str) {
     // в лимонах поле t меняется на каждом автосейве, на сравнение оно не влияет
@@ -44,7 +46,7 @@
   }
   function flush(game, keepalive) {
     var s = session();
-    if (!s || !enabled) return Promise.resolve();
+    if (!s || !enabled || frozen) return Promise.resolve();
     if (inflight[game]) return inflight[game];
     var raw = lsGet(saveKey(game, s.user));
     if (!raw) return Promise.resolve();
@@ -74,7 +76,7 @@
   }
   function push(game) {
     var s = session();
-    if (!s || !GAMES[game]) return;
+    if (!s || !GAMES[game] || frozen) return;
     lsSet(dirtyKey(game, s.user), "1");
     if (timers[game] || !enabled) return;
     timers[game] = setTimeout(function () { timers[game] = null; flush(game); }, FLUSH_MS);
@@ -95,7 +97,7 @@
         var c = cloud[g], key = saveKey(g, s.user), local = lsGet(key), dirty = lsGet(dirtyKey(g, s.user)) === "1";
         if (c) {
           base[g] = c.updated; lastSent[g] = c.data;
-          if (dirty && local) jobs.push(flush(g));
+          if (dirty && local && !frozen) jobs.push(flush(g));
           else { lsSet(key, c.data); lsDel(dirtyKey(g, s.user)); }
         } else {
           base[g] = 0; lastSent[g] = null;
@@ -240,14 +242,15 @@
     onConflict: function (fn) { conflictCb = fn; },
     // Claudix Токены: кошелёк, цены магазина и покупка (списывает и выдаёт сервер)
     wallet: function () { return api("/api/wallet").then(function (r) { return r.status === 200 ? r.data : null; }, function () { return null; }); },
-    buy: function (item) {
+    // o.freeze: покупка из запущенной игры — после неё страница перезагрузится
+    buy: function (item, o) {
       // сначала досылаем несохранённый прогресс, чтобы покупка легла поверх свежего сохранения
       var s = session();
       var jobs = s ? Object.keys(GAMES).map(function (g) { if (timers[g]) { clearTimeout(timers[g]); timers[g] = null; } return lsGet(dirtyKey(g, s.user)) === "1" ? flush(g) : null; }) : [];
-      return Promise.all(jobs).then(function () { return api("/api/shop/buy", "POST", { item: item }); }).then(function (r) {
-        if (r.status !== 200) return { ok: false, code: (r.data && r.data.error) || "server" };
+      return Promise.all(jobs).then(function () { if (o && o.freeze) frozen = true; return api("/api/shop/buy", "POST", { item: item }); }).then(function (r) {
+        if (r.status !== 200) { frozen = false; return { ok: false, code: (r.data && r.data.error) || "server" }; }
         return pullAll().then(function () { return { ok: true, tokens: r.data.tokens }; });
-      }, function () { return { ok: false, code: "network" }; });
+      }, function () { frozen = false; return { ok: false, code: "network" }; });
     }
   };
 })();

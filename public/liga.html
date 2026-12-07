@@ -209,6 +209,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-height: 520px) { .card img.big { aspect-ratio: 2.2; object-position: 50% 25%; } }
 .chead img.pf { width: 52px; height: 65px; flex: none; object-fit: cover; border-radius: 10px; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.16), rgba(255,255,255,.03)); }
 .dgrid .act img.pf { width: 30px; height: 38px; flex: none; object-fit: cover; border-radius: 6px; }
+.money.cxtok-btn { pointer-events: auto; cursor: pointer; color: #ffd23f; font: inherit; font-family: var(--font-display); }
 .money.gfx { font-family: var(--font-body); font-size: .74rem; padding: 4px 10px; cursor: pointer; color: var(--muted); pointer-events: auto; }
 .chead h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; }
 .chead p { margin: 0; color: var(--muted); font-size: 0.8rem; }
@@ -439,7 +440,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
       <h1 class="logo">ЛИГА <span>УЛИЦ</span></h1>
       <div class="tag">Качай героя и прыгай в портал.</div>
     </div>
-    <div class="mright"><div class="money"><span class="mono" id="moneyEl">0</span><span class="coin"></span></div><div class="money sp" id="spEl" hidden><span class="mono" id="spN">0</span><span>★</span></div><button class="money gfx" id="gfxBtn" type="button"></button><button class="money gfx rst" id="resetBtn" type="button">Сбросить прогресс</button></div>
+    <div class="mright"><button class="money" id="tokBtn" type="button"></button><div class="money"><span class="mono" id="moneyEl">0</span><span class="coin"></span></div><div class="money sp" id="spEl" hidden><span class="mono" id="spN">0</span><span>★</span></div><button class="money gfx" id="gfxBtn" type="button"></button><button class="money gfx rst" id="resetBtn" type="button">Сбросить прогресс</button></div>
   </div>
   <div class="lpanel" id="lpanel" hidden>
     <h3 id="lpTitle"></h3>
@@ -514,6 +515,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
 <script src="vendor/three.min.js"></script>
 <script src="lang.js"></script>
 <script src="claudix.js"></script>
+<script src="tokshop.js"></script>
 <script>/*i18n*/
 Claudix.ready(function () {
   "use strict";
@@ -594,6 +596,7 @@ Claudix.ready(function () {
       }
     } catch (e) { /* хранилище недоступно */ }
   }
+  if (window.CXTok) CXTok.mount(document.getElementById("tokBtn"), { game: "liga", save: function () { persist(); } });
   function persist() { save.nh = HEROES.length; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ничего */ } if (SESSION) Claudix.push("liga"); }
   function pwrMul() { return duel ? 1 : 1 + 0.1 * save.pwr; }
   function spdMul() { return duel ? 1 : 1 + 0.03 * (save.spd || 0); }
