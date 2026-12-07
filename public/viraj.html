@@ -1319,8 +1319,11 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     { id: "estriper", name: "Эстрипер", up: 2.6, price: 45000, engK: 0.04, color: 0x7b2fd6, s2: true, moto: true, mass0: 0.55, maxV: 89.7, accel: 37, turn: 2.75, grip: 5.6, desc: [] },
     { id: "mammoth", name: "Мамонт", up: 1.8, price: 20000, color: 0x3f5a2c, s2: true, mass0: 2.3, keep0: 0.97, maxV: 64, accel: 22, turn: 1.75, grip: 6.2, desc: [] },
     { id: "ghost", name: "Призрак", up: 2.2, price: 30000, color: 0xe9eef3, s2: true, maxV: 74, accel: 35, turn: 2.05, grip: 5.8, desc: [] },
-    { id: "comet", name: "Комета", up: 3, price: 50000, engK: 0.07, color: 0xff6a1a, s2: true, maxV: 92, accel: 32, turn: 2.1, grip: 7.2, desc: [] },
-    // эксклюзив: только за Claudix Токены (покупка на сервере), соперникам не достаётся
+    { id: "comet", name: "Комета", up: 3, price: 50000, engK: 0.07, color: 0xff6a1a, s2: true, maxV: 92, accel: 32, turn: 2.1, grip: 7.2, desc: [] }
+  ];
+  // эксклюзив: только за Claudix Токены (покупка на сервере), соперникам не достаётся.
+  // ПОКА СПРЯТАН: дизайн ещё решаем. Чтобы вернуть — добавить его в MODELS (MODELS.push(GHOST_X)).
+  var GHOST_X = [
     { id: "ghostx", name: "Призрак-X", up: 3, price: 0, tok: true, engK: 0.06, color: 0xf4f7fb, maxV: 96, accel: 40, turn: 2.25, grip: 7.0, desc: [] }
   ];
   // тюнинг: 5 уровней на каждую деталь, у каждой машины свой
