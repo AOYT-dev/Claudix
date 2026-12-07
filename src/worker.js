@@ -165,7 +165,7 @@ const SHOP = {
   "viraj-10k": { price: 50, game: "viraj", amount: 10000 },
   "viraj-50k": { price: 200, game: "viraj", amount: 50000 },
   "viraj-200k": { price: 700, game: "viraj", amount: 200000 },
-  "car-ghostx": { price: 800, game: "viraj", car: "ghostx" }, // эксклюзивная машина Виража-9
+  "car-ghostx": { price: 3000, game: "viraj", car: "ghostx" }, // эксклюзивная машина Виража-9
   "lemon-inf": { price: 100, game: "lemon", inf: 1 },
 };
 [20, 30, 50, 80, 120, 200, 300, 500, 900].forEach((price, i) => { SHOP["lemon-x" + i] = { price, game: "lemon", tiers: [i] }; });

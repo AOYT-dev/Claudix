@@ -1321,7 +1321,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     { id: "ghost", name: "Призрак", up: 2.2, price: 30000, color: 0xe9eef3, s2: true, maxV: 74, accel: 35, turn: 2.05, grip: 5.8, desc: [] },
     { id: "comet", name: "Комета", up: 3, price: 50000, engK: 0.07, color: 0xff6a1a, s2: true, maxV: 92, accel: 32, turn: 2.1, grip: 7.2, desc: [] },
     // эксклюзив: только за Claudix Токены (покупка на сервере), соперникам не достаётся
-    { id: "ghostx", name: "Призрак-X", up: 3, price: 0, tok: true, engK: 0.06, color: 0x0d1117, maxV: 96, accel: 40, turn: 2.25, grip: 7.0, desc: [] }
+    { id: "ghostx", name: "Призрак-X", up: 3, price: 0, tok: true, engK: 0.06, color: 0xf4f7fb, maxV: 96, accel: 40, turn: 2.25, grip: 7.0, desc: [] }
   ];
   // тюнинг: 5 уровней на каждую деталь, у каждой машины свой
   var UPS = [
@@ -1411,14 +1411,15 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
       half: [[2.35, 0.76], [2.15, 0.9], [1.48, 0.95], [0.3, 0.95], [-1.42, 0.96], [-2.15, 0.92], [-2.35, 0.84]],
       bulge: [0.03, 0.04], cab: [0.85, 0.15, -0.9, -1.85], roofW: 0.66, hoodW: 0.84, deckW: 0.84, sideF: 0.75, sideR: -1.3, bPillar: -0.25, roofBlack: true,
       look: "ev", diffuser: true, exhaust: [[-0.42, 0.34, 1], [0.42, 0.34, 1]], exR: 0.05 },
-    // Призрак-X: новая модель Призрака — чёрный, ниже и шире, с антикрылом и сплиттером, голубые суппорты
-    ghostx: { L: 4.75, wR: 0.37, wW: 0.3, axF: 1.5, axR: -1.44, rims: "split", cal: 0x39d3ff, paint: "metal",
-      top: [[2.375, 0.46], [2.26, 0.58], [1.8, 0.67], [1.2, 0.75], [0.8, 0.85], [0.4, 1.06], [0, 1.17], [-0.5, 1.19], [-1.0, 1.13], [-1.6, 1.0], [-2.17, 0.93], [-2.375, 0.86]],
-      belt: [[2.375, 0.46], [2.22, 0.62], [1.5, 0.77], [0.6, 0.81], [-0.6, 0.83], [-1.44, 0.87], [-2.22, 0.88], [-2.375, 0.84]],
-      bot: [[2.375, 0.22], [2.17, 0.12], [1.5, 0.1], [-1.5, 0.1], [-2.17, 0.13], [-2.375, 0.28]],
-      half: [[2.375, 0.8], [2.17, 0.94], [1.5, 0.99], [0.3, 0.99], [-1.44, 1.0], [-2.17, 0.96], [-2.375, 0.88]],
-      bulge: [0.03, 0.05], cab: [0.85, 0.15, -0.9, -1.85], roofW: 0.64, hoodW: 0.84, deckW: 0.86, sideF: 0.75, sideR: -1.3, bPillar: -0.25, roofBlack: true,
-      look: "ev", wing: "wing", splitter: true, diffuser: true, exhaust: [[-0.42, 0.32, 1], [0.42, 0.32, 1]], exR: 0.05 },
+    // Призрак-X: новая модель Призрака — белый футуристичный клин: низкий нос, длинное покатое стекло, острый хвост,
+    // голубая подсветка под днищем, светящиеся полосы по бокам и световые планки спереди и сзади
+    ghostx: { L: 4.8, wR: 0.37, wW: 0.3, axF: 1.52, axR: -1.46, rims: "split", cal: 0x39d3ff, paint: "metal", future: true,
+      top: [[2.4, 0.4], [2.26, 0.5], [1.7, 0.6], [1.1, 0.68], [0.6, 0.8], [0.2, 1.0], [-0.2, 1.1], [-0.7, 1.11], [-1.3, 1.02], [-1.9, 0.9], [-2.26, 0.85], [-2.4, 0.82]],
+      belt: [[2.4, 0.4], [2.24, 0.54], [1.5, 0.7], [0.6, 0.76], [-0.6, 0.8], [-1.46, 0.84], [-2.24, 0.84], [-2.4, 0.8]],
+      bot: [[2.4, 0.2], [2.2, 0.11], [1.5, 0.09], [-1.5, 0.09], [-2.2, 0.12], [-2.4, 0.26]],
+      half: [[2.4, 0.78], [2.2, 0.93], [1.52, 0.99], [0.3, 0.99], [-1.46, 1.0], [-2.2, 0.97], [-2.4, 0.9]],
+      bulge: [0.03, 0.05], cab: [0.8, 0.1, -0.85, -1.9], roofW: 0.62, hoodW: 0.84, deckW: 0.86, sideF: 0.72, sideR: -1.35, bPillar: -0.3, roofBlack: true,
+      look: "ev", wing: "wing", splitter: true, diffuser: true, exhaust: [[-0.42, 0.3, 1], [0.42, 0.3, 1]], exR: 0.05 },
     // Комета: болид с открытыми колёсами — узкий монокок, боковые понтоны, воздухозаборник над головой, переднее и заднее антикрылья
     comet: { L: 4.9, wR: 0.34, wW: 0.36, axF: 1.65, axR: -1.45, rims: "five", cal: 0xff6a1a, paint: "metal", open: true, wx: 0.8,
       top: [[2.45, 0.22], [2.2, 0.28], [1.6, 0.42], [1.0, 0.55], [0.6, 0.62], [0.35, 0.66], [0.05, 0.64], [-0.25, 0.88], [-0.5, 0.93], [-0.9, 0.8], [-1.5, 0.62], [-2.1, 0.5], [-2.45, 0.45]],
@@ -2162,6 +2163,17 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
       var f2 = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.6, 8, 1, true), mats.flameCore); f2.rotation.x = -Math.PI / 2; f2.position.z = -0.3; fg.add(f2);
       flames.push(fg);
     });
+    // Призрак-X: голубая подсветка под днищем, неоновые полосы по бокам, световые планки спереди и сзади
+    if (S.future) {
+      var neon = col(0x39d3ff);
+      var ug = new THREE.Mesh(new THREE.PlaneGeometry(Wd * 2.3, L * 1.35), new THREE.MeshBasicMaterial({ map: T("glow"), color: neon.clone().multiplyScalar(1.1), transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false }));
+      ug.rotation.x = -Math.PI / 2; ug.position.y = 0.075; ug.renderOrder = 3; root.add(ug); // выше мягкой тени (0.06), иначе она его гасит
+      var stripM = new THREE.MeshBasicMaterial({ color: neon.clone().multiplyScalar(1.8) });
+      var z0 = S.axF - S.wR - 0.12, z1 = S.axR + S.wR + 0.12, zc = (z0 + z1) / 2, sy = F.bot(zc) + 0.07;
+      [-1, 1].forEach(function (sd) { part(new THREE.BoxGeometry(0.02, 0.028, z0 - z1), stripM, sd * (F.half(zc) + 0.012), sy, zc, false); });
+      part(new THREE.BoxGeometry(Wd * 0.78, 0.022, 0.02), stripM, 0, yf + 0.02, L / 2 - 0.02, false);
+      part(new THREE.BoxGeometry(Wd * 0.86, 0.03, 0.02), new THREE.MeshBasicMaterial({ color: col(0xff2a4a).multiplyScalar(1.6) }), 0, F.belt(-L / 2 + 0.05) - 0.06, -L / 2 - 0.005, false);
+    }
     // колёса (не наклоняются вместе с кузовом), суппорты цвета модели
     var calM = std(S.cal, 0.35, 0.3), wheels = [], steerP = [];
     [[1, S.axF, true], [-1, S.axF, true], [1, S.axR, false], [-1, S.axR, false]].forEach(function (w) {
