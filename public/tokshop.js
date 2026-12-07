@@ -12,7 +12,7 @@
       .concat([{ id: "lemon-inf", name: T("Икс без конца"), sub: T("Ещё ×2 ко всему. Можно брать много раз") }]),
     liga: [{ id: "liga-5k", name: "5 000", sub: T("монет Лиги Улиц") }, { id: "liga-25k", name: "25 000", sub: T("монет Лиги Улиц") }, { id: "liga-100k", name: "100 000", sub: T("монет Лиги Улиц") }]
       .concat(HEROES.map(function (h) { return { id: "hero-" + h[0], name: T(h[1]), sub: T("Герой Лиги Улиц"), hero: h[0] }; })),
-    viraj: [{ id: "viraj-10k", name: "10 000", sub: T("монет Виража-9") }, { id: "viraj-50k", name: "50 000", sub: T("монет Виража-9") }, { id: "viraj-200k", name: "200 000", sub: T("монет Виража-9") }]
+    viraj: [{ id: "viraj-10k", name: "10 000", sub: T("монет Виража-9") }, { id: "viraj-50k", name: "50 000", sub: T("монет Виража-9") }, { id: "viraj-200k", name: "200 000", sub: T("монет Виража-9") }, { id: "car-ghostx", name: T("Призрак-X"), sub: T("Эксклюзивная машина. Новая модель Призрака"), car: "ghostx" }]
   };
   var ERR = { no_tokens: "Не хватает токенов", owned: "Это у тебя уже есть", network: "Нет связи с сервером", unauthorized: "Войди в аккаунт заново", slow_down: "Слишком много покупок подряд, подожди минутку", busy: "Игра сейчас сохраняется, попробуй ещё раз" };
 
@@ -21,6 +21,7 @@
   function local(game) { var c = C(), s = c && c.session(); if (!s) return {}; try { return JSON.parse(localStorage.getItem(c.saveKey(game, s.user)) || "{}") || {}; } catch (e) { return {}; } }
   function owned(it) {
     if (it.hero) { var o = local("liga").owned; return Array.isArray(o) && o.indexOf(it.hero) >= 0; }
+    if (it.car) { var c = local("viraj").owned; return Array.isArray(c) && c.indexOf(it.car) >= 0; }
     if (it.tier != null) { var t = local("lemon").tiers; return Array.isArray(t) && !!t[it.tier]; }
     return false;
   }

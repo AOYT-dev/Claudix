@@ -1319,7 +1319,9 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     { id: "estriper", name: "Эстрипер", up: 2.6, price: 45000, engK: 0.04, color: 0x7b2fd6, s2: true, moto: true, mass0: 0.55, maxV: 89.7, accel: 37, turn: 2.75, grip: 5.6, desc: [] },
     { id: "mammoth", name: "Мамонт", up: 1.8, price: 20000, color: 0x3f5a2c, s2: true, mass0: 2.3, keep0: 0.97, maxV: 64, accel: 22, turn: 1.75, grip: 6.2, desc: [] },
     { id: "ghost", name: "Призрак", up: 2.2, price: 30000, color: 0xe9eef3, s2: true, maxV: 74, accel: 35, turn: 2.05, grip: 5.8, desc: [] },
-    { id: "comet", name: "Комета", up: 3, price: 50000, engK: 0.07, color: 0xff6a1a, s2: true, maxV: 92, accel: 32, turn: 2.1, grip: 7.2, desc: [] }
+    { id: "comet", name: "Комета", up: 3, price: 50000, engK: 0.07, color: 0xff6a1a, s2: true, maxV: 92, accel: 32, turn: 2.1, grip: 7.2, desc: [] },
+    // эксклюзив: только за Claudix Токены (покупка на сервере), соперникам не достаётся
+    { id: "ghostx", name: "Призрак-X", up: 3, price: 0, tok: true, engK: 0.06, color: 0x0d1117, maxV: 96, accel: 40, turn: 2.25, grip: 7.0, desc: [] }
   ];
   // тюнинг: 5 уровней на каждую деталь, у каждой машины свой
   var UPS = [
@@ -1409,6 +1411,14 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
       half: [[2.35, 0.76], [2.15, 0.9], [1.48, 0.95], [0.3, 0.95], [-1.42, 0.96], [-2.15, 0.92], [-2.35, 0.84]],
       bulge: [0.03, 0.04], cab: [0.85, 0.15, -0.9, -1.85], roofW: 0.66, hoodW: 0.84, deckW: 0.84, sideF: 0.75, sideR: -1.3, bPillar: -0.25, roofBlack: true,
       look: "ev", diffuser: true, exhaust: [[-0.42, 0.34, 1], [0.42, 0.34, 1]], exR: 0.05 },
+    // Призрак-X: новая модель Призрака — чёрный, ниже и шире, с антикрылом и сплиттером, голубые суппорты
+    ghostx: { L: 4.75, wR: 0.37, wW: 0.3, axF: 1.5, axR: -1.44, rims: "split", cal: 0x39d3ff, paint: "metal",
+      top: [[2.375, 0.46], [2.26, 0.58], [1.8, 0.67], [1.2, 0.75], [0.8, 0.85], [0.4, 1.06], [0, 1.17], [-0.5, 1.19], [-1.0, 1.13], [-1.6, 1.0], [-2.17, 0.93], [-2.375, 0.86]],
+      belt: [[2.375, 0.46], [2.22, 0.62], [1.5, 0.77], [0.6, 0.81], [-0.6, 0.83], [-1.44, 0.87], [-2.22, 0.88], [-2.375, 0.84]],
+      bot: [[2.375, 0.22], [2.17, 0.12], [1.5, 0.1], [-1.5, 0.1], [-2.17, 0.13], [-2.375, 0.28]],
+      half: [[2.375, 0.8], [2.17, 0.94], [1.5, 0.99], [0.3, 0.99], [-1.44, 1.0], [-2.17, 0.96], [-2.375, 0.88]],
+      bulge: [0.03, 0.05], cab: [0.85, 0.15, -0.9, -1.85], roofW: 0.64, hoodW: 0.84, deckW: 0.86, sideF: 0.75, sideR: -1.3, bPillar: -0.25, roofBlack: true,
+      look: "ev", wing: "wing", splitter: true, diffuser: true, exhaust: [[-0.42, 0.32, 1], [0.42, 0.32, 1]], exR: 0.05 },
     // Комета: болид с открытыми колёсами — узкий монокок, боковые понтоны, воздухозаборник над головой, переднее и заднее антикрылья
     comet: { L: 4.9, wR: 0.34, wW: 0.36, axF: 1.65, axR: -1.45, rims: "five", cal: 0xff6a1a, paint: "metal", open: true, wx: 0.8,
       top: [[2.45, 0.22], [2.2, 0.28], [1.6, 0.42], [1.0, 0.55], [0.6, 0.62], [0.35, 0.66], [0.05, 0.64], [-0.25, 0.88], [-0.5, 0.93], [-0.9, 0.8], [-1.5, 0.62], [-2.1, 0.5], [-2.45, 0.45]],
@@ -2365,8 +2375,8 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     LAPS = cfg.laps; RIVAL = cfg.skill; DIFF = cfg.diff || 0; if (curTrack !== cfg.track) buildTrack(cfg.track);
     clearRacers(); resetFx();
     player = mkRacer(effModel(MODELS[selected]), true, "Ты"); racers.push(player);
-    var wide = (mode === "camp" && season === 1) || MODELS[selected].s2;
-    var others = MODELS.filter(function (m, i) { return i !== selected && !m.plain && (wide || !m.s2); }).sort(function () { return Math.random() - 0.5; }).slice(0, 2).concat([{ id: "x", name: "", color: 0x8c4fd6, maxV: 68, accel: 27, turn: 2.0, grip: 5.4, desc: [] }]);
+    var wide = (mode === "camp" && season === 1) || MODELS[selected].s2 || MODELS[selected].tok;
+    var others = MODELS.filter(function (m, i) { return i !== selected && !m.plain && !m.tok && (wide || !m.s2); }).sort(function () { return Math.random() - 0.5; }).slice(0, 2).concat([{ id: "x", name: "", color: 0x8c4fd6, maxV: 68, accel: 27, turn: 2.0, grip: 5.4, desc: [] }]);
     var nm = NAMES.slice().sort(function () { return Math.random() - 0.5; });
     // соперники не слабее тебя: их скорость и разгон тянутся к твоей машине с тюнингом (чем дальше, тем ближе и выше)
     var ref = player.model, K = (mode === "camp" ? (season === 1 ? 1.0 : 1.04) : 1.0) + 0.07 * DIFF, POW = 1.02 + 0.12 * DIFF, mix = function (a, b) { return a * 0.25 + b * 0.75; };
@@ -2625,11 +2635,12 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
       var bars = [["Скорость", function (e) { return (topKmh(e) - 120) / 180; }], ["Разгон", function (e) { return (e.accel - 12) / 33; }], ["Руль", function (e) { return (e.turn - 1.4) / 1.8; }], ["Сцепление", function (e) { return (e.grip - 3) / 7; }]];
       var dl = bars.map(function (b) { var w0 = clamp(b[1](e0), 0.04, 1) * 100, w1 = clamp(b[1](e1), 0.04, 1) * 100; return "<dt>" + b[0] + '</dt><dd><i style="width:' + w0.toFixed(0) + '%"></i><u style="width:' + Math.max(0, w1 - w0).toFixed(0) + '%"></u></dd>'; }).join("");
       dl = '<span class="top">до ' + topKmh(e1) + " км/ч</span>" + "<dl>" + dl + "</dl>";
-      return '<button class="car' + (i === selected ? " on" : "") + '" type="button" data-i="' + i + '"><h3>' + m.name + '</h3><div class="sw" style="background:#' + ("000000" + m.color.toString(16)).slice(-6) + '"></div>' + dl + "<b class='st'>" + (owned.indexOf(m.id) < 0 && m.s2 && !s2open() ? "Закрыта · после финала сезона 1" : owned.indexOf(m.id) >= 0 ? (i === selected ? "Выбрана" : "Твоя") : (coins >= m.price ? "Купить за $" + m.price : "Закрыта · $" + m.price)) + "</b></button>";
+      return '<button class="car' + (i === selected ? " on" : "") + '" type="button" data-i="' + i + '"><h3>' + m.name + '</h3><div class="sw" style="background:#' + ("000000" + m.color.toString(16)).slice(-6) + '"></div>' + dl + "<b class='st'>" + (owned.indexOf(m.id) < 0 && m.tok ? "Эксклюзив · за токены" : owned.indexOf(m.id) < 0 && m.s2 && !s2open() ? "Закрыта · после финала сезона 1" : owned.indexOf(m.id) >= 0 ? (i === selected ? "Выбрана" : "Твоя") : (coins >= m.price ? "Купить за $" + m.price : "Закрыта · $" + m.price)) + "</b></button>";
     }).join("");
   }
   $("cars").addEventListener("click", function (e) { var b = e.target.closest(".car"); if (!b) return; var i = +b.getAttribute("data-i"), m = MODELS[i];
     if (owned.indexOf(m.id) < 0) {
+      if (m.tok) { if (window.CXTok) CXTok.open(); else toastMenu("«" + m.name + "» — только за Claudix Токены"); return; }
       if (m.s2 && !s2open()) { toastMenu("«" + m.name + "» откроется после финала сезона 1"); return; }
       if (coins < m.price) { toastMenu("Не хватает монет"); return; }
       coins -= m.price; owned.push(m.id); store("viraj-coins", String(coins)); store("viraj-owned", JSON.stringify(owned));
@@ -2750,6 +2761,7 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
     estriper: { cyl: 4, idle: 1400, red: 14500, n: 6, kind: "i4s", turbo: 0, pops: 0.9, vol: 0.9, bright: 1.1 },
     mammoth: { cyl: 8, idle: 650, red: 5200, n: 5, kind: "v8", turbo: 1, pops: 0.5, vol: 1.15, bright: 0.45 },
     ghost: { cyl: 16, idle: 1500, red: 16000, n: 1, kind: "ev", turbo: 0, pops: 0, vol: 0.4, bright: 1.3 },
+    ghostx: { cyl: 16, idle: 1700, red: 19500, n: 1, kind: "ev", turbo: 0, pops: 0, vol: 0.5, bright: 1.55 },
     comet: { cyl: 10, idle: 1800, red: 15000, n: 8, kind: "v10", turbo: 0, pops: 0.6, vol: 1, bright: 1.15 }
   };
   function engSpec(model) {

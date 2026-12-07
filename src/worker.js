@@ -165,12 +165,14 @@ const SHOP = {
   "viraj-10k": { price: 50, game: "viraj", amount: 10000 },
   "viraj-50k": { price: 200, game: "viraj", amount: 50000 },
   "viraj-200k": { price: 700, game: "viraj", amount: 200000 },
+  "car-ghostx": { price: 800, game: "viraj", car: "ghostx" }, // эксклюзивная машина Виража-9
   "lemon-inf": { price: 100, game: "lemon", inf: 1 },
 };
 [20, 30, 50, 80, 120, 200, 300, 500, 900].forEach((price, i) => { SHOP["lemon-x" + i] = { price, game: "lemon", tiers: [i] }; });
 Object.entries({ storm: 30, shade: 60, graviton: 100, flame: 150, abyss: 250, virus: 350, phantom: 400, titan: 450, chronos: 500, sol: 900 })
   .forEach(([hero, price]) => { SHOP["hero-" + hero] = { price, game: "liga", hero }; });
 const MAX_TOKENS = 1e9;
+const VIRAJ_TOK_CARS = ["ghostx"];
 
 async function tokensOf(env, uid) {
   const r = await env.DB.prepare("SELECT tokens FROM wallets WHERE uid = ?1").bind(uid).first();
@@ -201,6 +203,7 @@ async function buyItem(env, me, id) {
   let o = {}; if (row) { try { o = JSON.parse(row.data) || {}; } catch (e) { o = {}; } }
   if (it.hero && (it.hero === "cobalt" || (Array.isArray(o.owned) && o.owned.includes(it.hero)))) return fail("owned", 409);
   if (it.tiers && Array.isArray(o.tiers) && o.tiers[it.tiers[0]]) return fail("owned", 409);
+  if (it.car && Array.isArray(o.owned) && o.owned.includes(it.car)) return fail("owned", 409);
   const r = await env.DB.prepare("UPDATE wallets SET tokens = tokens - ?2 WHERE uid = ?1 AND tokens >= ?2").bind(me.uid, it.price).run();
   if (r.meta.changes !== 1) return fail("no_tokens", 402);
   const g = await giftTo(env, Object.assign({ name: me.name }, it));
@@ -222,6 +225,9 @@ async function giftTo(env, b) {
   // что дарим: Лига Улиц — монеты, скиллпойнты, герой; Лимонный Икс — лимоны; Вираж-9 — монеты
   const money = Math.floor(+b.money || 0), sp = Math.floor(+b.sp || 0), hero = typeof b.hero === "string" ? b.hero : "";
   const amount = Math.floor(+b.amount || 0);
+  // Вираж-9: машина, которую продают только за токены
+  const car = typeof b.car === "string" ? b.car : "";
+  if (car && (game !== "viraj" || !VIRAJ_TOK_CARS.includes(car))) return fail("bad_car", 400);
   // иксы Лимонного Икса: номера обычных иксов (0–8) и сколько раз добавить «Икс без конца»
   const tiers = Array.isArray(b.tiers) ? [...new Set(b.tiers.map((t) => Math.floor(+t)))] : [], inf = Math.floor(+b.inf || 0);
   if (tiers.some((t) => !(t >= 0 && t < LEMON_TIERS.length)) || inf < 0 || inf > 900) return fail("bad_amount", 400);
@@ -234,6 +240,8 @@ async function giftTo(env, b) {
     if (!money && !sp && !hero) return fail("empty", 400);
   } else if (game === "lemon" && (tiers.length || inf || ps)) {
     if (amount < 0 || amount > 1e100) return fail("bad_amount", 400);
+  } else if (game === "viraj" && car) {
+    if (amount < 0 || amount > 1e7) return fail("bad_amount", 400);
   } else {
     if (!(amount > 0)) return fail("empty", 400);
     if (amount > (game === "lemon" ? 1e100 : 1e7)) return fail("bad_amount", 400); // лимоны до гугола (10^100)
@@ -263,6 +271,7 @@ async function giftTo(env, b) {
       total = o.lemons || 0;
     } else {
       o.coins = Math.min(1e9, Math.max(0, Math.floor(+o.coins || 0)) + amount); total = o.coins;
+      if (car) { if (!Array.isArray(o.owned)) o.owned = ["junk"]; if (!o.owned.includes(car)) o.owned.push(car); }
     }
     const data = JSON.stringify(o), now = Math.max(Date.now(), (row ? row.updated : 0) + 1);
     let changed;
