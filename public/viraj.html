@@ -458,6 +458,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
         <div class="gtop"><b id="gTop"></b><span>км/ч<br>максимум</span></div>
         <dl class="gstats" id="gStats"></dl>
         <div class="row"><button class="btn" id="gAct" type="button"></button><button class="btn sec" id="gTest" type="button">Тест-драйв</button></div>
+        <div class="row" id="gSkinRow" hidden><button class="btn sec" id="gSkin" type="button"></button><button class="btn sec" id="gSkinTry" type="button">Примерить</button></div>
         <p class="gmsg" id="gMsg" aria-live="polite"></p>
       </div>
       <div id="gTunePane" hidden><p id="tuneP"></p><div class="ups" id="ups"></div></div>
@@ -882,6 +883,17 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     { top: 0x2a0d0a, hor: 0xb0482a, bot: 0x1a0c08, sun: [0.5, 0.25, -0.7], sunC: 0xff8a4a, size: 0.0014, glow: 1.6, sunI: 1.9, hemi: [0xff9a6a, 0x2a1410, 0.5], fog: [90, 620], ground: "ash", tint: 0xffffff, shoulder: "ash", trees: "none", mount: [0x1a1210, 0x3a2018, 0x5a2a1a], cloud: [0.6, 0xa04a30, 0x2a1210], grade: [1.08, 0.96, 0.9], volcano: true, rocks: true },
     { top: 0x1a78e0, hor: 0xbfe6ff, bot: 0x3a6a8a, sun: [0.3, 0.7, 0.5], sunC: 0xfff8ea, size: 0.001, glow: 1.0, sunI: 3.2, hemi: [0xdff2ff, 0xd8c49a, 0.75], fog: [180, 1000], ground: "sand", tint: 0xffffff, shoulder: "sand", trees: "palm", cloud: [0.3, 0xffffff, 0xb0c4d8], grade: [1.0, 1.0, 1.02], sea: true, crowd: true }
   ];
+  // ---------- новогодний ивент: 18.12.2026 – 15.01.2027 (в тестовой сборке без Claudix — всегда) ----------
+  var NY_FROM = new Date(2026, 11, 18), NY_TO = new Date(2027, 0, 16);
+  function nyOn() { var d = new Date(); return !window.Claudix || (d >= NY_FROM && d < NY_TO); }
+  // на время ивента: Дельта, Ночной круг и Финал в снегу, песок Лазурного берега припорошен
+  var NY_LOOK = {
+    1: { trees: "snowpine", snow: true, patches: 0.6, tint: 0xb4c4ae, hemi: [0xe6f0ff, 0x8a988a, 0.8], cloud: [0.55, 0xffffff, 0xa8b4c8], grade: [0.99, 1.0, 1.04] },
+    3: { trees: "snowpine", snow: true, patches: 0.75, tint: 0x8a96a2, ny: true },
+    4: { snow: true, patches: 0.35, ny: true },
+    8: { banks: true, patches: 1.5 }
+  };
+  function lookFor(ti) { return nyOn() && NY_LOOK[ti] ? Object.assign({}, LOOKS[ti], NY_LOOK[ti]) : LOOKS[ti]; }
   var SKY_VS = "varying vec3 vDir; void main(){ vDir = normalize((modelMatrix * vec4(position, 1.0)).xyz - cameraPosition); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }";
   // небо: градиент, солнце и слой облаков, подсвеченных со стороны солнца
   var SKY_FS = [
@@ -917,7 +929,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   }
   var skyMesh = new THREE.Mesh(new THREE.SphereGeometry(1300, 48, 24), new THREE.MeshBasicMaterial()); skyMesh.renderOrder = -10; skyMesh.frustumCulled = false; scene.add(skyMesh);
   function applyLook(ti) {
-    var L = LOOK = LOOKS[ti];
+    var L = LOOK = lookFor(ti);
     skyMesh.material.dispose(); skyMesh.material = skyMaterial(L);
     sunDir.fromArray(L.sun).normalize();
     scene.background = null;
@@ -1450,7 +1462,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
       }
     }
     // Хеллоуин на «Ночном круге»: тыквы с горящими лицами, могилы, призраки над обочиной и арка на старте
-    if (def.halloween) {
+    if (def.halloween && !L.ny) {
       var pkG = new THREE.SphereGeometry(1, 16, 12), stemG = new THREE.CylinderGeometry(0.12, 0.16, 0.5, 6), faceG = new THREE.BoxGeometry(0.45, 0.32, 0.1), mouthG = new THREE.BoxGeometry(1.1, 0.2, 0.1);
       var orM = std(0xff7a1a, 0.55, 0), stM = std(0x3f7a2a, 0.8, 0), litM = new THREE.MeshBasicMaterial({ color: col(0xffc23f).multiplyScalar(2) });
       var stoneM = std(0x6a6874, 0.9, 0), ghostM = new THREE.MeshBasicMaterial({ color: col(0xdfe8ff).multiplyScalar(1.3), transparent: true, opacity: 0.55, depthWrite: false }), eyeM = basic(0x111111);
@@ -1505,10 +1517,12 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
       WX = { pts: wp, n: n, snow: !!L.snow, cx: 0, cz: 0, t: 0 };
     }
     // сугробы вдоль ограждения
-    if (L.snow) {
+    if (L.snow || L.banks) {
       var bankM = std(0xffffff, 0.9, 0, { map: T("snow") });
       add(new THREE.Mesh(ribbon(W / 2 + 1.8, WALL + 0.2, 0.06, 6, null, null, 0.6), bankM), 2); add(new THREE.Mesh(ribbon(-WALL - 0.2, -W / 2 - 1.8, 0.6, 6, null, null, 0.06), bankM), 2);
     }
+    if (L.patches) snowPatches(tg, L, maxR);
+    if (L.ny) nyDecor(tg, L, outSign);
     // Вулкан: конус с раскалённым кратером на горизонте и лавовые реки за ограждением
     if (L.volcano) {
       var vg = new THREE.CylinderGeometry(70, 420, 330, 48, 10, true); jitter(vg, 0.06);
@@ -1559,9 +1573,84 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
       var foam = new THREE.Mesh(new THREE.RingGeometry(r0 - 1.5, r0 + 1, 96, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, depthWrite: false })); foam.rotation.x = -Math.PI / 2; foam.position.y = 0.08; tg.add(foam);
     }
   }
+  // пятна снега на земле за ограждением: мягкие края, разный размер, не залезают на трассу, в море и в озеро
+  function snowPatches(tg, L, maxR) {
+    if (!TEX.snowBlob) TEX.snowBlob = canvasTex(256, 256, function (g, w, h) {
+      var R = PRNG(31);
+      for (var k = 0; k < 9; k++) {
+        var x = w * (0.3 + R() * 0.4), y = h * (0.3 + R() * 0.4), r = w * (0.16 + R() * 0.2), gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, "rgba(246,249,255,0.95)"); gr.addColorStop(0.6, "rgba(240,245,252,0.8)"); gr.addColorStop(1, "rgba(236,242,250,0)");
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      }
+      var id = g.getImageData(0, 0, w, h), d = id.data; // снежная крупка
+      for (var q = 0; q < d.length; q += 4) { var n = (R() - 0.5) * 18; d[q] = Math.min(255, d[q] + n); d[q + 1] = Math.min(255, d[q + 1] + n); d[q + 2] = Math.min(255, d[q + 2] + n * 0.6); }
+      g.putImageData(id, 0, 0);
+    });
+    TEX.snowBlob.wrapS = TEX.snowBlob.wrapT = THREE.ClampToEdgeWrapping;
+    var lakeR = 0; if (L.lake) { var minR = 1e9; TR.forEach(function (p) { minR = Math.min(minR, Math.hypot(p.x, p.z)); }); lakeR = Math.max(30, minR - WALL - 22); }
+    var N = Math.round((GFX.hi ? 1100 : 500) * L.patches), R = PRNG(4242 + curTrack * 13), geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
+    var mat = new THREE.MeshStandardMaterial({ map: TEX.snowBlob, transparent: true, depthWrite: false, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    var im = new THREE.InstancedMesh(geo, mat, N), dm = new THREE.Object3D(), c = 0;
+    for (var tries = 0; tries < N * 5 && c < N; tries++) {
+      var i = Math.floor(R() * TOTAL), p = TR[i], side = R() < 0.5 ? 1 : -1, sz = 2.5 + R() * 8 + R() * R() * 8, off = side * (WALL + 1.5 + sz * 0.5 + R() * R() * 70);
+      var x = p.x + p.nx * off, z = p.z + p.nz * off, md = 1e9;
+      for (var j = 0; j < TOTAL; j += 3) { var t = TR[j], dd = (t.x - x) * (t.x - x) + (t.z - z) * (t.z - z); if (dd < md) md = dd; }
+      if (Math.sqrt(md) < WALL + 1.3 + sz * 0.5) continue;
+      if (L.sea && Math.hypot(x, z) > maxR + 56 - sz) continue;
+      if (lakeR && Math.hypot(x, z) < lakeR + 4 + sz) continue;
+      dm.position.set(x, 0.005, z); dm.rotation.set(0, R() * 6.283, 0); dm.scale.set(sz, 1, sz * (0.55 + R() * 0.7)); dm.updateMatrix(); im.setMatrixAt(c++, dm.matrix);
+    }
+    im.count = c; im.receiveShadow = true; im.renderOrder = 1; tg.add(im);
+  }
+  // Новый год: гирлянды вдоль ограждения и ёлки с подарками у старта (вместо хеллоуинских тыкв)
+  function nyDecor(tg, L, outSign) {
+    var COLS = [0xff3040, 0xffc23f, 0x3fe07a, 0x3fa8ff, 0xfff4e0], set = [[], []], cl = [[], []];
+    for (var i = 0; i < TOTAL; i++) {
+      var p = TR[i], q = TR[(i + 1) % TOTAL];
+      [WALL + 4.1, -WALL - 4.1].forEach(function (o, si) { // на сетке-рабице, провисают между столбами
+        for (var k = 0; k < 3; k++) {
+          var f = k / 3, sag = Math.sin(((i % 2) + f) / 2 * Math.PI) * 0.4, x = p.x + (q.x - p.x) * f + p.nx * o, z = p.z + (q.z - p.z) * f + p.nz * o, b = (i * 3 + k + si) % 2;
+          set[b].push(x, 2.45 - sag, z); var cc = col(COLS[(i * 3 + k + si * 2) % COLS.length]).multiplyScalar(2.4); cl[b].push(cc.r, cc.g, cc.b);
+        }
+      });
+    }
+    // лампочки — маленькие светящиеся шарики (ночью их подхватывает свечение), две группы мигают по очереди
+    var bulbG = new THREE.SphereGeometry(0.19, 8, 6), bm = new THREE.Matrix4();
+    var gar = [0, 1].map(function (b) {
+      var n = set[b].length / 3, mat = new THREE.MeshBasicMaterial({ color: 0xffffff }), im = new THREE.InstancedMesh(bulbG, mat, n);
+      for (var k = 0; k < n; k++) { bm.makeTranslation(set[b][k * 3], set[b][k * 3 + 1], set[b][k * 3 + 2]); im.setMatrixAt(k, bm); im.setColorAt(k, new THREE.Color(cl[b][k * 3], cl[b][k * 3 + 1], cl[b][k * 3 + 2])); }
+      im.instanceColor.needsUpdate = true; tg.add(im); return im;
+    });
+    if (WX) WX.gar = gar;
+    // ёлки по обе стороны от старта
+    var s0 = TR[6], green = std(0x1d5a30, 0.85, 0), trunk = std(0x4a3324, 0.9, 0), starM = new THREE.MeshBasicMaterial({ color: col(0xffd23f).multiplyScalar(2.2) });
+    [-1, 1].forEach(function (sd) {
+      var o = sd * (WALL + 9), tr = new THREE.Group(); tr.position.set(s0.x + s0.nx * o, 0, s0.z + s0.nz * o); tg.add(tr);
+      var tk = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 2.4, 8), trunk); tk.position.y = 1.2; tr.add(tk);
+      var balls = [], bc = [];
+      [[5.2, 5, 2.0], [4.2, 4.4, 5.4], [3.1, 3.8, 8.4], [1.9, 3.0, 11]].forEach(function (c2) {
+        var cn = new THREE.Mesh(jitter(new THREE.ConeGeometry(c2[0], c2[1], 12, 2), 0.05), green); cn.position.y = c2[2] + c2[1] / 2; cn.castShadow = true; tr.add(cn);
+        var snowCap = new THREE.Mesh(new THREE.ConeGeometry(c2[0] * 0.55, c2[1] * 0.3, 12), std(0xffffff, 0.9, 0, { map: T("snow") })); snowCap.position.y = c2[2] + c2[1] * 0.85; tr.add(snowCap);
+        for (var b = 0; b < 14; b++) { var a = b / 14 * Math.PI * 2 + c2[2], rr = c2[0] * 0.82, hh = c2[2] + 0.5; balls.push(Math.cos(a) * rr, hh + (b % 3) * 0.35, Math.sin(a) * rr); var cc = col(COLS[(b + c2[2] | 0) % COLS.length]).multiplyScalar(1.8); bc.push(cc.r, cc.g, cc.b); }
+      });
+      var star = new THREE.Mesh(new THREE.OctahedronGeometry(0.8), starM); star.position.y = 14.6; star.scale.set(1, 1.3, 0.4); tr.add(star);
+      var sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: T("glow"), color: col(0xffd23f), transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })); sg.scale.set(6, 6, 1); sg.position.y = 14.6; tr.add(sg);
+      var bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(balls, 3)); bg.setAttribute("color", new THREE.Float32BufferAttribute(bc, 3));
+      tr.add(new THREE.Points(bg, new THREE.PointsMaterial({ map: T("glow"), vertexColors: true, size: 1.4, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+      // подарки под ёлкой
+      [[0xd8283a, 0xffd23f], [0x2a7ad8, 0xffffff], [0x2fa05a, 0xff3040], [0xffffff, 0xd8283a]].forEach(function (gc, k) {
+        var a = k * 1.6 + 0.4, sz = 0.9 + (k % 2) * 0.5, gx = Math.cos(a) * 5.6, gz = Math.sin(a) * 5.6;
+        var box = new THREE.Mesh(new THREE.BoxGeometry(sz, sz * 0.8, sz), std(gc[0], 0.6, 0)); box.position.set(gx, sz * 0.4, gz); box.rotation.y = a; box.castShadow = true; tr.add(box);
+        var rb = std(gc[1], 0.4, 0.2);
+        var r1 = new THREE.Mesh(new THREE.BoxGeometry(sz * 1.02, sz * 0.82, sz * 0.16), rb); r1.position.copy(box.position); r1.rotation.y = a; tr.add(r1);
+        var r2 = new THREE.Mesh(new THREE.BoxGeometry(sz * 0.16, sz * 0.82, sz * 1.02), rb); r2.position.copy(box.position); r2.rotation.y = a; tr.add(r2);
+      });
+    });
+  }
   function updateWeather(dt) {
     if (!WX) return;
     WX.t += dt;
+    if (WX.gar) { var tw = 0.5 + 0.5 * Math.sin(WX.t * 3.1); WX.gar[0].material.color.setScalar(0.25 + 0.95 * tw); WX.gar[1].material.color.setScalar(1.2 - 0.95 * tw); }
     if (WX.lava) WX.lava.offset.y = WX.t * 0.02;
     var a = WX.pts.geometry.attributes.position, arr = a.array, cx = camera.position.x, cz = camera.position.z, fall = WX.snow ? -2.6 : 1.6, sw = Math.sin(WX.t * 0.7);
     for (var i = 0; i < WX.n; i++) {
@@ -2315,8 +2404,42 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     var rd = m.rider; if (rd.parent === rd.userData.home) return;
     if (rd.parent) rd.parent.remove(rd); rd.userData.home.add(rd); rd.position.copy(rd.userData.p0); rd.rotation.set(0, 0, 0);
   }
+  // скин «Снегоход» для Мамонта: оранжевые полосы спасателей, снег на крыше и капоте, гусеницы вместо колёс
+  function snowSkin(S, F, L, Wd, part, pivots) {
+    var orM = std(0xff6a1a, 0.42, 0.1), snowM = std(0xffffff, 0.9, 0, { map: T("snow") });
+    for (var si = 0; si < 9; si++) {
+      var zc = L / 2 - 0.32 - si * 0.44;
+      [-1, 1].forEach(function (sd) {
+        var x = sd * (F.half(zc) + F.bulge(zc) * 0.6 + 0.02);
+        part(new THREE.BoxGeometry(0.02, 0.11, 0.46), orM, x, F.belt(zc) - 0.15, zc, false);
+        part(new THREE.BoxGeometry(0.02, 0.035, 0.46), orM, x, F.belt(zc) - 0.27, zc, false);
+      });
+    }
+    [-0.28, 0.28].forEach(function (x) { var hz = (S.cab[0] + L / 2) / 2, hl = L / 2 - S.cab[0] - 0.1, st = part(new THREE.BoxGeometry(0.16, 0.012, hl), orM, x * Wd / 2, F.top(hz) + 0.008, hz, false); st.rotation.x = Math.atan2(F.top(S.cab[0]) - F.top(L / 2 - 0.05), hl) * 0.9; });
+    var cap = function (sx, sy, sz, x, y, z) { var g = jitter(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0.08); g.scale(sx, sy, sz); var o = part(g, snowM, x, y, z); o.receiveShadow = true; return o; };
+    var hz2 = (S.cab[0] + L / 2) / 2 + 0.1;
+    cap(Wd * 0.3, 0.07, (L / 2 - S.cab[0]) * 0.36, 0.05, F.top(hz2) - 0.01, hz2);
+    cap(Wd * 0.34, 0.12, 1.05, 0, F.top(-0.5) + 0.1, -0.62);
+    // гусеничные модули: треугольник с резиновой лентой, катки и оранжевая боковина
+    var R0 = S.wR, sh = new THREE.Shape();
+    sh.moveTo(-0.5, -R0 + 0.07); sh.lineTo(0.5, -R0 + 0.07); sh.lineTo(0.13, 0.16); sh.lineTo(-0.13, 0.16); sh.closePath();
+    var beltG = new THREE.ExtrudeGeometry(sh, { depth: S.wW * 1.15, bevelEnabled: true, bevelSize: 0.065, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 3 });
+    beltG.translate(0, 0, -S.wW * 0.575); beltG.rotateY(Math.PI / 2);
+    var plG = new THREE.ShapeGeometry(sh); plG.scale(0.86, 0.86, 1); plG.translate(0, -0.02, 0); plG.rotateY(Math.PI / 2);
+    var rubM = std(0x1b1c1f, 0.92, 0), wheelM = std(0x55595f, 0.5, 0.6), rollG = new THREE.CylinderGeometry(0.1, 0.1, 0.07, 12); rollG.rotateZ(Math.PI / 2);
+    var hubG = new THREE.CylinderGeometry(0.15, 0.15, 0.09, 14); hubG.rotateZ(Math.PI / 2);
+    pivots.forEach(function (pv) {
+      var piv = pv[0], sd = pv[1]; piv.children.forEach(function (c) { c.visible = false; });
+      var pod = new THREE.Group(); piv.add(pod);
+      var belt = new THREE.Mesh(beltG, rubM); belt.castShadow = true; pod.add(belt);
+      [-1, 1].forEach(function (k) { var pl = new THREE.Mesh(plG, orM); pl.position.x = k * (S.wW * 0.6 + 0.025); pl.scale.x = k; pl.material.side = THREE.DoubleSide; pod.add(pl); });
+      [[-0.38, -R0 + 0.17], [0, -R0 + 0.17], [0.38, -R0 + 0.17]].forEach(function (q) { var rl = new THREE.Mesh(rollG, wheelM); rl.position.set(sd * (S.wW * 0.6 + 0.05), q[1], q[0]); pod.add(rl); });
+      var hub = new THREE.Mesh(hubG, wheelM); hub.position.set(sd * (S.wW * 0.6 + 0.06), 0.06, 0); pod.add(hub);
+    });
+  }
   function makeCar(model) {
     if (model.moto) return makeBike(model);
+    if (model.skin === "snow") model = Object.assign({}, model, { color: 0xf3f5f8 }); // «Снегоход»: белая краска
     var id = CAR_STYLE[model.id] ? model.id : "x", S = CAR_STYLE[id], mats = sharedCarMats(), geo = carBody(id), F = S.F, L = S.L, Wd = S.Wd, hi = GFX.hi;
     // краска глубже и насыщеннее, чем цвет в меню: на солнце под лаком светлеет
     var pc = new THREE.Color(model.color), hsl = {}; pc.getHSL(hsl); pc.setHSL(hsl.h, Math.min(1, hsl.s * 1.12), hsl.l * 0.8); var pcol = pc.getHex();
@@ -2457,12 +2580,13 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
       part(new THREE.BoxGeometry(Wd * 0.86, 0.03, 0.02), new THREE.MeshBasicMaterial({ color: col(0xff2a4a).multiplyScalar(1.6) }), 0, F.belt(-L / 2 + 0.05) - 0.06, -L / 2 - 0.005, false);
     }
     // колёса (не наклоняются вместе с кузовом), суппорты цвета модели
-    var calM = std(S.cal, 0.35, 0.3), wheels = [], steerP = [];
+    var calM = std(S.cal, 0.35, 0.3), wheels = [], steerP = [], pivots = [];
     [[1, S.axF, true], [-1, S.axF, true], [1, S.axR, false], [-1, S.axR, false]].forEach(function (w) {
       var wh = makeWheel(S, w[0], w[2], mats, calM);
       wh.pivot.position.set(w[0] * S.xw(w[1]), S.wR, w[1]); root.add(wh.pivot);
-      wheels.push(wh.spin); if (w[2]) steerP.push(wh.pivot);
+      wheels.push(wh.spin); if (w[2]) steerP.push(wh.pivot); pivots.push([wh.pivot, w[0]]);
     });
+    if (model.skin === "snow") snowSkin(S, F, L, Wd, part, pivots);
     // мягкая тень под машиной
     var sh = new THREE.Mesh(new THREE.PlaneGeometry(Wd * 1.45, L * 1.22), mats.shadow); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.06; root.add(sh);
     var glows = [];
@@ -2669,7 +2793,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     LAPS = cfg.laps; RIVAL = cfg.skill; DIFF = cfg.diff || 0; if (curTrack !== cfg.track) buildTrack(cfg.track);
     clearRacers(); resetFx();
     var ci = mode === "test" ? testIdx : selected;
-    player = mkRacer(effModel(MODELS[ci]), true, "Ты"); racers.push(player);
+    player = mkRacer(withSkin(effModel(MODELS[ci])), true, "Ты"); racers.push(player);
     var wide = (mode === "camp" && season === 1) || MODELS[ci].s2 || MODELS[ci].tok;
     var others = MODELS.filter(function (m, i) { return i !== ci && !m.plain && !m.tok && (wide || !m.s2); }).sort(function () { return Math.random() - 0.5; }).slice(0, 2).concat([RIVAL_X]);
     var nm = NAMES.slice().sort(function () { return Math.random() - 0.5; });
@@ -3670,6 +3794,32 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     return "buy";
   }
   var STOCK = { eng: 0, turbo: 0, tire: 0, steer: 0 };
+  // ---------- скины: «Снегоход» для Мамонта — новогодний эксклюзив ----------
+  var SKINS = { mammoth: { id: "snow", name: "Снегоход", price: 2000 } }, gTry = false, skinArmT = 0;
+  function skinData() { if (!SAVE.skins || typeof SAVE.skins !== "object") SAVE.skins = {}; return SAVE.skins; }
+  function skinOwn(cid) { var d = skinData()[cid]; return !!(d && d.own); }
+  function skinOn(cid) { var d = skinData()[cid]; return !!(d && d.own && d.on); }
+  function withSkin(m, force) { var k = SKINS[m.id]; return k && (force || skinOn(m.id)) ? Object.assign({}, m, { skin: k.id }) : m; }
+  function skinUI(m, mine) {
+    var sk = SKINS[m.id], row = $("gSkinRow");
+    if (!sk || !(nyOn() || skinOwn(m.id))) { row.hidden = true; return ""; }
+    row.hidden = false; var b = $("gSkin"), tb = $("gSkinTry"); b.disabled = false;
+    if (skinOwn(m.id)) { tb.hidden = true; b.textContent = "Скин «" + sk.name + "»: " + (skinOn(m.id) ? "включён" : "выключен"); return ""; }
+    tb.hidden = false; tb.textContent = gTry ? "Снять" : "Примерить";
+    if (!mine) { b.disabled = true; b.textContent = "Скин «" + sk.name + "» · $" + money(sk.price); return "Новогодний скин «" + sk.name + "» продаётся до 15 января. Сначала купи Мамонта."; }
+    b.textContent = Date.now() < skinArmT ? "Точно купить скин за $" + money(sk.price) + "?" : "Купить скин «" + sk.name + "» · $" + money(sk.price);
+    return "Новогодний эксклюзив: гусеницы, снег на крыше, полосы спасателей. Продаётся до 15 января.";
+  }
+  $("gSkinTry").addEventListener("click", function () { gTry = !gTry; garageCar(gIdx); garageUI(); });
+  $("gSkin").addEventListener("click", function () {
+    var m = MODELS[gIdx], sk = SKINS[m.id]; if (!sk) return;
+    if (skinOwn(m.id)) { skinData()[m.id].on = !skinOn(m.id); persist(); gTry = false; garageCar(gIdx); garageUI(); return; }
+    if (owned.indexOf(m.id) < 0) return;
+    if (coins < sk.price) { $("gMsg").textContent = "Не хватает $" + money(sk.price - coins) + " на скин."; return; }
+    if (Date.now() > skinArmT) { skinArmT = Date.now() + 4000; garageUI(); setTimeout(function () { if (SCR === "garage") garageUI(); }, 4100); return; }
+    skinArmT = 0; coins -= sk.price; store("viraj-coins", String(coins)); skinData()[m.id] = { own: true, on: true }; persist(); gTry = false;
+    garageCar(gIdx); garageUI(); paintMenu(); $("gMsg").textContent = "Скин «" + sk.name + "» твой! Он уже включён."; buzz("success");
+  });
   function garageUI() {
     var m = MODELS[gIdx], st = carState(m), mine = owned.indexOf(m.id) >= 0, e0 = effModel(m, STOCK), e1 = mine ? effModel(m) : e0;
     $("gName").textContent = m.name;
@@ -3693,6 +3843,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     if (st === "lock") msg = "Откроется после финала сезона 1. Пока можно прокатиться на тест-драйве.";
     else if (st === "buy" && coins < m.price) msg = "Не хватает $" + money(m.price - coins) + ". Тест-драйв — бесплатно.";
     else if (st === "tok") msg = PREVIEW ? "Токены работают в Claudix. Здесь можно прокатиться на тест-драйве." : "Эксклюзив за Claudix Токены, соперникам не достаётся.";
+    var skm = skinUI(m, mine); if (!msg && skm) msg = skm;
     $("gMsg").textContent = msg;
     $("gDots").innerHTML = MODELS.map(function (x, i) { return '<i class="' + (i === gIdx ? "on" : owned.indexOf(x.id) >= 0 ? "mine" : "") + '"></i>'; }).join("");
     $("gtCar").classList.toggle("on", gTab === "car"); $("gtTune").classList.toggle("on", gTab === "tune");
@@ -3700,7 +3851,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     if (gTab === "tune") renderTune();
   }
   function garageOpen() { if (gIdx < 0 || gIdx >= MODELS.length) gIdx = selected; buyArmId = null; garageUI(); if (GAR) { garageCar(gIdx); GAR.idle = 0; } }
-  function garageGo(d) { gIdx = (gIdx + d + MODELS.length) % MODELS.length; buyArmId = null; garageUI(); garageCar(gIdx); if (GAR) { GAR.idle = 0; GAR.ang = 0.75; } }
+  function garageGo(d) { gIdx = (gIdx + d + MODELS.length) % MODELS.length; buyArmId = null; gTry = false; skinArmT = 0; garageUI(); garageCar(gIdx); if (GAR) { GAR.idle = 0; GAR.ang = 0.75; } }
   $("gPrev").addEventListener("click", function () { garageGo(-1); });
   $("gNext").addEventListener("click", function () { garageGo(1); });
   $("gtCar").addEventListener("click", function () { gTab = "car"; garageUI(); });
@@ -4249,9 +4400,9 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   }
   function garageLook() { /* бокс без окон: днём и ночью одинаковый */ }
   function garageCar(i) {
-    var G = GAR; if (!G || (G.carIdx === i && G.car)) return;
+    var md = withSkin(MODELS[i], gTry && i === gIdx), G = GAR; if (!G || (G.carIdx === i && G.car && G.skinK === (md.skin || ""))) return;
     if (G.car) { riderHome(G.car); G.scene.remove(G.car.root); disposeCar(G.car); G.car = null; }
-    var m = makeCar(MODELS[i]); G.scene.add(m.root); G.car = m; G.carIdx = i;
+    var m = makeCar(md); G.scene.add(m.root); G.car = m; G.carIdx = i; G.skinK = md.skin || "";
     m.headM.emissiveIntensity = 1.4; m.tailM.emissiveIntensity = 1.0; m.glows.forEach(function (g) { g.visible = false; });
     // белую краску прожектор пересвечивает — для светлых машин свет мягче
     var pc = new THREE.Color(MODELS[i].color || 0x888888), lum = pc.r * 0.3 + pc.g * 0.59 + pc.b * 0.11; G.key.intensity = 2.2 * (lum > 0.7 ? 0.55 : lum > 0.5 ? 0.8 : 1);
@@ -4994,7 +5145,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
       TT += sdt; ghosts.forEach(function (g) { g.g.position.y = g.y + Math.sin(TT * 1.6 + g.ph) * 0.6; }); WIND.value = TT; if (skyMesh.material.uniforms && skyMesh.material.uniforms.time) skyMesh.material.uniforms.time.value = TT;
       if (window.__CAMFN__) window.__CAMFN__(camera, TT);
       renderFrame();
-    }, cam: function () { return camera; }, test: function (i) { startTest(i); }, pl: function () { return player; }, lobbyDz: function (v) { if (LOBBY) { LOBBY.dz = v; LOBBY.fin = 1; } }, setState: function (v) { state = v; },
+    }, cam: function () { return camera; }, test: function (i) { startTest(i); }, view: function (x, y, z, tx, ty, tz) { camera.position.set(x, y, z); camera.lookAt(tx, ty, tz); camera.updateMatrixWorld(); renderFrame(); }, race: function (t) { mode = "quick"; curEvent = -1; startRace(quickCfg(t)); }, pl: function () { return player; }, lobbyDz: function (v) { if (LOBBY) { LOBBY.dz = v; LOBBY.fin = 1; } }, setState: function (v) { state = v; },
     tex: function (n) { return TEX[n]; }, scene: function () { return scene; }, renderSound: function (carId, secs) {
       var sr = 44100, octx = new OfflineAudioContext(2, sr * secs, sr), S = buildSound(octx, octx.destination);
       var md = MODELS.filter(function (m) { return m.id === carId; })[0] || MODELS[0];
