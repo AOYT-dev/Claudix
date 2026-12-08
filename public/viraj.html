@@ -2306,7 +2306,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   function bikeRespawn(r) {
     var m = r.m, rd = m.rider, p = TR[r.idx], lat = clamp(r.lat || 0, -W / 2 + 2.5, W / 2 - 2.5);
     if (rd.parent) rd.parent.remove(rd); rd.userData.home.add(rd); rd.position.copy(rd.userData.p0); rd.rotation.set(0, 0, 0);
-    r.x = p.x + p.nx * lat; r.z = p.z + p.nz * lat; r.h = p.h; r.vx = r.vz = 0; r.vf = r.vl = 0; r.steer = 0; m.lean = 0; m.pitch = 0;
+    r.x = p.x + p.nx * lat; r.z = p.z + p.nz * lat; r.h = p.h; r.vx = r.vz = 0; r.vf = r.vl = 0; r.steer = 0; r.drift = 0; m.lean = 0; m.pitch = 0;
     r.crash = null; r.safeT = 2;
     if (r === player) toast("Снова в седле");
   }
@@ -2755,14 +2755,35 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     else if (th < 0) { if (vf > 0.5) vf -= 46 * -th * dt; else vf += acc * 0.45 * th * dt; }
     vf -= vf * 0.09 * dt; if (vf < -14) vf = -14;
     if (vf > maxV) vf -= (vf - maxV) * 2 * dt;
-    if (hand) vf -= vf * 0.7 * dt;
-    var ice = LOOK && LOOK.ice ? 1 : 0, grip = m.grip * (hand ? 0.22 : 1) * (ice ? 0.55 : 1);
+    // дрифт: ручник на скорости с рулём срывает зад. Дальше машина держит занос, пока есть газ и угол;
+    // скорость остаётся «в мире», а кузов поворачивается — так появляется настоящий угол скольжения
+    var D = r.drift || 0, slipA = Math.abs(vf) > 1 ? Math.atan2(Math.abs(vl), Math.abs(vf)) : 0;
+    if (hand && vf > 9 && Math.abs(st) > 0.2) D = Math.min(1, D + dt * 6);
+    else if (D > 0) {
+      if (vf < 6 || (slipA < 0.1 && D < 0.9)) D = Math.max(0, D - dt * 3);
+      else if (th <= 0) D = Math.max(0, D - dt * 1.1);
+      else D = Math.max(0, D - dt * 0.12);
+    }
+    r.drift = D;
+    if (hand) vf -= vf * (D > 0 ? 0.3 : 0.7) * dt;
+    if (D > 0) vf -= (Math.abs(vl) * 0.16 + vf * 0.03) * D * dt * (th > 0 ? 0.55 : 1);
+    var ice = LOOK && LOOK.ice ? 1 : 0, grip = m.grip * (hand ? 0.22 : 1) * (1 - 0.72 * D) * (ice ? 0.55 : 1);
     vl *= Math.exp(-grip * dt);
     r.steer += (st - r.steer) * Math.min(1, dt * 9);
     var spdF = clamp(Math.abs(vf) / 14, 0, 1), turn = m.turn * (hand ? 1.35 : 1) / (1 + Math.abs(vf) / 75);
-    r.h += r.steer * turn * spdF * (vf >= 0 ? 1 : -1) * dt;
+    var yaw = r.steer * turn * spdF * (vf >= 0 ? 1 : -1) * (1 + 0.3 * D);
+    if (D > 0) { // не даём закрутиться волчком: кузов тянется к направлению движения, если угол слишком большой
+      var e = angDiff(Math.atan2(r.vx, r.vz), r.h);
+      if (Math.abs(e) > 0.6 && vf > 0) yaw += (e - Math.sign(e) * 0.6) * 6;
+    }
+    var dh = yaw * dt; r.h += dh;
     fx = Math.sin(r.h); fz = Math.cos(r.h); rx = -Math.cos(r.h); rz = Math.sin(r.h);
     r.vx = fx * vf + rx * vl; r.vz = fz * vf + rz * vl;
+    if (D > 0) { // скорость поворачивается за кузовом не целиком — вот он, занос
+      var lag = -dh * 0.7 * D, c = Math.cos(lag), sn = Math.sin(lag), ovx = r.vx;
+      r.vx = ovx * c + r.vz * sn; r.vz = -ovx * sn + r.vz * c;
+      if (r === player && slipA > 0.2 && vf > 12) r.nitro = Math.min(1, r.nitro + dt * 0.12 * D); // за дрифт копится нитро
+    }
     r.x += r.vx * dt; r.z += r.vz * dt;
     r.vf = vf; r.vl = vl; r.th = th; r.hand = hand;
   }
