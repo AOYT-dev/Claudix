@@ -11,15 +11,18 @@
     lemon: LX.map(function (x, i) { return { id: "lemon-x" + i, name: T("Икс") + " ×" + x, sub: T("Сразу умножает все лимоны"), tier: i }; })
       .concat([{ id: "lemon-inf", name: T("Икс без конца"), sub: T("Ещё ×2 ко всему. Можно брать много раз") }]),
     liga: [{ id: "liga-5k", name: "5 000", sub: T("монет Лиги Улиц") }, { id: "liga-25k", name: "25 000", sub: T("монет Лиги Улиц") }, { id: "liga-100k", name: "100 000", sub: T("монет Лиги Улиц") }]
-      .concat(HEROES.map(function (h) { return { id: "hero-" + h[0], name: T(h[1]), sub: T("Герой Лиги Улиц"), hero: h[0] }; })),
+      .concat(HEROES.map(function (h) { return { id: "hero-" + h[0], name: T(h[1]), sub: T("Герой Лиги Улиц"), hero: h[0] }; }))
+      .concat([{ id: "hero-mine", name: T("Мой герой"), sub: T("Герой из твоего аватара, способность выбирает нейросеть"), hero: "mine" },
+        { id: "mine-reroll", name: T("Новая способность"), sub: T("Нейросеть заново выберет способность твоему герою"), needs: "mine" }]),
     viraj: [{ id: "viraj-10k", name: "10 000", sub: T("монет Виража-9") }, { id: "viraj-50k", name: "50 000", sub: T("монет Виража-9") }, { id: "viraj-200k", name: "200 000", sub: T("монет Виража-9") }]
     // Призрак-X пока спрятан (дизайн решаем): { id: "car-ghostx", name: T("Призрак-X"), sub: T("Эксклюзивная машина. Новая модель Призрака"), car: "ghostx" }
   };
-  var ERR = { no_tokens: "Не хватает токенов", owned: "Это у тебя уже есть", network: "Нет связи с сервером", unauthorized: "Войди в аккаунт заново", slow_down: "Слишком много покупок подряд, подожди минутку", busy: "Игра сейчас сохраняется, попробуй ещё раз" };
+  var ERR = { not_owned: "Сначала купи своего героя", no_tokens: "Не хватает токенов", owned: "Это у тебя уже есть", network: "Нет связи с сервером", unauthorized: "Войди в аккаунт заново", slow_down: "Слишком много покупок подряд, подожди минутку", busy: "Игра сейчас сохраняется, попробуй ещё раз" };
 
   function C() { return window.Claudix; }
   function fmt(n) { return Number(n || 0).toLocaleString(window.CLX ? window.CLX.LOCALE : "ru-RU"); }
   function local(game) { var c = C(), s = c && c.session(); if (!s) return {}; try { return JSON.parse(localStorage.getItem(c.saveKey(game, s.user)) || "{}") || {}; } catch (e) { return {}; } }
+  function locked(it) { if (!it.needs) return false; var o = local("liga").owned; return !(Array.isArray(o) && o.indexOf(it.needs) >= 0); }
   function owned(it) {
     if (it.hero) { var o = local("liga").owned; return Array.isArray(o) && o.indexOf(it.hero) >= 0; }
     if (it.car) { var c = local("viraj").owned; return Array.isArray(c) && c.indexOf(it.car) >= 0; }
@@ -74,8 +77,9 @@
     $(".cx-n").textContent = fmt(tokens);
     $(".cx-guest").hidden = s;
     $(".cx-grid").innerHTML = (ITEMS[game] || []).map(function (it) {
-      var price = prices ? prices[it.id] : null, has = s && owned(it), label, dis = !s || price == null || has || busy;
+      var price = prices ? prices[it.id] : null, has = s && owned(it), lk = s && locked(it), label, dis = !s || price == null || has || lk || busy;
       if (has) label = T("Уже есть");
+      else if (lk) label = T("Сначала купи героя");
       else if (sure === it.id) label = T("Точно? Купить");
       else label = '<span class="cxtok-coin" aria-hidden="true"></span>' + (price == null ? "…" : fmt(price));
       return '<div class="cx-it"><b>' + it.name + "</b><span>" + it.sub + '</span><button type="button" data-id="' + it.id + '"' + (sure === it.id ? ' class="sure"' : "") + (dis ? " disabled" : "") + ">" + label + "</button></div>";

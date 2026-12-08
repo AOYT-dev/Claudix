@@ -340,6 +340,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .card:has(> img.big) > dl { grid-column: 2; grid-row: 2; }
   .card:has(> img.big) > .stats { grid-column: 2; grid-row: 3; align-self: center; }
   .card:has(> img.big) > .act { grid-column: 1; grid-row: 3; margin-top: 0; align-self: end; }
+  .card:has(> img.big) > .act.reroll { grid-column: 1 / span 2; grid-row: 4; }
   .chead h3 { font-size: 1rem; } .chead p { font-size: .76rem; } .chead p.lore { font-size: .7rem; margin-top: 2px; }
   .card dl { gap: 2px; font-size: .78rem; line-height: 1.25; } .card dt { font-size: .64rem; }
   .stats { font-size: .72rem; }
@@ -578,7 +579,11 @@ Claudix.ready(function () {
       abil: TR("Испарение: 16 ближайших врагов исчезают в зелёном свете. Королю улиц оставляет совсем чуть-чуть здоровья"), abilName: TR("Испарение"),
       abil2: TR("Метеоритный дождь: Вирус закрывается щитом, а с неба 5 секунд падают зелёные метеоры"), abil2Name: TR("Метеоры"),
       abil3: TR("Взлом системы: все враги на экране на 15 секунд дерутся за тебя, а боссы замирают и теряют здоровье"), abil3Name: TR("Взлом"),
-      abil4: TR("Конец игры: Вирус взлетает, арена превращается в зелёный код с лазерной сеткой, обычные враги стираются, босс теряет половину здоровья, 8 секунд ты неуязвим"), abil4Name: TR("Конец игры") }
+      abil4: TR("Конец игры: Вирус взлетает, арена превращается в зелёный код с лазерной сеткой, обычные враги стираются, босс теряет половину здоровья, 8 секунд ты неуязвим"), abil4Name: TR("Конец игры") },
+    // Мой герой: облик из аватара Claudix, удар и способность выбирает нейросеть-генератор (поля заполняет applyMine)
+    { id: "mine", name: TR("Мой герой"), price: 0, tok: 15000, mine: true, suit: 0x16171b, accent: 0x39ff88, skin: 0xe8b48a, hp: 160, speed: 8.2, cd: 10, atkCd: 0.5,
+      role: TR("Твой герой из аватара Claudix"), lore: TR("Собран из твоего аватара. Какую силу ему дать, решает нейросеть, а если не понравится, её можно перегенерировать"),
+      atk: "", abil: "", abilName: "" }
   ];
   var STAR_COL = { sol: 0xffc23a, sirius: 0x9fdcff, beta: 0xff4a1a };
   var STAR_POOL = [{ id: "sol", w: 10 }, { id: "sirius", w: 45 }, { id: "beta", w: 45 }], ROLL_PRICE = 85000;
@@ -613,6 +618,7 @@ Claudix.ready(function () {
         save.spd = Math.min(SPD_MAX, Math.max(0, Math.floor(+d.spd || 0)));
         save.vk = Math.max(0, Math.floor(+d.vk || 0));
         save.vrw = d.vrw ? 1 : 0;
+        if (Number.isInteger(d.myAb) && d.myAb >= 0) { save.myAb = d.myAb; save.myAbN = Math.max(0, Math.floor(+d.myAbN || 0)); }
       }
     } catch (e) { /* хранилище недоступно */ }
   }
@@ -2522,6 +2528,373 @@ Claudix.ready(function () {
     cape: { c: 0x08110c, w: 1.0, l: 1.65, ragged: true }, hoodBack: { c: 0x0c1611, inner: 0x030705, trim: 0x39ff88 }, wisps: 0x39ff88
   });
 
+  // ================= Мой герой: внешность из аватара Claudix (конструктор avatar.html) =================
+  // Причёски — тот же генератор прядей, что в конструкторе аватара (growHair), лицо и цвета — из сохранённого аватара.
+// ================= аватар: причёски из тысяч прядей, два цвета =================
+var HAIRS = [
+  { id: "bald", name: "Лысый", vol: 0 },
+  { id: "buzz", name: "Ёжик", vol: 0.008, front: 0.5 },
+  { id: "crop", name: "Короткая", vol: 0.022 },
+  { id: "spiky", name: "Шипы", vol: 0.05 },
+  { id: "up", name: "Как у Вируса", vol: 0.06, front: 0.5 },
+  { id: "slick", name: "Зачёс назад", vol: 0.04 },
+  { id: "fringe", name: "Чёлка", vol: 0.035, front: 0.5 },
+  { id: "undercut", name: "Андеркат", vol: 0.045 },
+  { id: "mohawk", name: "Ирокез", vol: 0.012, front: 0.5 },
+  { id: "curly", name: "Кудри", vol: 0.065 },
+  { id: "bob", name: "Каре", vol: 0.035 },
+  { id: "long", name: "Длинные", vol: 0.035 },
+  { id: "pony", name: "Хвост", vol: 0.025 },
+  { id: "bun", name: "Пучок", vol: 0.025 },
+  { id: "dreads", name: "Дреды", vol: 0.04 }
+];
+var HAIR_BY = {}; HAIRS.forEach(function (h) { HAIR_BY[h.id] = h; });
+var HAIR_MODES = [
+  { id: "one", name: "Один цвет" }, { id: "tips", name: "Кончики" }, { id: "ombre", name: "Омбре" },
+  { id: "streaks", name: "Пряди" }, { id: "split", name: "Пополам" }
+];
+
+// контур плеч и груди: суперэллипс в каждом сечении (нужен и волосам, чтобы ложились на плечи)
+var BZ = -0.045;
+function bustW(y) { var t = sstep(-0.31, -0.47, y), sh = 1 - Math.pow(1 - t, 2.6); return 0.145 + 0.315 * sh - 0.03 * sstep(-0.6, -1.05, y); }
+function bustD(y) { return 0.122 + 0.05 * sstep(-0.32, -0.48, y) + 0.012 * sstep(-0.52, -0.75, y); }
+function bustN(y) { return 2 + 0.7 * sstep(-0.32, -0.5, y); }
+function bustPt(a, y, off, out) {
+  var n = bustN(y), ca = Math.cos(a), sa = Math.sin(a), w = bustW(y) + off, d = bustD(y) + off + (ca < 0 ? 0.06 * sstep(-0.5, -0.3, y) * ca * ca : 0);
+  var arm = Math.exp(-Math.pow((Math.abs(sa) - 0.87) / 0.05, 2)) * sstep(-0.56, -0.74, y); w *= 1 - 0.035 * arm; d *= 1 - 0.035 * arm;
+  var x = w * (sa < 0 ? -1 : 1) * Math.pow(Math.abs(sa), 2 / n), z = d * (ca < 0 ? -1 : 1) * Math.pow(Math.abs(ca), 2 / n);
+  if (ca > 0) z += 0.018 * Math.pow(ca, 3) * sstep(-0.42, -0.62, y) * (1 - 0.6 * Math.pow(Math.abs(sa), 2));   // грудь чуть вперёд
+  return (out || new THREE.Vector3()).set(x, y, z + BZ);
+}
+function insideBust(p, pad) {
+  if (p.y > -0.305) return false;
+  var n = bustN(p.y), w = bustW(p.y) + pad, d = bustD(p.y) + pad + (p.z > BZ ? 0.018 : 0);
+  return Math.pow(Math.abs(p.x) / w, n) + Math.pow(Math.abs(p.z - BZ) / d, n) < 1;
+}
+
+function growHair(P, F, H, cover) {
+  var style = H.style, out = { strands: null, scalp: null, solid: null };
+  if (style === "bald") return out;
+  var seed = 7 + style.length * 13;
+  var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  var c1 = col(H.c1), c2 = col(H.c2), mode = H.mode || "one";
+  var pos = [], nor = [], cols = [], idx = [], uvs = [];
+  var SXs = 1 / (HW * P.w), SYs = 1 / (HH * P.h), SZs = 1 / (HD * P.d), tmp = new THREE.Vector3(), tmpN = new THREE.Vector3(), side = new THREE.Vector3(), dir = new THREE.Vector3(), outv = new THREE.Vector3();
+  var V = function (x, y, z) { return new THREE.Vector3(x || 0, y || 0, z || 0); }, UP = V(0, 1, 0), XA = V(1, 0, 0);
+  var PLO = 0;
+  function lonlat(p) { var x = p.x * SXs, y = p.y * SYs, z = p.z * SZs, l = Math.sqrt(x * x + y * y + z * z) || 1; PLO = Math.atan2(x, z); return Math.asin(Math.max(-1, Math.min(1, y / l))); }
+  function project(p, off) { var la = lonlat(p), lo = PLO; headPt(lo, la, P, tmp); headNormal(lo, la, P, tmpN); p.copy(tmp).addScaledVector(tmpN, off); PLO = lo; return la; }
+  // не даём свободной пряди уйти внутрь головы, шеи и плеч
+  function pushOut(p, off) {
+    if (p.y > -0.24) { var la = lonlat(p), lo = PLO; headPt(lo, la, P, tmp); if (p.length() < tmp.length() + off) { headNormal(lo, la, P, tmpN); p.copy(tmp).addScaledVector(tmpN, off); } }
+    else if (p.y > -0.42) { var dx = p.x, dz = p.z + 0.045, r = Math.sqrt(dx * dx + dz * dz), R = 0.135 + off; if (r < R) { if (r < 1e-4) { dz = -1; r = 1; } p.x = dx / r * R; p.z = dz / r * R - 0.045; } }
+    for (var k = 0; k < 14 && insideBust(p, 0.01); k++) { if (Math.abs(p.x) > bustW(p.y) * 0.55) p.y += 0.008; else p.z += (p.z > BZ ? 0.006 : -0.006); }
+  }
+  function covered(p) {
+    if (!cover || p.y < -0.3) return false;
+    var la = lonlat(p), lo = PLO, c = cover(lo, la); if (c < 0) return false;
+    headPt(lo, la, P, tmp); return p.length() - tmp.length() > c - 0.004;
+  }
+  function colorsAt(lo, la) {
+    if (mode === "tips") return [c1, c2, 0.5];
+    if (mode === "ombre") return [c1, c2, 0.08];
+    if (mode === "streaks") { var s = NZ((lo + 4) / 8, (la + 2) / 4, 6, 2) > 0.6 || (Math.abs(lo - 0.32) < 0.13 && la > 0.25); return [s ? c2 : c1, null, 1]; }
+    if (mode === "split") return [lo >= 0 ? c1 : c2, null, 1];
+    return [c1, null, 1];
+  }
+  function addStrand(pts, w0, cs, bright, tipFrom) {
+    if (cover) { for (var q = 1; q < pts.length; q++) if (covered(pts[q])) { pts = pts.slice(0, q); break; } }
+    if (pts.length < 2) return;
+    var b0 = pos.length / 3, S = pts.length - 1, cb = cs[0], ct = cs[1], tf = tipFrom != null ? tipFrom : cs[2];
+    var cr = cb.clone().multiplyScalar(0.55);
+    for (var i = 0; i <= S; i++) {
+      var p = pts[i], t = i / S, w = w0 * (1 - t * 0.85);
+      if (i < S) dir.subVectors(pts[i + 1], p); else dir.subVectors(p, pts[i - 1]);
+      dir.normalize(); outv.copy(p).normalize(); side.crossVectors(dir, outv); if (side.lengthSq() < 1e-8) side.set(1, 0, 0); side.normalize();
+      pos.push(p.x + side.x * w, p.y + side.y * w, p.z + side.z * w, p.x - side.x * w, p.y - side.y * w, p.z - side.z * w);
+      nor.push(outv.x, outv.y, outv.z, outv.x, outv.y, outv.z); tanUV(dir, uvs); tanUV(dir, uvs);
+      var k = ct && t > tf ? sstep(tf, 1, t) : 0, rt = sstep(0.22, 0, t) * 0.55;
+      var r = (cb.r + (ct ? (ct.r - cb.r) * k : 0)) * bright, g = (cb.g + (ct ? (ct.g - cb.g) * k : 0)) * bright, b = (cb.b + (ct ? (ct.b - cb.b) * k : 0)) * bright;
+      r += (cr.r - r) * rt; g += (cr.g - g) * rt; b += (cr.b - b) * rt;
+      cols.push(r, g, b, r, g, b);
+      if (i < S) { var qq = b0 + i * 2; idx.push(qq, qq + 1, qq + 2, qq + 1, qq + 3, qq + 2); }
+    }
+  }
+  function rootAt(minAbove, filt) {
+    for (var tries = 0; tries < 60; tries++) {
+      var lo = (rnd() * 2 - 1) * Math.PI, la = Math.asin(rnd() * 1.6 - 0.6);
+      if (la > hairline(lo, F) + (minAbove || 0.04) && (!filt || filt(lo, la))) return [lo, la];
+    }
+    return null;
+  }
+  // прядь, ползущая по коже головы: dir(lo, la, i) — куда ей хочется; после free() падает вниз под своим весом
+  function walk(lo, la, o) {
+    var root = headPt(lo, la, P), n = headNormal(lo, la, P), cur = root.clone().addScaledVector(n, o.off), pts = [cur.clone()];
+    var d = o.dir(lo, la, 0, cur).normalize(), free = false, cla = la, clo = lo;
+    for (var i = 0; i < o.steps; i++) {
+      if (!free) {
+        headNormal(clo, cla, P, tmpN); d.addScaledVector(tmpN, -d.dot(tmpN)).normalize();
+        cur.addScaledVector(d, o.L); cla = project(cur, o.off + (o.lift || 0) * (i + 1)); clo = PLO;
+        if ((o.free && o.free(clo, cla, cur, i)) || (Math.abs(clo) < 1.3 && cla < hairline(clo, F) - 0.01 && cla > -0.9)) { free = true; }
+        if (o.stop && o.stop(clo, cla, cur, i)) { pts.push(cur.clone()); break; }
+        d.subVectors(cur, pts[pts.length - 1]).normalize().lerp(o.dir(clo, cla, i + 1, cur).normalize(), o.turn == null ? 0.5 : o.turn).normalize();
+      } else {
+        d.y -= o.grav == null ? 0.3 : o.grav; if (o.drift) d.add(o.drift); d.normalize();
+        cur.addScaledVector(d, o.L);
+        if (o.rest && insideBust(cur, 0.01) && Math.abs(cur.x) > 0.12) { pts.push(cur.clone()); break; }
+        pushOut(cur, o.off + (o.lift || 0) * (i + 1));
+        d.subVectors(cur, pts[pts.length - 1]).normalize();
+        if (o.endY != null && cur.y < o.endY) { pts.push(cur.clone()); break; }
+      }
+      pts.push(cur.clone());
+    }
+    return pts;
+  }
+  function fuzz(n, filt, len, w) {
+    for (var i = 0; i < n; i++) {
+      var r = rootAt(0.005, filt); if (!r) continue;
+      var p0 = headPt(r[0], r[1], P), n0 = headNormal(r[0], r[1], P), d0 = n0.clone().multiplyScalar(0.7).add(V(0, 0.15, -0.6)).normalize();
+      var l0 = len * (0.6 + rnd() * 0.6), pts = [];
+      for (var j = 0; j <= 2; j++) { var u = j / 2; pts.push(p0.clone().addScaledVector(n0, 0.0015 + 0.002 * u).addScaledVector(d0, l0 * u)); }
+      addStrand(pts, w || 0.0009, colorsAt(r[0], r[1]), 0.7 + rnd() * 0.45);
+    }
+  }
+  var cs, k, r, pts;
+
+  if (style === "buzz") {
+    fuzz(9000 * HAIR_K, null, 0.011, 0.0009);
+  } else if (style === "crop") {
+    for (k = 0; k < 5200 * HAIR_K; k++) {
+      r = rootAt(0.005); if (!r) continue;
+      pts = walk(r[0], r[1], { off: 0.003 + rnd() * 0.012, lift: 0.0012, steps: 4, L: 0.011 + rnd() * 0.006,
+        dir: function (lo, la) { var t = sstep(0.45, 1.0, la); return V(Math.sin(lo) * 0.15 * (1 - t), -1 + 1.25 * t, -0.35 + 1.35 * t); } });
+      addStrand(pts, 0.0014 * HAIR_W, colorsAt(r[0], r[1]), 0.65 + rnd() * 0.5);
+    }
+    fuzz(1500 * HAIR_K, null, 0.012);
+  } else if (style === "spiky" || style === "up" || style === "mohawk") {
+    var vert = style !== "spiky", NC = style === "mohawk" ? 30 : 64;
+    var mFilt = style === "mohawk" ? function (lo, la) { return Math.abs(Math.sin(lo)) * Math.cos(la) < 0.075 && la > 0.25; } : null;
+    for (var ci = 0; ci < NC; ci++) {
+      var rt = rootAt(0.06, mFilt), rtry = 0; if (!rt) continue;
+      while (vert && !mFilt && sstep(0.85, 0.15, rt[1]) > 0.5 && rtry++ < 40) rt = rootAt(0.06);
+      var lo = rt[0], la = rt[1], root = headPt(lo, la, P), nn = headNormal(lo, la, P);
+      var back = sstep(0.1, -0.7, Math.cos(lo)) * sstep(1.0, 0.3, la), gd = nn.clone(), L, t1, t2, NS = Math.round(72 * HAIR_K), low = 0;
+      if (vert) {
+        low = mFilt ? sstep(0.7, 0.2, la) * 0.6 : sstep(0.85, 0.15, la);
+        var tUp = UP.clone().addScaledVector(nn, -UP.dot(nn)); if (tUp.lengthSq() < 1e-4) tUp.copy(nn); tUp.normalize();
+        var stand = nn.clone().multiplyScalar(0.4).add(UP).normalize(), lie = tUp.addScaledVector(nn, 0.14).normalize();
+        gd.copy(stand).lerp(lie, low).normalize();
+        L = (0.1 + rnd() * 0.08) * (la > 1.0 ? 1.1 : 1) * (1 - 0.68 * low) * (mFilt ? 1.35 : 1);
+        t1 = V().crossVectors(gd, Math.abs(gd.y) < 0.9 ? UP : XA).normalize(); t2 = V().crossVectors(gd, t1).normalize();
+      } else {
+        gd.y += 0.35 - 1.2 * back; gd.z -= 0.7 * (1 - 0.6 * back); gd.normalize();
+        L = (0.09 + rnd() * 0.08) * (la > 1.0 ? 1.15 : 1) * (1 - 0.5 * back);
+        t1 = V().crossVectors(nn, gd).normalize(); t2 = V().crossVectors(gd, t1).normalize();
+      }
+      var curl = vert ? V(nn.x, 0.2, nn.z).normalize().multiplyScalar(0.25 * (1 - low)) : V(0, -0.15, -1).multiplyScalar(0.35);
+      cs = colorsAt(lo, la);
+      for (var si = 0; si < NS; si++) {
+        var a = rnd() * Math.PI * 2, rr = 0.034 * Math.sqrt(rnd()), ox = Math.cos(a) * rr, oy = Math.sin(a) * rr, lk = 0.72 + rnd() * 0.3, wb = (rnd() - 0.5) * 0.008, wb2 = (rnd() - 0.5) * 0.008;
+        pts = [];
+        for (var j = 0; j <= 5; j++) {
+          var u = j / 5, cEnd = 0.08 + 0.25 * low, conv = Math.pow(1 - u, 1.3) * (1 - cEnd) + cEnd, p = root.clone().addScaledVector(nn, -0.004);
+          p.addScaledVector(t1, ox * conv).addScaledVector(t2, oy * conv);
+          p.addScaledVector(gd, L * lk * u).addScaledVector(curl, L * lk * u * u).addScaledVector(t1, wb * Math.sin(u * Math.PI)).addScaledVector(t2, wb2 * Math.sin(u * Math.PI));
+          pts.push(p);
+        }
+        addStrand(pts, (0.0014 + rnd() * 0.0007) * HAIR_W, cs, 0.7 + rnd() * 0.5, mode === "tips" ? 0.5 + 0.42 * low : null);
+      }
+    }
+    if (style === "mohawk") fuzz(8000 * HAIR_K, null, 0.009);
+    else {
+      if (vert) for (var bu = 0; bu < 3200 * HAIR_K; bu++) {
+        var rb = rootAt(0.005); if (!rb) continue; var lowb = sstep(0.95, 0.3, rb[1]); if (rnd() > lowb + 0.08) continue;
+        var pb = headPt(rb[0], rb[1], P), nb = headNormal(rb[0], rb[1], P), offb = 0.003 + rnd() * 0.009, db = UP.clone().addScaledVector(nb, -UP.dot(nb));
+        if (db.lengthSq() < 1e-4) continue;
+        db.normalize(); var cur2 = pb.clone().addScaledVector(nb, offb), ptsB = [cur2.clone()], stB = 0.011 + rnd() * 0.008;
+        for (var sb = 0; sb < 5; sb++) { cur2.addScaledVector(db, stB); project(cur2, offb + 0.0025 * (sb + 1)); db.subVectors(cur2, ptsB[ptsB.length - 1]).normalize(); ptsB.push(cur2.clone()); }
+        addStrand(ptsB, 0.0013 + rnd() * 0.0005, colorsAt(rb[0], rb[1]), 0.6 + rnd() * 0.45, 2);
+      }
+      for (var fi = 0; fi < 1600 * HAIR_K; fi++) {
+        var r2 = rootAt(0.02); if (!r2) continue; var p0 = headPt(r2[0], r2[1], P), n0 = headNormal(r2[0], r2[1], P), d0 = n0.clone(); if (vert) d0.y += 0.9; else { d0.y += 0.5; d0.z -= 1.2; } d0.normalize();
+        var l0 = 0.02 + rnd() * 0.025, pts2 = [];
+        for (var j2 = 0; j2 <= 3; j2++) { var u2 = j2 / 3; pts2.push(p0.clone().addScaledVector(n0, 0.002 + 0.004 * u2).addScaledVector(d0, l0 * u2)); }
+        addStrand(pts2, 0.0009, colorsAt(r2[0], r2[1]), 0.6 + rnd() * 0.4, 0.8);
+      }
+    }
+  } else if (style === "slick" || style === "undercut") {
+    var under = style === "undercut", topF = under ? function (lo, la) { return la > 0.62 - 0.15 * sstep(0.2, -0.6, Math.cos(lo)) && Math.cos(lo) > -0.55; } : null;
+    var NSL = Math.round((under ? 2600 : 3400) * HAIR_K);
+    for (k = 0; k < NSL; k++) {
+      r = rootAt(0.005, topF); if (!r) continue;
+      var p1 = headPt(r[0], r[1], P), n1 = headNormal(r[0], r[1], P), off = (under ? 0.01 + rnd() * 0.032 : 0.004 + rnd() * 0.02) + 0.012 * sstep(0.3, 1.2, r[1]);
+      var pts3 = [], cur = p1.clone().addScaledVector(n1, off), d = V((rnd() - 0.5) * 0.15, under ? 0.55 : 0.25, -1);
+      d.addScaledVector(n1, -d.dot(n1)).normalize();
+      var steps = under ? 7 : 9, stepL = 0.032 + rnd() * 0.012, la3 = r[1];
+      pts3.push(cur.clone());
+      for (var st = 0; st < steps; st++) {
+        cur.addScaledVector(d, stepL); la3 = project(cur, off + 0.006 * (st / steps) + (under ? 0.012 * Math.sin(st / steps * Math.PI) : 0));
+        d.subVectors(cur, pts3[pts3.length - 1]).normalize(); d.z -= 0.25; d.y -= 0.12 * sstep(0.6, -0.2, la3); tmpN.copy(cur).normalize(); d.addScaledVector(tmpN, -d.dot(tmpN)).normalize();
+        pts3.push(cur.clone());
+        if (la3 < (under ? 0.35 : -0.45)) break;
+      }
+      if (pts3.length >= 3) addStrand(pts3, (0.0014 + rnd() * 0.0006) * HAIR_W, colorsAt(r[0], r[1]), 0.62 + rnd() * 0.5);
+    }
+    if (under) fuzz(7000 * HAIR_K, function (lo, la) { return !topF(lo, la); }, 0.009);
+  } else if (style === "fringe") {
+    // чёлка набок: с макушки вперёд и чуть влево, на лбу свисает до бровей
+    for (k = 0; k < 4400 * HAIR_K; k++) {
+      r = rootAt(0.005); if (!r) continue;
+      var frontR = Math.cos(r[0]) > -0.15;
+      pts = walk(r[0], r[1], { off: 0.004 + rnd() * 0.016, lift: 0.0008, steps: frontR ? 16 : 8, L: 0.016 + rnd() * 0.004, turn: 0.4,
+        dir: frontR ? function (lo, la) { var t = sstep(-0.1, 0.6, Math.cos(lo)); return V(-0.42 * t + Math.sin(lo) * 0.5 * (1 - t), -0.25 - 0.6 * (1 - t), 1.0 * t - 0.1); }
+          : function () { return V(0, -1, -0.25); },
+        free: frontR ? function (lo, la) { return Math.cos(lo) > 0.55 && la < hairline(lo, F) + 0.02; } : function (lo, la) { return la < -0.35; },
+        grav: 0.18, endY: frontR ? 0.055 + 0.06 * sstep(0.05, 0.5, Math.abs(r[0] + 0.2)) : -0.2 });
+      addStrand(pts, 0.0014 * HAIR_W, colorsAt(r[0], r[1]), 0.62 + rnd() * 0.5);
+    }
+    fuzz(1200 * HAIR_K, null, 0.012);
+  } else if (style === "long" || style === "bob") {
+    var bob = style === "bob";
+    for (k = 0; k < (bob ? 5200 : 5600) * HAIR_K; k++) {
+      r = rootAt(0.005); if (!r) continue;
+      var sg = Math.sin(r[0]) >= 0 ? 1 : -1, endY = bob ? -0.2 - rnd() * 0.025 : -0.6 - rnd() * 0.08;
+      pts = walk(r[0], r[1], { off: 0.004 + rnd() * 0.016, lift: 0.0006, steps: bob ? 22 : 34, L: 0.022, turn: 0.45,
+        dir: function (lo, la) { var f = Math.max(0, Math.cos(lo)); return V(sg * 0.95 * f, -1, -0.3 * (1 - f)); },
+        free: function (lo, la) { return la < -0.05 || (Math.cos(lo) > 0.2 && la < 0.36); }, grav: 0.25, endY: endY, rest: true });
+      if (bob && pts.length > 3) { var e = pts[pts.length - 1], e2 = pts[pts.length - 2]; e.x -= Math.sign(e.x) * 0.012; e.z -= Math.sign(e.z + 0.045) * 0.008; e2.x -= Math.sign(e2.x) * 0.004; }
+      addStrand(pts, 0.0015 * HAIR_W, colorsAt(r[0], r[1]), 0.62 + rnd() * 0.5);
+    }
+    fuzz(900 * HAIR_K, null, 0.012);
+  } else if (style === "pony" || style === "bun") {
+    var bunS = style === "bun", Glo = Math.PI, Gla = bunS ? 0.92 : 0.28, G = headPt(Glo, Gla, P), Gn = headNormal(Glo, Gla, P);
+    G.addScaledVector(Gn, 0.018);
+    for (k = 0; k < 3600 * HAIR_K; k++) {
+      r = rootAt(0.005); if (!r) continue;
+      pts = walk(r[0], r[1], { off: 0.003 + rnd() * 0.01, lift: 0.0002, steps: 26, L: 0.02, turn: 0.6,
+        dir: function (lo, la, i, cur) { return G.clone().sub(cur); }, stop: function (lo, la, cur) { return cur.distanceTo(G) < 0.03; } });
+      addStrand(pts, 0.0013 * HAIR_W, colorsAt(r[0], r[1]), 0.6 + rnd() * 0.5, 2);
+    }
+    var tieAx = Gn.clone();
+    if (!bunS) {
+      // хвост: пучок прядей из резинки, свисает по затылку на спину
+      for (k = 0; k < 2600 * HAIR_K; k++) {
+        var a2 = rnd() * Math.PI * 2, r0 = 0.018 * Math.sqrt(rnd()), t1v = V(1, 0, 0), t2v = V(0, 1, 0).addScaledVector(Gn, -Gn.y).normalize();
+        var st0 = G.clone().addScaledVector(t1v, Math.cos(a2) * r0).addScaledVector(t2v, Math.sin(a2) * r0).addScaledVector(Gn, 0.02);
+        var dd = Gn.clone().multiplyScalar(1).add(V(Math.cos(a2) * 0.25, 0.15, 0)).normalize(), cp = st0.clone(), pp = [cp.clone()], spread = 0.6 + rnd() * 0.8;
+        for (var s2 = 0; s2 < 26; s2++) {
+          dd.y -= 0.22; dd.x += Math.cos(a2) * 0.015 * spread; dd.normalize(); cp.addScaledVector(dd, 0.022); pushOut(cp, 0.012);
+          dd.subVectors(cp, pp[pp.length - 1]).normalize(); pp.push(cp.clone()); if (cp.y < -0.5 - rnd() * 0.08) break;
+        }
+        addStrand(pp, 0.0015 * HAIR_W, colorsAt(Math.PI * (Math.cos(a2) > 0 ? 0.99 : -0.99), 0.2), 0.62 + rnd() * 0.5);
+      }
+    } else {
+      // пучок: пряди наматываются на шар
+      var BC = G.clone().addScaledVector(Gn, 0.05), BR = 0.06;
+      for (k = 0; k < 1800 * HAIR_K; k++) {
+        var ax = V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), st1 = V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(); st1.addScaledVector(ax, -st1.dot(ax)).normalize();
+        var st2 = V().crossVectors(ax, st1), ang0 = rnd() * 6.28, span = 1.4 + rnd() * 1.4, rr2 = BR * (0.9 + rnd() * 0.15), bp = [];
+        for (var bj = 0; bj <= 10; bj++) { var an = ang0 + span * bj / 10; bp.push(BC.clone().addScaledVector(st1, Math.cos(an) * rr2).addScaledVector(st2, Math.sin(an) * rr2)); }
+        addStrand(bp, 0.0016 * HAIR_W, colorsAt((lonlat(bp[5]), PLO), 0.9), 0.62 + rnd() * 0.5, 2);
+      }
+      tieAx = Gn.clone();
+    }
+    out.tie = { pos: G.clone().addScaledVector(Gn, bunS ? 0.012 : 0.022), axis: tieAx };
+    fuzz(900 * HAIR_K, null, 0.01);
+  } else if (style === "curly") {
+    // кудри: спиральные локоны торчат от головы шапкой
+    for (k = 0; k < 2600 * HAIR_K; k++) {
+      r = rootAt(0.01); if (!r) continue;
+      var rp = headPt(r[0], r[1], P), rn = headNormal(r[0], r[1], P), ax2 = rn.clone().multiplyScalar(1).add(V(0, 0.25 * sstep(0.2, -0.4, r[1]) - 0.2, 0)).normalize();
+      var u1 = V().crossVectors(ax2, Math.abs(ax2.y) < 0.9 ? UP : XA).normalize(), u2 = V().crossVectors(ax2, u1), Lc = (0.045 + rnd() * 0.035) * (0.55 + 0.45 * sstep(-0.2, 0.9, r[1])) * (Math.cos(r[0]) > 0.6 && r[1] < 0.7 ? 0.6 : 1);
+      var cr2 = 0.007 + rnd() * 0.005, turns = 2 + rnd() * 1.5, ph = rnd() * 6.28, cp2 = [];
+      for (var cj = 0; cj <= 16; cj++) { var cu = cj / 16, th = ph + cu * turns * Math.PI * 2, rad = cr2 * sstep(0, 0.2, cu); var q = rp.clone().addScaledVector(ax2, 0.002 + Lc * cu).addScaledVector(u1, Math.cos(th) * rad).addScaledVector(u2, Math.sin(th) * rad); q.y -= 0.02 * cu * cu * sstep(0.4, -0.3, r[1]); cp2.push(q); }
+      addStrand(cp2, 0.0017 * HAIR_W, colorsAt(r[0], r[1]), 0.62 + rnd() * 0.5);
+    }
+    fuzz(2000 * HAIR_K, null, 0.014);
+  } else if (style === "dreads") {
+    var parts = [], roots = [];
+    for (k = 0; k < 400 && roots.length < 74; k++) {
+      r = rootAt(0.03); if (!r) continue;
+      var ok = true; for (var q2 = 0; q2 < roots.length; q2++) { var dl = r[0] - roots[q2][0], da = r[1] - roots[q2][1]; if (dl * dl * Math.cos(r[1]) * Math.cos(r[1]) + da * da < 0.045) { ok = false; break; } }
+      if (ok) roots.push(r);
+    }
+    roots.forEach(function (rr3, di) {
+      var sg2 = Math.sin(rr3[0]) >= 0 ? 1 : -1;
+      var dp = walk(rr3[0], rr3[1], { off: 0.014, lift: 0.0004, steps: 26, L: 0.028, turn: 0.45,
+        dir: function (lo, la) { var f = Math.max(0, Math.cos(lo)); return V(sg2 * 0.95 * f, -1, -0.3 * (1 - f)); },
+        free: function (lo, la) { return la < 0.05 || (Math.cos(lo) > 0.2 && la < 0.36); }, grav: 0.28, rest: true, endY: -0.42 - ((di * 37) % 17) / 17 * 0.16 });
+      if (cover) { for (var qq = 1; qq < dp.length; qq++) if (covered(dp[qq])) { dp = dp.slice(0, qq); break; } }
+      if (dp.length < 4) return;
+      var segs = Math.min(40, dp.length * 2), g = tubeAlong(dp, 0.011, 0.008, segs), pa = g.attributes.position, cc = new Float32Array(pa.count * 3), csd = colorsAt(rr3[0], rr3[1]);
+      for (var vi = 0; vi < pa.count; vi++) {
+        var tt = Math.floor(vi / 9) / segs, kk = csd[1] && tt > csd[2] ? sstep(csd[2], 1, tt) : 0, br = 0.75 + 0.35 * NZ(vi * 0.013, tt * 3, 8, 2);
+        cc[vi * 3] = (csd[0].r + (csd[1] ? (csd[1].r - csd[0].r) * kk : 0)) * br; cc[vi * 3 + 1] = (csd[0].g + (csd[1] ? (csd[1].g - csd[0].g) * kk : 0)) * br; cc[vi * 3 + 2] = (csd[0].b + (csd[1] ? (csd[1].b - csd[0].b) * kk : 0)) * br;
+      }
+      g.setAttribute("color", new THREE.BufferAttribute(cc, 3)); parts.push({ g: g });
+    });
+    if (parts.length) out.solid = mergeParts(parts);
+    fuzz(5000 * HAIR_K, null, 0.008);
+  }
+  // пушок у линии роста волос
+  if (style !== "buzz" && style !== "mohawk" && style !== "dreads") for (var hi = 0; hi < 900 * HAIR_K; hi++) {
+    var hlo = (rnd() * 2 - 1) * 1.45, hla = hairline(hlo, F) + 0.01 + rnd() * rnd() * 0.08, hp = headPt(hlo, hla, P), hn = headNormal(hlo, hla, P), hd = V(0, 1, style === "slick" || style === "pony" || style === "bun" ? -1.4 : -0.6);
+    hd.addScaledVector(hn, -hd.dot(hn)).normalize(); var hlen = 0.012 + rnd() * 0.02, hpts = [];
+    for (var hj = 0; hj <= 3; hj++) { var hu = hj / 3; hpts.push(hp.clone().addScaledVector(hn, 0.0015 + 0.003 * hu).addScaledVector(hd, hlen * hu)); }
+    addStrand(hpts, 0.0008, colorsAt(hlo, hla), 0.8 + rnd() * 0.35);
+  }
+  if (pos.length) {
+    var g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g2.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g2.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); g2.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g2.setIndex(idx);
+    out.strands = g2;
+  }
+  // подложка под волосами: кожа головы не просвечивает
+  var sc = shell(P, function (lon, lat) { return sstep(hairline(lon, F) + 0.01, hairline(lon, F) + 0.09, lat); }, function (lon, lat) { return 0.003 + 0.004 * Math.max(0, Math.sin(lat)); });
+  var dk = style === "buzz" || style === "mohawk" || style === "undercut" ? 0.5 : 0.62;
+  colorize(sc, function (x, y, z) {
+    var lo = Math.atan2(x, z), la = Math.atan2(y, Math.sqrt(x * x + z * z)), c = colorsAt(lo, la)[0], n = 0.8 + 0.4 * NZ((lo + Math.PI) / 6.283, (y + 0.3) * 0.25, 32, 2);
+    return { r: c.r * dk * n, g: c.g * dk * n, b: c.b * dk * n };
+  });
+  out.scalp = sc;
+  return out;
+}
+  var AVA_DEF = { face: { shape: "oval", jaw: 0, chin: 0, cheek: 0, nose: 0, noseW: 0, width: 0, lips: 0, skin: 0xe8b48a, iris: 0x5a3a22, brow: 0x2a1c12, freckles: 0, stubble: 0, expr: "smirk" },
+    hair: { style: "up", c1: 0x0b0d0c, c2: 0x39ff88, mode: "tips", beard: "none" }, acc: { head: "none", eyes: "none", ears: "phones", neck: "chain", face: "none", c: 0x16171b, c2: 0xe0c060 },
+    cloth: { type: "hoodie", c: 0x16171b, c2: 0x39ff88 } };
+  var AVA_SHAPE = { oval: { jaw: 1.0, chin: 1.05, cheek: 1.15, w: 0.97, h: 1.06, oval: 1 }, round: { jaw: 1.2, chin: 0.9, cheek: 1.25, w: 1.07, h: 0.97, oval: 0.2 }, square: { jaw: 1.4, chin: 1.25, cheek: 1.05, w: 1.03, h: 1.02, oval: 0 },
+    heart: { jaw: 0.88, chin: 0.92, cheek: 1.35, w: 1.0, h: 1.03, oval: 1 }, long: { jaw: 1.05, chin: 1.2, cheek: 1.0, w: 0.93, h: 1.11, oval: 0.6 }, sport: { jaw: 0.94, chin: 1.05, cheek: 1.25, brow: 1.2, w: 0.95, h: 1.08, sport: 0.45, oval: 1 } };
+  var AVA_EXPR = { calm: [0.15, 0.1], smile: [0.9, 0], smirk: [0.5, 0.35], serious: [0, 0.55], cocky: [0.35, 0.8] };
+  function avaLoad() {
+    var a = null; try { var sv = JSON.parse(localStorage.getItem("claudix-avatar-v1") || "null"); if (sv && sv.a) a = sv.a; } catch (e) { /* без памяти */ }
+    var o = {}; Object.keys(AVA_DEF).forEach(function (k) { o[k] = Object.assign({}, AVA_DEF[k], (a && a[k]) || {}); }); return o;
+  }
+  function avatarKind(a) {
+    var f = a.face, h = a.hair, cl = a.cloth, ac = a.acc, num = function (v) { return Math.max(-1, Math.min(1, +v || 0)); };
+    var o = Object.assign({ jaw: 1, chin: 1, cheek: 1, brow: 1, w: 1, h: 1 }, AVA_SHAPE[f.shape] || AVA_SHAPE.oval);
+    o.jaw += 0.3 * num(f.jaw); o.chin += 0.3 * num(f.chin); o.cheek += 0.4 * num(f.cheek); o.nose = 1 + 0.25 * num(f.nose); o.noseW = 1 + 0.25 * num(f.noseW); o.w *= 1 + 0.06 * num(f.width); o.lips = 1 + 0.35 * num(f.lips);
+    var ex = AVA_EXPR[f.expr] || AVA_EXPR.smirk, hs = HAIR_BY[h.style] || HAIRS[0], bald = h.style === "bald";
+    var dk = function (c, k) { return new THREE.Color(c).multiplyScalar(k).getHex(); };
+    var K = { body: "hero", style: "hero", head: o, real: { head: o },
+      face: { skin: f.skin, brow: f.brow, iris: f.iris, hair: bald ? null : h.c1, hairFront: hs.front, stubble: +f.stubble || 0, stubbleC: f.brow, freckles: +f.freckles || 0, smile: ex[0], angry: ex[1], blush: 1,
+        scars: ac.face === "scar" ? [[-0.3, 0.42, -0.42, 0.12, true]] : null },
+      hair: bald ? "none" : "ava", avaHair: bald ? null : { style: h.style, c1: h.c1, c2: h.c2, mode: h.mode },
+      suit: { base: cl.c, side: dk(cl.c, 0.82), yoke: dk(cl.c, 0.9), muscle: 0.6, belt: 0x15161a, buckle: cl.c2, collar: dk(cl.c, 0.82), seams: true },
+      sleeve: cl.c, glove: null, pants: 0x232a38, boot: 0x16181c, bootTrim: cl.c2 };
+    if (h.beard === "beard" || h.beard === "goatee") { K.beard = h.c1; K.goatee = h.beard === "goatee"; }
+    if (cl.type === "hoodie") K.hoodDown = dk(cl.c, 0.9);
+    var hd = ac.head;
+    if (hd === "cap" || hd === "capb") { K.cap = ac.c; K.avaCover = function (lo, la) { return la > 0.3 ? 0.03 : -1; }; }
+    else if (hd === "santa") { K.cap = 0xd0201a; K.avaCover = function (lo, la) { return la > 0.3 ? 0.03 : -1; }; }
+    else if (hd === "beanie") { K.cap = ac.c; K.avaCover = function (lo, la) { return la > 0.28 ? 0.035 : -1; }; }
+    else if (hd === "bandana") K.bandana = ac.c;
+    else if (hd === "hood") { K.hood = { c: ac.c, inner: dk(ac.c, 0.4) }; K.avaCover = function (lo, la) { return la > 0.25 || Math.abs(lo) > 0.95 ? 0.06 : -1; }; }
+    if (ac.face === "mask") K.mask = ac.c;
+    if (ac.ears === "virus") K.implant = 0x39ff88;
+    return K;
+  }
+  KIND.mine = avatarKind(avaLoad());
+  // чужой «Мой герой»: аватар соперника нам не виден, показываем общий облик
+  KIND.mineX = avatarKind({ face: AVA_DEF.face, hair: AVA_DEF.hair, acc: Object.assign({}, AVA_DEF.acc, { ears: "none" }), cloth: { type: "hoodie", c: 0x2b6cff, c2: 0xffc933 } });
+
   // ================= HD-персонажи: сборка =================
   var BODY = {
     hero:  { tk: 1, tz: 0.64, lk: 1, ak: 1, sh: 0.37, hx: 0.13 },
@@ -2736,7 +3109,7 @@ Claudix.ready(function () {
     if (kind === "thug") { F.skin = THUG_SKIN[v % 3]; F.iris = THUG_IRIS[v % 3]; S.base = THUG_HOOD[v % 3]; S.side = new THREE.Color(S.base).multiplyScalar(0.85).getHex(); }
     if (kind === "zombie") { F.skin = ZOMBIE_SKIN[v % 2]; }
     if (kind === "gunman" && v) { F.skin = 0x8a5a3a; F.iris = 0x2a1a10; }
-    var big = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper"].indexOf(kind) >= 0;
+    var big = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine", "mineX"].indexOf(kind) >= 0;
     if (F) F.big = big; K.big = big;
     // враги мелкие на экране: голова и волосы проще
     SHELL_K = big ? 1 : 0.62;
@@ -2935,6 +3308,13 @@ Claudix.ready(function () {
 
       // волосы
       var hc = K.hairC != null ? K.hairC : (F.hair != null ? F.hair : 0x222222);
+      if (K.avaHair) {
+        // причёска из аватара: тот же генератор прядей, что в конструкторе
+        var AH = growHair(P, F, K.avaHair, K.avaCover || null);
+        if (AH.scalp) tb.add("head", "hair", AH.scalp);
+        if (AH.solid) tb.add("head", "hair", AH.solid);
+        if (AH.strands) tb.add("head", "strand", AH.strands);
+      }
       if (K.hair === "mohawk") {
         // ирокез: бритые виски (короткий ёжик) и гребень шипов по центру
         var hfm = F, buzz = shell(P, function (lon, lat) { var h = hairline(lon, hfm); return sstep(h - 0.1, h + 0.05, lat); }, 0.005);
@@ -3390,7 +3770,7 @@ Claudix.ready(function () {
     c.starMats = starMats; c.starFx = starFx; c.v = v; CHARS.push(c);
     return c;
   }
-  function heroChar(def) { return makeChar({ kind: def.id, scale: (KIND[def.id] && KIND[def.id].heroScale) || 1 }); }
+  function heroChar(def, remote) { var k = remote && def.id === "mine" ? "mineX" : def.id; return makeChar({ kind: k, scale: (KIND[k] && KIND[k].heroScale) || 1 }); }
   function disposeChar(c) {
     if (c.root.parent) c.root.parent.remove(c.root);
     var i = CHARS.indexOf(c); if (i >= 0) CHARS.splice(i, 1);
@@ -5264,6 +5644,23 @@ Claudix.ready(function () {
   ABIL.keeper = keeperVapor;
   ABIL2.keeper = keeperMeteors;
   var ABIL3 = { keeper: keeperHack }, ABIL4 = { keeper: keeperEnd };
+  // ---------- Мой герой: нейросеть-генератор выбирает силу из 16 (номер приходит с сервера в save.myAb) ----------
+  // [чей удар и способность взять, 1 — первая способность героя, 2 — вторая]
+  var MINE_AB = [["storm", 1], ["shade", 1], ["graviton", 1], ["flame", 1], ["abyss", 1], ["virus", 1], ["phantom", 1], ["titan", 1],
+    ["chronos", 1], ["cobalt", 1], ["sirius", 1], ["beta", 1], ["sol", 2], ["sirius", 2], ["beta", 2], ["keeper", 2]];
+  function mineAb() { var n = save.myAb; return MINE_AB[n >= 0 && n < MINE_AB.length ? n : 0]; }
+  function applyMine() {
+    var d = HERO_BY_ID.mine, K = KIND.mine, m = mineAb(), src = HERO_BY_ID[m[0]], has = save.owned.indexOf("mine") >= 0 && save.myAb >= 0;
+    d.suit = K.suit.base; d.accent = K.suit.buckle; d.skin = K.face.skin;
+    if (!has) { d.atk = TR("Удар тоже выберет нейросеть"); d.abilName = "???"; d.abil = TR("Способность выберет нейросеть, когда купишь героя"); return; }
+    d.atk = src.atk; d.atkCd = src.atkCd;
+    d.abilName = m[1] === 2 ? src.abil2Name : src.abilName; d.abil = m[1] === 2 ? src.abil2 : src.abil; d.cd = m[1] === 2 ? src.cd2 : src.cd;
+    if (m[0] === "keeper") { d.abilName = TR("Метеоры"); d.abil = TR("Метеоритный дождь: ты закрываешься щитом, а с неба 5 секунд падают зелёные метеоры"); d.cd = 20; }
+    ATK_DUR.mine = ATK_DUR[m[0]]; ABIL_DUR.mine = ABIL_DUR[m[0]];
+  }
+  ATK.mine = function (p) { return ATK[mineAb()[0]](p); };
+  ABIL.mine = function (p) { var m = mineAb(); return (m[1] === 2 ? ABIL2 : ABIL)[m[0]](p); };
+  ATK_DUR.mine = 0.3; ABIL_DUR.mine = 0.6;
   ATK_DUR.keeper = 0.32; ABIL_DUR.keeper = 0.7;
   // ---------- Титан и Хронос ----------
   var ROCK = null;
@@ -5890,7 +6287,8 @@ Claudix.ready(function () {
     if (pool.length) html += '<article class="card gacha" data-id="__roll" style="--hc:#ffc23a"><div class="chead"><div><h3>' + TR("Звёздная крутка") + "</h3><p>" + TR("Выпадает одна из звёзд: Сол — 10%, Сириус — 45%, Бет — 45%. Выпадает только та, которой у тебя ещё нет.") + '</p></div></div><button class="act" data-do="roll" type="button"' + (save.money < ROLL_PRICE ? " disabled" : "") + ">" + (save.money < ROLL_PRICE ? TR("Нужно ") + fmt(ROLL_PRICE) : TR("Крутить за ") + fmt(ROLL_PRICE)) + "</button></article>";
     HEROES.forEach(function (d) {
       var owned = save.owned.indexOf(d.id) >= 0, sel = save.sel === d.id, btn;
-      if (owned) btn = '<button class="act' + (sel ? " sec" : "") + '" data-do="pick" type="button"' + (sel ? " disabled" : "") + ">" + (sel ? TR("Выбран") : TR("Выбрать")) + "</button>";
+      if (owned) btn = '<button class="act' + (sel ? " sec" : "") + '" data-do="pick" type="button"' + (sel ? " disabled" : "") + ">" + (sel ? TR("Выбран") : TR("Выбрать")) + "</button>" +
+        (d.mine ? '<button class="act tok reroll" data-do="tok" type="button">' + TR("Новая способность · ") + '<span class="cxtok-coin" aria-hidden="true"></span>2 000</button>' : "");
       else if (d.roll) btn = '<button class="act" type="button" disabled>' + TR("Только из звёздной крутки") + "</button>";
       else if (d.tok) btn = '<button class="act tok" data-do="tok" type="button"><span class="cxtok-coin" aria-hidden="true"></span>' + fmt(d.tok) + TR(" токенов") + "</button>";
       else btn = '<button class="act" data-do="buy" type="button"' + (save.money < d.price ? " disabled" : "") + ">" + (save.money < d.price ? TR("Нужно ") + fmt(d.price) : TR("Купить за ") + fmt(d.price)) + "</button>";
@@ -5936,6 +6334,25 @@ Claudix.ready(function () {
       paint(ids[n % 3]); n++;
       if (n > 18) { clearInterval(T); paint(id); ov.classList.add("done"); sEl.textContent = id === "sol" ? TR("Легендарная звезда! Шанс был всего 10%") : TR("Новая звезда в команде"); ok.hidden = false; }
     }, 90 + n * 4);
+    ok.addEventListener("click", function () { ov.remove(); });
+  }
+  // нейросеть выбрала способность «Моему герою» (после покупки или перегенерации страница перезагружается — показываем один раз)
+  function mineReveal() {
+    var seenK = "liga-mine-seen" + (SESSION ? ":" + SESSION.user : ""), seen = 0;
+    try { seen = +localStorage.getItem(seenK) || 0; } catch (e) { /* без памяти */ }
+    if (!(save.myAbN > seen) || !(save.myAb >= 0)) return;
+    try { localStorage.setItem(seenK, String(save.myAbN)); } catch (e) { /* ничего */ }
+    var d = HERO_BY_ID.mine, h = hex(d.accent), ov = document.createElement("div"); ov.className = "starRev";
+    ov.innerHTML = '<div class="sr-in"><div class="sr-t"></div><div class="sr-n">?</div><div class="sr-s"></div><button class="act" type="button" hidden>' + TR("Круто!") + "</button></div>";
+    ov.querySelector(".sr-t").textContent = TR("НЕЙРОСЕТЬ ПОДБИРАЕТ СИЛУ…");
+    document.body.appendChild(ov);
+    var nEl = ov.querySelector(".sr-n"), sEl = ov.querySelector(".sr-s"), ok = ov.querySelector(".act"), n = 0;
+    var names = MINE_AB.map(function (m) { var s2 = HERO_BY_ID[m[0]]; return m[1] === 2 ? s2.abil2Name : s2.abilName; });
+    nEl.style.color = h; nEl.style.textShadow = "0 0 30px " + h + ", 0 0 80px " + h;
+    var T2 = setInterval(function () {
+      nEl.textContent = names[Math.floor(Math.random() * names.length)]; n++;
+      if (n > 22) { clearInterval(T2); nEl.textContent = d.abilName; ov.querySelector(".sr-t").textContent = TR("НЕЙРОСЕТЬ ВЫБРАЛА"); sEl.textContent = d.abil; ov.classList.add("done"); ok.hidden = false; ok.focus(); }
+    }, 80);
     ok.addEventListener("click", function () { ov.remove(); });
   }
   $("heroClose").addEventListener("click", function () { setHeroOpen(false); });
@@ -6204,7 +6621,7 @@ Claudix.ready(function () {
   }
   function addRemote(p) {
     if (net.remotes[p.u]) removeRemote(p.u);
-    var def = HERO_BY_ID[p.h] || HERO_BY_ID.cobalt, c = heroChar(def);
+    var def = HERO_BY_ID[p.h] || HERO_BY_ID.cobalt, c = heroChar(def, true);
     scene.add(c.root); c.root.position.set(p.x, 0, p.z);
     var vis = !duel && !adv; c.root.visible = vis;
     net.remotes[p.u] = { u: p.u, name: p.n, hero: def.id, c: c, x: p.x, z: p.z, f: p.f, tx: p.x, tz: p.z, tf: p.f, el: nickEl(p.n, false) };
@@ -6350,7 +6767,7 @@ Claudix.ready(function () {
     player.hp = player.maxHp = def.hp * DUEL_HP;
     var sx = m.s ? 8 : -8;
     player.pos.set(sx, 0, 0); player.face = m.s ? -Math.PI / 2 : Math.PI / 2;
-    var c = heroChar(od); scene.add(c.root); c.root.position.set(-sx, 0, 0);
+    var c = heroChar(od, true); scene.add(c.root); c.root.position.set(-sx, 0, 0);
     var fe = { duel: true, type: "duel", c: c, root: c.root, pos: c.root.position, scale: 1, r: 0.6, hp: 1e9, maxHp: 1e9, kb: 0,
       face: m.s ? Math.PI / 2 : -Math.PI / 2, kv: { x: 0, z: 0 }, flash: 0, stun: 0, burn: 0, burnDps: 0, liftT: 0, liftDur: 0, dead: false,
       tx: -sx, tz: 0, tf: m.s ? Math.PI / 2 : -Math.PI / 2, mv: 0, atk: 0 };
@@ -8122,7 +8539,7 @@ Claudix.ready(function () {
 
   // ---------- напарник ----------
   function makeMate(o, def) {
-    var c = heroChar(def); scene.add(c.root);
+    var c = heroChar(def, true); scene.add(c.root);
     return { u: o.u, n: o.n, def: def, c: c, pos: c.root.position, tx: 0, tz: 0, tf: Math.PI, face: Math.PI, hp: def.hp, mh: def.hp, dead: false, invis: 0, mate: true, atk: 0, mv: 0 };
   }
   function disposeMate() { if (adv && adv.mate) { disposeChar(adv.mate.c); adv.mate = null; } }
@@ -8702,7 +9119,7 @@ Claudix.ready(function () {
     if (!window.__NO_RENDER__) renderer.render(scene, camera);
   }
 
-  loadSave();
+  loadSave(); applyMine(); mineReveal();
   // заготовки: сначала свой герой, потом остальные герои и уличные враги, потом портреты
   PREWARM = HEROES.map(function (h) { return h.id + "#0"; }).concat(["thug#0", "thug#1", "thug#2", "gunman#0", "gunman#1", "brute#0", "boss#0"]);
   var PORTRAIT_Q = HEROES.map(function (h) { return h.id; }), warmT = 2, advIdleT = 0;

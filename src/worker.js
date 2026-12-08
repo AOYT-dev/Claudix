@@ -155,7 +155,9 @@ function validSave(str) {
 
 
 // ---- подарки от разработчика (меняют сохранение Лиги Улиц игрока) ----
-const LIGA_HEROES = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper"];
+const LIGA_HEROES = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine"];
+// «Мой герой» из аватара: генератор выбирает одну из MINE_AB_N способностей (номер в сохранении Лиги, myAb)
+const MINE_AB_N = 16;
 
 // ---- магазин за токены: цена в токенах и что игрок получает (то же, что подарок разработчика) ----
 const SHOP = {
@@ -172,6 +174,9 @@ const SHOP = {
 // Хранитель Вирус — только за токены
 Object.entries({ storm: 30, shade: 60, graviton: 100, flame: 150, abyss: 250, virus: 350, phantom: 400, titan: 450, chronos: 500, sol: 900, keeper: 30000 })
   .forEach(([hero, price]) => { SHOP["hero-" + hero] = { price, game: "liga", hero }; });
+// свой герой из аватара и перегенерация его способности
+SHOP["hero-mine"] = { price: 15000, game: "liga", hero: "mine" };
+SHOP["mine-reroll"] = { price: 2000, game: "liga", mineRoll: 1 };
 const MAX_TOKENS = 1e9;
 const VIRAJ_TOK_CARS = ["ghostx"];
 
@@ -205,6 +210,7 @@ async function buyItem(env, me, id) {
   if (it.hero && (it.hero === "cobalt" || (Array.isArray(o.owned) && o.owned.includes(it.hero)))) return fail("owned", 409);
   if (it.tiers && Array.isArray(o.tiers) && o.tiers[it.tiers[0]]) return fail("owned", 409);
   if (it.car && Array.isArray(o.owned) && o.owned.includes(it.car)) return fail("owned", 409);
+  if (it.mineRoll && !(Array.isArray(o.owned) && o.owned.includes("mine"))) return fail("not_owned", 409);
   const r = await env.DB.prepare("UPDATE wallets SET tokens = tokens - ?2 WHERE uid = ?1 AND tokens >= ?2").bind(me.uid, it.price).run();
   if (r.meta.changes !== 1) return fail("no_tokens", 402);
   const g = await giftTo(env, Object.assign({ name: me.name }, it));
@@ -238,7 +244,7 @@ async function giftTo(env, b) {
   if (game === "liga") {
     if (money < 0 || money > 1e7 || sp < 0 || sp > 100) return fail("bad_amount", 400);
     if (hero && !LIGA_HEROES.includes(hero)) return fail("bad_hero", 400);
-    if (!money && !sp && !hero) return fail("empty", 400);
+    if (!money && !sp && !hero && !b.mineRoll) return fail("empty", 400);
   } else if (game === "lemon" && (tiers.length || inf || ps)) {
     if (amount < 0 || amount > 1e100) return fail("bad_amount", 400);
   } else if (game === "viraj" && car) {
@@ -257,6 +263,12 @@ async function giftTo(env, b) {
       o.sp = Math.min(999, Math.max(0, Math.floor(+o.sp || 0)) + sp);
       if (!Array.isArray(o.owned)) o.owned = ["cobalt"];
       if (hero && !o.owned.includes(hero)) o.owned.push(hero);
+      // «Мой герой»: при покупке и при перегенерации выпадает новая способность (не та же, что была)
+      if ((hero === "mine" && !(Number.isInteger(o.myAb) && o.myAb >= 0)) || b.mineRoll) {
+        const cur = Number.isInteger(o.myAb) && o.myAb >= 0 ? o.myAb : -1; let n = cur;
+        while (n === cur) n = Math.floor(Math.random() * MINE_AB_N);
+        o.myAb = n; o.myAbN = Math.max(0, Math.floor(+o.myAbN || 0)) + 1;
+      }
       total = o.money;
     } else if (game === "lemon") {
       const cur = typeof o.lemons === "number" && isFinite(o.lemons) && o.lemons > 0 ? o.lemons : 0;
@@ -521,7 +533,7 @@ async function route(req, env) {
 }
 
 // ---- онлайн-лобби: одна общая комната на всех (Durable Object, WebSocket) ----
-const HERO_IDS = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper"];
+const HERO_IDS = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine"];
 const ROOM_MAX = 24;
 const ADV_RELAY = ["ap", "ae", "ah", "ax", "aa", "ar"];
 // Halloween Adventure пока на проверке: в очередь пускаем только этих игроков (uid). Пустой список = всех.
