@@ -4397,6 +4397,26 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
     cv.addEventListener("wheel", function (e) { if (!garOn()) return; e.preventDefault(); G.zoom = clamp(G.zoom * (e.deltaY > 0 ? 1.06 : 0.94), 0.72, 1.12); G.idle = 0; }, { passive: false });
     garageLook();
+    garageHero();
+  }
+  // твой герой из аватара Claudix стоит у ворот сбоку в полный рост: дышит и поглядывает на машину.
+  // Сборщик героя (hero3d.js, из Лиги Улиц) грузим, когда гараж уже на экране.
+  function garageHero() {
+    var G = GAR;
+    var go = function () {
+      if (!window.CXHero || G.hero) return;
+      setTimeout(function () {
+        try {
+          var H = G.heroApi = G.heroApi || CXHero.init(renderer), c = H.make("mine");
+          c.root.position.set(-3.05, 0, -5.5); c.root.rotation.y = 0.55;
+          c.root.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+          if (c.shadow) c.shadow.visible = false;
+          G.scene.add(c.root); G.hero = c; G.heroLook = 0;
+        } catch (e) { /* без героя гараж тоже хорош */ }
+      }, 400);
+    };
+    if (window.CXHero) go();
+    else { var sc = document.createElement("script"); sc.src = "hero3d.js"; sc.onload = go; document.head.appendChild(sc); }
   }
   function garageLook() { /* бокс без окон: днём и ночью одинаковый */ }
   function garageCar(i) {
@@ -4420,6 +4440,11 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   }
   function updateGarage(dt) {
     var G = GAR; if (G.carIdx !== gIdx) garageCar(gIdx);
+    if (G.hero) {
+      // чаще смотрит на машину, иногда — на тебя
+      G.heroLook -= dt; if (G.heroLook <= 0) { G.heroLook = 2 + Math.random() * 3; G.heroAt = Math.random() < 0.7 ? "car" : "cam"; }
+      G.heroApi.tick(G.hero, dt, G.heroAt === "cam" ? camera.position : new THREE.Vector3(0, 0.8, 0));
+    }
     G.idle += dt; if (!G.drag && G.idle > 2.5) G.ang += dt * 0.17;
     if (G.car && G.car.bike && G.car.rider) G.car.rider.visible = false;
     var portrait = innerHeight > innerWidth * 1.05, z = G.zoom * (portrait ? 1.08 : 1);
