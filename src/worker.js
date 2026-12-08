@@ -155,7 +155,7 @@ function validSave(str) {
 
 
 // ---- подарки от разработчика (меняют сохранение Лиги Улиц игрока) ----
-const LIGA_HEROES = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta"];
+const LIGA_HEROES = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper"];
 
 // ---- магазин за токены: цена в токенах и что игрок получает (то же, что подарок разработчика) ----
 const SHOP = {
@@ -169,7 +169,8 @@ const SHOP = {
   "lemon-inf": { price: 100, game: "lemon", inf: 1 },
 };
 [20, 30, 50, 80, 120, 200, 300, 500, 900].forEach((price, i) => { SHOP["lemon-x" + i] = { price, game: "lemon", tiers: [i] }; });
-Object.entries({ storm: 30, shade: 60, graviton: 100, flame: 150, abyss: 250, virus: 350, phantom: 400, titan: 450, chronos: 500, sol: 900 })
+// Хранитель Вирус — только за токены
+Object.entries({ storm: 30, shade: 60, graviton: 100, flame: 150, abyss: 250, virus: 350, phantom: 400, titan: 450, chronos: 500, sol: 900, keeper: 30000 })
   .forEach(([hero, price]) => { SHOP["hero-" + hero] = { price, game: "liga", hero }; });
 const MAX_TOKENS = 1e9;
 const VIRAJ_TOK_CARS = ["ghostx"];
@@ -520,7 +521,7 @@ async function route(req, env) {
 }
 
 // ---- онлайн-лобби: одна общая комната на всех (Durable Object, WebSocket) ----
-const HERO_IDS = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta"];
+const HERO_IDS = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper"];
 const ROOM_MAX = 24;
 const ADV_RELAY = ["ap", "ae", "ah", "ax", "aa", "ar"];
 // Halloween Adventure пока на проверке: в очередь пускаем только этих игроков (uid). Пустой список = всех.

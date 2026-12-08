@@ -6,7 +6,7 @@
   if (window.CXTok) return;
   var T = function (s) { return window.TR ? window.TR(s) : s; };
   var LX = [2, 3, 5, 10, 20, 50, 100, 300, 1000];
-  var HEROES = [["storm", "Шторм-Джей"], ["shade", "Тень-9"], ["graviton", "Гравитон"], ["flame", "Пламень"], ["abyss", "Бездна"], ["virus", "Вирус"], ["phantom", "Фантом"], ["titan", "Титан"], ["chronos", "Хронос"], ["sol", "Сол"]];
+  var HEROES = [["storm", "Шторм-Джей"], ["shade", "Тень-9"], ["graviton", "Гравитон"], ["flame", "Пламень"], ["abyss", "Бездна"], ["virus", "Вирус"], ["phantom", "Фантом"], ["titan", "Титан"], ["chronos", "Хронос"], ["sol", "Сол"], ["keeper", "Хранитель Вирус"]];
   var ITEMS = {
     lemon: LX.map(function (x, i) { return { id: "lemon-x" + i, name: T("Икс") + " ×" + x, sub: T("Сразу умножает все лимоны"), tier: i }; })
       .concat([{ id: "lemon-inf", name: T("Икс без конца"), sub: T("Ещё ×2 ко всему. Можно брать много раз") }]),

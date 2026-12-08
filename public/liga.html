@@ -125,11 +125,17 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #btnAtk .lbl { font-size: 1rem; }
 #btnAbil { width: 80px; height: 80px; right: calc(var(--gutter-r) + 122px); bottom: 40px; }
 .btn[hidden] { display: none; } #btnRapid { width: 62px; height: 62px; right: calc(var(--gutter-r) + 40px); bottom: 140px; } #btnShield { width: 62px; height: 62px; right: calc(var(--gutter-r) + 118px); bottom: 134px; } #btnRapid.ready, #btnShield.ready { border-color: #7dff5a; } #btnRapid.on, #btnShield.on { border-color: #ffd25a; box-shadow: 0 0 16px rgba(255, 210, 90, 0.8); }
+#btnAbil.long .lbl { font-size: 0.68rem; padding: 0 3px; letter-spacing: -0.02em; }
 #btnAbil.ready { border-color: #5df0ff; box-shadow: 0 0 18px rgba(93, 240, 255, 0.7); }
 #btnAbil2 { width: 70px; height: 70px; right: calc(var(--gutter-r) + 132px); bottom: 132px; }
 #btnAbil2 .lbl { font-size: 0.64rem; padding: 0 3px; letter-spacing: -0.01em; }
 #btnAbil2[hidden] { display: none; }
 #btnAbil2.ready { border-color: #ffd25a; box-shadow: 0 0 18px rgba(255, 210, 90, 0.75); }
+/* 3 и 4 способности (Хранитель Вирус) — левее основных кнопок */
+#btnAbil3 { width: 66px; height: 66px; right: calc(var(--gutter-r) + 214px); bottom: 34px; }
+#btnAbil4 { width: 66px; height: 66px; right: calc(var(--gutter-r) + 222px); bottom: 114px; background: rgba(10, 40, 24, 0.6); }
+.btnK .lbl { font-size: 0.64rem; padding: 0 3px; letter-spacing: -0.01em; }
+.btnK.ready { border-color: #39ff88; box-shadow: 0 0 18px rgba(57, 255, 136, 0.75); }
 .cdfill { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.7); transform-origin: bottom; transform: scaleY(0); }
 .btn:active { filter: brightness(1.25); }
 
@@ -260,6 +266,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .lpanel .meter { height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
 .lpanel .meter i { display: block; height: 100%; background: var(--hc, var(--accent)); }
 .lpanel .act { margin-top: 4px; }
+.act.tok { display: flex; align-items: center; justify-content: center; gap: 6px; background: #ffd23f; color: #2a1c00; }
+.act.tok .cxtok-coin { width: 1.1em; height: 1.1em; }
 #heroOv { padding-block: 12px; }
 .ddlg { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
 .ddlg h2 { margin: 0; }
@@ -355,6 +363,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   #btnAtk { width: 96px; height: 96px; bottom: 18px; }
   #btnAbil { width: 74px; height: 74px; bottom: 26px; right: calc(var(--gutter-r) + 112px); }
   #btnAbil2 { width: 64px; height: 64px; bottom: 112px; right: calc(var(--gutter-r) + 126px); }
+  #btnAbil3 { width: 60px; height: 60px; bottom: 22px; right: calc(var(--gutter-r) + 196px); }
+  #btnAbil4 { width: 60px; height: 60px; bottom: 96px; right: calc(var(--gutter-r) + 204px); }
   #btnRapid { width: 58px; height: 58px; bottom: 124px; right: calc(var(--gutter-r) + 30px); }
   #btnShield { width: 58px; height: 58px; bottom: 182px; right: calc(var(--gutter-r) + 86px); }
   .sr-n { font-size: clamp(40px, 9vw, 80px); margin: 6px 0; }
@@ -413,6 +423,8 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   <div id="joyzone"><div class="joybase" id="joyBase"><div class="joyknob" id="joyKnob"></div></div></div>
   <button class="btn" id="btnAbil" type="button"><span class="lbl" id="abilLbl">Способность</span><i class="cdfill" id="cdFill"></i></button>
   <button class="btn" id="btnAbil2" type="button" hidden><span class="lbl" id="abilLbl2"></span><i class="cdfill" id="cdFill2"></i></button>
+  <button class="btn btnK" id="btnAbil3" type="button" hidden><span class="lbl" id="abilLbl3"></span><i class="cdfill" id="cdFill3"></i></button>
+  <button class="btn btnK" id="btnAbil4" type="button" hidden><span class="lbl" id="abilLbl4"></span><i class="cdfill" id="cdFill4"></i></button>
   <button class="btn" id="btnAtk" type="button"><span class="lbl">УДАР</span></button>
   <button class="btn" id="btnRapid" type="button" hidden><span class="lbl" id="rapidLbl">Быстрый</span><i class="cdfill" id="rapidFill"></i></button>
   <button class="btn" id="btnShield" type="button" hidden><span class="lbl">Щит</span><i class="cdfill" id="shieldFill"></i></button>
@@ -558,7 +570,15 @@ Claudix.ready(function () {
       abil2: TR("Прожигающая вспышка: раскалённый луч проходит веером и режет врагов, а добитых разрезает пополам"), abil2Name: TR("Вспышка") },
     { id: "beta", name: TR("Бет"), price: 0, roll: true, star: true, suit: 0xff4a1a, accent: 0xff4a1a, skin: 0xff4a1a, hp: 145, speed: 8.6, cd: 10, cd2: 13, atkCd: 0.6,
       role: TR("Звезда-лава"), lore: TR("Звезда, которая пришла вместе с Солом. Горит, как раскалённая лава"), atk: TR("Лавовый шар разрывается и поджигает"), abil: TR("Телепорт за спину: появляется сзади у ближайшего врага и бьёт лавой"), abilName: TR("Телепорт"),
-      abil2: TR("Взрыв лавой: из земли вокруг бьют лавовые фонтаны и поджигают всех"), abil2Name: TR("Лава") }
+      abil2: TR("Взрыв лавой: из земли вокруг бьют лавовые фонтаны и поджигают всех"), abil2Name: TR("Лава") },
+    // Хранитель Вирус: продаётся только за Claudix Токены, у него 4 способности
+    { id: "keeper", name: TR("Хранитель Вирус"), price: 0, tok: 30000, suit: 0x0a100d, accent: 0x39ff88, skin: 0xd2a07a, hp: 190, speed: 8.4, cd: 14, cd2: 16, cd3: 20, cd4: 40, atkCd: 0.45,
+      role: TR("Хранитель кода, повелитель Вируса"), lore: TR("Вирус слился с кодом игры и стал её Хранителем. Теперь он видит мир как строчки кода и может стереть любого"),
+      atk: TR("Кодовый луч прошивает всех на линии, заражает и прыгает на соседей"),
+      abil: TR("Испарение: 16 ближайших врагов исчезают в зелёном свете. Королю улиц оставляет совсем чуть-чуть здоровья"), abilName: TR("Испарение"),
+      abil2: TR("Метеоритный дождь: Вирус закрывается щитом, а с неба 5 секунд падают зелёные метеоры"), abil2Name: TR("Метеоры"),
+      abil3: TR("Взлом системы: все враги на экране на 15 секунд дерутся за тебя, а боссы замирают и теряют здоровье"), abil3Name: TR("Взлом"),
+      abil4: TR("Конец игры: Вирус взлетает, арена превращается в зелёный код с лазерной сеткой, обычные враги стираются, босс теряет половину здоровья, 8 секунд ты неуязвим"), abil4Name: TR("Конец игры") }
   ];
   var STAR_COL = { sol: 0xffc23a, sirius: 0x9fdcff, beta: 0xff4a1a };
   var STAR_POOL = [{ id: "sol", w: 10 }, { id: "sirius", w: 45 }, { id: "beta", w: 45 }], ROLL_PRICE = 85000;
@@ -1669,8 +1689,8 @@ Claudix.ready(function () {
     var SXs = 1 / (HW * P.w), SYs = 1 / (HH * P.h), SZs = 1 / (HD * P.d), tmp = new THREE.Vector3(), tmpN = new THREE.Vector3(), side = new THREE.Vector3(), dir = new THREE.Vector3(), out = new THREE.Vector3();
     // точка на коже головы под p и нормаль там
     function project(p, off) { var x = p.x * SXs, y = p.y * SYs, z = p.z * SZs, l = Math.sqrt(x * x + y * y + z * z) || 1, lo = Math.atan2(x, z), la = Math.asin(Math.max(-1, Math.min(1, y / l))); headPt(lo, la, P, tmp); headNormal(lo, la, P, tmpN); p.copy(tmp).addScaledVector(tmpN, off); return la; }
-    function addStrand(pts, w0, tipFrom, bright) {
-      var b0 = pos.length / 3, S = pts.length - 1;
+    function addStrand(pts, w0, tipFrom, bright, cOv) {
+      var b0 = pos.length / 3, S = pts.length - 1, cB = cOv || cBase, cR = cOv ? cOv.clone().multiplyScalar(0.5) : cRoot;
       for (var i = 0; i <= S; i++) {
         var p = pts[i], t = i / S, w = w0 * (1 - t * 0.88);
         if (i < S) dir.subVectors(pts[i + 1], p); else dir.subVectors(p, pts[i - 1]);
@@ -1678,8 +1698,8 @@ Claudix.ready(function () {
         pos.push(p.x + side.x * w, p.y + side.y * w, p.z + side.z * w, p.x - side.x * w, p.y - side.y * w, p.z - side.z * w);
         nor.push(out.x, out.y, out.z, out.x, out.y, out.z); tanUV(dir, uvs); tanUV(dir, uvs);
         var k = cTip && t > tipFrom ? sstep(tipFrom, 1, t) : 0, rt = sstep(0.25, 0, t) * 0.6;
-        var r = (cBase.r + (cTip ? (cTip.r - cBase.r) * k : 0)) * bright, g = (cBase.g + (cTip ? (cTip.g - cBase.g) * k : 0)) * bright, b = (cBase.b + (cTip ? (cTip.b - cBase.b) * k : 0)) * bright;
-        r += (cRoot.r - r) * rt; g += (cRoot.g - g) * rt; b += (cRoot.b - b) * rt;
+        var r = (cB.r + (cTip ? (cTip.r - cB.r) * k : 0)) * bright, g = (cB.g + (cTip ? (cTip.g - cB.g) * k : 0)) * bright, b = (cB.b + (cTip ? (cTip.b - cB.b) * k : 0)) * bright;
+        r += (cR.r - r) * rt; g += (cR.g - g) * rt; b += (cR.b - b) * rt;
         cols.push(r, g, b, r, g, b);
         if (i < S) { var q = b0 + i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
       }
@@ -1750,6 +1770,63 @@ Claudix.ready(function () {
         for (var j2 = 0; j2 <= 3; j2++) { var u2 = j2 / 3; pts2.push(p0.clone().addScaledVector(n0, 0.002 + 0.004 * u2).addScaledVector(d0, l0 * u2)); }
         addStrand(pts2, 0.0009, 0.8, 0.6 + rnd() * 0.4);
       }
+    } else if (style === "wetCurl") {
+      // мокрые кудри: пряди слиплись в острые пучки и лежат по голове, кончики закручиваются в колечки.
+      // По центру головы от лба до затылка — зелёная полоса (ширина K.stripe), по бокам чёрные.
+      var cGr = col(K.hairTip != null ? K.hairTip : 0x39ff88), SWd = K.stripe || 0.05, cMix = new THREE.Color();
+      var stripeAt = function (x) { return sstep(SWd + 0.01, SWd - 0.01, Math.abs(x)); };
+      cTip = null;
+      var NCW = Math.round(170 * Math.max(0.6, HAIR_K)), cl = [], ct = V(), cn = V(), cs = V(), RS = 24;
+      for (var wc = 0; wc < NCW; wc++) {
+        var rw = rootAt(0.015), lw = rw[0], aw = rw[1], fr = Math.abs(lw) < 1.0 && aw > 0.25;
+        var pw = headPt(lw, aw, P), nw = headNormal(lw, aw, P), offw = 0.005 + rnd() * 0.008 + 0.016 * sstep(0.2, 1.1, aw), cw = stripeAt(pw.x);
+        // направление: спереди мокрая чёлка падает на лоб, по бокам и сзади пряди липнут вниз,
+        // зелёная полоса лежит вдоль головы (спереди вперёд на лоб, дальше назад к затылку) и не расползается на бока
+        var dw = V().set(Math.sin(lw) * 0.35, -1, Math.cos(lw) * 0.25);
+        if (fr) dw.z += 1.4 * sstep(1.0, 0.3, Math.abs(lw));
+        dw.x += (rnd() - 0.5) * 0.5 * (1 - cw);
+        if (cw > 0.5) dw.set((rnd() - 0.5) * 0.12, -0.4, pw.z > 0.02 ? 1 : -1);
+        dw.addScaledVector(nw, -dw.dot(nw)); if (dw.lengthSq() < 1e-4) dw.set(Math.sin(lw), 0, Math.cos(lw)); dw.normalize();
+        var curW = pw.clone().addScaledVector(nw, offw), Lw = (fr ? 0.13 : 0.1) + rnd() * 0.06, stw = 7, stL = Lw / stw, lw3 = aw;
+        cl.length = 0; cl.push(curW.clone());
+        var stopLa = Math.abs(lw) < 1.0 ? 0.2 : Math.abs(lw) < 2.0 ? -0.08 : -0.5;
+        for (var sw = 0; sw < stw; sw++) {
+          curW.addScaledVector(dw, stL); lw3 = project(curW, offw + 0.004 * sw / stw);
+          dw.subVectors(curW, cl[cl.length - 1]).normalize(); dw.y -= 0.18 * (1 - cw * 0.7); tmpN.copy(curW).normalize(); dw.addScaledVector(tmpN, -dw.dot(tmpN)).normalize();
+          if (cw > 0.5) { dw.x *= 0.3; dw.normalize(); }
+          cl.push(curW.clone());
+          if (lw3 < stopLa) break;
+        }
+        if (cl.length < 3) continue;
+        // кончик пучка продолжается вперёд и закручивается в колечко; осевую линию пересэмплируем густо, чтобы кудряшка была гладкой
+        ct.subVectors(cl[cl.length - 1], cl[cl.length - 2]).normalize();
+        for (var ex = 1; ex <= 3; ex++) cl.push(cl[cl.length - 1].clone().addScaledVector(ct, stL * 0.7));
+        var C2 = [], NCl = cl.length - 1;
+        for (var ri = 0; ri < RS; ri++) { var f0 = ri / (RS - 1) * NCl, i0 = Math.min(NCl - 1, Math.floor(f0)); C2.push(cl[i0].clone().lerp(cl[i0 + 1], f0 - i0)); }
+        var ph = rnd() * 6.28, turns = 1.0 + rnd() * 0.6, rad = 0.009 + rnd() * 0.006, NSw = Math.round(24 * HAIR_K + 6);
+        cMix.copy(cBase).lerp(cGr, cw);
+        for (var sk = 0; sk < NSw; sk++) {
+          var aa = rnd() * 6.28, rr0 = 0.011 * Math.sqrt(rnd()), ptsW = [], br = 0.65 + rnd() * 0.5;
+          for (var j3 = 0; j3 < RS; j3++) {
+            var u3 = j3 / (RS - 1), q = C2[j3].clone();
+            ct.subVectors(C2[Math.min(RS - 1, j3 + 1)], C2[Math.max(0, j3 - 1)]).normalize(); cn.copy(q).normalize(); cs.crossVectors(ct, cn).normalize(); cn.crossVectors(cs, ct).normalize();
+            var conv = 0.12 + 0.88 * Math.pow(1 - u3, 1.6);   // мокрые волосы слипаются в острый пучок
+            q.addScaledVector(cs, Math.cos(aa) * rr0 * conv).addScaledVector(cn, Math.sin(aa) * rr0 * conv * 0.6);
+            var cu = sstep(0.5, 1, u3), an = ph + sstep(0.5, 1, u3) * turns * 6.28;
+            q.addScaledVector(cs, Math.cos(an) * rad * cu).addScaledVector(cn, (1 + Math.sin(an)) * rad * cu);
+            ptsW.push(q);
+          }
+          addStrand(ptsW, (0.0013 + rnd() * 0.0006) * HAIR_W, 2, br, cMix);
+        }
+      }
+      // короткий мокрый подшёрсток — кожа головы не просвечивает
+      for (var fw = 0; fw < 1800 * HAIR_K; fw++) {
+        var r4 = rootAt(0.02), p4 = headPt(r4[0], r4[1], P), n4 = headNormal(r4[0], r4[1], P), d4 = V().set(Math.sin(r4[0]) * 0.4, -1, Math.cos(r4[0]) * 0.3);
+        d4.addScaledVector(n4, -d4.dot(n4)); if (d4.lengthSq() < 1e-4) continue; d4.normalize();
+        var pts4 = [], l4 = 0.025 + rnd() * 0.03; cMix.copy(cBase).lerp(cGr, stripeAt(p4.x));
+        for (var j4 = 0; j4 <= 3; j4++) { var u4 = j4 / 3; pts4.push(p4.clone().addScaledVector(n4, 0.002 + 0.006 * u4).addScaledVector(d4, l4 * u4)); }
+        addStrand(pts4, 0.001, 2, 0.6 + rnd() * 0.4, cMix.clone());
+      }
     } else if (style === "slick") {
       // зачёсанные назад: каждая прядь ползёт по коже головы от линии роста к затылку, слои лежат друг на друге
       var NSL = Math.round(3400 * HAIR_K);
@@ -1773,7 +1850,7 @@ Claudix.ready(function () {
       var hlo = (rnd() * 2 - 1) * 1.45, hla = hairline(hlo, F) + 0.01 + rnd() * rnd() * 0.08, hp = headPt(hlo, hla, P), hn = headNormal(hlo, hla, P), hd = V().set(0, 1, style === "slick" ? -1.4 : -0.6);
       hd.addScaledVector(hn, -hd.dot(hn)).normalize(); var hlen = 0.012 + rnd() * 0.02, hpts = [];
       for (var hj = 0; hj <= 3; hj++) { var hu = hj / 3; hpts.push(hp.clone().addScaledVector(hn, 0.0015 + 0.003 * hu).addScaledVector(hd, hlen * hu)); }
-      addStrand(hpts, 0.0008, 2, 0.8 + rnd() * 0.35);
+      addStrand(hpts, 0.0008, 2, 0.8 + rnd() * 0.35, style === "wetCurl" ? cBase.clone().lerp(col(K.hairTip), sstep((K.stripe || 0.05) + 0.01, (K.stripe || 0.05) - 0.01, Math.abs(hp.x))) : null);
     }
     if (!pos.length) return null;
     var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx);
@@ -2433,6 +2510,17 @@ Claudix.ready(function () {
       sleeve: 0x3a1f4f, glove: 0x1f1430, pants: 0x1f1430, boot: 0x120c18, bootTrim: 0x6fd14a, cape: { c: 0x241238, w: 1.1, l: 1.5 }, claws: 0x1f1430
     }
   };
+  // Хранитель Вирус: лицо Вируса, мокрые кудри (по центру зелёная полоса, по бокам чёрные), одежда как у Фантома,
+  // длинный плащ с зелёной каймой и опущенный на спину капюшон, на груди знак Вируса
+  KIND.keeper = Object.assign({}, KIND.virus, {
+    body: "hero", heroScale: 1.04, head: { jaw: 1.08, chin: 1.12, cheek: 1.3, brow: 1.3, w: 0.97 },
+    hair: "slick", realHair: "wetCurl", hairC: 0x030404, hairTip: 0x2bff7a, stripe: 0.034,
+    real: { face: Object.assign({}, KIND.virus.real.face, { angry: 0.3, hair: 0x060807, hairFront: 0.56 }), head: KIND.virus.real.head },
+    suit: { base: 0x0a100d, side: 0x0f1a14, yoke: 0x14221a, muscle: 0.85, belt: 0x060a08, buckle: 0x39ff88, emblem: "virus", emblemS: 0.085, emblemC: [0x39ff88, 0x04140a], glow: true, collar: 0x14221a,
+      paint: function (U) { wisps(U, 0x39ff88, 9, 5); circuits(U, 0x39ff88, 10, 7); } },
+    sleeve: 0x0a100d, glove: 0x0f1a14, pants: 0x0c140f, boot: 0x060a08, bootTrim: 0x39ff88, wrist: 0x39ff88, chains: 0x55645b,
+    cape: { c: 0x08110c, w: 1.0, l: 1.65, ragged: true }, hoodBack: { c: 0x0c1611, inner: 0x030705, trim: 0x39ff88 }, wisps: 0x39ff88
+  });
 
   // ================= HD-персонажи: сборка =================
   var BODY = {
@@ -2540,6 +2628,11 @@ Claudix.ready(function () {
     return colorize(g, function (x, y) { var t = Math.max(0, Math.min(1, (y - y0) / (y1 - y0))); return { r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t }; });
   }
   // волосы: ворс разного оттенка, к кончикам светлее
+  // зелёная полоса по центру причёски (Хранитель Вирус)
+  function stripeCap(cap, K, k) {
+    var sca = cap.attributes.position, scc = cap.attributes.color, sgr = col(K.hairTip).multiplyScalar(k);
+    for (var i = 0; i < sca.count; i++) { var w = sstep(K.stripe + 0.012, K.stripe - 0.008, Math.abs(sca.getX(i))); if (w > 0) scc.setXYZ(i, scc.getX(i) + (sgr.r - scc.getX(i)) * w, scc.getY(i) + (sgr.g - scc.getY(i)) * w, scc.getZ(i) + (sgr.b - scc.getZ(i)) * w); }
+  }
   function hairColorize(g, base, tip, P, streak) {
     var a = col(base);
     return colorize(g, function (x, y, z) {
@@ -2643,7 +2736,7 @@ Claudix.ready(function () {
     if (kind === "thug") { F.skin = THUG_SKIN[v % 3]; F.iris = THUG_IRIS[v % 3]; S.base = THUG_HOOD[v % 3]; S.side = new THREE.Color(S.base).multiplyScalar(0.85).getHex(); }
     if (kind === "zombie") { F.skin = ZOMBIE_SKIN[v % 2]; }
     if (kind === "gunman" && v) { F.skin = 0x8a5a3a; F.iris = 0x2a1a10; }
-    var big = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta"].indexOf(kind) >= 0;
+    var big = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper"].indexOf(kind) >= 0;
     if (F) F.big = big; K.big = big;
     // враги мелкие на экране: голова и волосы проще
     SHELL_K = big ? 1 : 0.62;
@@ -2864,10 +2957,12 @@ Claudix.ready(function () {
           var hsty = K.realHair || K.hair;
           cap = shell(P, function (lon, lat) { return sstep(hairline(lon, hf) + 0.01, hairline(lon, hf) + 0.09, lat); }, function (lon, lat) { return 0.003 + 0.004 * Math.max(0, Math.sin(lat)); });
           hairColorize(cap, new THREE.Color(hc).multiplyScalar(hsty === "slick" ? 0.78 : 0.6).getHex(), null, P, 1);
+          if (K.stripe) stripeCap(cap, K, 0.42);
           tb.add("head", "hair", cap);
           var strands = hairStrands(P, F, K, hsty); if (strands) tb.add("head", "strand", strands);
         } else {
         hairColorize(cap, hc, null, P, K.hair === "slick" ? 3 : 1);
+        if (K.stripe) stripeCap(cap, K, 0.85);
         tb.add("head", "hair", cap);
         }
         if (K.hair === "spiky" && !P.sc) {
@@ -2941,6 +3036,15 @@ Claudix.ready(function () {
         tb.add("head", "clothDS", capS, null, K.cap);
         var bp = headPt(0, 0.33, P); var brim = new THREE.CylinderGeometry(0.15, 0.15, 0.012, 20, 1, false, -Math.PI / 2, Math.PI);
         tb.add("head", "cloth", brim, M4(0, bp.y + 0.01, bp.z - 0.03, 0.12, 0, 0, 1, 1, 1.1), K.cap);
+      }
+      if (K.hoodBack) {
+        // капюшон опущен: мягкий мешок лежит на спине, у шеи — воротник, по краю светится кайма
+        var hbM = new THREE.Matrix4().compose(new THREE.Vector3(0, 0.8, -0.2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.7, 0, 0)), new THREE.Vector3(1.1, 0.62, 0.72));
+        var hbG = new THREE.SphereGeometry(0.19, 28, 14, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5);
+        tb.add("torso", "clothDS", hbG, hbM, K.hoodBack.c);
+        tb.add("torso", "clothDS", hbG.clone().scale(0.94, 0.94, 0.94), hbM, K.hoodBack.inner);
+        tb.add("torso", "glow", new THREE.TorusGeometry(0.19, 0.006, 6, 40), hbM.clone().multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)), glowCol(K.hoodBack.trim, 1.3));
+        tb.add("torso", "cloth", new THREE.TorusGeometry(0.165, 0.04, 8, 22), M4(0, 0.87, -0.04, Math.PI / 2 + 0.3, 0, 0, 1.12, 1, 0.85), K.hoodBack.inner);
       }
       if (K.hoodDown != null) tb.add("torso", "cloth", new THREE.TorusGeometry(0.17, 0.06, 8, 18), M4(0, 0.86, -0.06, Math.PI / 2 + 0.35, 0, 0, 1.1, 1, 0.8), K.hoodDown);
       if (K.crown != null && kind === "boss") {
@@ -4487,6 +4591,7 @@ Claudix.ready(function () {
   function hurtPlayer(d, fx, fz) {
     var p = player;
     if (!p || p.dead || p.iframes > 0 || p.dash) return;
+    if (p.kShield > 0) { if (Math.random() < 0.3) popText(p.pos.x, 3.2, p.pos.z, TR("щит"), "#39ff88", false); return; }
     if (p.rsT > 0 && !duel) { rwRicochet(p, d, fx == null ? p.pos.x : fx, fz == null ? p.pos.z : fz); return; }
     p.hp -= d; p.iframes = 0.25; buzz(p.hp <= 0 ? "warning" : "heavy");
     popText(p.pos.x, 3.2, p.pos.z, "-" + Math.round(d), "#ff6b7a", false);
@@ -4951,6 +5056,215 @@ Claudix.ready(function () {
       enemies.forEach(function (e) { if (e.dead) return; var dx = e.pos.x - x, dz = e.pos.z - z, d = Math.hypot(dx, dz) || 0.001; if (d > R + e.r) return; hurtEnemy(e, 110, { color: "#ff8a4a", big: true, burn: 4, burnDps: 10, kx: dx / d * 7 * e.kb, kz: dz / d * 7 * e.kb }); });
     }
   };
+  // ---------- Хранитель Вирус: 4 способности ----------
+  var KG = 0x39ff88;
+  function isBossE(e) { return e.type === "boss" || !!(e.T && e.T.boss) || !!e.dirboss; }
+  // столб зелёного света: враг распадается на светящиеся частицы, которые улетают вверх
+  function vaporFx(x, y, z, s) {
+    s = s || 1;
+    beamFx(new THREE.Vector3(x, 16, z), new THREE.Vector3(x, 0.1, z), KG, 0.55 * s, 0.45);
+    beamFx(new THREE.Vector3(x, 16, z), new THREE.Vector3(x, 0.1, z), 0xeafff2, 0.16 * s, 0.35);
+    flashFx(x, y + 1.2 * s, z, KG, 3.2 * s, 0.3); ringFx(x, z, 1.8 * s, 0.4, KG, 0.9);
+    for (var i = 0; i < 22; i++) emit(PS_GLOW, x + rnd(-0.4, 0.4) * s, y + Math.random() * 2 * s, z + rnd(-0.4, 0.4) * s, Math.random() < 0.3 ? 0xeafff2 : KG, rnd(-0.6, 0.6), rnd(2, 6), rnd(-0.6, 0.6), rnd(0.6, 1.2), rnd(0.25, 0.5), { grav: -3, drag: 0.6 });
+  }
+  // урон «почти всё»: обычных стирает, Королю улиц оставляет крошку здоровья, другим боссам снимает треть
+  function keeperErase(e, bossK) {
+    if (e.dead) return;
+    if (e.duel) { hurtEnemy(e, 70, { color: "#39ff88", big: true }); return; }
+    if (e.proxy) { hurtEnemy(e, 500, { raw: true, color: "#39ff88", big: true }); return; }
+    var d;
+    if (e.type === "boss") d = Math.max(e.maxHp * 0.02, e.hp - e.maxHp * 0.04);
+    else if (isBossE(e)) d = e.maxHp * (bossK || 0.33);
+    else d = e.hp + 1;
+    hurtEnemy(e, d, { raw: true, color: "#39ff88", big: true });
+  }
+  // 1. Испарение: 16 ближайших врагов одного за другим стирает столбом света
+  function keeperVapor(p) {
+    var list = enemies.filter(function (e) { return !e.dead && !e.possessed; }).map(function (e) { return { e: e, d: Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) }; })
+      .filter(function (o) { return o.d < 40; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 16);
+    if (!list.length) { popText(p.pos.x, 3.2, p.pos.z, TR("Некого"), "#39ff88", false); return false; }
+    flashFx(p.pos.x, 1.6, p.pos.z, KG, 5, 0.35); ringFx(p.pos.x, p.pos.z, 6, 0.5, KG, 0.9); shake = Math.max(shake, 0.3);
+    popText(p.pos.x, 3.6, p.pos.z, TR("ИСПАРЕНИЕ"), "#39ff88", true);
+    list.forEach(function (o, i) {
+      var e = o.e;
+      addFx(0.05 + i * 0.07, null, function () {
+        if (e.dead) return;
+        beamFx(new THREE.Vector3(p.pos.x, 1.7, p.pos.z), new THREE.Vector3(e.pos.x, e.pos.y + 1.4 * (e.scale || 1), e.pos.z), KG, 0.12, 0.25);
+        vaporFx(e.pos.x, e.pos.y, e.pos.z, Math.min(2, e.scale || 1)); keeperErase(e, 0.35);
+      });
+    });
+  }
+  // 2. Метеоритный дождь: щит на 5 секунд и зелёные метеоры с неба
+  function keeperShield(p, t) {
+    p.kShield = Math.max(p.kShield || 0, t);
+    if (!p.kDome) {
+      var m = new THREE.Mesh(new THREE.SphereGeometry(1.45, 24, 16), dbFxMat(KG, 0.22)); m.position.y = 1.2; p.c.root.add(m); p.kDome = m;
+      var r = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.03, 6, 48), dbFxMat(0xb8ffd6, 0.8)); r.rotation.x = Math.PI / 2; m.add(r);
+    }
+  }
+  function keeperShieldOff(p) { if (p.kDome) { p.c.root.remove(p.kDome); p.kDome.traverse(function (q) { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); p.kDome = null; } }
+  function meteorFx(tx, tz, hit) {
+    var g = new THREE.Group(), cm = new THREE.MeshBasicMaterial({ color: glowCol(0x6dffa8, 1.5) }), core = new THREE.Mesh(pgeo("s", function () { return new THREE.SphereGeometry(1, 16, 12); }), cm);
+    core.scale.setScalar(0.42); g.add(core); glowPoints(g, [[0, 0, 0]], KG, 3.2); scene.add(g);
+    var sx = tx - 7 + rnd(-1, 1), sz = tz - 4 + rnd(-1, 1), H = 24, D = 0.55;
+    g.position.set(sx, H, sz);
+    addFx(D, function (k) {
+      g.position.set(sx + (tx - sx) * k, H + (0.4 - H) * k, sz + (tz - sz) * k);
+      if (Math.random() < 0.9) emit(PS_GLOW, g.position.x, g.position.y, g.position.z, KG, rnd(-0.5, 0.5), rnd(0, 1), rnd(-0.5, 0.5), 0.45, 0.6, { grav: 0, drag: 2 });
+      if (Math.random() < 0.4) smokePuff(g.position.x, g.position.y, g.position.z, 0x12301e, 0.8, 0.6);
+    }, function () {
+      scene.remove(g); cm.dispose(); g.traverse(function (q) { if (q.isPoints) { q.geometry.dispose(); q.material.dispose(); } });
+      ringFx(tx, tz, 2.9, 0.45, KG, 0.95); flashFx(tx, 0.8, tz, KG, 4, 0.25); burst(tx, 0.5, tz, KG, 12, 7, 0.6, 0.2, 0.9); smokePuff(tx, 0.6, tz, 0x163a24, 1.6, 1);
+      shake = Math.max(shake, 0.12);
+      if (hit) hit(tx, tz);
+    });
+  }
+  function keeperMeteors(p) {
+    keeperShield(p, 5.2);
+    popText(p.pos.x, 3.6, p.pos.z, TR("МЕТЕОРИТНЫЙ ДОЖДЬ"), "#39ff88", true); flashFx(p.pos.x, 1.6, p.pos.z, KG, 4, 0.3);
+    var acc = 0;
+    addFx(5, function (k, dt) {
+      if (!player || player.dead) return;
+      acc += dt;
+      while (acc > 0.085) {
+        acc -= 0.085;
+        var live = enemies.filter(function (e) { return !e.dead && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) < 20; }), tx, tz;
+        if (live.length && Math.random() < 0.6) { var t = live[Math.floor(Math.random() * live.length)]; tx = t.pos.x + rnd(-1, 1); tz = t.pos.z + rnd(-1, 1); }
+        else { var a = Math.random() * 6.283, r = 2.5 + Math.random() * 11; tx = p.pos.x + Math.cos(a) * r; tz = p.pos.z + Math.sin(a) * r; }
+        meteorFx(tx, tz, function (x, z) {
+          enemies.forEach(function (e) {
+            if (e.dead) return; var dx = e.pos.x - x, dz = e.pos.z - z, d = Math.hypot(dx, dz) || 0.001; if (d > 2.7 + e.r) return;
+            hurtEnemy(e, e.duel ? 16 : 60, { color: "#39ff88", big: true, stun: 0.35, kx: dx / d * 5 * e.kb, kz: dz / d * 5 * e.kb }); infect(e, 3);
+          });
+        });
+      }
+    });
+  }
+  // 3. Взлом системы: обычные враги 15 секунд дерутся за тебя, боссы замирают и теряют здоровье
+  function keeperHack(p) {
+    var n = 0;
+    ringFx(p.pos.x, p.pos.z, 30, 0.9, KG, 0.8); ringFx(p.pos.x, p.pos.z, 18, 0.7, 0xb8ffd6, 0.6); flashFx(p.pos.x, 1.6, p.pos.z, KG, 6, 0.4); shake = Math.max(shake, 0.3);
+    popText(p.pos.x, 3.6, p.pos.z, TR("ВЗЛОМ СИСТЕМЫ"), "#39ff88", true);
+    enemies.forEach(function (e) {
+      if (e.dead || Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) > 30) return;
+      if (n++ < 14) beamFx(new THREE.Vector3(p.pos.x, 1.7, p.pos.z), new THREE.Vector3(e.pos.x, e.pos.y + 1.5 * (e.scale || 1), e.pos.z), KG, 0.12, 0.35);
+      infect(e, 6);
+      if (e.duel) { hurtEnemy(e, 30, { color: "#39ff88", big: true }); return; }
+      if (e.proxy) { hurtEnemy(e, 40, { color: "#39ff88", stun: isBossE(e) ? 3 : 8 }); return; }
+      if (isBossE(e)) {
+        e.frozenT = 4; e.wind = 0; e.slam = 0; e.kv.x = e.kv.z = 0;
+        popText(e.pos.x, e.pos.y + 3.2 * (e.scale || 1), e.pos.z, TR("СИСТЕМА ЗАВИСЛА"), "#39ff88", true);
+        var tick = 0;
+        addFx(4, function (k, dt) { tick -= dt; if (tick > 0 || e.dead) return; tick = 0.5; hurtEnemy(e, e.maxHp * 0.03, { raw: true, color: "#39ff88" }); burst(e.pos.x, e.pos.y + 2 * (e.scale || 1), e.pos.z, KG, 6, 3, 0.5, 0.16, 1); });
+        return;
+      }
+      e.hacked = 15; e.wind = 0; e.cd = 0.3; e.slam = 0;
+      popText(e.pos.x, e.pos.y + 3 * (e.scale || 1), e.pos.z, TR("ВЗЛОМ"), "#39ff88", false);
+    });
+  }
+  // 4. Конец игры: Вирус взлетает, пол становится зелёным кодом, лазерная сетка стирает всех
+  var CODE_TEX = null;
+  function codeTex() {
+    if (CODE_TEX) return CODE_TEX;
+    CODE_TEX = canvasTex(256, 256, function (g, w, h) {
+      g.fillStyle = "#000"; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "rgba(57,255,136,0.9)"; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
+      g.strokeStyle = "rgba(57,255,136,0.35)"; g.lineWidth = 1; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+      g.font = "bold 18px monospace"; g.textAlign = "center";
+      for (var i = 0; i < 60; i++) { g.fillStyle = "rgba(57,255,136," + (0.3 + Math.random() * 0.6).toFixed(2) + ")"; g.fillText(Math.random() < 0.5 ? "0" : "1", 10 + Math.random() * (w - 20), 18 + Math.random() * (h - 22)); }
+    });
+    return CODE_TEX;
+  }
+  function keeperEnd(p) {
+    var cx = p.pos.x, cz = p.pos.z, S = 60;
+    keeperShield(p, 8); p.kRise = 2.4; p.held = 2.4;
+    popText(cx, 4.2, cz, TR("КОНЕЦ ИГРЫ"), "#39ff88", true); flashFx(cx, 2, cz, KG, 9, 0.5); shake = Math.max(shake, 0.5);
+    // пол из кода
+    var fm = new THREE.MeshBasicMaterial({ map: codeTex().clone(), color: glowCol(KG, 1.2), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    fm.map.needsUpdate = true; fm.map.repeat.set(S / 3, S / 3);
+    var fl = new THREE.Mesh(new THREE.PlaneGeometry(S, S), fm); fl.rotation.x = -Math.PI / 2; fl.position.set(cx, 0.08, cz); scene.add(fl);
+    // под кодом арена темнеет, как выключенный экран
+    var dm = new THREE.MeshBasicMaterial({ color: 0x010603, transparent: true, opacity: 0, depthWrite: false }), dk = new THREE.Mesh(fl.geometry, dm); dk.rotation.x = -Math.PI / 2; dk.position.set(cx, 0.07, cz); scene.add(dk);
+    // лазерная сетка: зелёные лучи проходят по арене вдоль и поперёк
+    var lm = new THREE.MeshBasicMaterial({ color: glowCol(KG, 2), transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    var lasers = [], LG = new THREE.BoxGeometry(S, 0.06, 0.06);
+    for (var i = 0; i < 12; i++) { var lz = new THREE.Mesh(LG, lm); lz.rotation.y = i % 2 ? Math.PI / 2 : 0; lz.position.y = 0.4 + (i % 3) * 0.6; lz.userData.o = (Math.floor(i / 2) / 5 - 0.5) * S; scene.add(lz); lasers.push(lz); }
+    var erased = false;
+    addFx(4.2, function (k, dt) {
+      var t = k * 4.2;
+      var fade = Math.min(1, t / 0.5) * (t > 3.4 ? Math.max(0, 1 - (t - 3.4) / 0.8) : 1);
+      fm.opacity = 0.95 * fade; dm.opacity = 0.72 * fade;
+      fm.map.offset.y -= dt * 0.4;
+      var sweep = Math.min(1, Math.max(0, (t - 0.5) / 1.3));
+      lasers.forEach(function (lz, j) {
+        var o = lz.userData.o + (sweep - 0.5) * S * 0.2 * (j % 4 < 2 ? 1 : -1);
+        if (lz.rotation.y) lz.position.set(cx + o, lz.position.y, cz); else lz.position.set(cx, lz.position.y, cz + o);
+      });
+      lm.opacity = t < 0.5 ? t / 0.5 * 0.9 : t > 2.6 ? Math.max(0, 0.9 - (t - 2.6)) : 0.9 * (0.75 + 0.25 * Math.sin(t * 40));
+      if (!erased && t > 1.2) {
+        erased = true; shake = Math.max(shake, 0.6); flashFx(cx, 2, cz, 0xeafff2, 14, 0.4);
+        enemies.forEach(function (e) {
+          if (e.dead) return;
+          vaporFx(e.pos.x, e.pos.y, e.pos.z, Math.min(2, e.scale || 1));
+          if (e.duel) { hurtEnemy(e, 120, { color: "#39ff88", big: true }); return; }
+          if (isBossE(e) && !e.proxy) { hurtEnemy(e, e.maxHp * 0.5, { raw: true, color: "#39ff88", big: true }); return; }
+          keeperErase(e);
+        });
+      }
+    }, function () { scene.remove(fl); scene.remove(dk); dm.dispose(); fl.geometry.dispose(); fm.map.dispose(); fm.dispose(); lasers.forEach(function (lz) { scene.remove(lz); }); LG.dispose(); lm.dispose(); });
+  }
+  // каждый кадр: щит, взлёт и падение
+  function keeperTick(p, dt) {
+    if (p.kShield > 0) {
+      p.kShield -= dt;
+      if (p.kDome) { var pl = 1 + 0.04 * Math.sin(tAll * 9); p.kDome.scale.setScalar(pl); p.kDome.material.opacity = 0.16 + 0.08 * Math.sin(tAll * 5) + (p.kShield < 1 ? -0.12 * (1 - p.kShield) : 0); }
+      if (p.kShield <= 0) { p.kShield = 0; keeperShieldOff(p); }
+    }
+    if (p.kRise > 0) {
+      p.kRise -= dt; var t = 2.4 - Math.max(0, p.kRise), h = t < 0.6 ? sstep(0, 0.6, t) : t > 1.9 ? sstep(2.4, 1.9, t) : 1;
+      p.c.lift.position.y = 2.2 * h + 0.08 * Math.sin(t * 6) * h;
+      if (Math.random() < dt * 30) emit(PS_GLOW, p.pos.x + rnd(-0.5, 0.5), 0.2 + 2.2 * h, p.pos.z + rnd(-0.5, 0.5), KG, 0, -2, 0, 0.6, 0.4, { grav: 2, drag: 1 });
+      if (p.kRise <= 0) { p.kRise = 0; p.c.lift.position.y = 0; ringFx(p.pos.x, p.pos.z, 5, 0.45, KG, 0.9); shake = Math.max(shake, 0.3); }
+    }
+  }
+  // те же картинки у соперника и напарника (урон присылает сам Хранитель)
+  function keeperVis(k, x, z, fa, who) {
+    var p = player, near = function (r) { return p && !p.dead && Math.hypot(p.pos.x - x, p.pos.z - z) <= r; };
+    if (k === 1) { flashFx(x, 1.6, z, KG, 5, 0.35); ringFx(x, z, 6, 0.5, KG, 0.9); if (duel && near(40)) vaporFx(p.pos.x, p.pos.y, p.pos.z, 1); }
+    else if (k === 2) {
+      flashFx(x, 1.6, z, KG, 4, 0.3);
+      for (var i = 0; i < 40; i++) (function (dl) { addFx(dl, null, function () { var a = Math.random() * 6.283, r = 2 + Math.random() * 11, tx = x + Math.cos(a) * r, tz = z + Math.sin(a) * r; if (duel && p && Math.random() < 0.4) { tx = p.pos.x + rnd(-1.5, 1.5); tz = p.pos.z + rnd(-1.5, 1.5); } meteorFx(tx, tz); }); })(i * 0.12);
+    } else if (k === 3) {
+      ringFx(x, z, 30, 0.9, KG, 0.8); flashFx(x, 1.6, z, KG, 6, 0.4);
+      if (duel && near(30)) { p.glitch = 4; popText(p.pos.x, 3.4, p.pos.z, TR("ВЗЛОМ: управление сбито"), "#39ff88", true); }
+    } else if (k === 4) {
+      flashFx(x, 2, z, KG, 9, 0.5); shake = Math.max(shake, 0.5);
+      if (who && who.c) { var c = who.c; addFx(2.4, function (q) { var t = q * 2.4, h = t < 0.6 ? sstep(0, 0.6, t) : t > 1.9 ? sstep(2.4, 1.9, t) : 1; c.lift.position.y = 2.2 * h; }, function () { c.lift.position.y = 0; }); }
+      addFx(1.2, null, function () { flashFx(x, 2, z, 0xeafff2, 14, 0.4); shake = Math.max(shake, 0.6); if (duel && p) vaporFx(p.pos.x, p.pos.y, p.pos.z, 1); });
+    }
+  }
+  ATK.keeper = function (p) {
+    // кодовый луч: прошивает всех на линии, заражает и перескакивает на двух соседей каждого
+    aim(18 * rm()); var fx = Math.sin(p.face), fz = Math.cos(p.face), L = 18 * rm();
+    var from = new THREE.Vector3(p.pos.x + fx * 0.6, 1.6, p.pos.z + fz * 0.6);
+    bigBeamFx(from, new THREE.Vector3(from.x + fx * L, 1.4, from.z + fz * L), KG);
+    var hit = [];
+    enemies.forEach(function (e) {
+      if (e.dead) return;
+      var ex = e.pos.x - p.pos.x, ez = e.pos.z - p.pos.z, along = ex * fx + ez * fz, side = Math.abs(ex * fz - ez * fx);
+      if (along < -0.5 || along > L + e.r || side > 1.0 + e.r) return;
+      hurtEnemy(e, 40, { color: "#39ff88", kx: fx * 5 * e.kb, kz: fz * 5 * e.kb }); infect(e, 4); hit.push(e);
+      burst(e.pos.x, e.pos.y + 1.4 * (e.scale || 1), e.pos.z, KG, 8, 5, 0.4, 0.16, 0.8);
+    });
+    hit.slice(0, 4).forEach(function (e) {
+      var nb = enemies.filter(function (o) { return !o.dead && hit.indexOf(o) < 0 && Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z) < 6; }).slice(0, 2);
+      nb.forEach(function (o) { beamFx(new THREE.Vector3(e.pos.x, e.pos.y + 1.4, e.pos.z), new THREE.Vector3(o.pos.x, o.pos.y + 1.4, o.pos.z), KG, 0.1, 0.2); hurtEnemy(o, 20, { color: "#39ff88" }); infect(o, 3); });
+    });
+  };
+  ABIL.keeper = keeperVapor;
+  ABIL2.keeper = keeperMeteors;
+  var ABIL3 = { keeper: keeperHack }, ABIL4 = { keeper: keeperEnd };
+  ATK_DUR.keeper = 0.32; ABIL_DUR.keeper = 0.7;
   // ---------- Титан и Хронос ----------
   var ROCK = null;
   function rockRes() {
@@ -5237,7 +5551,7 @@ Claudix.ready(function () {
         shoot({ x: x + sx * 0.8, z: z + sz * 0.8, y: 1.6, dx: sx, dz: sz, speed: id === "sol" ? 18 : 14, dmg: 0, life: 1.05, friendly: true, vis: true, color: id === "sol" ? 0xffc23a : 0xff4a1a, size: 0.72, r: 0.55, splash: 2.5 });
       } else if (id === "sirius") {
         var sf = new THREE.Vector3(x + sx * 0.6, 1.6, z + sz * 0.6); bigBeamFx(sf, new THREE.Vector3(sf.x + sx * 15, 1.4, sf.z + sz * 15), 0x9fdcff);
-      } else if (id === "virus") {
+      } else if (id === "virus" || id === "keeper") {
         var vf = new THREE.Vector3(x + sx * 0.6, 1.6, z + sz * 0.6);
         bigBeamFx(vf, new THREE.Vector3(vf.x + sx * 17, 1.4, vf.z + sz * 17), 0x39ff88);
         if (near(17)) { p.infT = 4; addFx(4, function (k, dt) { if (p && !p.dead && Math.random() < dt * 10) burst(p.pos.x + rnd(-0.35, 0.35), p.pos.y + 0.5 + Math.random() * 1.6, p.pos.z + rnd(-0.35, 0.35), 0x39ff88, 1, 0.6, 0.4, 0.09, 1.2); if (p) p.infT = Math.max(0, (p.infT || 0) - dt); }); }
@@ -5257,6 +5571,7 @@ Claudix.ready(function () {
       else slashFx(x, z, fa, 3, duel.opp.def.accent);
       return;
     }
+    if (id === "keeper" && m.k) { keeperVis(m.k, x, z, fa, f); return; }
     if (m.k === 2) { abil2Vis(id, x, z, fa); return; }
     if (id === "abyss") {
       // чёрная дыра соперника: картинка + тянет тебя к центру
@@ -5416,7 +5731,8 @@ Claudix.ready(function () {
   function updatePlayer(dt) {
     var p = player, def = p.def;
     p.iframes = Math.max(0, p.iframes - dt);
-    p.atkT -= dt; p.abilT -= dt; if (p.abil2T > 0) p.abil2T -= dt; p.atkAnim = Math.max(0, p.atkAnim - dt);
+    p.atkT -= dt; p.abilT -= dt; if (p.abil2T > 0) p.abil2T -= dt; if (p.abil3T > 0) p.abil3T -= dt; if (p.abil4T > 0) p.abil4T -= dt; p.atkAnim = Math.max(0, p.atkAnim - dt);
+    if (p.kShield > 0 || p.kRise > 0) keeperTick(p, dt);
     var mv = readMove(), moving = Math.hypot(mv.x, mv.z), speedNow = 0;
     if (p.invis > 0) { p.invis -= dt; if (p.invis <= 0) { p.invis = 0; setGhost(false); } }
     else if (p.ghost) setGhost(false);
@@ -5466,6 +5782,14 @@ Claudix.ready(function () {
         else if (adv && adv.mate && !adv.mate.bot) netSend({ t: "aa", k: 2, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
       }
     }
+    [3, 4].forEach(function (n) {
+      var key = "abil" + n; if (!input[key]) return; input[key] = false;
+      var A = n === 3 ? ABIL3 : ABIL4;
+      if (!def[key] || !A[def.id] || p[key + "T"] > 0 || p.dash || p.held > 0 || A[def.id](p) === false) return;
+      p[key + "T"] = def["cd" + n]; p.atkAnim = 0.25; actStart(p.c, "abil_" + def.id, ABIL_DUR[def.id]);
+      if (duel) netSend({ t: "da", k: n, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
+      else if (adv && adv.mate && !adv.mate.bot) netSend({ t: "aa", k: n, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
+    });
     p.c.root.rotation.y = 0; p.c.body.rotation.y = p.face;
     p.c.armBusy = p.atkAnim > 0;
     animWalk(p.c, dt, speedNow);
@@ -5543,6 +5867,7 @@ Claudix.ready(function () {
     var cd = Math.max(0, p.abilT) / p.def.cd;
     cdFill.style.transform = "scaleY(" + cd.toFixed(3) + ")";
     btnAbil.classList.toggle("ready", p.abilT <= 0);
+    [3, 4].forEach(function (n) { if (!p.def["abil" + n]) return; $("cdFill" + n).style.transform = "scaleY(" + (Math.max(0, p["abil" + n + "T"] || 0) / p.def["cd" + n]).toFixed(3) + ")"; $("btnAbil" + n).classList.toggle("ready", !(p["abil" + n + "T"] > 0)); });
     if (p.def.abil2) { $("cdFill2").style.transform = "scaleY(" + (Math.max(0, p.abil2T || 0) / p.def.cd2).toFixed(3) + ")"; $("btnAbil2").classList.toggle("ready", !(p.abil2T > 0)); }
     rwHud(p);
   }
@@ -5567,11 +5892,13 @@ Claudix.ready(function () {
       var owned = save.owned.indexOf(d.id) >= 0, sel = save.sel === d.id, btn;
       if (owned) btn = '<button class="act' + (sel ? " sec" : "") + '" data-do="pick" type="button"' + (sel ? " disabled" : "") + ">" + (sel ? TR("Выбран") : TR("Выбрать")) + "</button>";
       else if (d.roll) btn = '<button class="act" type="button" disabled>' + TR("Только из звёздной крутки") + "</button>";
+      else if (d.tok) btn = '<button class="act tok" data-do="tok" type="button"><span class="cxtok-coin" aria-hidden="true"></span>' + fmt(d.tok) + TR(" токенов") + "</button>";
       else btn = '<button class="act" data-do="buy" type="button"' + (save.money < d.price ? " disabled" : "") + ">" + (save.money < d.price ? TR("Нужно ") + fmt(d.price) : TR("Купить за ") + fmt(d.price)) + "</button>";
       html += '<article class="card' + (sel ? " sel" : "") + '" data-id="' + d.id + '" style="--hc:' + hex(d.accent) + '">' +
         (PORTRAITS[d.id] ? '<img class="big" src="' + PORTRAITS[d.id] + '" alt="">' : "") + '<div class="chead">' + (PORTRAITS[d.id] ? "" : figSvg(d)) + "<div><h3>" + d.name + "</h3><p>" + d.role + "</p>" + (d.lore ? '<p class="lore">' + d.lore + "</p>" : "") + "</div></div>" +
-        TR("<dl><dt>Атака</dt><dd>") + d.atk + TR("</dd><dt>Способность: ") + d.abilName + "</dt><dd>" + d.abil + "</dd>" + (d.abil2 ? TR("<dt>Способность 2 (L): ") + d.abil2Name + "</dt><dd>" + d.abil2 + "</dd>" : "") + "</dl>" +
-        TR('<div class="stats mono">Здоровье ') + d.hp + TR(" · скорость ") + d.speed + TR(" · перезарядка ") + d.cd + (d.cd2 ? " / " + d.cd2 : "") + TR(" с</div>") + btn + "</article>";
+        TR("<dl><dt>Атака</dt><dd>") + d.atk + TR("</dd><dt>Способность: ") + d.abilName + "</dt><dd>" + d.abil + "</dd>" + (d.abil2 ? TR("<dt>Способность 2 (L): ") + d.abil2Name + "</dt><dd>" + d.abil2 + "</dd>" : "") +
+        (d.abil3 ? TR("<dt>Способность 3 (U): ") + d.abil3Name + "</dt><dd>" + d.abil3 + "</dd>" : "") + (d.abil4 ? TR("<dt>Способность 4 (I): ") + d.abil4Name + "</dt><dd>" + d.abil4 + "</dd>" : "") + "</dl>" +
+        TR('<div class="stats mono">Здоровье ') + d.hp + TR(" · скорость ") + d.speed + TR(" · перезарядка ") + d.cd + (d.cd2 ? " / " + d.cd2 : "") + (d.cd3 ? " / " + d.cd3 : "") + (d.cd4 ? " / " + d.cd4 : "") + TR(" с</div>") + btn + "</article>";
     });
     host.innerHTML = html;
     renderMoney();
@@ -5585,6 +5912,7 @@ Claudix.ready(function () {
         var d = HERO_BY_ID[id];
         if (save.money >= d.price && save.owned.indexOf(id) < 0) { save.money -= d.price; save.owned.push(id); save.sel = id; persist(); }
       } else if (what === "roll") { doRoll(); return; }
+      else if (what === "tok") { if (window.CXTok) CXTok.open(); return; }
       else if (what === "pick") { save.sel = id; persist(); }
     } else if (save.owned.indexOf(id) >= 0) { save.sel = id; persist(); }
     refreshLobbyHero();
@@ -6030,7 +6358,7 @@ Claudix.ready(function () {
     run = { wave: 0, state: "duel", timer: 0, queue: [], spawnT: 0, earn: 0, kills: 0, cap: 0, committed: true };
     mode = "play"; paused = false;
     input.jx = input.jy = 0; input.btnAtk = false; input.abil = false; input.keys = {};
-    $("hName").textContent = def.name; $("abilLbl").textContent = def.abilName; $("abilLbl2").textContent = def.abil2Name || ""; $("btnAbil2").hidden = !def.abil2;
+    $("hName").textContent = def.name; $("abilLbl").textContent = def.abilName; $("abilLbl2").textContent = def.abil2Name || ""; $("btnAbil2").hidden = !def.abil2; $("abilLbl3").textContent = def.abil3Name || ""; $("btnAbil3").hidden = !def.abil3; $("abilLbl4").textContent = def.abil4Name || ""; $("btnAbil4").hidden = !def.abil4; $("btnAbil").classList.toggle("long", (def.abilName || "").length > 8);
     $("quitBtn").textContent = TR("Сдаться");
     $("lobby").hidden = true; $("hud").hidden = false; $("hud").classList.remove("lobby"); $("resultOv").hidden = true; $("pauseOv").hidden = true;
     resetJoy(); snapCamera();
@@ -6273,7 +6601,7 @@ Claudix.ready(function () {
     mode = "play"; paused = false;
     input.jx = input.jy = 0; input.btnAtk = false; input.abil = false; input.keys = {};
     $("hName").textContent = def.name;
-    $("abilLbl").textContent = def.abilName; $("abilLbl2").textContent = def.abil2Name || ""; $("btnAbil2").hidden = !def.abil2;
+    $("abilLbl").textContent = def.abilName; $("abilLbl2").textContent = def.abil2Name || ""; $("btnAbil2").hidden = !def.abil2; $("abilLbl3").textContent = def.abil3Name || ""; $("btnAbil3").hidden = !def.abil3; $("abilLbl4").textContent = def.abil4Name || ""; $("btnAbil4").hidden = !def.abil4; $("btnAbil").classList.toggle("long", (def.abilName || "").length > 8);
     $("lobby").hidden = true; $("hud").hidden = false; $("hud").classList.remove("lobby"); $("resultOv").hidden = true; $("pauseOv").hidden = true;
     resetJoy();
     snapCamera();
@@ -6336,6 +6664,8 @@ Claudix.ready(function () {
   holdBtn($("btnAtk"), function () { input.btnAtk = true; }, function () { input.btnAtk = false; });
   holdBtn($("btnAbil"), function () { input.abil = true; }, function () { /* разовое нажатие */ });
   holdBtn($("btnAbil2"), function () { input.abil2 = true; }, function () {});
+  holdBtn($("btnAbil3"), function () { input.abil3 = true; }, function () {});
+  holdBtn($("btnAbil4"), function () { input.abil4 = true; }, function () {});
   holdBtn($("btnShield"), function () { rwShield(); }, function () { /* разовое нажатие */ });
   holdBtn($("btnRapid"), function () { rwRapid(); }, function () { /* разовое нажатие */ });
   window.addEventListener("keydown", function (e) { if (e.code === "KeyF") rwShield(); else if (e.code === "KeyR") rwRapid(); });
@@ -6356,6 +6686,8 @@ Claudix.ready(function () {
     input.keys[k] = true;
     if (k === "KeyK" || k === "KeyE" || k === "ShiftLeft" || k === "ShiftRight") input.abil = true;
     if (k === "KeyL" || k === "KeyQ") input.abil2 = true;
+    if (k === "KeyU" || k === "KeyZ") input.abil3 = true;
+    if (k === "KeyI" || k === "KeyX") input.abil4 = true;
   });
   window.addEventListener("keyup", function (e) { input.keys[e.code] = false; });
 
@@ -7799,6 +8131,7 @@ Claudix.ready(function () {
     mt.atk = 0.25;
     var def = mt.def, x = +m.x || 0, z = +m.z || 0, f = +m.f || 0;
     actStart(mt.c, (m.k ? "abil_" : "atk_") + def.id, m.k ? ABIL_DUR[def.id] : ATK_DUR[def.id]);
+    if (def.id === "keeper" && m.k) { keeperVis(m.k, x, z, f, mt); return; }
     if (m.k === 2) { abil2Vis(def.id, x, z, f); return; }
     if (m.k) { if (def.id === "abyss") holeVisual(x, z, f); else if (def.id === "flame") fireWaveFx(x, z, 12, 0.9); else ringFx(x, z, 6, 0.4, def.accent, 0.8); return; }
     if (def.id === "flame" || def.id === "abyss") {
@@ -7814,7 +8147,7 @@ Claudix.ready(function () {
       shoot({ x: x + Math.sin(f) * 0.8, z: z + Math.cos(f) * 0.8, y: 1.6, dx: Math.sin(f), dz: Math.cos(f), speed: def.id === "sol" ? 18 : 14, dmg: 0, life: 1, friendly: true, vis: true, color: STAR_COL[def.id], size: 0.72, r: 0.55, splash: 2.5 });
     } else if (def.id === "sirius") {
       var sv = new THREE.Vector3(x + Math.sin(f) * 0.6, 1.6, z + Math.cos(f) * 0.6); bigBeamFx(sv, new THREE.Vector3(sv.x + Math.sin(f) * 15, 1.4, sv.z + Math.cos(f) * 15), 0x9fdcff);
-    } else if (def.id === "virus") {
+    } else if (def.id === "virus" || def.id === "keeper") {
       var vf = new THREE.Vector3(x + Math.sin(f) * 0.6, 1.6, z + Math.cos(f) * 0.6);
       bigBeamFx(vf, new THREE.Vector3(vf.x + Math.sin(f) * 17, 1.4, vf.z + Math.cos(f) * 17), 0x39ff88);
     } else if (def.id === "phantom") {
@@ -7859,7 +8192,7 @@ Claudix.ready(function () {
     if (m.dead) { animMate(m, dt, 0); return; }
     var tgt = null, bd = 1e9;
     enemies.forEach(function (e) { if (e.dead) return; var d = Math.hypot(e.pos.x - m.pos.x, e.pos.z - m.pos.z); if (d < bd) { bd = d; tgt = e; } });
-    var ranged = def.id === "storm" || def.id === "flame" || def.id === "abyss" || def.id === "virus" || def.id === "phantom" || def.id === "titan" || def.id === "chronos" || !!def.star, want = def.id === "phantom" ? 4.5 : def.id === "titan" ? 3.5 : ranged ? 8 : 1.8, spd = 0, gx = 0, gz = 0;
+    var ranged = def.id === "storm" || def.id === "flame" || def.id === "abyss" || def.id === "virus" || def.id === "keeper" || def.id === "phantom" || def.id === "titan" || def.id === "chronos" || !!def.star, want = def.id === "phantom" ? 4.5 : def.id === "titan" ? 3.5 : ranged ? 8 : 1.8, spd = 0, gx = 0, gz = 0;
     if (tgt) { gx = tgt.pos.x; gz = tgt.pos.z; }
     else if (adv.state === "gate") { gx = adv.gx || 0; gz = -adv.R + 1.5; want = 0.5; }
     else if (player) { gx = player.pos.x + 2.5; gz = player.pos.z + 1.5; want = 1.5; }
@@ -8073,7 +8406,7 @@ Claudix.ready(function () {
     run = { wave: 1, state: "adv", timer: 0, queue: [], spawnT: 0, earn: 0, kills: 0, cap: 0, committed: true };
     mode = "play"; paused = false;
     input.jx = input.jy = 0; input.btnAtk = false; input.abil = false; input.keys = {};
-    $("hName").textContent = def.name; $("abilLbl").textContent = def.abilName; $("abilLbl2").textContent = def.abil2Name || ""; $("btnAbil2").hidden = !def.abil2;
+    $("hName").textContent = def.name; $("abilLbl").textContent = def.abilName; $("abilLbl2").textContent = def.abil2Name || ""; $("btnAbil2").hidden = !def.abil2; $("abilLbl3").textContent = def.abil3Name || ""; $("btnAbil3").hidden = !def.abil3; $("abilLbl4").textContent = def.abil4Name || ""; $("btnAbil4").hidden = !def.abil4; $("btnAbil").classList.toggle("long", (def.abilName || "").length > 8);
     $("quitBtn").textContent = TR("Покинуть подземелье");
     $("lobby").hidden = true; $("hud").hidden = false; $("hud").classList.remove("lobby"); $("resultOv").hidden = true; $("pauseOv").hidden = true;
     $("mateTxt").hidden = !adv.mate;
@@ -8237,7 +8570,8 @@ Claudix.ready(function () {
     makeTomb(-3.6, -1.2, 0.3, 0.8, st.group); makeTomb(3.7, -1.0, -0.25, 0.75, st.group);
   })();
 
-  if (window.__LG_TEST__) window.__lg = { closeup: function (id, w, h, ang) { var def = HERO_BY_ID[id], c = heroChar(def), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || -0.35; var hy = (1.22 + c.info.headY) * c.scale; var cam = new THREE.PerspectiveCamera(22, w / h, 0.05, 20); cam.position.set(0, hy + 0.02, 1.05 * c.scale); cam.lookAt(0, hy - 0.01, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); return renderer.domElement.toDataURL("image/png"); }, vstart: function () { startAdv({ s: 0, kind: "virus" }); }, story: function () { return storyQ; }, storyNext: storyNext, adv: function () { return adv; }, enemies: function () { return enemies; }, player: function () { return player; }, save: function () { return save; },
+  if (window.__LG_TEST__) window.__lg = { closeup: function (id, w, h, ang) { var def = HERO_BY_ID[id], c = heroChar(def), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || -0.35; var hy = (1.22 + c.info.headY) * c.scale; var cam = new THREE.PerspectiveCamera(22, w / h, 0.05, 20); cam.position.set(0, hy + 0.02, 1.05 * c.scale); cam.lookAt(0, hy - 0.01, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); return renderer.domElement.toDataURL("image/png"); }, shot: function (id, w, h, ang, cy, dist, ly, fov) { var c = heroChar(HERO_BY_ID[id]), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || 0; var cam = new THREE.PerspectiveCamera(fov || 30, w / h, 0.05, 40); cam.position.set(0, cy, dist); cam.lookAt(0, ly, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); disposeChar(c); return renderer.domElement.toDataURL("image/png"); }, vstart: function () { startAdv({ s: 0, kind: "virus" }); }, story: function () { return storyQ; }, storyNext: storyNext, adv: function () { return adv; }, enemies: function () { return enemies; }, player: function () { return player; }, save: function () { return save; },
+    go: function (id) { if (save.owned.indexOf(id) < 0) save.owned.push(id); save.sel = id; startRun(); }, inp: function (k) { input[k] = true; },
     room: function (i) { advBeginRoom(i); }, shield: function () { rwShield(); }, rapid: function () { rwRapid(); }, hurtP: hurtPlayer, dboss: function () { return adv && adv.dboss; }, hold: function (v) { input.btnAtk = !!v; }, abil: function () { input.abil = true; }, hurt: hurtEnemy, mode: function () { return mode; }, projs: function () { return projs; }, ROOMS: ROOMS, net: net, chars: function () { return CHARS; }, GFX: GFX, renderer: renderer, fx: function () { return fxList; }, duel: function () { return duel; }, spawn: function (t) { return spawnEnemy(t); }, run: function () { return run; }, heroes: function (on) { setHeroOpen(on); } };
   // ================= Лаборатория лиц =================
   // Режим для просмотра героев крупным планом: вращение пальцем, студийный свет с мягкими тенями,
