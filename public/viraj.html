@@ -2908,7 +2908,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
       coins += rew; store("viraj-coins", String(coins));
       $("resTitle").textContent = title;
       $("resTable").innerHTML = rk.map(function (r, i) { return '<tr class="' + (r === player ? "me" : "") + '"><td>' + (i + 1) + "</td><td>" + r.name + "</td><td class='t'>" + (r.finished ? fmt(r.finishT) : "едет") + "</td></tr>"; }).join("");
-      $("resBest").textContent = extra + "Награда +$" + rew + " · всего $" + coins + " · рекорд круга на трассе «" + TRACKS[curTrack].name + "»: " + (bestLap ? fmt(bestLap) : "—") + (curTrack === 0 ? " (идёт в таблицу лидеров)" : "");
+      $("resBest").textContent = extra + "Награда +$" + rew + " · всего $" + money(coins) + " · рекорд круга на трассе «" + TRACKS[curTrack].name + "»: " + (bestLap ? fmt(bestLap) : "—") + (curTrack === 0 ? " (идёт в таблицу лидеров)" : "");
       $("result").hidden = false;
     }, 1200);
   }
@@ -2981,7 +2981,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     var m = MODELS[tuneIdx()], done = 0;
     if (owned.indexOf(m.id) < 0) { $("tuneP").innerHTML = "Тюнинг откроется, когда <b>" + esc(m.name) + "</b> станет твоей."; $("ups").innerHTML = ""; return; }
     UPS.forEach(function (u) { done += upLv(m.id, u.id); });
-    $("tuneP").innerHTML = "Тюнинг: <b>" + m.name + "</b> · уровней " + done + " из " + UPS.length * UPMAX + " · монеты <b>$" + coins + "</b>. Улучшения ставятся только на эту машину.";
+    $("tuneP").innerHTML = "Тюнинг: <b>" + m.name + "</b> · уровней " + done + " из " + UPS.length * UPMAX + " · монеты <b>$" + money(coins) + "</b>. Улучшения ставятся только на эту машину.";
     $("ups").innerHTML = UPS.map(function (u, k) {
       var lv = upLv(m.id, u.id), mx = lv >= UPMAX, pr = mx ? 0 : upPrice(m, u, lv), pips = "";
       for (var j = 0; j < UPMAX; j++) pips += '<i class="' + (j < lv ? "on" : "") + '"></i>';
@@ -2998,7 +2998,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     if (coins < pr) { renderTune(); $("tuneP").innerHTML = "Не хватает <b>$" + (pr - coins) + "</b> на «" + u.name + "». Гоняй и копи."; return; }
     coins -= pr; ups[m.id] = ups[m.id] || {}; ups[m.id][u.id] = lv + 1;
     store("viraj-coins", String(coins)); store("viraj-ups", JSON.stringify(ups));
-    renderCars(); renderTune(); $("tuneP").innerHTML = "<b>" + u.name + "</b> → уровень " + (lv + 1) + ". Осталось <b>$" + coins + "</b>.";
+    renderCars(); renderTune(); $("tuneP").innerHTML = "<b>" + u.name + "</b> → уровень " + (lv + 1) + ". Осталось <b>$" + money(coins) + "</b>.";
   });
   var qTrack = 0;
   function renderQuick() { $("qTracks").innerHTML = TRACKS.map(function (t, i) { return '<button type="button" data-t="' + i + '" class="' + (i === qTrack ? "on" : "") + '">' + t.name + "</button>"; }).join(""); }
@@ -3431,7 +3431,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     coins += rew; store("viraj-coins", String(coins));
     $("resTitle").textContent = (pl === 1 ? "Победа! " : pl + " место · ") + "онлайн " + racers.map(function () { return "1"; }).join("v");
     $("resTable").innerHTML = rk.map(function (r, i) { return '<tr class="' + (r === player ? "me" : "") + '"><td>' + (i + 1) + "</td><td>" + r.name + "</td><td class='t'>" + (r.finished && !r.left ? fmt(r.finishT) : r.left ? "вышел" : "не доехал") + "</td></tr>"; }).join("");
-    $("resBest").textContent = "Награда +$" + rew + " · всего $" + coins + " · лучший круг здесь: " + (bestLap ? fmt(bestLap) : "—");
+    $("resBest").textContent = "Награда +$" + rew + " · всего $" + money(coins) + " · лучший круг здесь: " + (bestLap ? fmt(bestLap) : "—");
     $("nextBtn").hidden = true; $("againBtn").textContent = "Ещё онлайн";
     $("result").hidden = false;
     netSend({ t: "rl" }); net.match = null;
@@ -3519,8 +3519,10 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   function saveOpt() { try { localStorage.setItem("viraj-opts", JSON.stringify(OPT)); } catch (e) { /* ничего */ } }
   muted = !OPT.snd;
   var PREVIEW = !window.Claudix; // тестовая сборка без аккаунта Claudix: нет токенов, облака и онлайна
+  // в тестовой сборке у Сани бесконечные монеты и открыт Призрак-X (на сайте экономика обычная)
+  if (PREVIEW) { coins = 1e9; if (owned.indexOf("ghostx") < 0) owned.push("ghostx"); }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function money(n) { return Math.round(n).toLocaleString("ru-RU"); }
+  function money(n) { return PREVIEW && n >= 1e8 ? "∞" : Math.round(n).toLocaleString("ru-RU"); }
 
   // ---------- день или ночь: как тема устройства ----------
   function themeDark() {
@@ -4642,7 +4644,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   // Голос ведущего — заранее озвученные фразы (RHVoice «Александр», CC BY-SA 4.0) в папке radio/.
   // На Вираж Радио ведущий рассказывает про гонку: старт, круги, кто вырвался вперёд, кто жмёт нитро.
   var STATIONS = [{ name: "Фонк FM", fq: "99.9", id: "id_phonk" }, { name: "Неон Драйв", fq: "104.2", id: "id_neon" }, { name: "Вираж Радио", fq: "88.8", id: "id_viraj" }];
-  var VOICE = {"id_viraj":"Вираж Радио, 88.8! Мы там, где гонка.","id_phonk":"Фонк FM, 99.9. Только дрифт и только фонк!","id_neon":"Неон Драйв, 104.2. Ночной город, неон и синтвейв.","intro0":"Добро пожаловать на трассу «Закат»! Солнце садится, моторы ревут.","intro1":"Мы на трассе «Дельта». Широкие повороты и много места для обгонов.","intro2":"Трасса «Каньон». Петли среди скал, тормозить придётся часто.","intro3":"Ночной круг! Темно, жутко и очень быстро.","intro4":"Трасса «Финал». Самая сложная гонка сезона!","intro5":"Ледяной перевал! Осторожно, лёд, машины скользят.","intro6":"Неон-сити! Ночной город весь в огнях.","intro7":"Вулкан! Жарко, и не только из-за лавы.","intro8":"Лазурный берег. Море, пальмы и длинные прямые.","laps2":"Сегодня два круга. Будет быстро!","laps3":"Сегодня три круга.","laps4":"Сегодня четыре круга. Держитесь!","laps5":"Сегодня пять кругов. Настоящий марафон!","go1":"Старт! Поехали!","go2":"Зелёный свет! Гонка началась!","lap2":"Второй круг!","lap3":"Третий круг!","lap4":"Четвёртый круг!","last":"Последний круг! Всё решится сейчас!","lead_arrow":"Стрела вырывается вперёд!","lead_bull":"Бык вырывается вперёд!","lead_wasp":"Оса вырывается вперёд!","lead_estriper":"Эстрипер вырывается вперёд!","lead_mammoth":"Мамонт вырывается вперёд!","lead_ghost":"Призрак вырывается вперёд!","lead_comet":"Комета вырывается вперёд!","lead_x":"Тайфун вырывается вперёд!","nos_arrow":"Стрела жмёт нитро!","nos_bull":"Бык жмёт нитро!","nos_wasp":"Оса жмёт нитро!","nos_estriper":"Эстрипер жмёт нитро!","nos_mammoth":"Мамонт жмёт нитро!","nos_ghost":"Призрак жмёт нитро!","nos_comet":"Комета жмёт нитро!","nos_x":"Тайфун жмёт нитро!","win_arrow":"Финиш! Побеждает Стрела!","win_bull":"Финиш! Побеждает Бык!","win_wasp":"Финиш! Побеждает Оса!","win_estriper":"Финиш! Побеждает Эстрипер!","win_mammoth":"Финиш! Побеждает Мамонт!","win_ghost":"Финиш! Побеждает Призрак!","win_comet":"Финиш! Побеждает Комета!","win_x":"Финиш! Побеждает Тайфун!","lead_o":"Соперник вырывается вперёд!","nos_o":"Кто-то жмёт нитро!","you_lead":"Ты вырываешься вперёд! Первое место!","you_over":"Отличный обгон!","you_over2":"Ещё одна позиция! Так держать!","you_lost":"Тебя обошли! Не сдавайся!","you_win":"Победа! Ты первый на финише!","you_pod":"Финиш! Ты на подиуме!","you_lose":"Финиш. В этот раз не повезло. Реванш?","crash":"Ох! Жёсткий удар об отбойник!","contact":"Контакт! Борта трутся!","drift":"Какой красивый дрифт!","record":"Новый рекорд круга!","close":"Борьба колесо в колесо!","fill1":"Трибуны ревут!","fill2":"Какая скорость! Стрелка спидометра в красной зоне!","fill3":"Асфальт горячий, шины визжат!","fill4":"Смотрите в оба, впереди повороты!","ad_cola":"Нитро Кола! Заряжает, как закись азота! Сейчас скидка 20%!","ad_tires":"Шины «Цепкий тигр». Держат дорогу даже на льду!","ad_wash":"Автомойка «Блеск». Отмоем даже Развалюху!","ad_tune":"Тюнинг-ателье «Вираж». Сделаем машину быстрее, чем ты скажешь «нитро»!"};
+  var VOICE = {"id_viraj":"Вираж Радио, 88.8! Мы там, где гонка.","id_phonk":"Фонк FM, 99.9. Только дрифт и только фонк!","id_neon":"Неон Драйв, 104.2. Ночной город, неон и синтвейв.","intro0":"Добро пожаловать на трассу «Закат»! Солнце садится, моторы ревут.","intro1":"Мы на трассе «Дельта». Широкие повороты и много места для обгонов.","intro2":"Трасса «Каньон». Петли среди скал, тормозить придётся часто.","intro3":"Ночной круг! Темно, жутко и очень быстро.","intro4":"Трасса «Финал». Самая сложная гонка сезона!","intro5":"Ледяной перевал! Осторожно, лёд, машины скользят.","intro6":"Неон-сити! Ночной город весь в огнях.","intro7":"Вулкан! Жарко, и не только из-за лавы.","intro8":"Лазурный берег. Море, пальмы и длинные прямые.","laps2":"Сегодня два круга. Будет быстро!","laps3":"Сегодня три круга.","laps4":"Сегодня четыре круга. Держитесь!","laps5":"Сегодня пять кругов. Настоящий марафон!","go1":"Старт! Поехали!","go2":"Зелёный свет! Гонка началась!","lap2":"Второй круг!","lap3":"Третий круг!","lap4":"Четвёртый круг!","last":"Последний круг! Всё решится сейчас!","lead_arrow":"Стрела вырывается вперёд!","lead_bull":"Бык вырывается вперёд!","lead_wasp":"Оса вырывается вперёд!","lead_estriper":"Эстрипер вырывается вперёд!","lead_mammoth":"Мамонт вырывается вперёд!","lead_ghost":"Призрак вырывается вперёд!","lead_comet":"Комета вырывается вперёд!","lead_x":"Тайфун вырывается вперёд!","nos_arrow":"Стрела жмёт нитро!","nos_bull":"Бык жмёт нитро!","nos_wasp":"Оса жмёт нитро!","nos_estriper":"Эстрипер жмёт нитро!","nos_mammoth":"Мамонт жмёт нитро!","nos_ghost":"Призрак жмёт нитро!","nos_comet":"Комета жмёт нитро!","nos_x":"Тайфун жмёт нитро!","win_arrow":"Финиш! Побеждает Стрела!","win_bull":"Финиш! Побеждает Бык!","win_wasp":"Финиш! Побеждает Оса!","win_estriper":"Финиш! Побеждает Эстрипер!","win_mammoth":"Финиш! Побеждает Мамонт!","win_ghost":"Финиш! Побеждает Призрак!","win_comet":"Финиш! Побеждает Комета!","win_x":"Финиш! Побеждает Тайфун!","lead_o":"Соперник вырывается вперёд!","lead_junk":"Развалюха вырывается вперёд!","win_junk":"Финиш! Побеждает Развалюха!","lead_ghostx":"Призрак-X вырывается вперёд!","win_ghostx":"Финиш! Побеждает Призрак-X!","nos_o":"Кто-то жмёт нитро!","you_lead":"Ты вырываешься вперёд! Первое место!","you_over":"Отличный обгон!","you_over2":"Ещё одна позиция! Так держать!","you_lost":"Тебя обошли! Не сдавайся!","you_win":"Победа! Ты первый на финише!","you_pod":"Финиш! Ты на подиуме!","you_lose":"Финиш. В этот раз не повезло. Реванш?","crash":"Ох! Жёсткий удар об отбойник!","contact":"Контакт! Борта трутся!","drift":"Какой красивый дрифт!","record":"Новый рекорд круга!","close":"Борьба колесо в колесо!","fill1":"Трибуны ревут!","fill2":"Какая скорость! Стрелка спидометра в красной зоне!","fill3":"Асфальт горячий, шины визжат!","fill4":"Смотрите в оба, впереди повороты!","ad_cola":"Нитро Кола! Заряжает, как закись азота! Сейчас скидка 20%!","ad_tires":"Шины «Цепкий тигр». Держат дорогу даже на льду!","ad_wash":"Автомойка «Блеск». Отмоем даже Развалюху!","ad_tune":"Тюнинг-ателье «Вираж». Сделаем машину быстрее, чем ты скажешь «нитро»!"};
 
   var RIVAL_IDS = ["arrow", "bull", "wasp", "estriper", "mammoth", "ghost", "comet", "x"], FILLS = ["fill1", "fill2", "fill3", "fill4"], ADS = ["ad_cola", "ad_tires", "ad_wash", "ad_tune"];
   var RADIO = { st: OPT.st | 0, on: false, init: false, cache: {}, loading: {}, q: [], cur: null, song: null, si: -1, step: 0, next: 0, showT: 0, quiet: 0, lim: {}, adN: 0, sub: "" };
@@ -4817,7 +4819,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   function preload() {
     var ids = ["id_phonk", "id_neon", "id_viraj"].concat(ADS);
     if (RADIO.st === 2) {
-      ids = ids.concat(["intro" + curTrack, "laps" + LAPS, "go1", "go2", "lap2", "lap3", "lap4", "last", "you_lead", "you_over", "you_over2", "you_lost", "you_win", "you_pod", "you_lose", "crash", "contact", "drift", "record", "close", "lead_o", "nos_o"], FILLS);
+      ids = ids.concat(["intro" + curTrack, "laps" + LAPS, "go1", "go2", "lap2", "lap3", "lap4", "last", "lead_" + player.model.id, "win_" + player.model.id, "you_over", "you_over2", "you_lost", "you_win", "you_pod", "you_lose", "crash", "contact", "drift", "record", "close", "lead_o", "nos_o"], FILLS);
       racers.forEach(function (r) { if (r !== player) { var k = vkey(r); ids.push("lead_" + k, "nos_" + k, "win_" + k); } });
     }
     ids.forEach(function (id) { if (VOICE[id]) voiceLoad(id); });
@@ -4907,13 +4909,13 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     if (RADIO.st !== 2) return;
     // круги и финиш
     if (player.lap !== RW.lap) { if (player.lap > RW.lap && player.lap >= 2 && player.lap <= LAPS) say(player.lap === LAPS ? "last" : "lap" + player.lap, 3, 4000); RW.lap = player.lap; }
-    if (player.finished && !RW.fin) { RW.fin = true; RADIO.q = []; var fp = ranking().indexOf(player) + 1; say(fp === 1 ? "you_win" : fp <= 3 ? "you_pod" : "you_lose", 4, 6000); }
+    if (player.finished && !RW.fin) { RW.fin = true; RADIO.q = []; var fp = ranking().indexOf(player) + 1; say(fp === 1 ? "win_" + player.model.id : fp <= 3 ? "you_pod" : "you_lose", 4, 6000); }
     if (state !== "race") return;
     RW.rk -= dt;
     if (RW.rk <= 0) {
       RW.rk = 0.4;
       var rk = ranking(), lead = rk[0], pos = rk.indexOf(player) + 1;
-      if (raceT > 4 && RW.leader && lead !== RW.leader) { if (lead === player) sayLim("you_lead", 3, 6); else sayLim("lead_" + vkey(lead), 2, 5); }
+      if (raceT > 4 && RW.leader && lead !== RW.leader) { if (lead === player) sayLim("lead_" + player.model.id, 3, 6); else sayLim("lead_" + vkey(lead), 2, 5); }
       else if (raceT > 4 && RW.pos && pos !== RW.pos) { if (pos < RW.pos) sayLim(Math.random() < 0.5 ? "you_over" : "you_over2", 1, 7, "over"); else sayLim("you_lost", 1, 9); }
       RW.leader = lead; RW.pos = pos;
       if (!RW.rfin && finishOrder.length && finishOrder[0] !== player) { RW.rfin = true; say("win_" + vkey(finishOrder[0]), 3, 5000); }
