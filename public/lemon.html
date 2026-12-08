@@ -196,6 +196,30 @@ h1 {
 .lemon svg.pumpkin { display: none; }
 .lemon.pk svg { display: none; }
 .lemon.pk svg.pumpkin { display: block; }
+/* ---------- Новый год (18.12–15.01): снежок, гирлянда, снег, ёлка ---------- */
+:root.snow { --bg: #E6F0FA; --surface: #F6FAFE; --line: #BCD0E6; --fg: #0E1B2C; --muted: #45607E; --leaf: #1F6FB8; --lemon: #CFE6FF; --lemon-hi: #FFFFFF; --lemon-lo: #7FA8D6; --on-lemon: #0E1B2C; --can-bg: #D8EBFF; --glow: rgba(160, 205, 255, 0.45); }
+@media (prefers-color-scheme: dark) { :root.snow:not([data-theme="light"]) { --bg: #0A1322; --surface: #111E33; --line: #24385A; --fg: #E8F2FF; --muted: #9DB6D6; --leaf: #7FC0FF; --lemon: #CFE6FF; --lemon-hi: #FFFFFF; --lemon-lo: #7FA8D6; --on-lemon: #0E1B2C; --can-bg: #1A3050; --glow: rgba(140, 190, 255, 0.18); } }
+:root.snow[data-theme="dark"] { --bg: #0A1322; --surface: #111E33; --line: #24385A; --fg: #E8F2FF; --muted: #9DB6D6; --leaf: #7FC0FF; --lemon: #CFE6FF; --lemon-hi: #FFFFFF; --lemon-lo: #7FA8D6; --on-lemon: #0E1B2C; --can-bg: #1A3050; --glow: rgba(140, 190, 255, 0.18); }
+.lemon svg.snowball { display: none; }
+.lemon.sn svg { display: none; }
+.lemon.sn svg.snowball { display: block; }
+.ny-only { display: none; }
+:root.ny .ny-only { display: block; }
+.garland { position: absolute; left: 0; right: 0; bottom: -14px; height: 28px; pointer-events: none; z-index: 1; overflow: visible; }
+.garland svg { width: 100%; height: 28px; display: block; overflow: visible; }
+.garland .b { animation: twinkle 1.6s ease-in-out infinite; }
+.garland .b:nth-child(3n) { animation-delay: .5s; } .garland .b:nth-child(3n+1) { animation-delay: 1s; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+#snowfx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.nytree { position: absolute; left: 2%; bottom: 74px; width: 23%; max-width: 110px; pointer-events: none; }
+.nygifts { position: absolute; right: 3%; bottom: 76px; width: 22%; max-width: 104px; pointer-events: none; }
+:root.ny .ground { opacity: .9; background: #fff; filter: blur(5px); box-shadow: 0 0 18px 6px rgba(255,255,255,.55); }
+:root.ny .tile, :root.ny .item { position: relative; }
+:root.ny .tile::after, :root.ny .item::after { content: ""; position: absolute; left: 6px; right: 6px; top: -5px; height: 9px; border-radius: 9px 9px 6px 6px; pointer-events: none;
+  background: radial-gradient(circle at 12% 100%, #fff 3px, transparent 3.5px) , radial-gradient(circle at 58% 100%, #fff 2.5px, transparent 3px), linear-gradient(#fff, #f2f7ff); background-repeat: no-repeat; box-shadow: 0 1px 2px rgba(40, 70, 110, .18); }
+.nyhat { font-family: var(--font-display); font-weight: 600; font-size: .78rem; color: #fff; background: #C4141C; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .garland .b { animation: none; } #snowfx { display: none; } }
+@media (max-height: 560px) and (orientation: landscape) { .nytree, .nygifts { display: none !important; } }
 .skinbtn { margin-top: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(242, 122, 18, .6); background: rgba(242, 122, 18, .14); color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
 .skinbtn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .lemon svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.22)); pointer-events: none; }
@@ -400,15 +424,45 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   var btn = document.getElementById("skinBtn"), lem = document.getElementById("lemon");
-  function apply(pk) {
-    lem.classList.toggle("pk", pk);
-    document.documentElement.classList.toggle("pumpkin", pk);
-    btn.textContent = pk ? (window.TR ? TR("Вернуть лимон") : "Вернуть лимон") : (window.TR ? TR("Тыква вместо лимона") : "Тыква вместо лимона");
-    lem.setAttribute("aria-label", pk ? "Тыква. Жми, чтобы собирать лимоны" : "Лимон. Жми, чтобы собирать лимоны");
+  // Новый год: с 18 декабря по 15 января (проверить можно по ?ny)
+  var d = new Date(), m = d.getMonth(), day = d.getDate(), NY = /[?&]ny\b/.test(location.search) || (m === 11 && day >= 18) || (m === 0 && day <= 15);
+  document.documentElement.classList.toggle("ny", NY);
+  var T = function (t) { return window.TR ? TR(t) : t; };
+  var SK = NY ? ["lemon", "pumpkin", "snow"] : ["lemon", "pumpkin"];
+  var NAME = { lemon: "Лимон", pumpkin: "Тыква", snow: "Снежок" };
+  function apply(k) {
+    lem.classList.toggle("pk", k === "pumpkin"); lem.classList.toggle("sn", k === "snow");
+    document.documentElement.classList.toggle("pumpkin", k === "pumpkin"); document.documentElement.classList.toggle("snow", k === "snow");
+    var nx = SK[(SK.indexOf(k) + 1) % SK.length];
+    btn.textContent = nx === "lemon" ? T("Вернуть лимон") : nx === "pumpkin" ? T("Тыква вместо лимона") : T("Снежок вместо тыквы");
+    lem.setAttribute("aria-label", NAME[k] + ". Жми, чтобы собирать лимоны");
   }
-  var pk = false; try { pk = localStorage.getItem("lemon-skin") === "pumpkin"; } catch (e) { /* ничего */ }
-  apply(pk);
-  btn.addEventListener("click", function () { pk = !pk; try { localStorage.setItem("lemon-skin", pk ? "pumpkin" : "lemon"); } catch (e) { /* ничего */ } apply(pk); });
+  var k = "lemon"; try { k = localStorage.getItem("lemon-skin") || "lemon"; if (NY && !localStorage.getItem("lemon-ny27")) { k = "snow"; localStorage.setItem("lemon-ny27", "1"); localStorage.setItem("lemon-skin", k); } } catch (e) { /* ничего */ }
+  if (SK.indexOf(k) < 0) k = "lemon";
+  apply(k);
+  btn.addEventListener("click", function () { k = SK[(SK.indexOf(k) + 1) % SK.length]; try { localStorage.setItem("lemon-skin", k); } catch (e) { /* ничего */ } apply(k); });
+  if (!NY) return;
+  // гирлянда под шапкой
+  var top = document.querySelector(".top"), g = document.createElement("div"); g.className = "garland"; g.setAttribute("aria-hidden", "true");
+  var cols = ["#ff3b30", "#ffd23f", "#2ecc71", "#3a8bff", "#ff5ca8"], w = 1000, n = 26, p = "M0 4", bulbs = "";
+  for (var i = 0; i < n; i++) { var x0 = i * w / n, x1 = (i + 1) * w / n; p += " Q" + (x0 + x1) / 2 + " 18 " + x1 + " 4"; var cx = (x0 + x1) / 2, cy = 11; bulbs += '<g class="b"><rect x="' + (cx - 2) + '" y="' + (cy - 1) + '" width="4" height="4" fill="#556"/><ellipse cx="' + cx + '" cy="' + (cy + 8) + '" rx="4.2" ry="6.4" fill="' + cols[i % 5] + '"/><ellipse cx="' + (cx - 1.4) + '" cy="' + (cy + 6) + '" rx="1.3" ry="2.2" fill="#fff" opacity=".6"/></g>'; }
+  g.innerHTML = '<svg viewBox="0 0 1000 28" preserveAspectRatio="none"><path d="' + p + '" fill="none" stroke="#2f4a3a" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><svg viewBox="0 0 1000 28" preserveAspectRatio="xMidYMin meet" style="position:absolute;inset:0">' + bulbs + '</svg>';
+  top.appendChild(g);
+  var hb = document.createElement("span"); hb.className = "nyhat"; hb.textContent = T("С Новым годом!"); var tb = document.querySelector(".titlebox"); if (tb) tb.appendChild(hb);
+  // снег по всему экрану
+  var cv = document.createElement("canvas"); cv.id = "snowfx"; document.body.appendChild(cv);
+  var cx2 = cv.getContext("2d"), fl = [], W = 0, H = 0;
+  function rs() { var r = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cx2.setTransform(r, 0, 0, r, 0, 0); }
+  rs(); addEventListener("resize", rs);
+  for (var f = 0; f < 70; f++) fl.push({ x: Math.random() * 2000, y: Math.random() * 1200, r: 1 + Math.random() * 2.6, v: 18 + Math.random() * 40, s: Math.random() * 6 });
+  var last = performance.now();
+  (function tick(t) {
+    var dt = Math.min(0.05, (t - last) / 1000); last = t; cx2.clearRect(0, 0, W, H);
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.getAttribute("data-theme") !== "light" || document.documentElement.getAttribute("data-theme") === "dark";
+    cx2.fillStyle = dark ? "rgba(255,255,255,.8)" : "rgba(150,185,225,.75)";
+    fl.forEach(function (q) { q.y += q.v * dt; q.s += dt; var x = (q.x + Math.sin(q.s) * 12) % (W + 20); if (q.y > H + 6) { q.y = -6; q.x = Math.random() * W; } cx2.beginPath(); cx2.arc(x, q.y, q.r, 0, 6.283); cx2.fill(); });
+    requestAnimationFrame(tick);
+  })(last);
 });
 </script>
 </head>
@@ -463,10 +517,32 @@ document.addEventListener("DOMContentLoaded", function () {
             <path d="M112 72 C110 54 114 40 126 30 L136 36 C128 46 126 58 128 72 Z" fill="#4a7a2a" stroke="#2f5a18" stroke-width="2.5" stroke-linejoin="round"></path>
             <path d="M128 50 C146 40 164 44 172 56" fill="none" stroke="#5f9a35" stroke-width="4" stroke-linecap="round"></path>
           </svg>
+          <svg class="snowball" viewBox="0 0 240 240" aria-hidden="true">
+            <defs>
+              <radialGradient id="sg" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"></stop><stop offset="0.55" stop-color="#e4f0fc"></stop><stop offset="1" stop-color="#9dbde0"></stop></radialGradient>
+            </defs>
+            <path d="M120 30 C170 28 212 66 210 122 C214 176 172 214 120 212 C66 216 26 176 30 122 C26 70 68 32 120 30 Z" fill="url(#sg)" stroke="#8fb0d6" stroke-width="3"></path>
+            <path d="M58 150 C70 176 96 192 126 192" fill="none" stroke="#b5cfeb" stroke-width="6" stroke-linecap="round" opacity="0.7"></path>
+            <ellipse cx="88" cy="82" rx="30" ry="16" transform="rotate(-32 88 82)" fill="#ffffff" opacity="0.85"></ellipse>
+            <circle cx="150" cy="96" r="7" fill="#ffffff" opacity="0.9"></circle><circle cx="170" cy="140" r="5" fill="#d2e4f7"></circle><circle cx="104" cy="160" r="6" fill="#d2e4f7"></circle><circle cx="132" cy="130" r="4" fill="#ffffff"></circle>
+            <path d="M178 62 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 z" fill="#ffffff"></path>
+            <path d="M62 120 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 z" fill="#ffffff" opacity="0.9"></path>
+          </svg>
           <span class="cube" aria-hidden="true"></span>
         </button>
         <span class="cube-hint">Жми 5</span>
       </div>
+      <svg class="nytree ny-only" viewBox="0 0 100 140" aria-hidden="true">
+        <rect x="44" y="118" width="12" height="16" rx="2" fill="#7a4a24"></rect>
+        <path d="M50 8 L86 62 H66 L92 100 H70 L96 124 H4 L30 100 H8 L34 62 H14 Z" fill="#1f7a3e" stroke="#155a2c" stroke-width="2" stroke-linejoin="round"></path>
+        <path d="M30 62 Q50 72 72 60 M24 100 Q52 112 80 98" fill="none" stroke="#ffd23f" stroke-width="2.4"></path>
+        <circle cx="40" cy="80" r="4" fill="#ff3b30"></circle><circle cx="62" cy="84" r="4" fill="#3a8bff"></circle><circle cx="50" cy="44" r="3.6" fill="#ffd23f"></circle><circle cx="30" cy="112" r="4" fill="#ff5ca8"></circle><circle cx="70" cy="114" r="4" fill="#ffd23f"></circle><circle cx="54" cy="104" r="3.4" fill="#ff3b30"></circle>
+        <path d="M50 0 l3.5 7.5 8 .8 -6 5.4 1.8 8 -7.3-4.2 -7.3 4.2 1.8-8 -6-5.4 8-.8 z" fill="#ffd23f" stroke="#d4a800" stroke-width="1"></path>
+      </svg>
+      <svg class="nygifts ny-only" viewBox="0 0 110 70" aria-hidden="true">
+        <rect x="4" y="26" width="46" height="40" rx="3" fill="#e8251a"></rect><rect x="23" y="26" width="8" height="40" fill="#ffd23f"></rect><rect x="2" y="20" width="50" height="10" rx="2" fill="#c41a12"></rect><path d="M27 20 C16 6 8 14 18 20 M27 20 C38 6 46 14 36 20" fill="none" stroke="#ffd23f" stroke-width="3"></path>
+        <rect x="58" y="38" width="44" height="28" rx="3" fill="#3a8bff"></rect><rect x="76" y="38" width="7" height="28" fill="#fff"></rect><rect x="56" y="32" width="48" height="9" rx="2" fill="#2a6ad8"></rect>
+      </svg>
       <button class="skinbtn" id="skinBtn" type="button">Тыква вместо лимона</button>
       <div class="ground"></div>
       <p class="click-info"><strong id="pc">+1</strong> за клик</p>

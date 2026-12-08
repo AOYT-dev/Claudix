@@ -7,6 +7,8 @@
 "3D-экшен": "3D action",
 "Гонки": "Racing",
 "Тыква вместо лимона": "Pumpkin instead of lemon",
+"Снежок вместо тыквы": "Snowball instead of pumpkin",
+"С Новым годом!": "Happy New Year!",
 "Вернуть лимон": "Bring the lemon back",
 "Вираж-9: лучший круг на трассе «Закат».": "Viraj-9: best lap on the Sunset track.",
 " · круг <b>": " · lap <b>",
