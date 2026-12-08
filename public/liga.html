@@ -269,6 +269,24 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .act.tok { display: flex; align-items: center; justify-content: center; gap: 6px; background: #ffd23f; color: #2a1c00; }
 .act.tok .cxtok-coin { width: 1.1em; height: 1.1em; }
 #heroOv { padding-block: 12px; }
+.money.gfx.fr { color: #9fe8ff; position: relative; }
+.money.gfx.fr b { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: #ff4d6d; color: #fff; font: 700 .7rem/18px var(--font-body); text-align: center; padding: 0 4px; }
+.frdlg { max-width: 460px; }
+.fradd { display: flex; gap: 8px; margin: 0; }
+.fradd input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.08); color: var(--fg); font: inherit; }
+.fradd .act, .frow .act { flex: none; width: auto; margin-top: 0; padding-left: 14px; padding-right: 14px; }
+#frList { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
+#frList h4 { margin: 6px 0 0; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
+.frow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.06); }
+.frow .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.frow .nm small { display: block; font-weight: 400; font-size: .74rem; opacity: .7; }
+.frow .dot { width: 9px; height: 9px; border-radius: 50%; background: #59606e; flex: none; }
+.frow .dot.on { background: #3ddc84; box-shadow: 0 0 8px #3ddc84; } .frow .dot.busy { background: #ffb347; }
+.frow .act { padding: 6px 10px; font-size: .82rem; flex: none; }
+.frow .act.x { padding: 6px 9px; background: rgba(255,255,255,.1); color: #ff8a96; }
+#fiPop { position: fixed; z-index: 9; left: 50%; top: 12px; transform: translateX(-50%); width: min(420px, calc(100% - 32px)); display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid #3ddc84; box-shadow: 0 8px 30px rgba(0,0,0,.5); pointer-events: auto; }
+#fiPop[hidden] { display: none; }
+#fiPop > div { display: flex; gap: 8px; } #fiPop .act { flex: 1; }
 .ddlg { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
 .ddlg h2 { margin: 0; }
 .ddlg p { margin: 0; opacity: .85; }
@@ -453,7 +471,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
       <h1 class="logo">ЛИГА <span>УЛИЦ</span></h1>
       <div class="tag">Качай героя и прыгай в портал.</div>
     </div>
-    <div class="mright"><button class="money" id="tokBtn" type="button"></button><div class="money"><span class="mono" id="moneyEl">0</span><span class="coin"></span></div><div class="money sp" id="spEl" hidden><span class="mono" id="spN">0</span><span>★</span></div><button class="money gfx" id="gfxBtn" type="button"></button><button class="money gfx rst" id="resetBtn" type="button">Сбросить прогресс</button></div>
+    <div class="mright"><button class="money" id="tokBtn" type="button"></button><div class="money"><span class="mono" id="moneyEl">0</span><span class="coin"></span></div><div class="money sp" id="spEl" hidden><span class="mono" id="spN">0</span><span>★</span></div><button class="money gfx fr" id="frBtn" type="button" hidden>Друзья<b id="frBadge" hidden></b></button><button class="money gfx" id="gfxBtn" type="button"></button><button class="money gfx rst" id="resetBtn" type="button">Сбросить прогресс</button></div>
   </div>
   <div class="lpanel" id="lpanel" hidden>
     <h3 id="lpTitle"></h3>
@@ -481,6 +499,17 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     <button class="act sec" id="dClose" type="button">Закрыть</button>
   </div>
 </div>
+
+<div class="layer scrim" id="frOv" hidden>
+  <div class="ddlg frdlg">
+    <h2>Друзья</h2>
+    <form class="fradd" id="frForm"><input id="frName" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ник друга"><button class="act" type="submit">Добавить</button></form>
+    <p id="frStat"></p>
+    <div id="frList"></div>
+    <button class="act sec" id="frClose" type="button">Закрыть</button>
+  </div>
+</div>
+<div id="fiPop" hidden><span id="fiTxt"></span><div><button class="act" id="fiYes" type="button">Играть</button><button class="act sec" id="fiNo" type="button">Нет</button></div></div>
 
 <div class="layer scrim" id="advOv" hidden>
   <div class="ddlg">
@@ -6661,7 +6690,8 @@ function growHair(P, F, H, cover) {
     else if (m.t === "aa" && adv) mateAttackFx(m);
     else if (m.t === "ar" && adv) advOnEvent(m);
     else if (m.t === "aend" && adv) advMateLeft();
-    else if (m.t === "ds" && m.o) { dq = false; $("duelOv").hidden = true; startDuel(m); }
+    else if (m.t === "ds" && m.o) { dq = false; $("duelOv").hidden = true; frDuelStart(m); startDuel(m); }
+    else if (m.t === "fi" || m.t === "fw" || m.t === "fx" || m.t === "fc") frNet(m);
     else if (m.t === "dp" && duel) { var f = duel.foe; f.tx = m.x; f.tz = m.z; f.tf = m.f; f.mv = m.m; f.ty = +m.y || 0; duel.fhp = m.hp; }
     else if (m.t === "da" && duel) duelFoeFx(m);
     else if (m.t === "dx" && duel && player && !duel.over) { hurtPlayer(+m.d || 0, m.x, m.z); }
@@ -6691,6 +6721,7 @@ function growHair(P, F, H, cover) {
     };
   }
   function leaveOnline(lost) {
+    frPopHide(); if (fr.wait) frWaitEnd();
     if (adv) { commitAdv(); cleanupAdv(); showLobby(); }
     advQ = false; $("advOv").hidden = true;
     if (duel) { duel = null; cleanupRun(); resetResultDlg(); showLobby(); }
@@ -6751,6 +6782,150 @@ function growHair(P, F, H, cover) {
     renderDuelUi();
   });
   $("dClose").addEventListener("click", function () { setDuelOpen(false); });
+  // ---------- друзья: заявки по нику и приглашение на дуэль ----------
+  var fr = { list: [], open: false, wait: "", waitT: null, poll: null, inv: null, invT: null };
+  var FR_ERR = { no_user: "Такого игрока нет", self: "Это же ты :)", bad_name: "Ник: 3–16 букв, цифр, _ или -", too_many: "Слишком много друзей (максимум 100)", slow_down: "Слишком часто, подожди минутку", no_request: "Заявки уже нет", network: "Нет связи с сервером", server: "Сервер не ответил, попробуй ещё раз" };
+  var FR_WHY = { off: "Друг сейчас не в онлайне", busy: "Друг сейчас в бою", no: "Друг отказался", gone: "Приглашение уже неактуально", nf: "Вы ещё не друзья" };
+  function frEsc(t) { return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function frOk() { return !!(SESSION && SESSION.token && window.Claudix && Claudix.api); }
+  function frApi(path, body) {
+    return Claudix.api(path, body ? "POST" : "GET", body).then(function (r) { return r.status === 200 ? r.data : { error: (r.data && r.data.error) || "server" }; }, function () { return { error: "network" }; });
+  }
+  function frLoad() {
+    if (!frOk()) return Promise.resolve();
+    return frApi("/api/friends").then(function (d) {
+      if (!d || !Array.isArray(d.list)) return;
+      fr.list = d.list; frBadge(); if (fr.open) frRender();
+    });
+  }
+  function frBadge() {
+    var n = fr.list.filter(function (x) { return x.st === 0; }).length, b = $("frBadge");
+    b.hidden = !n; b.textContent = n;
+  }
+  function frCanInvite() { return lobby.online && net.ready && !duel && !adv && mode === "lobby"; }
+  function frRow(x, right, sub, dot) {
+    return '<div class="frow">' + (dot !== undefined ? '<i class="dot' + dot + '"></i>' : "") + '<div class="nm">' + frEsc(x.n) + (sub ? "<small>" + sub + "</small>" : "") + "</div>" + right + "</div>";
+  }
+  function frRender() {
+    var h = "", L = fr.list, inc = L.filter(function (x) { return x.st === 0; }), out = L.filter(function (x) { return x.st === 1; });
+    var fs = L.filter(function (x) { return x.st === 2; }).sort(function (a, b) { return (b.on === 1) - (a.on === 1) || b.on - a.on; });
+    var can = frCanInvite();
+    if (inc.length) {
+      h += "<h4>" + TR("Заявки в друзья") + "</h4>";
+      inc.forEach(function (x) { h += frRow(x, '<button class="act" data-a="acc" data-u="' + frEsc(x.u) + '" type="button">' + TR("Принять") + '</button><button class="act x" data-a="del" data-u="' + frEsc(x.u) + '" type="button">✕</button>', TR("хочет дружить")); });
+    }
+    if (fs.length) {
+      h += "<h4>" + TR("Друзья") + " · " + fs.length + "</h4>";
+      fs.forEach(function (x) {
+        var sub = x.on === 1 ? TR("в онлайне") : x.on === 2 ? TR("в бою") : TR("не в онлайне"), btn;
+        if (fr.wait === x.u) btn = '<button class="act sec" data-a="cancel" data-u="' + frEsc(x.u) + '" type="button">' + TR("Отмена") + "</button>";
+        else btn = '<button class="act" data-a="inv" data-u="' + frEsc(x.u) + '" type="button"' + (can && x.on === 1 && !fr.wait ? "" : " disabled") + ">" + TR("Дуэль") + "</button>";
+        h += frRow(x, btn + '<button class="act x" data-a="del" data-u="' + frEsc(x.u) + '" data-n="' + frEsc(x.n) + '" type="button">✕</button>', sub, x.on === 1 ? " on" : x.on === 2 ? " busy" : "");
+      });
+    }
+    if (out.length) {
+      h += "<h4>" + TR("Заявки отправлены") + "</h4>";
+      out.forEach(function (x) { h += frRow(x, '<button class="act x" data-a="del" data-u="' + frEsc(x.u) + '" type="button">✕</button>', TR("ждём ответа")); });
+    }
+    if (lobby.online) {
+      var known = {}; L.forEach(function (x) { known[x.u] = 1; });
+      var room = Object.keys(net.remotes).map(function (u) { return net.remotes[u]; }).filter(function (r) { return !known[r.u]; });
+      if (room.length) {
+        h += "<h4>" + TR("Сейчас в комнате") + "</h4>";
+        room.slice(0, 20).forEach(function (r) { h += frRow({ n: r.name }, '<button class="act sec" data-a="addn" data-n="' + frEsc(r.name) + '" type="button">' + TR("+ В друзья") + "</button>"); });
+      }
+    }
+    if (!h) h = "<p>" + TR("Пока пусто. Впиши ник друга и жми «Добавить».") + "</p>";
+    if (fr.html !== h) { fr.html = h; $("frList").innerHTML = h; }
+    if (!$("frStat").dataset.msg) $("frStat").textContent = fr.wait ? TR("Ждём, пока друг примет вызов…") : can ? TR("Зови друзей на дуэль 1 на 1. Ты будешь за героя, который сейчас выбран.") : TR("Чтобы драться с другом, вы оба заходите в «Онлайн» (станция в лобби).");
+  }
+  function frSay(t) {
+    var el = $("frStat"); el.textContent = t; el.dataset.msg = "1";
+    clearTimeout(frSay.t); frSay.t = setTimeout(function () { delete el.dataset.msg; if (fr.open) frRender(); }, 3500);
+  }
+  function frAdd(name) {
+    name = String(name || "").trim();
+    if (!name) return;
+    frApi("/api/friends/add", { name: name }).then(function (d) {
+      if (d.error) { frSay(TR(FR_ERR[d.error] || FR_ERR.server)); return; }
+      frSay(d.st === 2 ? TR("Теперь вы друзья!") : TR("Заявка отправлена: ") + name);
+      $("frName").value = ""; frLoad();
+    });
+  }
+  function setFrOpen(on) {
+    if (on && !frOk()) { banner(TR("Друзья"), TR("Нужен аккаунт: войди на главной странице")); return; }
+    heroOpen = on; fr.open = on; $("frOv").hidden = !on;
+    clearInterval(fr.poll); fr.poll = null;
+    if (on) { input.keys = {}; joyEnd(); frRender(); frLoad(); fr.poll = setInterval(frLoad, 6000); }
+    renderPanel();
+  }
+  function frWaitEnd() { fr.wait = ""; clearTimeout(fr.waitT); if (fr.open) frRender(); }
+  function frInvite(u) {
+    if (!frCanInvite() || fr.wait) return;
+    if (dq) { dq = false; netSend({ t: "qc" }); }
+    dsel = save.sel;
+    fr.wait = u; netSend({ t: "fi", u: u, id: dsel });
+    clearTimeout(fr.waitT); fr.waitT = setTimeout(function () { if (fr.wait === u) { netSend({ t: "fic", u: u }); frWaitEnd(); frSay(TR("Друг не ответил")); } }, 60000);
+    frRender();
+  }
+  function frPopHide() { $("fiPop").hidden = true; fr.inv = null; clearTimeout(fr.invT); }
+  function frNet(m) {
+    if (m.t === "fw") { if (fr.open) frRender(); return; }
+    if (m.t === "fx") {
+      if (fr.wait === m.u) frWaitEnd();
+      var why = TR(FR_WHY[m.r] || FR_WHY.gone);
+      if (fr.open) frSay(why); else banner(TR("Друзья"), why);
+      return;
+    }
+    if (m.t === "fc") { if (fr.inv && fr.inv.u === m.u) frPopHide(); return; }
+    if (m.t === "fi") {
+      if (duel || adv || mode !== "lobby" || fr.inv) { netSend({ t: "fn", u: m.u }); return; }
+      fr.inv = m;
+      var hd = HERO_BY_ID[m.h];
+      $("fiTxt").textContent = m.n + TR(" зовёт тебя на дуэль") + (hd ? " (" + hd.name + ")" : "") + ". " + TR("Ты будешь за: ") + (HERO_BY_ID[save.sel] || HEROES[0]).name;
+      $("fiPop").hidden = false;
+      clearTimeout(fr.invT); fr.invT = setTimeout(function () { if (fr.inv === m) { netSend({ t: "fn", u: m.u }); frPopHide(); } }, 60000);
+    }
+  }
+  function frDuelStart() {
+    frPopHide(); frWaitEnd();
+    if (fr.open) { fr.open = false; $("frOv").hidden = true; clearInterval(fr.poll); fr.poll = null; }
+  }
+  $("fiYes").addEventListener("click", function () {
+    var m = fr.inv; if (!m) return;
+    if (dq) { dq = false; netSend({ t: "qc" }); }
+    if (fr.wait) { netSend({ t: "fic", u: fr.wait }); frWaitEnd(); }
+    dsel = save.sel;
+    netSend({ t: "fa", u: m.u, id: dsel });
+    $("fiPop").hidden = true; clearTimeout(fr.invT);
+    fr.invT = setTimeout(frPopHide, 5000);
+  });
+  $("fiNo").addEventListener("click", function () { if (fr.inv) netSend({ t: "fn", u: fr.inv.u }); frPopHide(); });
+  $("frBtn").addEventListener("click", function () { setFrOpen(true); });
+  $("frClose").addEventListener("click", function () { setFrOpen(false); });
+  $("frForm").addEventListener("submit", function (e) { e.preventDefault(); frAdd($("frName").value); });
+  $("frName").addEventListener("keydown", function (e) { e.stopPropagation(); });
+  $("frList").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-a]"); if (!b || b.disabled) return;
+    var a = b.getAttribute("data-a"), u = b.getAttribute("data-u");
+    if (a === "inv") frInvite(u);
+    else if (a === "cancel") { netSend({ t: "fic", u: u }); frWaitEnd(); }
+    else if (a === "addn") frAdd(b.getAttribute("data-n"));
+    else if (a === "acc" || a === "del") {
+      if (a === "del" && b.getAttribute("data-n") && !confirm(TR("Убрать из друзей: ") + b.getAttribute("data-n") + "?")) return;
+      b.disabled = true;
+      frApi(a === "acc" ? "/api/friends/accept" : "/api/friends/remove", { name: u }).then(function (d) {
+        if (d.error) frSay(TR(FR_ERR[d.error] || FR_ERR.server)); else if (a === "acc") frSay(TR("Теперь вы друзья!"));
+        frLoad();
+      });
+    }
+  });
+  if (frOk()) {
+    $("frBtn").hidden = false;
+    frLoad();
+    setInterval(function () { if (!document.hidden && mode === "lobby" && !fr.open) frLoad(); }, 60000);
+  }
+
   function setRemotesVisible(v) {
     Object.keys(net.remotes).forEach(function (u) { net.remotes[u].c.root.visible = v; });
   }
@@ -7089,7 +7264,7 @@ function growHair(P, F, H, cover) {
   window.addEventListener("keydown", function (e) {
     if (mode === "lobby") {
       var kl = e.code;
-      if (kl === "Escape" && heroOpen) { if (!$("duelOv").hidden) setDuelOpen(false); else if (!$("advOv").hidden) setAdvOpen(false); else setHeroOpen(false); return; }
+      if (kl === "Escape" && heroOpen) { if (!$("frOv").hidden) setFrOpen(false); else if (!$("duelOv").hidden) setDuelOpen(false); else if (!$("advOv").hidden) setAdvOpen(false); else setHeroOpen(false); return; }
       if (heroOpen) return;
       if (kl === "ArrowUp" || kl === "ArrowDown" || kl === "ArrowLeft" || kl === "ArrowRight" || kl === "Space") e.preventDefault();
       if (kl === "KeyE" || kl === "Enter") { var b = $("lpBtn"); if (!$("lpanel").hidden && !b.disabled) b.click(); return; }
@@ -8987,7 +9162,7 @@ function growHair(P, F, H, cover) {
     makeTomb(-3.6, -1.2, 0.3, 0.8, st.group); makeTomb(3.7, -1.0, -0.25, 0.75, st.group);
   })();
 
-  if (window.__LG_TEST__) window.__lg = { closeup: function (id, w, h, ang) { var def = HERO_BY_ID[id], c = heroChar(def), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || -0.35; var hy = (1.22 + c.info.headY) * c.scale; var cam = new THREE.PerspectiveCamera(22, w / h, 0.05, 20); cam.position.set(0, hy + 0.02, 1.05 * c.scale); cam.lookAt(0, hy - 0.01, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); return renderer.domElement.toDataURL("image/png"); }, shot: function (id, w, h, ang, cy, dist, ly, fov) { var c = heroChar(HERO_BY_ID[id]), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || 0; var cam = new THREE.PerspectiveCamera(fov || 30, w / h, 0.05, 40); cam.position.set(0, cy, dist); cam.lookAt(0, ly, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); disposeChar(c); return renderer.domElement.toDataURL("image/png"); }, vstart: function () { startAdv({ s: 0, kind: "virus" }); }, story: function () { return storyQ; }, storyNext: storyNext, adv: function () { return adv; }, enemies: function () { return enemies; }, player: function () { return player; }, save: function () { return save; },
+  if (window.__LG_TEST__) window.__lg = { closeup: function (id, w, h, ang) { var def = HERO_BY_ID[id], c = heroChar(def), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || -0.35; var hy = (1.22 + c.info.headY) * c.scale; var cam = new THREE.PerspectiveCamera(22, w / h, 0.05, 20); cam.position.set(0, hy + 0.02, 1.05 * c.scale); cam.lookAt(0, hy - 0.01, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); return renderer.domElement.toDataURL("image/png"); }, shot: function (id, w, h, ang, cy, dist, ly, fov) { var c = heroChar(HERO_BY_ID[id]), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || 0; var cam = new THREE.PerspectiveCamera(fov || 30, w / h, 0.05, 40); cam.position.set(0, cy, dist); cam.lookAt(0, ly, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); disposeChar(c); return renderer.domElement.toDataURL("image/png"); }, vstart: function () { startAdv({ s: 0, kind: "virus" }); }, online: function () { goOnline(); }, story: function () { return storyQ; }, storyNext: storyNext, adv: function () { return adv; }, enemies: function () { return enemies; }, player: function () { return player; }, save: function () { return save; },
     go: function (id) { if (save.owned.indexOf(id) < 0) save.owned.push(id); save.sel = id; startRun(); }, inp: function (k) { input[k] = true; },
     room: function (i) { advBeginRoom(i); }, shield: function () { rwShield(); }, rapid: function () { rwRapid(); }, hurtP: hurtPlayer, dboss: function () { return adv && adv.dboss; }, hold: function (v) { input.btnAtk = !!v; }, abil: function () { input.abil = true; }, hurt: hurtEnemy, mode: function () { return mode; }, projs: function () { return projs; }, ROOMS: ROOMS, net: net, chars: function () { return CHARS; }, GFX: GFX, renderer: renderer, fx: function () { return fxList; }, duel: function () { return duel; }, spawn: function (t) { return spawnEnemy(t); }, run: function () { return run; }, heroes: function (on) { setHeroOpen(on); } };
   // ================= Лаборатория лиц =================

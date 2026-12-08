@@ -16,7 +16,10 @@ const SCHEMA = [
   // Claudix Токены: один кошелёк на все игры. tlog — история (покупки, подарки разработчика).
   "CREATE TABLE IF NOT EXISTS wallets (uid TEXT PRIMARY KEY, tokens INTEGER NOT NULL DEFAULT 0)",
   "CREATE TABLE IF NOT EXISTS tlog (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, delta INTEGER NOT NULL, what TEXT NOT NULL, t INTEGER NOT NULL)",
+  // друзья: по строке в обе стороны. st 0 — мне пришла заявка, 1 — я отправил заявку, 2 — друзья
+  "CREATE TABLE IF NOT EXISTS friends (uid TEXT NOT NULL, fid TEXT NOT NULL, st INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (uid, fid))",
 ];
+const FRIENDS_MAX = 100;
 const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
 const RESET_MS = 3600 * 1000;
 
@@ -485,6 +488,59 @@ async function route(req, env) {
     return buyItem(env, me, typeof b.item === "string" ? b.item : "");
   }
 
+  // ---- друзья ----
+  if (req.method === "GET" && path === "/api/friends") {
+    const rows = (await env.DB.prepare("SELECT f.fid, f.st, u.name FROM friends f JOIN users u ON u.uid = f.fid WHERE f.uid = ?1 ORDER BY f.st DESC, f.t DESC LIMIT 300").bind(me.uid).all()).results || [];
+    // кто сейчас в онлайн-комнате Лиги: 1 — свободен, 2 — в дуэли или подземелье
+    let on = {};
+    const ids = rows.filter((r) => r.st === 2).map((r) => r.fid);
+    if (ids.length) {
+      try {
+        const r = await env.ROOM.get(env.ROOM.idFromName("main")).fetch("https://room.internal/online", { method: "POST", body: JSON.stringify(ids) });
+        on = await r.json();
+      } catch (e) { on = {}; }
+    }
+    return json({ list: rows.map((r) => ({ u: r.fid, n: r.name, st: r.st, on: r.st === 2 ? on[r.fid] || 0 : 0 })) });
+  }
+  if (req.method === "POST" && /^\/api\/friends\/(add|accept|remove)$/.test(path)) {
+    if (await blocked(env, "fr:" + me.uid, 60, 60e3)) return fail("slow_down", 429);
+    await bump(env, "fr:" + me.uid, 60e3);
+    const b = await body(req, 2000);
+    const fid = typeof b.name === "string" ? b.name.trim().toLowerCase() : "";
+    if (!NAME_RE.test(fid)) return fail("bad_name", 400);
+    if (fid === me.uid) return fail("self", 400);
+    const now = Date.now();
+    const mine = await env.DB.prepare("SELECT st FROM friends WHERE uid = ?1 AND fid = ?2").bind(me.uid, fid).first();
+    const both = (st1, st2) => env.DB.batch([
+      env.DB.prepare("INSERT OR REPLACE INTO friends (uid, fid, st, t) VALUES (?1, ?2, ?3, ?4)").bind(me.uid, fid, st1, now),
+      env.DB.prepare("INSERT OR REPLACE INTO friends (uid, fid, st, t) VALUES (?1, ?2, ?3, ?4)").bind(fid, me.uid, st2, now),
+    ]);
+    if (path.endsWith("/remove")) {
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM friends WHERE uid = ?1 AND fid = ?2").bind(me.uid, fid),
+        env.DB.prepare("DELETE FROM friends WHERE uid = ?1 AND fid = ?2").bind(fid, me.uid),
+      ]);
+      return json({ ok: true });
+    }
+    if (path.endsWith("/accept")) {
+      if (!mine || mine.st !== 0) return fail("no_request", 404);
+      await both(2, 2);
+      return json({ ok: true, st: 2 });
+    }
+    // add: если он уже звал меня — сразу дружим
+    if (mine && mine.st === 2) return json({ ok: true, st: 2 });
+    if (mine && mine.st === 0) { await both(2, 2); return json({ ok: true, st: 2 }); }
+    if (mine && mine.st === 1) return json({ ok: true, st: 1 });
+    const u = await env.DB.prepare("SELECT uid FROM users WHERE uid = ?1").bind(fid).first();
+    if (!u) return fail("no_user", 404);
+    const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE uid = ?1").bind(me.uid).first();
+    if (cnt && cnt.n >= FRIENDS_MAX) return fail("too_many", 400);
+    const his = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE uid = ?1 AND st = 0").bind(fid).first();
+    if (his && his.n >= FRIENDS_MAX) return fail("too_many", 400);
+    await both(1, 0);
+    return json({ ok: true, st: 1 });
+  }
+
   if (req.method === "GET" && path === "/api/saves") {
     const rows = await env.DB.prepare("SELECT game, data, updated FROM saves WHERE uid = ?1").bind(me.uid).all();
     const out = {};
@@ -524,6 +580,7 @@ async function route(req, env) {
       env.DB.prepare("DELETE FROM resets WHERE uid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM wallets WHERE uid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM tlog WHERE uid = ?1").bind(me.uid),
+      env.DB.prepare("DELETE FROM friends WHERE uid = ?1 OR fid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM users WHERE uid = ?1").bind(me.uid),
     ]);
     return json({ ok: true });
@@ -563,7 +620,7 @@ export class Room {
     const fin = (ws) => {
       const x = ws.deserializeAttachment();
       if (!x || x.dead) return;
-      x.d = ""; x.q = 0; ws.serializeAttachment(x);
+      x.d = ""; x.q = 0; x.fr = 0; ws.serializeAttachment(x);
       this.sendTo(ws, { t: "de", w: winner, r: reason || "" });
       this.broadcast({ t: "j", p: pub(x) }, x.u);
     };
@@ -604,14 +661,62 @@ export class Room {
     for (const w of this.live()) {
       const b = w.deserializeAttachment();
       if (b.u === a.u || !b.q || b.d || b.a) continue;
-      a.q = 0; b.q = 0; a.d = b.u; b.d = a.u; a.dl = Date.now(); b.dl = a.dl;
-      ws.serializeAttachment(a); w.serializeAttachment(b);
-      // обоих убираем из общей комнаты
-      this.broadcast({ t: "l", u: a.u });
-      this.broadcast({ t: "l", u: b.u });
-      this.sendTo(ws, { t: "ds", s: 0, o: { u: b.u, n: b.n, h: b.dh } });
-      this.sendTo(w, { t: "ds", s: 1, o: { u: a.u, n: a.n, h: a.dh } });
+      this.pairDuel(ws, a, w, b);
       return;
+    }
+  }
+  pairDuel(ws, a, w, b) {
+    a.q = 0; b.q = 0; a.iv = ""; b.iv = ""; a.d = b.u; b.d = a.u; a.dl = Date.now(); b.dl = a.dl;
+    ws.serializeAttachment(a); w.serializeAttachment(b);
+    // обоих убираем из общей комнаты
+    this.broadcast({ t: "l", u: a.u });
+    this.broadcast({ t: "l", u: b.u });
+    this.sendTo(ws, { t: "ds", s: 0, o: { u: b.u, n: b.n, h: b.dh }, fr: a.fr ? 1 : 0 });
+    this.sendTo(w, { t: "ds", s: 1, o: { u: a.u, n: a.n, h: a.dh }, fr: a.fr ? 1 : 0 });
+  }
+  // приглашения друзей: только тем, кто в друзьях (st 2) и сейчас в комнате
+  async friendMsg(ws, m) {
+    let a = ws.deserializeAttachment();
+    const to = typeof m.u === "string" ? m.u.toLowerCase() : "";
+    if (!NAME_RE.test(to) || to === a.u) return;
+    if (m.t === "fi") {
+      if (!HERO_IDS.includes(m.id) || a.d || a.a) return;
+      const now = Date.now();
+      if (now - (a.ivs || 0) < 1500) return;
+      const fr = await this.env.DB.prepare("SELECT st FROM friends WHERE uid = ?1 AND fid = ?2").bind(a.u, to).first();
+      a = ws.deserializeAttachment();
+      if (!a || a.dead || a.d || a.a) return;
+      if (!fr || fr.st !== 2) { this.sendTo(ws, { t: "fx", u: to, r: "nf" }); return; }
+      const o = this.sockOf(to);
+      if (!o) { this.sendTo(ws, { t: "fx", u: to, r: "off" }); return; }
+      const b = o.deserializeAttachment();
+      if (b.d || b.a) { this.sendTo(ws, { t: "fx", u: to, r: "busy" }); return; }
+      if (a.q) a.q = 0;
+      a.iv = to; a.ivt = now; a.ivs = now; a.dh = m.id;
+      ws.serializeAttachment(a);
+      this.sendTo(o, { t: "fi", u: a.u, n: a.n, h: m.id });
+      this.sendTo(ws, { t: "fw", u: to });
+      return;
+    }
+    const o = this.sockOf(to);
+    const b = o ? o.deserializeAttachment() : null;
+    if (m.t === "fic") {
+      // я передумал звать
+      if (a.iv === to) { a.iv = ""; ws.serializeAttachment(a); if (o) this.sendTo(o, { t: "fc", u: a.u }); }
+      return;
+    }
+    // ответ на приглашение от to
+    const fresh = b && b.iv === a.u && Date.now() - (b.ivt || 0) < 90e3;
+    if (m.t === "fn") {
+      if (fresh) { b.iv = ""; o.serializeAttachment(b); this.sendTo(o, { t: "fx", u: a.u, r: "no" }); }
+      return;
+    }
+    if (m.t === "fa") {
+      if (!HERO_IDS.includes(m.id)) return;
+      if (!fresh || b.d || b.a) { this.sendTo(ws, { t: "fx", u: to, r: "gone" }); return; }
+      if (a.d || a.a) return;
+      a.dh = m.id; b.fr = 1; a.fr = 1;
+      this.pairDuel(o, b, ws, a);
     }
   }
   broadcast(obj, exceptUid) {
@@ -622,6 +727,14 @@ export class Room {
     }
   }
   async fetch(req) {
+    // кто из списка сейчас в комнате (для списка друзей): 1 — свободен, 2 — занят дуэлью или подземельем
+    if (req.method === "POST" && new URL(req.url).pathname === "/online") {
+      let ids = [];
+      try { ids = await req.json(); } catch (e) { ids = []; }
+      const want = new Set(Array.isArray(ids) ? ids.slice(0, 300) : []), out = {};
+      for (const w of this.live()) { const a = w.deserializeAttachment(); if (a.g !== "race" && want.has(a.u)) out[a.u] = a.d || a.a ? 2 : 1; }
+      return new Response(JSON.stringify(out), { headers: { "content-type": "application/json" } });
+    }
     if (req.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
     const uid = req.headers.get("x-uid"), name = req.headers.get("x-name"), proto = req.headers.get("x-proto"), raceMode = req.headers.get("x-mode") === "race";
     if (!uid || !name) return new Response("unauthorized", { status: 401 });
@@ -640,7 +753,7 @@ export class Room {
       server.send(JSON.stringify({ t: "hello", you: uid }));
       return new Response(null, { status: 101, webSocket: client, headers: proto ? { "Sec-WebSocket-Protocol": proto } : {} });
     }
-    const me = { u: uid, n: name, h: "cobalt", x: 0, z: 6, f: Math.PI, m: 0, ts: 0, q: 0, d: "", dh: "cobalt", dl: 0, hs: 0, a: "", aq: 0, ah: "cobalt", ap: 0 };
+    const me = { u: uid, n: name, h: "cobalt", x: 0, z: 6, f: Math.PI, m: 0, ts: 0, q: 0, d: "", dh: "cobalt", dl: 0, hs: 0, a: "", aq: 0, ah: "cobalt", ap: 0, iv: "", ivt: 0, ivs: 0, fr: 0 };
     server.serializeAttachment(me);
     server.send(JSON.stringify({ t: "hello", you: uid, players: others.map((w) => w.deserializeAttachment()).filter((x) => !x.d && !x.a).map(pub) }));
     this.broadcast({ t: "j", p: pub(me) }, uid);
@@ -666,6 +779,7 @@ export class Room {
       return;
     }
     if (data.length > 300) return;
+    if (m.t === "fi" || m.t === "fa" || m.t === "fn" || m.t === "fic") return this.friendMsg(ws, m);
     if (m.t === "aq" && HERO_IDS.includes(m.id)) {
       if (a.d || a.a || (ADV_ALLOW.length && !ADV_ALLOW.includes(a.u))) return;
       a.ah = m.id; a.ap = Math.max(0, Math.min(25, Math.floor(+m.p || 0)));
@@ -709,7 +823,7 @@ export class Room {
       // эффект атаки / удар по сопернику
       const o = this.sockOf(a.d);
       if (!o) return;
-      if (m.t === "da") this.sendTo(o, { t: "da", k: m.k === 2 ? 2 : m.k ? 1 : 0, f: lim(m.f, 10), x: lim(m.x, 20), z: lim(m.z, 20) });
+      if (m.t === "da") this.sendTo(o, { t: "da", k: [1, 2, 3, 4].includes(m.k) ? m.k : 0, f: lim(m.f, 10), x: lim(m.x, 20), z: lim(m.z, 20) });
       else {
         const now = Date.now();
         if (now - a.hs < 40) return; // не чаще 25 ударов в секунду

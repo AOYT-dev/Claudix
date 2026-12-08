@@ -228,7 +228,7 @@
   }
 
   window.Claudix = {
-    buzz: buzz,
+    buzz: buzz, api: api,
     session: session, saveKey: saveKey, GAMES: GAMES,
     ready: ready, pullAll: pullAll, push: push, flushAll: flushAll,
     register: function (name, pw, withGuest, email) { var x = withGuest ? { saves: guestSaves() } : {}; if (email) x.email = email; return authCall("/api/register", name, pw, x); },
