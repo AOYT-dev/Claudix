@@ -195,14 +195,15 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
    Днём (светлая тема устройства) — светлое матовое стекло, ночью — тёмное. Акцент тот же оранжевый, нитро голубое. */
 :root {
   --m-panel: rgba(247, 248, 251, .8); --m-panel2: rgba(255, 255, 255, .62); --m-fg: #12151c; --m-dim: #4b5363; --m-line: rgba(18, 21, 28, .14);
-  --m-btn: rgba(255, 255, 255, .66); --m-btnh: rgba(255, 255, 255, .94); --m-shadow: 0 10px 28px rgba(26, 38, 64, .16); --m-logo: #10131a; --m-glow: rgba(255, 255, 255, .7); --m-ink: #1a0d00; --m-gold: #9a6f00;
+  --m-btn: rgba(255, 255, 255, .66); --m-btnh: rgba(255, 255, 255, .94); --m-shadow: 0 10px 28px rgba(26, 38, 64, .16); --m-logo: #10131a; --m-glow: rgba(255, 255, 255, .7); --m-ink: #1a0d00; --m-gold: #9a6f00; --m-fade: #dfe7f1;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --m-panel: rgba(12, 14, 21, .74); --m-panel2: rgba(255, 255, 255, .05); --m-fg: #f1f3f8; --m-dim: #9aa3b6; --m-line: rgba(255, 255, 255, .15);
-  --m-btn: rgba(16, 19, 28, .62); --m-btnh: rgba(30, 34, 48, .88); --m-shadow: 0 10px 34px rgba(0, 0, 0, .45); --m-logo: #f6f7fb; --m-glow: rgba(255, 122, 47, .32); --m-gold: #ffd23f; } }
+  --m-btn: rgba(16, 19, 28, .62); --m-btnh: rgba(30, 34, 48, .88); --m-shadow: 0 10px 34px rgba(0, 0, 0, .45); --m-logo: #f6f7fb; --m-glow: rgba(255, 122, 47, .32); --m-gold: #ffd23f; --m-fade: #04050a; } }
 :root[data-theme="dark"] {
   --m-panel: rgba(12, 14, 21, .74); --m-panel2: rgba(255, 255, 255, .05); --m-fg: #f1f3f8; --m-dim: #9aa3b6; --m-line: rgba(255, 255, 255, .15);
-  --m-btn: rgba(16, 19, 28, .62); --m-btnh: rgba(30, 34, 48, .88); --m-shadow: 0 10px 34px rgba(0, 0, 0, .45); --m-logo: #f6f7fb; --m-glow: rgba(255, 122, 47, .32); --m-gold: #ffd23f; }
+  --m-btn: rgba(16, 19, 28, .62); --m-btnh: rgba(30, 34, 48, .88); --m-shadow: 0 10px 34px rgba(0, 0, 0, .45); --m-logo: #f6f7fb; --m-glow: rgba(255, 122, 47, .32); --m-gold: #ffd23f; --m-fade: #04050a; }
+#lobFade { position: fixed; inset: 0; z-index: 5; pointer-events: none; background: var(--m-fade); opacity: 0; }
 #menu { position: fixed; inset: 0; z-index: 6; color: var(--m-fg); pointer-events: none; }
 #menu .scr { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; pointer-events: none;
   padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
@@ -387,6 +388,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   <button class="tb" id="tH" type="button">Дрифт</button>
 </div>
 
+<div id="lobFade" aria-hidden="true"></div>
 <div id="menu">
   <!-- главный экран поверх 3D-лобби: пустая дорога и город впереди -->
   <section class="scr" id="scrMain">
@@ -4020,7 +4022,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     var stp = []; for (var si = 0; si < 1400; si++) { var a = R() * Math.PI * 2, el = Math.asin(0.08 + R() * 0.92); stp.push(Math.cos(a) * Math.cos(el) * 1150, Math.sin(el) * 1150, Math.sin(a) * Math.cos(el) * 1150); }
     var stG = new THREE.BufferGeometry(); stG.setAttribute("position", new THREE.Float32BufferAttribute(stp, 3));
     var stars = new THREE.Points(stG, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.85, fog: false, depthWrite: false }));
-    stars.renderOrder = -9; S3.add(stars); L.nightOn.push(stars);
+    stars.renderOrder = -9; S3.add(stars); L.stars = stars; L.nightOn.push(stars);
     // свечение города над горизонтом ночью
     var halo = new THREE.Mesh(new THREE.PlaneGeometry(2600, 420), new THREE.MeshBasicMaterial({ map: T("glow"), color: col(0xff9a5a).multiplyScalar(0.35), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
     halo.position.set(0, 60, 1180); halo.rotation.y = Math.PI; halo.renderOrder = -6; S3.add(halo); L.nightOn.push(halo);
@@ -4046,16 +4048,26 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     if (L.env) L.env.dispose(); L.env = pmrem.fromScene(envScene, 0.02); L.scene.environment = L.env.texture;
     envScene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   }
+  var LOBBY_FADE = 0, lobFadeV = -1;
+  var LOBBY_STILL = false; try { LOBBY_STILL = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* ничего */ }
   function updateLobby(dt, t) {
     var L = LOBBY, K = LOBBY_LOOK[NIGHT ? "night" : "day"];
     if (L.sky.material.uniforms && L.sky.material.uniforms.time) L.sky.material.uniforms.time.value = t % 10000;
     if (NIGHT) L.avia.material.opacity = Math.sin(t * 3.4) > 0.2 ? 1 : 0.08;
-    // камера стоит на тротуаре и смотрит вдоль дороги на город
-    var portrait = innerHeight > innerWidth * 1.05;
-    camera.position.set(-2.1, 1.45, -2);
-    camera.lookAt(portrait ? 30 : 70, portrait ? 52 : 36, 1000);
+    // камера медленно едет по пустой дороге к городу; в конце — плавно гаснет и начинает заново
+    var portrait = innerHeight > innerWidth * 1.05, RANGE = 560, still = LOBBY_STILL;
+    if (L.dz == null) { L.dz = 0; L.fin = 1; L.shZ = null; }
+    if (!still) { L.dz += dt * 9; if (L.dz > RANGE) { L.dz = 0; L.fin = 0; } }
+    L.fin = Math.min(1, L.fin + dt / 1.4);
+    var fade = Math.min(L.fin, still ? 1 : clamp((RANGE - L.dz) / 22, 0, 1)), z = -2 + L.dz;
+    camera.position.set(-2.1 + (still ? 0 : Math.sin(t * 0.21) * 0.35), 1.45 + (still ? 0 : Math.sin(t * 1.9) * 0.012), z);
+    camera.lookAt(portrait ? 30 : 70, portrait ? 52 : 36, z + 1000);
+    L.sky.position.z = z; if (L.stars) L.stars.position.z = z;
+    // тени идут вместе с камерой (шагами, чтобы не пересчитывать каждый кадр)
+    var sz = Math.floor(z / 20) * 20 + 60;
+    if (sz !== L.shZ) { var off = L.sun.position.clone().sub(L.sun.target.position); L.sun.target.position.z = sz; L.sun.position.copy(L.sun.target.position).add(off); L.sun.target.updateMatrixWorld(); L.sun.shadow.needsUpdate = true; L.shZ = sz; }
     var fov = portrait ? 66 : 52; if (Math.abs(camera.fov - fov) > 0.01 || camera.near !== 0.3 || camera.far !== 1400) { camera.fov = fovNow = fov; camera.near = 0.3; camera.far = 1400; camera.updateProjectionMatrix(); }
-    MENU3D.night = NIGHT; MENU3D.expo = K.expo; MENU3D.grade = K.grade;
+    MENU3D.night = NIGHT; MENU3D.expo = K.expo; MENU3D.grade = K.grade; LOBBY_FADE = 1 - fade;
   }
 
   // ---------- 3D-гараж: бетонный бокс как настоящий, машина посередине, камера облетает её ----------
@@ -4249,6 +4261,8 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   // что сейчас рисуем: гонку, лобби или гараж
   function menuScene() { return SCR === "garage" ? (GAR || buildGarage(), GAR.scene) : (LOBBY || buildLobby(), LOBBY.scene); }
   function updateMenuView(dt, t) {
+    var fv = state === "menu" && SCR !== "garage" ? Math.round(LOBBY_FADE * 100) / 100 : 0;
+    if (fv !== lobFadeV) { lobFadeV = fv; $("lobFade").style.opacity = fv; }
     if (state !== "menu") { if (camera.view && camera.view.enabled) camera.clearViewOffset(); return; }
     racers.forEach(function (r) { r.m.root.visible = false; });
     if (SCR === "garage") { if (!GAR) buildGarage(); updateGarage(dt); }
@@ -4953,7 +4967,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
       TT += sdt; ghosts.forEach(function (g) { g.g.position.y = g.y + Math.sin(TT * 1.6 + g.ph) * 0.6; }); WIND.value = TT; if (skyMesh.material.uniforms && skyMesh.material.uniforms.time) skyMesh.material.uniforms.time.value = TT;
       if (window.__CAMFN__) window.__CAMFN__(camera, TT);
       renderFrame();
-    }, cam: function () { return camera; }, test: function (i) { startTest(i); }, pl: function () { return player; }, setState: function (v) { state = v; },
+    }, cam: function () { return camera; }, test: function (i) { startTest(i); }, pl: function () { return player; }, lobbyDz: function (v) { if (LOBBY) { LOBBY.dz = v; LOBBY.fin = 1; } }, setState: function (v) { state = v; },
     tex: function (n) { return TEX[n]; }, scene: function () { return scene; }, renderSound: function (carId, secs) {
       var sr = 44100, octx = new OfflineAudioContext(2, sr * secs, sr), S = buildSound(octx, octx.destination);
       var md = MODELS.filter(function (m) { return m.id === carId; })[0] || MODELS[0];
