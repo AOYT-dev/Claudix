@@ -2725,7 +2725,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     return g;
   }
   function renderEvents() {
-    $("s1Btn").className = "btn" + (season ? " sec" : ""); $("s2Btn").className = "btn" + (season ? "" : " sec");
+    $("s1Btn").classList.toggle("on", !season); $("s2Btn").classList.toggle("on", !!season);
     $("seasonP").textContent = season ? (s2open() ? "Сезон 2 · звёзды " + totalStars() + " из " + EVENTS2.length * 3 + ". Девять заездов на девяти трассах: лёд, неон, вулкан и море. Соперники садятся и на новые машины. Эстрипер, Мамонт, Призрак и Комета — за монеты." : "Сезон 2 и новые машины (Эстрипер, Мамонт, Призрак, Комета) откроются, когда пройдёшь финал первого сезона в тройке.")
       : "Сезон 1 · звёзды " + totalStars() + " из " + EVENTS.length * 3 + ". Финишируй в тройке, чтобы открыть следующий заезд. Стартуешь на развалюхе: «Оса» откроется после 4-го заезда, «Бык» после 6-го, «Стрелу» — только за монеты.";
     var cp = CP();
@@ -3520,7 +3520,11 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   muted = !OPT.snd;
   var PREVIEW = !window.Claudix; // тестовая сборка без аккаунта Claudix: нет токенов, облака и онлайна
   // в тестовой сборке у Сани бесконечные монеты и открыт Призрак-X (на сайте экономика обычная)
-  if (PREVIEW) { coins = 1e9; if (owned.indexOf("ghostx") < 0) owned.push("ghostx"); }
+  if (PREVIEW) {
+    coins = 1e9; if (owned.indexOf("ghostx") < 0) owned.push("ghostx");
+    // и первый сезон уже пройден на все звёзды — открыт сезон 2
+    if (!s2open()) { camp = camp.map(function (v) { return Math.max(v, 3); }); store("viraj-camp", JSON.stringify(camp)); season = 1; }
+  }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function money(n) { return PREVIEW && n >= 1e8 ? "∞" : Math.round(n).toLocaleString("ru-RU"); }
 
