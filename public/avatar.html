@@ -2260,7 +2260,7 @@ function rebuild(what) { what.split(" ").forEach(function (k) { need[k] = 1; });
 function runBuild() {
   var t0 = performance.now();
   try {
-    if (need.head || !CUR.P) { buildHeadL(); need.acc = need.hair = need.cloth = need.cloth || !Lr.cloth; }
+    if (need.head || !CUR.P) { buildHeadL(); need.acc = 1; need.hair = 1; if (!Lr.cloth) need.cloth = 1; }
     if (need.acc) { var oldCover = CUR.acc && CUR.acc.coverKey; buildAccL(); }
     if (need.hair) buildHairL();
     if (need.cloth) buildClothL();
