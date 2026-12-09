@@ -9513,7 +9513,7 @@ function growHair(P, F, H, cover) {
     var ahead = F.d + 190;
     var gap = 22 - 7 * prog - (F.n === 2 ? 3 : 0);
     while (F.nextA < ahead && F.nextA < F.L - 60) { sunSpawnRock(F, -F.nextA); if (Math.random() < 0.12 + prog * 0.2) sunSpawnRock(F, -F.nextA - rnd(3, 7)); F.nextA += gap * (0.6 + Math.random() * 0.8); }
-    while (F.nextP < ahead && F.nextP < F.L - 120) { sunSpawnPlanet(F, -F.nextP); F.nextA = Math.max(F.nextA, F.nextP + 18); F.nextP += F.n === 1 ? 340 + Math.random() * 140 : 300 + Math.random() * 120; }
+    while (F.nextP < ahead && F.nextP < F.L - 120) { sunSpawnPlanet(F, -F.nextP); F.nextA = Math.max(F.nextA, F.nextP + 18); F.nextP += F.n === 1 ? 240 + Math.random() * 120 : 200 + Math.random() * 100; }
     for (var i = F.obs.length - 1; i >= 0; i--) {
       var o = F.obs[i], p = o.m.position;
       if (!o.planet) { o.m.rotation.x += o.sx * dt; o.m.rotation.y += o.sy * dt; } else o.m.rotation.y += dt * 0.1;
