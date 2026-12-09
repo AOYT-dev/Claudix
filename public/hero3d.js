@@ -1037,64 +1037,55 @@
         addStrand(pts2, 0.0009, 0.8, 0.6 + rnd() * 0.4);
       }
     } else if (style === "wetCurl") {
-      // мокрые кудри: волосы слиплись в спиральные локоны-колечки. Сверху локоны длиннее и стоят объёмной шапкой,
-      // спереди мокрая кудрявая чёлка падает на лоб, по бокам и сзади кудри короче и прижаты к голове.
-      // По центру от лба до затылка — зелёная полоса (ширина K.stripe), по бокам чёрные.
+      // мокрые волосы петлями (как росчерк ручкой, если смотреть сверху): каждая мокрая слипшаяся прядь лежит на голове
+      // и идёт вперёд большими вытянутыми петлями. Чёрные петли крупные, по центру — зелёный клубок из петель помельче и погуще.
       var cGr = col(K.hairTip != null ? K.hairTip : 0x39ff88), SWd = K.stripe || 0.05, cMix = new THREE.Color();
       var stripeAt = function (x) { return sstep(SWd + 0.012, SWd - 0.008, Math.abs(x)); };
       cTip = null;
-      var hs = V(), hn = V(), T = V(), O = V(), E1 = V(), E2 = V(), RS = 30, AX = [];
+      var T = V(), O = V(), E1 = V(), E2 = V(), RS = 44, AX = [], ex1 = V(), ex2 = V();
       for (var ai = 0; ai < RS; ai++) AX.push(V());
-      // не даём точке уйти под кожу головы
-      var pushOut = function (p, min) {
-        var x = p.x * SXs, y = p.y * SYs, z = p.z * SZs, l = Math.sqrt(x * x + y * y + z * z) || 1, lo = Math.atan2(x, z), la = Math.asin(Math.max(-1, Math.min(1, y / l)));
-        headPt(lo, la, P, hs); headNormal(lo, la, P, hn);
-        var d = tmp.subVectors(p, hs).dot(hn); if (d < min) p.addScaledVector(hn, min - d);
-        return la;
-      };
-      var NCW = Math.round(300 * Math.max(0.6, HAIR_K));
-      for (var wc = 0; wc < NCW; wc++) {
-        var rw = rootAt(0.03); if (wc % 3 === 0) { var rt2 = rootAt(0.03); if (rt2[1] > rw[1]) rw = rt2; }   // макушка гуще
-        var lw = rw[0], aw = rw[1], alo = Math.abs(lw);
-        var pw = headPt(lw, aw, P), nw = headNormal(lw, aw, P), cw = stripeAt(pw.x);
-        var front = sstep(1.1, 0.5, alo) * sstep(0.15, 0.45, aw), top = sstep(0.55, 1.05, aw), back = sstep(1.9, 2.6, alo) * (1 - top);
-        // куда растёт локон по поверхности: спереди — вперёд на лоб, на макушке — вперёд-вбок, по бокам — вниз-назад, сзади — вниз
-        var g = V().set(Math.sin(lw) * 0.7, -1, Math.cos(lw) * 0.25);
-        g.lerp(V().set(Math.sin(lw) * 0.25, -0.35, 1), front);
-        g.lerp(V().set(Math.sin(lw) * 0.6 + (rnd() - 0.5) * 0.6, 0.1, 0.8), top * (1 - front) * 0.8);
-        if (cw > 0.5) g.set((rnd() - 0.5) * 0.15, pw.z > -0.01 ? -0.3 : -1, pw.z > -0.01 ? 1 : -0.4);   // зелёные локоны лежат вдоль полосы
-        g.x += (rnd() - 0.5) * 0.35;
+      var NB = Math.round(330 * Math.max(0.6, HAIR_K)), NG = Math.round(75 * Math.max(0.6, HAIR_K));
+      for (var wc = 0; wc < NB + NG; wc++) {
+        var green = wc >= NB, rw, tries = 0;
+        do { rw = rootAt(0.03); } while (green && tries++ < 60 && Math.abs(headPt(rw[0], rw[1], P).x) > SWd * 1.1);
+        var lw = rw[0], aw = rw[1], alo = Math.abs(lw), pw = headPt(lw, aw, P), nw = headNormal(lw, aw, P);
+        var front = sstep(1.1, 0.5, alo) * sstep(0.15, 0.45, aw), top = sstep(0.6, 1.1, aw);
+        // общее направление пряди: на макушке куда попало, спереди — на лоб, по бокам и сзади — вниз
+        var g = V().set(Math.sin(lw) * 0.7, -1, Math.cos(lw) * 0.3);
+        g.lerp(V().set((rnd() - 0.5) * 0.6, -0.4, 1), front);
+        g.lerp(V().set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5), top * 0.85);
+        if (green) g.set((rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.6, pw.z > 0 ? 1 : -1);
         g.addScaledVector(nw, -g.dot(nw)); if (g.lengthSq() < 1e-4) g.set(0, -1, 0); g.normalize();
-        var lift = 0.15 + 0.3 * top * (1 - 0.6 * front) + 0.05 * front * (1 - top) - 0.08 * back;
-        var dir = g.clone().multiplyScalar(Math.cos(lift)).addScaledVector(nw, Math.sin(lift)).normalize();
-        var sideW = sstep(0.9, 1.5, alo) * (1 - top), L = (0.05 + 0.025 * rnd()) + 0.06 * top + 0.035 * front - 0.012 * sideW - 0.022 * back, drop = 0.25 + 0.3 * (1 - top);
-        var rad = (0.009 + rnd() * 0.005) * (1 + 0.2 * top), turns = 0.9 + L / (0.06 + rnd() * 0.02), ph = rnd() * 6.28, hand = rnd() < 0.5 ? 1 : -1;
-        var off = 0.006 + rad + 0.012 * top;
-        // ось локона: от корня по направлению и вниз под весом мокрых волос, не проваливаясь в голову
+        ex1.copy(g); ex2.crossVectors(nw, ex1).normalize();
+        // вытянутая трохоида: x = a·t − b·sin t, y = b·e·(1 − cos t) — при b > a получаются петли, как на рисунке
+        var nLoops = green ? 2 + rnd() * 2 : 1.3 + rnd() * 1.4;
+        var bR = green ? 0.009 + rnd() * 0.006 : (0.02 + rnd() * 0.017) * (1 - 0.35 * sstep(0.3, -0.3, aw));
+        var adv = bR * (0.45 + rnd() * 0.35), ecc = 0.5 + rnd() * 0.4, hand = rnd() < 0.5 ? 1 : -1, ph0 = rnd() * 1.2;
+        var layer = rnd(), off = 0.005 + layer * (green ? 0.024 : 0.02) + 0.01 * top, stopAt = front > 0.3 ? 0.13 : 0.03, NA = 0;
         for (var ai2 = 0; ai2 < RS; ai2++) {
-          var u = ai2 / (RS - 1), q = AX[ai2].copy(pw).addScaledVector(nw, off * sstep(0, 0.2, u) + 0.003);
-          q.addScaledVector(dir, L * u); q.y -= L * drop * u * u;
-          var laq = pushOut(q, off * sstep(0, 0.3, u) + 0.002);
-          // чёлка не опускается ниже бровей
-          if (front > 0.3 && laq < 0.24) { q.y += (0.24 - laq) * 0.15; }
+          var u = ai2 / (RS - 1), t = ph0 + u * nLoops * 6.2832, px = adv * (t - ph0) - bR * (Math.sin(t) - Math.sin(ph0)), py = hand * bR * ecc * (Math.cos(ph0) - Math.cos(t));
+          var q = AX[ai2].copy(pw).addScaledVector(ex1, px).addScaledVector(ex2, py);
+          // петля чуть приподнята посередине — у мокрых волос есть объём, но лежат они на голове
+          var la4 = project(q, off + 0.006 * Math.sin(Math.PI * u) + 0.003 * (1 - Math.cos(t)));
+          var lo4 = Math.atan2(q.x * SXs, q.z * SZs);
+          NA = ai2 + 1;
+          if (ai2 > 6 && la4 < hairline(lo4, F) - stopAt) break;
         }
-        cMix.copy(cBase).lerp(cGr, cw);
-        var NSw = Math.round(26 * HAIR_K + 8), shade = 0.8 + rnd() * 0.35;
+        if (NA < 8) continue;
+        cMix.copy(cBase).lerp(cGr, green ? 1 : stripeAt(pw.x) * 0.25);
+        var NSw = Math.round((green ? 10 : 18) * HAIR_K + 6), shade = 0.8 + rnd() * 0.35;
         for (var sk = 0; sk < NSw; sk++) {
-          var aa = rnd() * 6.28, rr0 = (0.006 + 0.003 * rnd()) * Math.sqrt(rnd()), ptsW = [], br = shade * (0.75 + rnd() * 0.4), ln = 0.82 + rnd() * 0.18;
-          var NP = Math.max(4, Math.round((RS - 1) * ln));
+          var aa = rnd() * 6.28, rr0 = (green ? 0.004 : 0.0075) * Math.sqrt(rnd()), ptsW = [], br = shade * (0.75 + rnd() * 0.4);
+          var NP = Math.max(6, Math.round((NA - 1) * (0.85 + rnd() * 0.15)));
           for (var j3 = 0; j3 <= NP; j3++) {
-            var i3 = j3, u3 = i3 / (RS - 1), qq = AX[i3].clone();
-            T.subVectors(AX[Math.min(RS - 1, i3 + 1)], AX[Math.max(0, i3 - 1)]).normalize(); O.copy(qq).normalize();
+            var u3 = j3 / NP, qq = AX[j3].clone();
+            T.subVectors(AX[Math.min(NA - 1, j3 + 1)], AX[Math.max(0, j3 - 1)]).normalize(); O.copy(qq).normalize();
             E1.crossVectors(T, O); if (E1.lengthSq() < 1e-6) E1.set(1, 0, 0); E1.normalize(); E2.crossVectors(E1, T).normalize();
-            // спираль: у корня узкая, дальше полное колечко; мокрые волоски слиплись вокруг неё в тонкий жгут
-            var an = ph + hand * turns * 6.28 * Math.pow(u3, 1.5), rh = rad * sstep(0.05, 0.4, u3) * (0.6 + 0.4 * u3);   // волна, к кончику закручивается сильнее
-            qq.addScaledVector(E1, Math.cos(an) * rh).addScaledVector(E2, Math.sin(an) * rh);
-            var conv = 0.12 + 0.88 * Math.pow(1 - u3, 1.2);   // мокрый локон сходится в острый кончик
-            qq.addScaledVector(E1, Math.cos(aa) * rr0 * conv).addScaledVector(E2, Math.sin(aa) * rr0 * conv);
+            var conv = (0.25 + 0.75 * sstep(0, 0.12, u3)) * (0.15 + 0.85 * Math.pow(1 - u3, 0.8));   // мокрая прядь: у корня и к кончику сходится
+            qq.addScaledVector(E1, Math.cos(aa) * rr0 * conv).addScaledVector(E2, Math.sin(aa) * rr0 * conv * 0.5);
             ptsW.push(qq);
           }
-          addStrand(ptsW, (0.0012 + rnd() * 0.0005) * HAIR_W, 2, br, cMix);
+          addStrand(ptsW, (0.0013 + rnd() * 0.0005) * HAIR_W, 2, br, cMix);
         }
       }
       // короткие тугие завитки у самой кожи — кожа головы не просвечивает между локонами
