@@ -148,6 +148,21 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #story small { color: var(--muted); font-size: .78rem; align-self: flex-end; }
 #rewind { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(58,216,122,0.10) 0 3px, rgba(0,0,0,0) 3px 7px), radial-gradient(ellipse at center, rgba(58,216,122,0.05), rgba(10,60,30,0.55)); mix-blend-mode: screen; opacity: 0; }
 #rewind.on { animation: rewindFx 1.6s ease-in-out; }
+#sunCap { position: absolute; inset: 0; z-index: 5; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; opacity: 0; transition: opacity .9s ease; pointer-events: none; text-align: center; padding: 0 16px; }
+#sunCap.on { opacity: 1; }
+#sunCap b { font-family: var(--font-display); font-weight: 400; letter-spacing: .06em; color: #ffc23a; font-size: clamp(1.6rem, 6vw, 3rem); text-shadow: 0 0 24px rgba(255,194,58,.55); }
+#sunCap span { color: #d8dcea; font-size: clamp(.95rem, 3vw, 1.2rem); }
+#sunWhite { position: absolute; inset: 0; z-index: 8; background: #fff; opacity: 0; pointer-events: none; }
+#sunWhite.on { animation: sunWhiteFx 1.8s ease-out; }
+@keyframes sunWhiteFx { 0% { opacity: 0; } 8% { opacity: 1; } 45% { opacity: 1; } 100% { opacity: 0; } }
+#sunSkip { position: absolute; z-index: 7; top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(6,10,22,.7); color: #e8ecf6; font: 600 .95rem var(--font-body); cursor: pointer; }
+#sunFlash { position: absolute; z-index: 7; left: 50%; bottom: calc(34% + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: 150px; height: 150px; border-radius: 50%; border: 3px solid #fff6d8; cursor: pointer;
+  background: radial-gradient(circle, #fffbe8 0%, #ffd25a 45%, #ff9a1a 100%); color: #3a2200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 0 40px 10px rgba(255,200,60,.7); animation: sunPulse 1s ease-in-out infinite; }
+#sunFlash b { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; letter-spacing: .04em; }
+#sunFlash span { font: 700 .75rem var(--font-body); opacity: .7; }
+@keyframes sunPulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.08); } }
+#sunTip { position: absolute; z-index: 6; left: 50%; top: calc(84px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(520px, calc(100% - 32px)); padding: 10px 14px; border-radius: 12px; background: rgba(6,10,22,.82); border: 1px solid rgba(255,194,58,.5); color: #f2f4fa; font: 500 .95rem/1.35 var(--font-body); text-align: center; pointer-events: none; }
+#hud.sunfly .btn, #hud.sunfly #mateTxt { display: none !important; }
 @keyframes rewindFx { 0% { opacity: 0; filter: hue-rotate(0deg); } 20% { opacity: 1; } 50% { opacity: 1; transform: translateY(-6px); } 80% { opacity: 1; transform: translateY(4px); } 100% { opacity: 0; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #rewind.on { animation-duration: 0.8s; } }
 #archive { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); z-index: 6; width: min(620px, calc(100% - 32px)); padding: 16px 18px; border-radius: 14px; background: rgba(2, 12, 6, 0.92); border: 1px solid rgba(125, 255, 90, 0.45); box-shadow: 0 0 40px rgba(125, 255, 90, 0.18); color: #b8ffa8; font: 500 0.98rem/1.45 ui-monospace, "SF Mono", Menlo, monospace; cursor: pointer; display: flex; flex-direction: column; gap: 10px; }
@@ -456,6 +471,11 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
 
 <div id="banner"><b id="banMain"></b><span id="banSub"></span></div>
 <div id="rewind" hidden></div>
+<div id="sunCap" hidden><b id="sunCapT"></b><span id="sunCapS"></span></div>
+<div id="sunWhite" hidden></div>
+<button id="sunSkip" type="button" hidden>Пропустить ›</button>
+<button id="sunFlash" type="button" hidden><b>ВСПЫШКА</b><span>F</span></button>
+<div id="sunTip" hidden></div>
 <div id="vnote" hidden><div class="paper"><b>Записка</b><div id="vnTxt"></div><button id="vnOk" class="act" type="button">Понял</button></div></div>
 <div id="bossHud" hidden><span id="bhTxt"></span><i><b id="bhBar"></b></i></div>
 <div id="vkey" hidden><div class="kp"><div id="kpScr">_ _ _ _ _</div><div id="kpMsg"></div>
@@ -651,6 +671,7 @@ Claudix.ready(function () {
         save.sp = Math.max(0, Math.min(999, Math.floor(+d.sp || 0)));
         save.spd = Math.min(SPD_MAX, Math.max(0, Math.floor(+d.spd || 0)));
         save.vk = Math.max(0, Math.floor(+d.vk || 0));
+        save.sk = Math.max(0, Math.floor(+d.sk || 0));
         save.vrw = d.vrw ? 1 : 0;
         if (Number.isInteger(d.myAb) && d.myAb >= 0) { save.myAb = d.myAb; save.myAbN = Math.max(0, Math.floor(+d.myAbN || 0)); }
       }
@@ -875,6 +896,9 @@ Claudix.ready(function () {
     city:   { top: 0x2f6fd0, hor: 0xcfe0ee, bot: 0x6a6a66, sun: [0.45, 0.62, 0.55], sunC: 0xffeed6, size: 0.0011, glow: 1.0, sunI: 2.1, hemi: [0xdfeaff, 0x5a5040, 0.55], fog: [80, 230], fogC: 0xc4d6e6, exp: 0.95, clouds: true },
     night:  { top: 0x05040c, hor: 0x2a1c3c, bot: 0x07060a, sun: [-0.42, 0.55, -0.72], sunC: 0xb8c8ff, size: 0.0016, glow: 0.55, sunI: 1.25, hemi: [0x8a80c8, 0x2a2028, 0.62], fog: [28, 84], fogC: 0x1a1426, exp: 1.42, stars: true, moon: true },
     lab: { top: 0x0a0e14, hor: 0x1c2632, bot: 0x0a0c10, sun: [0.3, 0.8, 0.35], sunC: 0xdff0ff, size: 0.0001, glow: 0.0, sunI: 1.2, hemi: [0xcfe6ff, 0x222a34, 0.85], fog: [34, 90], fogC: 0x0b0f15, exp: 1.2 },
+    talaria: { top: 0x120a24, hor: 0xb8562a, bot: 0x2a160e, sun: [0, 0.16, -1], sunC: 0xffb070, size: 0.012, glow: 0.9, sunI: 1.6, hemi: [0xffb890, 0x3a2018, 0.55], fog: [90, 420], fogC: 0x6a3420, exp: 0.78 },
+    space: { top: 0x020308, hor: 0x05070f, bot: 0x020308, sun: [0.55, 0.25, -0.8], sunC: 0xfff0d0, size: 0.0001, glow: 0.0, sunI: 2.6, hemi: [0x9aa8d8, 0x1a1420, 0.5], fog: [320, 690], fogC: 0x000000, exp: 1.05 },
+    mercury: { top: 0x020308, hor: 0x0a0a12, bot: 0x2a2826, sun: [0.2, 0.22, -1], sunC: 0xfff2d8, size: 0.03, glow: 2.6, sunI: 2.8, hemi: [0xb8c0d8, 0x3a3634, 0.55], fog: [120, 400], fogC: 0x0a0a12, exp: 1.0, stars: true },
     indoor: { top: 0x0c0810, hor: 0x1a1018, bot: 0x0a0608, sun: [0.3, 0.8, 0.35], sunC: 0xffc89a, size: 0.0001, glow: 0.0, sunI: 0.9, hemi: [0xffd2a8, 0x2a1a14, 0.45], fog: [30, 70], fogC: 0x120c10, exp: 1.12 }
   };
   var SKY_VS = "varying vec3 vDir; void main(){ vDir = normalize((modelMatrix * vec4(position, 1.0)).xyz - cameraPosition); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }";
@@ -2442,6 +2466,9 @@ Claudix.ready(function () {
       cape: { c: 0x1f6b3a, w: 0.95, l: 1.4, trim: 0xc8202a }, clockHalo: 0xffd25a
     },
     sol: starKind(0xffc23a, 1.06, 1.25, { c: 0xe8b030, t: 0xb07814 }),          // золотая броня
+    solkid: starKind(0xffc23a, 0.62, 0.55),                                     // маленький Сол
+    solmom: Object.assign(starKind(0xffdc8a, 0.98, 0.5), { body: "slim" }),     // мама Сола
+    talar: starKind(0xffb04a, 0.96, 0.8),                                       // жители Таларии
     sirius: starKind(0x9fdcff, 1.0, 0.95, { c: 0x0f2768, t: 0x234aa6 }),        // тёмно-синяя
     beta: Object.assign(starKind(0xff4a1a, 1.36, 1.05, { c: 0xe3201b, t: 0x8e0d12 }), { body: "big" }),  // алая  // красный великан: крупнее всех героев
     // ---------- портал «Код Вируса» ----------
@@ -5010,6 +5037,7 @@ function growHair(P, F, H, cover) {
     if (!p || p.dead || p.iframes > 0 || p.dash) return;
     if (p.kShield > 0) { if (Math.random() < 0.3) popText(p.pos.x, 3.2, p.pos.z, TR("щит"), "#39ff88", false); return; }
     if (p.rsT > 0 && !duel) { rwRicochet(p, d, fx == null ? p.pos.x : fx, fz == null ? p.pos.z : fz); return; }
+    if (adv && adv.sun) d = Math.min(d, Math.max(0, p.hp - 1));
     p.hp -= d; p.iframes = 0.25; buzz(p.hp <= 0 ? "warning" : "heavy");
     popText(p.pos.x, 3.2, p.pos.z, "-" + Math.round(d), "#ff6b7a", false);
     burst(p.pos.x, 1.6, p.pos.z, 0xff4a5c, 6, 5, 0.35, 0.18, 0.8);
@@ -6284,12 +6312,13 @@ function growHair(P, F, H, cover) {
     hpTxt.textContent = Math.ceil(p.hp) + " / " + p.maxHp;
     if (adv) {
       earnEl.textContent = fmt(adv.earn);
-      waveEl.textContent = adv.kind === "virus" ? TR("Код Вируса · ") + ROOMS[adv.room].name : ROOMS[adv.room].intro ? TR("Улица") : TR("Этаж ") + adv.floor + " · " + ROOMS[adv.room].name;
+      waveEl.textContent = adv.sun ? adv.sun.lbl : adv.kind === "virus" ? TR("Код Вируса · ") + ROOMS[adv.room].name : ROOMS[adv.room].intro ? TR("Улица") : TR("Этаж ") + adv.floor + " · " + ROOMS[adv.room].name;
       var bossE = null; enemies.forEach(function (e) { if (!e.dead && e.T && e.T.boss) bossE = e; });
       foeEl.textContent = adv.dboss && adv.dboss.e && !adv.dboss.e.dead ? TR("Директор · ") + Math.ceil(100 * adv.dboss.e.hp / adv.dboss.e.maxHp) + "%" : bossE ? TR("Тыквенный король · ") + Math.ceil(100 * (bossE.proxy ? bossE.hpF : bossE.hp / bossE.maxHp)) + "%"
         : adv.state === "story" || adv.state === "storyEnd" ? TR("Сцена…") : adv.state === "search" ? TR("Обыщи шкафы · открыто ") + (adv.searched || 0) + " / " + (adv.cabinets ? adv.cabinets.length : 0) : adv.state === "heroFight" ? TR("Герои · повалено ") + (adv.heroDown || 0) + " / 6 · " + Math.max(0, Math.ceil(adv.heroT)) + TR(" с") : adv.state === "gate" ? (adv.kind === "virus" ? (ROOMS[adv.room].code ? TR("Код от лифта ↑") : TR("Лифт открыт ↑")) : ROOMS[adv.room].intro ? TR("Войди в поместье ↑") : TR("Дверь открыта ↑")) : adv.state === "won" ? TR("Победа!") : TR("Врагов: ") + (aliveCount() + (adv.host ? adv.queue.length : 0));
       if (adv.mate) $("mateTxt").textContent = adv.mate.n + " · " + (adv.mate.dead ? TR("пал") : Math.ceil(adv.mate.hp) + " / " + adv.mate.mh);
       if (p.dead) hpTxt.textContent = TR("пал · ждёт следующей комнаты");
+      if (adv.sun) sunHud();
     } else if (duel) {
       earnEl.textContent = "—"; waveEl.textContent = TR("Дуэль");
       foeEl.textContent = duel.opp.n + " · " + Math.ceil(duel.fhp) + " / " + duel.opp.def.hp * DUEL_HP;
@@ -7074,6 +7103,16 @@ function growHair(P, F, H, cover) {
         $("lpDesc").textContent = TR("Сюжет Вируса: он один пробирается в штаб «Тени», а там его уже ждёт Директор.") + (save.vk ? TR(" Глава 1 пройдена.") : "");
         btn.disabled = false; btn.textContent = TR("Войти в портал"); btn.onclick = function () { startAdv({ s: 0, kind: "virus" }); };
       }
+    } else if (st.id === "sun") {
+      $("lpTitle").textContent = TR("Тайна Солнца");
+      lv.hidden = meter.hidden = true;
+      if (save.owned.indexOf("sol") < 0) {
+        $("lpDesc").textContent = TR("Сюжет Сола: что случилось с Таларией и кто её толкнул к Солнцу. Чтобы войти, нужен Сол.");
+        btn.disabled = true; btn.textContent = TR("Нужен Сол"); btn.onclick = null;
+      } else {
+        $("lpDesc").textContent = TR("Сюжет Сола: что случилось с Таларией и кто её толкнул к Солнцу. Глава 1: полёт на Землю.") + (save.sk ? TR(" Глава 1 пройдена.") : "");
+        btn.disabled = false; btn.textContent = TR("Начать главу 1"); btn.onclick = function () { startAdv({ s: 0, kind: "sun" }); };
+      }
     } else if (st.id === "adv") {
       $("lpTitle").textContent = "Halloween Adventure";
       lv.hidden = meter.hidden = true;
@@ -7579,6 +7618,7 @@ function growHair(P, F, H, cover) {
     disposeAdvRoom();
     var D = ROOMS[i], R = D.R;
     adv.R = R;
+    if (D.theme === "earth") { sunEarthRoom(); return; }
     dungeonLook(true, D.theme === "shadow" ? "lab" : !D.intro);
     advG = new THREE.Group(); scene.add(advG);
     var seed = 77 + i * 131;
@@ -8850,6 +8890,7 @@ function growHair(P, F, H, cover) {
     }
     if (D.story === "floor3") { adv.state = "search"; adv.searched = 0; banner(TR("3 этаж"), TR("Обыщи шкафы")); return; }
     if (D.story === "lab") { labBossBegin(); return; }
+    if (D.story === "sun") { sunBegin(); return; }
     if (D.story) {
       adv.state = "story"; banner(TR("Код Вируса"), D.name);
       if (player) { player.pos.set(0, 0, -D.R + 9); player.face = Math.PI; }
@@ -8942,6 +8983,7 @@ function growHair(P, F, H, cover) {
   }
   function updateAdv(dt) {
     if (adv.over) return;
+    if (adv.sun && sunTick(dt)) return;
     tickRoom(dt);
     updateMate(dt);
     var m = adv.mate;
@@ -8988,16 +9030,16 @@ function growHair(P, F, H, cover) {
   var RES_IDS = ["resWave", "resKills", "resEarn", "resTotal"];
   function startAdv(m) {
     if (mode !== "lobby" || duel || adv) return;
-    var vk = m.kind === "virus";
-    ROOMS = vk ? VIRUS_ROOMS : HW_ROOMS;
-    var def = vk ? HERO_BY_ID.virus : HERO_BY_ID[advSel] || HERO_BY_ID[save.sel];
+    var vk = m.kind === "virus", sk = m.kind === "sun";
+    ROOMS = vk ? VIRUS_ROOMS : sk ? SUN_ROOMS : HW_ROOMS;
+    var def = vk ? HERO_BY_ID.virus : sk ? HERO_BY_ID.sol : HERO_BY_ID[advSel] || HERO_BY_ID[save.sel];
     heroOpen = false; $("heroOv").hidden = true; $("advOv").hidden = true; advQ = false;
     lobby.group.visible = false; $("slabels").hidden = true; $("lpanel").hidden = true; lobby.near = null;
     if (player) { disposeChar(player.c); player = null; }
     var myP = pwrMul(), mateP = m.o ? 1 + 0.1 * Math.max(0, Math.min(25, +m.o.p || 0)) : myP;
     adv = { host: m.s === 0, solo: !m.o && !m.bot, mateBot: !!m.bot, party: m.o || m.bot ? 2 : 1, mate: null, room: 0, floor: 1, R: 15, state: "fight", waveI: -1, queue: [],
       spawnT: 0, nextId: 1, sendT: 0, snapT: 0, earn: 0, cleared: 0, over: false, committed: false, started: false,
-      pScale: 0.6 + 0.4 * (myP + mateP) / 2, lx: 0, lz: 0, gate: null, kind: vk ? "virus" : "halloween", director: null };
+      pScale: 0.6 + 0.4 * (myP + mateP) / 2, lx: 0, lz: 0, gate: null, kind: vk ? "virus" : sk ? "sun" : "halloween", director: null };
     setRemotesVisible(false); dungeonLook(true);
     ["zombie#0", "zombie#1", "skel#0", "ghost#0", "butcher#0", "pking#0"].forEach(function (k) { if (!CH_TPL[k] && PREWARM.indexOf(k) < 0) PREWARM.push(k); });
     player = makePlayer(def);
@@ -9013,8 +9055,9 @@ function growHair(P, F, H, cover) {
     resetJoy();
     if (vk) ["tongue#0", "metal#0", "director#0", "cobalt#0", "shade#0", "flame#0", "graviton#0", "storm#0", "titan#0", "chronos#0"].forEach(function (k) { if (!CH_TPL[k]) CH_TPL[k] = buildTemplate(k.split("#")[0], 0); });
     if (vk) $("quitBtn").textContent = TR("Покинуть штаб");
+    if (sk) $("quitBtn").textContent = TR("Покинуть главу");
     advBeginRoom(0);
-    if (!vk) banner("Halloween Adventure", adv.mate ? TR("Вместе с ") + adv.mate.n : TR("В одиночку. Удачи"));
+    if (!vk && !sk) banner("Halloween Adventure", adv.mate ? TR("Вместе с ") + adv.mate.n : TR("В одиночку. Удачи"));
     updateHud();
   }
   function commitAdv() {
@@ -9029,6 +9072,7 @@ function growHair(P, F, H, cover) {
     commitAdv();
     mode = "dead"; deadT = 1e9; input.btnAtk = false; input.keys = {}; joyEnd();
     $("pauseOv").hidden = true;
+    if (adv.kind === "sun") { sunResult(win); return; }
     $("resTitle").textContent = adv.kind === "virus" ? (win ? TR("Код Вируса: продолжение следует") : TR("Вирус пал")) : win ? TR("Победа! Тыквенный король повержен") : TR("Подземелье оказалось сильнее");
     var rows = adv.kind === "virus" ? [[TR("Бойцов из сплава"), "8 / 8"], [TR("Героев повалено"), (adv.heroDown || 0) + " / 6" + (adv.chronos ? TR(" · пришёл Хронос") : "")], [TR("Заработано монет"), fmt(adv.earn)], [TR("Всего монет"), fmt(save.money)]]
       : [[TR("Комнат пройдено"), adv.cleared + " / " + (ROOMS.length - 1)], adv.sp ? [TR("Скиллпойнты"), "+" + adv.sp + " ★"] : [TR("Дошли до этажа"), String(adv.floor)], [TR("Заработано монет"), fmt(adv.earn)], [TR("Всего монет"), fmt(save.money)]];
@@ -9044,6 +9088,7 @@ function growHair(P, F, H, cover) {
     if (adv.director) { disposeChar(adv.director); adv.director = null; }
     (adv.foes || []).forEach(function (e) { if (e.c && !e.c.dead) disposeChar(e.c); }); adv.foes = [];
     if (adv.chronosC) { disposeChar(adv.chronosC); adv.chronosC = null; }
+    if (adv.sun) sunCleanup();
     $("rewind").hidden = true; $("archive").hidden = true; $("vnote").hidden = true; $("vkey").hidden = true;
     storyQ = null; $("story").hidden = true;
     disposeMate();
@@ -9158,6 +9203,456 @@ function growHair(P, F, H, cover) {
     [-2.9, 2.9].forEach(function (x) { var cp = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 4.6), cm); cp.position.set(x, 2.3, 0.2); st.group.add(cp); });
     var prev = st.tick; st.tick = function (t) { codeT.offset.y = t * 0.4; if (prev) prev(t); };
   })();
+  // ================= «Тайна Солнца» · глава 1 (сюжет Сола) =================
+  // катсцена на Таларии → полёт на Землю → бой с Лигой → вспышка → полёт к Марсу
+  var SUN_ROOMS = [{ f: 1, R: 15, name: "Глава 1", theme: "earth", story: "sun", waves: [[]] }];
+  var C_SOL = 0xffc23a, C_MOM = 0xffdc8a, C_PIL = 0x9fdcff, C_VOX = 0xff6a4a, C_TIP = 0x7dffb0;
+  STORY.sunMom = [["Мама", "Сол, не убегай далеко! Скоро ужин.", C_MOM], ["Сол", "Мам, смотри, какое сегодня Солнце огромное!", C_SOL]];
+  STORY.sunPusher = [["Сол", "Мама… что это в небе?", C_SOL], ["Громкоговоритель", "Тревога! Это толкатель! Он тащит Таларию к Солнцу! Все в челнок!", C_VOX], ["Мама", "Сол, беги к челноку! Я возьму вещи и сразу за тобой!", C_MOM]];
+  STORY.sunWait = [["Пилот", "Сол, залезай! Мы взлетаем!", C_PIL], ["Сол", "Нет! Я жду маму!", C_SOL]];
+  STORY.sunLoss = [["Сол", "МАМА!!!", C_SOL], ["Пилот", "Её уже не догнать… Прости, малыш. Держись!", C_PIL]];
+  STORY.sunSpace = [["Пилот", "Талария уходит в Солнце… Летим на Меркурий.", C_PIL], ["Сол", "Мама…", C_SOL]];
+  STORY.sunMercury = [["Сол", "Двенадцать лет я смотрю на это Солнце и думаю о ней.", C_SOL], ["Сол", "Кто-то построил толкатель. Кто-то хотел, чтобы Талария сгорела.", C_SOL],
+    ["Сол", "На Земле живёт Лига — самые сильные герои. Может, они знают ответ. Пора лететь.", C_SOL]];
+  STORY.sunEarth = [["Кобальт", "Стой! Ты кто такой? Светишься, как бомба!", 0x5a8aff], ["Сол", "Я Сол, с Таларии. Я прилетел поговорить.", C_SOL],
+    ["Тень", "С Таларии? Её нет уже двенадцать лет. Врёт.", 0xb48cff], ["Кобальт", "Лига, взять его!", 0x5a8aff]];
+  STORY.sunTut = [["Подсказка", "Их слишком много, и они сильнее. Сделай ВСПЫШКУ: она ослепит Лигу, и ты успеешь улететь.", C_TIP]];
+  STORY.sunAway = [["Сол", "Они меня даже не выслушали… Ладно. Отсижусь на Марсе и вернусь.", C_SOL]];
+  STORY.sunMars = [["Сол", "Марс. Здесь меня никто не найдёт. Пока что.", C_SOL]];
+
+  var sunG = null, sunOwn = [];
+  function sunMat(m) { sunOwn.push(m); return m; }
+  function sunGeo(g) { sunOwn.push(g); return g; }
+  function sunMesh(geo, mat, x, y, z, parent) { var m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); (parent || sunG).add(m); return m; }
+  function sunGlow(color, size, parent, op) {
+    var s = new THREE.Sprite(sunMat(new THREE.SpriteMaterial({ map: T("glow"), color: glowCol(color, 1.4), transparent: true, opacity: op == null ? 1 : op, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+    s.scale.set(size, size, 1); (parent || sunG).add(s); return s;
+  }
+  // челнок: стоит носом вверх
+  function makeShuttle(body, trim) {
+    var g = new THREE.Group(), mb = sunMat(new THREE.MeshStandardMaterial({ color: col(body), roughness: 0.35, metalness: 0.6 })), mt = sunMat(new THREE.MeshStandardMaterial({ color: col(trim), roughness: 0.4, metalness: 0.7 }));
+    sunMesh(sunGeo(new THREE.CylinderGeometry(1.1, 1.25, 4.6, 20)), mb, 0, 2.9, 0, g);
+    sunMesh(sunGeo(new THREE.ConeGeometry(1.1, 2.2, 20)), mt, 0, 6.3, 0, g);
+    sunMesh(sunGeo(new THREE.CylinderGeometry(0.9, 0.6, 0.8, 16)), sunMat(new THREE.MeshStandardMaterial({ color: col(0x2a2a30), roughness: 0.5, metalness: 0.8 })), 0, 0.25, 0, g);
+    for (var k = 0; k < 3; k++) { var a = k / 3 * Math.PI * 2, f = sunMesh(sunGeo(new THREE.BoxGeometry(0.14, 1.8, 1.3)), mt, Math.sin(a) * 1.35, 1.2, Math.cos(a) * 1.35, g); f.rotation.y = a; }
+    var win = sunMesh(sunGeo(new THREE.CircleGeometry(0.42, 18)), sunMat(new THREE.MeshBasicMaterial({ color: glowCol(0x9fdcff, 1.3) })), 0, 4.4, 1.23, g);
+    var door = sunMesh(sunGeo(new THREE.PlaneGeometry(1.0, 1.7)), sunMat(new THREE.MeshBasicMaterial({ color: col(0x1a1008) })), 0, 1.7, 1.27, g);
+    var flame = sunGlow(0xff9a3a, 4, g, 0); flame.position.set(0, -0.8, 0);
+    var core = sunGlow(0xfff2c0, 2, g, 0); core.position.set(0, -0.5, 0);
+    g.userData = { win: win, door: door, flame: flame, core: core };
+    sunG.add(g); return g;
+  }
+  function shuttleFire(sh, on, t) { var u = sh.userData, f = on ? 0.85 + Math.sin(t * 40) * 0.15 : 0; u.flame.material.opacity = f; u.core.material.opacity = f; u.flame.scale.set(3.5 + f, 5 + f * 3, 1); }
+  // толкатель: огромная тёмная машина с синими дюзами
+  function makePusher() {
+    var g = new THREE.Group(), hull = sunMat(new THREE.MeshStandardMaterial({ color: col(0x0c0d12), roughness: 0.6, metalness: 0.5, fog: false })), plate = sunMat(new THREE.MeshStandardMaterial({ color: col(0x1c1f27), roughness: 0.45, metalness: 0.6, fog: false }));
+    sunMesh(sunGeo(new THREE.BoxGeometry(70, 12, 34)), hull, 0, 0, 0, g);
+    sunMesh(sunGeo(new THREE.BoxGeometry(40, 8, 26)), plate, 0, 9, -2, g);
+    sunMesh(sunGeo(new THREE.BoxGeometry(16, 6, 50)), plate, 0, -7, 0, g);
+    for (var k = -1; k <= 1; k += 2) { sunMesh(sunGeo(new THREE.BoxGeometry(10, 26, 10)), hull, k * 38, -4, 6, g); sunMesh(sunGeo(new THREE.BoxGeometry(4, 34, 4)), plate, k * 30, -18, -10, g); }
+    var red = sunMat(new THREE.MeshBasicMaterial({ color: glowCol(0xff2a1a, 1.8), fog: false }));
+    for (var r = 0; r < 14; r++) { sunMesh(sunGeo(new THREE.SphereGeometry(0.9, 8, 6)), red, -32 + r * 5, 6.3, 17.2, g); sunMesh(sunGeo(new THREE.SphereGeometry(0.9, 8, 6)), red, -32 + r * 5, -6.3, 17.2, g); }
+    for (var q = 0; q < 6; q++) { var lg = sunGlow(0xff3a2a, 6, g, 0.8); lg.position.set(-30 + q * 12, -6.5, 18); }
+    var nz = [];
+    [[-22, 0], [-7, 0], [7, 0], [22, 0], [-14, 8], [14, 8]].forEach(function (p) {
+      var n = sunMesh(sunGeo(new THREE.CylinderGeometry(4.2, 5.6, 8, 20, 1, true)), plate, p[0], p[1], 19, g); n.rotation.x = Math.PI / 2;
+      var gl = sunGlow(0x4aa8ff, 16, g, 0.9); gl.position.set(p[0], p[1], 24); nz.push(gl);
+    });
+    g.userData.nz = nz; sunG.add(g); return g;
+  }
+  function sunPlanet(r, draw, parent) {
+    var tex = canvasTex(256, 128, draw); sunOwn.push(tex);
+    var m = sunMesh(sunGeo(new THREE.SphereGeometry(1, 40, 24)), sunMat(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })), 0, 0, 0, parent); m.scale.setScalar(r); return m;
+  }
+  function blobs(g, w, h, c, n, rmin, rmax) { g.fillStyle = c; for (var i = 0; i < n; i++) { var x = Math.random() * w, y = h * 0.12 + Math.random() * h * 0.76, r = rmin + Math.random() * (rmax - rmin); g.beginPath(); g.ellipse(x, y, r * 1.6, r, 0, 0, 7); g.fill(); } }
+  var PL_DRAW = {
+    earth: function (g, w, h) { g.fillStyle = "#1d4fa8"; g.fillRect(0, 0, w, h); blobs(g, w, h, "#3f8a3a", 26, 6, 18); blobs(g, w, h, "#c8b070", 8, 3, 8); g.fillStyle = "#eef4ff"; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10); g.globalAlpha = 0.55; blobs(g, w, h, "#ffffff", 30, 3, 10); g.globalAlpha = 1; },
+    mars: function (g, w, h) { g.fillStyle = "#b8502a"; g.fillRect(0, 0, w, h); blobs(g, w, h, "#8a3418", 30, 4, 14); blobs(g, w, h, "#d8784a", 20, 3, 9); g.fillStyle = "#f2e8e0"; g.fillRect(0, 0, w, 6); },
+    mercury: function (g, w, h) { g.fillStyle = "#8a8682"; g.fillRect(0, 0, w, h); blobs(g, w, h, "#6a6662", 50, 2, 8); blobs(g, w, h, "#a8a49e", 30, 2, 6); },
+    talaria: function (g, w, h) { g.fillStyle = "#c87a3a"; g.fillRect(0, 0, w, h); blobs(g, w, h, "#9a5222", 30, 3, 12); blobs(g, w, h, "#ffd08a", 14, 2, 5); },
+    gas: function (g, w, h) { for (var y = 0; y < h; y += 8) { g.fillStyle = ["#a88ad8", "#7a5aa8", "#c8a8e8", "#5a4a8a"][(y / 8) % 4]; g.fillRect(0, y, w, 8); } },
+    ice: function (g, w, h) { g.fillStyle = "#7ac8d8"; g.fillRect(0, 0, w, h); blobs(g, w, h, "#bfeaf2", 26, 3, 12); },
+    rust: function (g, w, h) { for (var y = 0; y < h; y += 10) { g.fillStyle = ["#d8a86a", "#b8885a", "#e8c08a"][(y / 10) % 3]; g.fillRect(0, y, w, 10); } }
+  };
+  function sunStars(n, R) {
+    var pos = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) { var u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, q = Math.sqrt(1 - u * u); pos[i * 3] = q * Math.cos(a) * R; pos[i * 3 + 1] = u * R; pos[i * 3 + 2] = q * Math.sin(a) * R; }
+    var g = sunGeo(new THREE.BufferGeometry()); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    var p = new THREE.Points(g, sunMat(new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false, depthWrite: false }))); sunG.add(p); return p;
+  }
+  function sunBigStar(size) {
+    var g = new THREE.Group();
+    sunMesh(sunGeo(new THREE.SphereGeometry(1, 32, 20)), sunMat(new THREE.MeshBasicMaterial({ color: glowCol(0xffd060, 1.6), fog: false })), 0, 0, 0, g);
+    var gl = sunGlow(0xffa030, 4.2, g, 0.95); gl.material.fog = false;
+    g.scale.setScalar(size); sunG.add(g); return g;
+  }
+  var sunChars = [];
+  function sunChar(kind, x, z, ry) { var c = makeChar({ kind: kind, scale: (KIND[kind] && KIND[kind].heroScale) || 1 }); c.root.position.set(x, 0, z); c.body.rotation.y = ry || 0; scene.add(c.root); sunChars.push(c); return c; }
+  function sunClearSet() {
+    sunChars.forEach(function (c) { if (!c.dead) disposeChar(c); }); sunChars = [];
+    if (sunG) { scene.remove(sunG); sunG.traverse(function (o) { if (o.geometry && sunOwn.indexOf(o.geometry) < 0) o.geometry.dispose(); }); }
+    sunOwn.forEach(function (o) { if (o.dispose) o.dispose(); }); sunOwn = [];
+    sunG = new THREE.Group(); scene.add(sunG);
+    if (adv && adv.sun) adv.sun.set = {};
+  }
+  // где мы: в катсцене/космосе прячем город и комнату
+  function sunWorld(look) {
+    var space = look !== "city";
+    setLook(look); look0 = true;
+    worldBits.forEach(function (m) { m.visible = !space; });
+    if (cityG) cityG.visible = !space;
+    if (advG) advG.visible = !space;
+    if (sunG) sunG.visible = space;
+    if (player) player.c.root.visible = !space;
+  }
+  function sunEarthRoom() {
+    // Земля: центральная площадь города, день
+    advG = new THREE.Group(); scene.add(advG);
+    adv.gx = 0; adv.capsules = null; adv.cabinets = null; adv.vats = null; adv.dboss = null; adv.gate = null;
+    var ring = new THREE.Mesh(advOwnGeo[advOwnGeo.push(new THREE.RingGeometry(adv.R - 0.25, adv.R, 64)) - 1], new THREE.MeshBasicMaterial({ color: glowCol(0xffc23a, 1.1), transparent: true, opacity: 0.35, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; advG.add(ring);
+  }
+
+  // ---------- сценарий ----------
+  function sunBegin() {
+    adv.sun = { ph: "cut", shot: -1, t: 0, lbl: TR("Тайна Солнца"), foe: "", set: {} };
+    adv.state = "story";
+    ["solkid#0", "solmom#0", "talar#0", "cobalt#0", "shade#0", "flame#0", "graviton#0", "storm#0", "titan#0"].forEach(function (k) { if (!CH_TPL[k]) CH_TPL[k] = buildTemplate(k.split("#")[0], 0); });
+    $("hud").hidden = true; $("sunSkip").hidden = false;
+    sunShot(0);
+  }
+  function sunCap(on, t, s) { var c = $("sunCap"); if (on) { $("sunCapT").textContent = t || ""; $("sunCapS").textContent = s || ""; c.hidden = false; void c.offsetWidth; c.classList.add("on"); } else { c.classList.remove("on"); setTimeout(function () { if (!c.classList.contains("on")) c.hidden = true; }, 950); } }
+  function sunTipShow(t) { var e = $("sunTip"); if (t) { e.textContent = TR(t); e.hidden = false; } else e.hidden = true; }
+  function cam(px, py, pz, lx, ly, lz, snap) { adv.camOvr = { px: px, py: py, pz: pz, lx: lx, ly: ly, lz: lz, show: true }; if (snap) snapCamera(); }
+
+  // кадры катсцены: { d: длительность, lines, go(S), tick(S, t, dt) }; следующий кадр — когда прошло d и диалог закончился
+  var SUN_SHOTS = [
+    { d: 5.2, cap: ["Талария", "спутник Меркурия"], lines: "sunMom", go: function (S) {
+      sunClearSet(); sunWorld("talaria"); var Z = S.set;
+      var ground = sunMesh(sunGeo(new THREE.CircleGeometry(160, 48)), sunMat(new THREE.MeshStandardMaterial({ color: col(0x8a5232), roughness: 1 }))); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+      var road = sunMesh(sunGeo(new THREE.PlaneGeometry(4, 60)), sunMat(new THREE.MeshStandardMaterial({ color: col(0xc89a62), roughness: 0.9 })), 0, 0.03, -10); road.rotation.x = -Math.PI / 2;
+      var dome = sunMat(new THREE.MeshStandardMaterial({ color: col(0xe8c08a), roughness: 0.6 })), win = sunMat(new THREE.MeshBasicMaterial({ color: glowCol(0xffd060, 1.4) }));
+      Z.domes = [];
+      [[-9, -6, 3], [-11, 4, 2.6], [10, -9, 3.4], [12, 2, 2.4], [-18, -16, 4], [17, -20, 4.4], [-4, -24, 3.6], [6, -30, 5], [-22, 6, 3], [24, -4, 3.2]].forEach(function (d) {
+        var h = sunMesh(sunGeo(new THREE.SphereGeometry(d[2], 20, 12, 0, Math.PI * 2, 0, Math.PI / 2)), dome, d[0], 0, d[1]); h.castShadow = GFX.hi; Z.domes.push(h);
+        var w = sunMesh(sunGeo(new THREE.CircleGeometry(d[2] * 0.22, 14)), win, d[0], d[2] * 0.42, d[1] + d[2] * 0.9); w.lookAt(d[0], d[2] * 0.42, d[1] + 10);
+      });
+      Z.sh = makeShuttle(0xd8d4cc, 0xc8502a); Z.sh.position.set(6, 0, -2);
+      Z.kid = sunChar("solkid", -1.5, 4, 0.4); Z.mom = sunChar("solmom", -3.2, 2.6, 0.6);
+      Z.ppl = [sunChar("talar", 9, 3, -1.2), sunChar("talar", -7, -3, 1.4), sunChar("talar", 3, 8, -2.6)];
+      Z.skyU = skyMesh.material.uniforms; Z.size0 = Z.skyU.size.value;
+      cam(-1.2, 2.2, 10.5, -1.8, 1.2, 2.4, true);
+    }, tick: function (S, t, dt) { var Z = S.set; Z.kid.root.position.x = -1.5 + Math.sin(t * 1.4) * 0.8; Z.kid.body.rotation.y = Math.cos(t * 1.4) > 0 ? 1.4 : -1.4; animWalk(Z.kid, dt, 3); animWalk(Z.mom, dt, 0); Z.ppl.forEach(function (c) { animWalk(c, dt, 0); }); adv.camOvr.px = -1.2 + t * 0.15; } },
+    { d: 6, lines: "sunPusher", go: function (S) {
+      var Z = S.set; Z.pu = makePusher(); Z.pu.position.set(0, 120, 220); Z.pu.rotation.x = 0.15;
+      cam(-2, 1.6, 6, 6, 26, 60, true);
+      Z.kid.body.rotation.y = Math.PI; Z.mom.body.rotation.y = Math.PI;
+    }, tick: function (S, t, dt) {
+      var Z = S.set, k = Math.min(1, t / 6), e = 1 - Math.pow(1 - k, 3); Z.pu.position.set(0, 120 - 70 * e, 220 - 120 * e);
+      Z.pu.userData.nz.forEach(function (n, i) { n.material.opacity = 0.7 + Math.sin(t * 20 + i) * 0.3; });
+      shake = Math.max(shake, 0.12 + 0.2 * e); [Z.kid, Z.mom].concat(Z.ppl).forEach(function (c) { animWalk(c, dt, 0); });
+    } },
+    { d: 6, lines: "sunWait", go: function (S) {
+      var Z = S.set; cam(13, 3, 9, 5, 1.6, -1, true);
+      Z.kid.root.position.set(4.2, 0, 2.2); Z.kid.body.rotation.y = -2.4;
+      Z.mom.root.position.set(-12, 0, -8); Z.ppl[0].root.position.set(9, 0, 3);
+    }, tick: function (S, t, dt) {
+      var Z = S.set;
+      Z.ppl.forEach(function (c, i) {
+        var p = c.root.position, dx = 6 - p.x, dz = -0.7 - p.z, d = Math.hypot(dx, dz);
+        if (d > 0.4) { var sp = 4.5 * dt; p.x += dx / d * sp; p.z += dz / d * sp; c.body.rotation.y = Math.atan2(dx, dz); animWalk(c, dt, 6); } else if (!c.inS) { c.inS = true; addFx(0.4, function (k) { charOpacity(c, 1 - k); }); }
+      });
+      Z.mom.root.position.x += 1.2 * dt; Z.mom.body.rotation.y = 1.4; animWalk(Z.mom, dt, 4);
+      animWalk(Z.kid, dt, 0); Z.kid.body.rotation.y = Math.atan2(Z.mom.root.position.x - 4.2, Z.mom.root.position.z - 2.2);
+      Z.skyU.size.value = Z.size0 + t * 0.004; shake = Math.max(shake, 0.18);
+    } },
+    { d: 4.6, lines: "sunLoss", go: function (S) {
+      var Z = S.set; cam(4, 1.3, 13, -4, 4.6, -4, true); Z.ppl.forEach(function (c) { c.root.visible = false; }); Z.kid.root.position.set(2, 0, 7); Z.kid.body.rotation.y = Math.atan2(-6, -8); Z.mom.root.position.set(-4, 0, -1); Z.mom.body.rotation.y = 0.3; Z.momH = sunGlow(0xffd08a, 2, sunG, 0.3);
+    }, tick: function (S, t, dt) {
+      var Z = S.set, k = Math.min(1, t / 4.2), m = Z.mom;
+      // маму поднимает и тянет к Солнцу, она тает
+      m.root.position.set(-4 - k * 3, 1.2 + Math.pow(k, 0.8) * 8, -1 - k * k * 24); animWalk(Z.kid, dt, 0); m.body.rotation.x = -0.4 * k; m.armL.rotation.set(-2.6 * k, 0, -0.5); m.armR.rotation.set(-2.6 * k, 0, 0.5); charOpacity(m, 1 - Math.max(0, k - 0.45) / 0.55); Z.momH.position.set(m.root.position.x, m.root.position.y + 1.3, m.root.position.z); Z.momH.material.opacity = 0.6 * (1 - k);
+      Z.skyU.size.value = Z.size0 + 0.024 + k * 0.03; Z.skyU.hor.value.lerp(col(0xff3a1a), dt * 0.4);
+      shake = Math.max(shake, 0.35); if (Math.random() < 0.2) burst(rnd(-14, 6), 0.3, rnd(-12, 4), 0xff8a3a, 4, 3, 0.6, 0.3, 1);
+      Z.domes.forEach(function (d, i) { if (i % 3 === 0) d.position.y = -k * 1.5; });
+    } },
+    { d: 4.2, go: function (S) {
+      var Z = S.set; charOpacity(Z.kid, 0); Z.kid.root.visible = false; Z.mom.root.visible = false; Z.momH.visible = false; Z.ppl.forEach(function (c) { c.root.visible = false; }); cam(16, 4, 16, 6, 6, -2, true);
+    }, tick: function (S, t, dt) {
+      var Z = S.set, k = Math.max(0, t - 0.6); shuttleFire(Z.sh, true, t); Z.sh.position.y = k * k * 3.2;
+      if (Math.random() < 0.7) burst(6 + rnd(-1, 1), 0.4, -2 + rnd(-1, 1), 0xffa04a, 3, 4, 0.7, 0.5, 1);
+      adv.camOvr.ly = 3 + Z.sh.position.y * 0.8; shake = Math.max(shake, 0.4);
+    } },
+    { d: 7, lines: "sunSpace", go: function (S) {
+      sunClearSet(); sunWorld("space"); var Z = S.set;
+      sunStars(1600, 600);
+      Z.star = sunBigStar(70); Z.star.position.set(-40, 0, -330);
+      Z.tal = sunPlanet(9, PL_DRAW.talaria); Z.tal.position.set(30, -4, -120);
+      Z.pu = makePusher(); Z.pu.scale.setScalar(0.12); Z.pu.position.set(36, -4, -106);
+      Z.mer = sunPlanet(16, PL_DRAW.mercury); Z.mer.position.set(70, 10, 40);
+      Z.sh = makeShuttle(0xd8d4cc, 0xc8502a); Z.sh.scale.setScalar(0.35); Z.sh.position.set(30, 6, -106);
+      cam(6, 14, 40, 26, 2, -110, true);
+    }, tick: function (S, t, dt) {
+      var Z = S.set, k = Math.min(1, t / 7);
+      Z.tal.position.set(30 - 66 * k, -4, -120 - 170 * k); Z.tal.rotation.y += dt * 0.3;
+      Z.pu.position.set(Z.tal.position.x + 6, -4, Z.tal.position.z + 14); Z.pu.lookAt(Z.star.position); Z.pu.rotateY(Math.PI);
+      Z.pu.userData.nz.forEach(function (n) { n.material.opacity = 0.75 + Math.random() * 0.25; });
+      if (k > 0.75) { var f = (k - 0.75) / 0.25; Z.tal.material.color.setRGB(1, 1 - f * 0.6, 1 - f * 0.9); Z.tal.material.emissive.setRGB(f, f * 0.4, 0); }
+      var sp = Z.sh.position; sp.x += (70 - sp.x) * dt * 0.25; sp.y += (16 - sp.y) * dt * 0.25; sp.z += (30 - sp.z) * dt * 0.25;
+      Z.sh.rotation.set(-1.1, 0, -0.6); shuttleFire(Z.sh, true, t);
+    } },
+    { d: 3.4, cap: ["Меркурий", "12 лет спустя"], blackout: true, go: function () { } },
+    { d: 1.5, lines: "sunMercury", go: function (S) {
+      sunClearSet(); sunWorld("mercury"); var Z = S.set;
+      var ground = sunMesh(sunGeo(new THREE.CircleGeometry(150, 48)), sunMat(new THREE.MeshStandardMaterial({ color: col(0x6e6a66), roughness: 1 }))); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+      var rock = sunMat(new THREE.MeshStandardMaterial({ color: col(0x5a5652), roughness: 1, flatShading: true }));
+      for (var i = 0; i < 30; i++) { var a = Math.random() * Math.PI * 2, r = 10 + Math.random() * 60, s = 0.6 + Math.random() * 3; var m = sunMesh(sunGeo(new THREE.DodecahedronGeometry(s, 0)), rock, Math.cos(a) * r, s * 0.3, Math.sin(a) * r - 10); m.rotation.set(Math.random(), Math.random(), 0); m.castShadow = GFX.hi; }
+      var pad = sunMesh(sunGeo(new THREE.CylinderGeometry(4, 4.4, 0.3, 32)), sunMat(new THREE.MeshStandardMaterial({ color: col(0x3a3a42), roughness: 0.5, metalness: 0.6 })), 3, 0.15, -2);
+      pad.receiveShadow = true;
+      Z.sh = makeShuttle(0xffd25a, 0xb07814); Z.sh.position.set(3, 0.3, -2);
+      Z.sol = sunChar("sol", -2.4, 2.4, 2.6);
+      cam(-6.5, 2.4, 7.5, -1, 2.2, -3, true);
+    }, tick: function (S, t, dt) { animWalk(S.set.sol, dt, 0); adv.camOvr.px = -6.5 + Math.min(t, 12) * 0.1; } },
+    { d: 3.6, go: function (S) { cam(-3, 3, 10, 3, 3, -2, true); }, tick: function (S, t, dt) {
+      var Z = S.set, c = Z.sol, p = c.root.position;
+      if (t < 1.8) { var dx = 3 - p.x, dz = -0.6 - p.z, d = Math.hypot(dx, dz); if (d > 0.2) { p.x += dx / d * 3.5 * dt; p.z += dz / d * 3.5 * dt; c.body.rotation.y = Math.atan2(dx, dz); animWalk(c, dt, 5); } }
+      else { if (!Z.in) { Z.in = true; addFx(0.35, function (k) { charOpacity(c, 1 - k); }); } var k = Math.max(0, t - 2.2); shuttleFire(Z.sh, true, t); Z.sh.position.y = 0.3 + k * k * 4; shake = Math.max(shake, 0.3); adv.camOvr.ly = 3 + Z.sh.position.y * 0.7; }
+    } }
+  ];
+  function sunShot(i) {
+    var S = adv.sun; S.shot = i; S.t = 0; S.wait = false;
+    var D = SUN_SHOTS[i];
+    if (!D) { sunFlyStart(1); return; }
+    if (D.blackout) { sunCap(true, TR(D.cap[0]), TR(D.cap[1])); D.go(S); return; }
+    D.go(S);
+    if (D.cap) { banner(TR(D.cap[0]), TR(D.cap[1])); }
+    if (i === 7) sunCap(false);
+    if (D.lines) { S.wait = true; setTimeout(function () { if (!adv || !adv.sun || adv.sun.shot !== i) return; storyPlay(STORY[D.lines], function () { if (adv && adv.sun && adv.sun.shot === i) adv.sun.wait = false; }); }, 700); }
+  }
+  function sunSkip() {
+    if (!adv || !adv.sun || adv.sun.ph !== "cut") return;
+    storyQ = null; $("story").hidden = true;
+    sunCap(false); sunFlyStart(1);
+  }
+  $("sunSkip").addEventListener("click", function (e) { e.preventDefault(); sunSkip(); });
+
+  // ---------- полёт ----------
+  function sunFlyStart(n) {
+    var S = adv.sun; storyQ = null; $("story").hidden = true;
+    S.ph = n === 1 ? "fly" : "fly2"; S.fly = { n: n, L: n === 1 ? 1500 : 950, v: n === 1 ? 40 : 46, d: 0, x: 0, y: 0, vx: 0, vy: 0, hp: 3, inv: 0, obs: [], nextA: 30, nextP: 160, crash: 0, done: false, t: 0 };
+    $("sunSkip").hidden = true;
+    sunClearSet(); sunWorld("space"); var Z = S.set;
+    Z.stars = sunStars(1800, 500);
+    Z.star = sunBigStar(60); Z.star.position.set(n === 1 ? 260 : -260, 60, -420);
+    Z.goal = sunPlanet(1, n === 1 ? PL_DRAW.earth : PL_DRAW.mars);
+    Z.ship = makeShuttle(0xffd25a, 0xb07814); Z.ship.scale.setScalar(0.42);
+    Z.rockGeo = [0, 1, 2, 3].map(function () { var g = sunGeo(new THREE.IcosahedronGeometry(1, 1)), p = g.attributes.position; for (var i = 0; i < p.count; i++) { var f = 0.75 + Math.random() * 0.45; p.setXYZ(i, p.getX(i) * f, p.getY(i) * f, p.getZ(i) * f); } g.computeVertexNormals(); return g; });
+    Z.rockM = [sunMat(new THREE.MeshStandardMaterial({ color: col(0x6a5f55), roughness: 0.95, flatShading: true })), sunMat(new THREE.MeshStandardMaterial({ color: col(0x4a4440), roughness: 0.95, flatShading: true }))];
+    Z.plDraw = [PL_DRAW.gas, PL_DRAW.ice, PL_DRAW.rust, PL_DRAW.mercury];
+    $("hud").hidden = false; $("hud").classList.add("sunfly"); resetJoy();
+    $("hName").textContent = TR("Челнок Сола");
+    S.lbl = n === 1 ? TR("Полёт на Землю") : TR("Побег на Марс");
+    banner(S.lbl, n === 1 ? TR("Облетай астероиды и планеты") : TR("Быстрее, пока Лига не опомнилась"));
+    sunTipShow(n === 1 ? (("ontouchstart" in window || navigator.maxTouchPoints > 0) ? "Джойстик — влево, вправо, вверх, вниз. Не врезайся!" : "Стрелки или WASD — влево, вправо, вверх, вниз. Не врезайся!") : "");
+    if (n === 1) setTimeout(function () { if (adv && adv.sun && adv.sun.fly && adv.sun.fly.n === 1) sunTipShow(""); }, 6000);
+    adv.state = "story";
+    sunFlyCam(true);
+  }
+  function sunFlyCam(snap) {
+    var F = adv.sun.fly, z = -F.d;
+    cam(F.x * 0.55, F.y * 0.55 + 2.4, z + 9.5, F.x * 0.35, F.y * 0.35 + 0.6, z - 12, false); adv.camOvr.show = false;
+    snapCamera();
+  }
+  function sunFlyReset(F) {
+    F.obs.forEach(function (o) { sunG.remove(o.m); }); F.obs = [];
+    F.d = 0; F.x = F.y = F.vx = F.vy = 0; F.hp = 3; F.inv = 1.5; F.nextA = 30; F.nextP = 160; F.crash = 0;
+    adv.sun.set.ship.visible = true;
+  }
+  function sunSpawnRock(F, z) {
+    var Z = adv.sun.set, s = 0.7 + Math.random() * 1.7 + F.d / F.L * 0.6, m = new THREE.Mesh(Z.rockGeo[Math.floor(Math.random() * 4)], Z.rockM[Math.random() < 0.5 ? 0 : 1]);
+    // каждый пятый камень летит прямо в челнок
+    var x = Math.random() < 0.2 ? F.x + rnd(-1, 1) : rnd(-8, 8), y = Math.random() < 0.2 ? F.y + rnd(-1, 1) : rnd(-4.5, 4.5);
+    m.position.set(x, y, z); m.scale.setScalar(s); m.rotation.set(Math.random() * 6, Math.random() * 6, 0); sunG.add(m);
+    F.obs.push({ m: m, r: s * 0.95, sx: rnd(-1, 1), sy: rnd(-1, 1) });
+  }
+  function sunSpawnPlanet(F, z) {
+    var Z = adv.sun.set, r = 8 + Math.random() * 5, side = Math.random() < 0.5 ? -1 : 1, vert = Math.random() < 0.35;
+    var m = sunPlanet(r, Z.plDraw[Math.floor(Math.random() * Z.plDraw.length)]);
+    // планета перекрывает половину коридора: проскочить можно только с другой стороны
+    if (vert) m.position.set(rnd(-2, 2), side * (r + 0.2), z); else m.position.set(side * (r + 0.6 - Math.random() * 1.5), rnd(-2, 2), z);
+    F.obs.push({ m: m, r: r * 0.98, planet: true });
+  }
+  function sunFlyTick(dt) {
+    var S = adv.sun, F = S.fly, Z = S.set; F.t += dt;
+    if (F.crash > 0) { F.crash -= dt; if (F.crash <= 0) { sunFlyReset(F); banner(TR("Ещё раз"), S.lbl); } sunFlyCam(); return; }
+    if (F.done) return;
+    var mv = readMove(), ax = mv.x, ay = -mv.z;
+    F.vx += (ax * 10 - F.vx) * Math.min(1, dt * 6); F.vy += (ay * 8 - F.vy) * Math.min(1, dt * 6);
+    F.x = Math.max(-8.5, Math.min(8.5, F.x + F.vx * dt)); F.y = Math.max(-5, Math.min(5, F.y + F.vy * dt));
+    var sp = F.v * (1 + 0.25 * F.d / F.L); F.d += sp * dt; F.inv = Math.max(0, F.inv - dt);
+    var z = -F.d, sh = Z.ship;
+    sh.position.set(F.x, F.y, z); sh.rotation.set(-Math.PI / 2 + F.vy * 0.04, 0, 0); sh.rotateY(-F.vx * 0.06);
+    sh.visible = F.inv <= 0 || Math.floor(F.inv * 12) % 2 === 0; shuttleFire(sh, true, F.t);
+    Z.stars.position.set(0, 0, z); Z.star.position.z = z - 420;
+    var prog = Math.min(1, F.d / F.L), gs = 18 + 150 * prog * prog * prog;
+    Z.goal.scale.setScalar(gs); Z.goal.position.set(0, -6 - gs * 0.25, z - 300 - gs * 0.6 + 120 * prog); Z.goal.rotation.y += dt * 0.05;
+    // новые препятствия впереди
+    var ahead = F.d + 190;
+    var gap = 13 - 6 * prog - (F.n === 2 ? 2 : 0);
+    while (F.nextA < ahead && F.nextA < F.L - 60) { sunSpawnRock(F, -F.nextA); if (Math.random() < 0.4 + prog * 0.4) sunSpawnRock(F, -F.nextA - rnd(2, 6)); F.nextA += gap * (0.6 + Math.random() * 0.8); }
+    while (F.nextP < ahead && F.nextP < F.L - 120) { sunSpawnPlanet(F, -F.nextP); F.nextA = Math.max(F.nextA, F.nextP + 18); F.nextP += F.n === 1 ? 240 + Math.random() * 120 : 200 + Math.random() * 100; }
+    for (var i = F.obs.length - 1; i >= 0; i--) {
+      var o = F.obs[i], p = o.m.position;
+      if (!o.planet) { o.m.rotation.x += o.sx * dt; o.m.rotation.y += o.sy * dt; } else o.m.rotation.y += dt * 0.1;
+      if (p.z > z + 14) { sunG.remove(o.m); F.obs.splice(i, 1); continue; }
+      if (F.inv <= 0 && Math.abs(p.z - z) < o.r + 1.2) {
+        var dx = p.x - F.x, dy = p.y - F.y, dz = p.z - z;
+        if (dx * dx + dy * dy + dz * dz < (o.r + 0.55) * (o.r + 0.55)) {
+          F.hp--; F.inv = 1.4; shake = Math.max(shake, 0.7); buzz("heavy");
+          var h = $("hurt"); h.classList.add("on"); setTimeout(function () { h.classList.remove("on"); }, 120);
+          burst(F.x, F.y, z, 0xffa04a, 16, 7, 0.6, 0.3, 1);
+          if (!o.planet) { sunG.remove(o.m); F.obs.splice(i, 1); }
+          if (F.hp <= 0) { F.crash = 1.6; sh.visible = false; burst(F.x, F.y, z, 0xff6a2a, 40, 10, 1, 0.5, 1); flashFx(F.x, F.y, z, 0xff8a3a, 6, 0.5); banner(TR("Челнок разбит"), TR("Начинаем полёт заново")); return; }
+          if (o.planet) { F.x += (F.x - p.x) * 0.25; F.y += (F.y - p.y) * 0.25; }
+        }
+      }
+    }
+    sunFlyCam();
+    if (F.d >= F.L) { F.done = true; sunArrive(F.n); }
+  }
+  function sunArrive(n) {
+    var S = adv.sun; sunTipShow("");
+    var w = $("sunWhite"); w.hidden = false; w.classList.remove("on"); void w.offsetWidth; w.classList.add("on");
+    setTimeout(function () {
+      if (!adv || !adv.sun) return;
+      if (n === 1) sunFightStart();
+      else { sunCap(true, TR("Марс"), TR("Глава 1 пройдена")); setTimeout(function () { if (!adv || !adv.sun) return; storyPlay(STORY.sunMars, function () { if (!adv || !adv.sun) return; S.first = !save.sk; save.sk = (save.sk || 0) + 1; adv.earn += 600 + (S.first ? 3000 : 0); S.won = true; advResult(true); }); }, 900); }
+    }, 750);
+    setTimeout(function () { w.hidden = true; w.classList.remove("on"); }, 1900);
+  }
+  function sunHud() {
+    var S = adv.sun, F = S.fly;
+    if (F && (S.ph === "fly" || S.ph === "fly2")) {
+      hpFill.style.transform = "scaleX(" + (F.hp / 3).toFixed(3) + ")"; hpFill.classList.toggle("low", F.hp <= 1);
+      hpTxt.textContent = TR("Корпус ") + Math.max(0, F.hp) + " / 3";
+      foeEl.textContent = (F.n === 1 ? TR("До Земли · ") : TR("До Марса · ")) + Math.floor(100 * Math.min(1, F.d / F.L)) + "%";
+    } else if (S.ph === "fight") foeEl.textContent = TR("Лига · героев: ") + heroFoesAll().filter(function (e) { return !e.c.down; }).length;
+    else if (S.ph === "flash") foeEl.textContent = TR("Сделай Вспышку!");
+    earnEl.textContent = fmt(adv.earn);
+  }
+
+  // ---------- бой на Земле ----------
+  function sunFightStart() {
+    var S = adv.sun; S.ph = "fight"; S.fly = null;
+    $("sunSkip").hidden = true; sunTipShow("");
+    sunClearSet(); sunWorld("city");
+    $("hud").classList.remove("sunfly"); resetJoy();
+    $("hName").textContent = player.def.name;
+    S.lbl = TR("Земля · центральная площадь");
+    player.hp = player.maxHp; player.pos.set(0, 0, -2); player.face = 0; player.c.root.visible = true; player.c.root.position.set(0, 0, -2);
+    adv.state = "story"; adv.heroDown = 0; adv.foes = [];
+    cam(0, 6, -11, 0, 1.4, 3, true);
+    banner(TR("Земля"), TR("Сол приземлился на главной площади"));
+    HERO_FOES.forEach(function (id, k) {
+      setTimeout(function () {
+        if (!adv || adv.over || !adv.sun) return;
+        var s = HERO_SPOTS[k], e = spawnMon("hf_" + id, s[0], s[1] + 3, adv.nextId++);
+        e.face = Math.PI; e.c.heroFoe = true; e.c.body.rotation.y = Math.PI; adv.foes.push(e);
+      }, 900 + k * 300);
+    });
+    setTimeout(function () {
+      if (!adv || adv.over || !adv.sun) return;
+      storyPlay(STORY.sunEarth, function () {
+        if (!adv || adv.over || !adv.sun) return;
+        adv.camOvr = null; adv.state = "sunFight"; S.fightT = 0;
+        banner(TR("Бой"), TR("Лига против Сола"));
+      });
+    }, 3400);
+  }
+  function sunFightTick(dt) {
+    var S = adv.sun; S.fightT += dt;
+    // Лига со временем давит сильнее; когда Солу плохо — подсказка про вспышку
+    if (S.fightT > 8) adv.pScale = Math.min(2.4, adv.pScale + dt * 0.05);
+    var low = player.hp < player.maxHp * 0.42, downs = (adv.heroDown || 0) >= 3;
+    if (low || downs || S.fightT > 30) sunFlashPrompt(downs && !low);
+  }
+  function sunFlashPrompt(strong) {
+    var S = adv.sun; if (S.ph !== "fight") return;
+    S.ph = "flash"; adv.state = "story";
+    banner(strong ? TR("Их больше") : TR("Лига побеждает"), TR("Сол не выстоит один"));
+    setTimeout(function () {
+      if (!adv || !adv.sun || adv.sun.ph !== "flash") return;
+      storyPlay(STORY.sunTut, function () { if (adv && adv.sun && adv.sun.ph === "flash") $("sunFlash").hidden = false; });
+    }, 900);
+  }
+  function sunDoFlash() {
+    var S = adv && adv.sun; if (!S || S.ph !== "flash" || $("sunFlash").hidden) return;
+    $("sunFlash").hidden = true; S.ph = "away";
+    var w = $("sunWhite"); w.hidden = false; w.classList.remove("on"); void w.offsetWidth; w.classList.add("on");
+    var p = player.pos; flashFx(p.x, 1.6, p.z, 0xfff2c0, 14, 0.9); ringFx(p.x, p.z, 22, 1.2, 0xffd25a, 0.9); burst(p.x, 1.6, p.z, 0xffd25a, 50, 12, 1.1, 0.3, 1); shake = 0.8;
+    heroFoesAll().forEach(function (e) { var c = e.c; if (c.down) return; c.armL.rotation.set(-2.4, 0, -0.6); c.armR.rotation.set(-2.4, 0, 0.6); popText(c.root.position.x, 3.2, c.root.position.z, TR("ослеп"), "#fff6c8", false); });
+    setTimeout(function () {
+      if (!adv || !adv.sun) return;
+      w.hidden = true; w.classList.remove("on");
+      cam(0, 4, -12, 0, 5, -2, false);
+      var c = player.c, y0 = 0;
+      storyPlay(STORY.sunAway);
+      addFx(3.2, function (k) { c.root.position.y = y0 + k * k * 34; c.body.rotation.x = -0.5 * Math.min(1, k * 3); if (Math.random() < 0.6) burst(c.root.position.x, c.root.position.y + 0.5, c.root.position.z, 0xffc23a, 3, 2, 0.6, 0.25, 1); adv.camOvr.ly = 3 + c.root.position.y * 0.85; },
+        function () { if (!adv || !adv.sun) return; c.body.rotation.x = 0; c.root.position.y = 0; sunCleanFoes(); sunFlyStart(2); });
+    }, 1700);
+  }
+  $("sunFlash").addEventListener("click", function (e) { e.preventDefault(); sunDoFlash(); });
+  window.addEventListener("keydown", function (e) { if (e.code === "KeyF" && adv && adv.sun && adv.sun.ph === "flash") { e.preventDefault(); sunDoFlash(); } });
+  function sunCleanFoes() {
+    heroFoesAll().forEach(function (e) { e.dead = true; if (e.c && !e.c.dead) disposeChar(e.c); }); adv.foes = [];
+    while (projs.length) removeProj(projs.length - 1);
+    enemies.forEach(function (e) { if (!e.dead) { e.dead = true; disposeChar(e.c); } }); enemies.length = 0;
+  }
+
+  // возвращает true, если обычный ход приключения не нужен
+  function sunTick(dt) {
+    var S = adv.sun;
+    if (S.ph === "cut") {
+      storyTick(dt);
+      var D = SUN_SHOTS[S.shot]; if (!D) return true;
+      S.t += dt; if (D.tick) D.tick(S, S.t, dt);
+      if (S.t >= D.d && !S.wait && !storyQ) sunShot(S.shot + 1);
+      return true;
+    }
+    if (S.ph === "fly" || S.ph === "fly2") { storyTick(dt); sunFlyTick(dt); return true; }
+    if (S.ph === "fight") { if (adv.state === "story") { storyTick(dt); return true; } sunFightTick(dt); return true; }
+    if (S.ph === "flash" || S.ph === "away") { storyTick(dt); return true; }
+    return true;
+  }
+  function sunResult(win) {
+    var first = win && adv.sun && adv.sun.first;
+    $("sunCap").classList.remove("on"); $("sunCap").hidden = true;
+    $("resTitle").textContent = win ? TR("Тайна Солнца: глава 1 пройдена") : TR("Сол пал");
+    var rows = [[TR("Полёт на Землю"), win ? "✓" : "—"], [TR("Бой с Лигой"), TR("вспышка и побег")], [TR("Побег на Марс"), win ? "✓" : "—"], [TR("Заработано монет"), "+" + fmt(adv.earn) + (first ? TR(" · бонус за первую") : "")]];
+    $("resultOv").querySelectorAll("li span").forEach(function (s, i) { s.textContent = rows[i][0]; });
+    RES_IDS.forEach(function (id, i) { $(id).textContent = rows[i][1]; });
+    $("resultOv").querySelector("ul").style.display = "";
+    $("resBtn").textContent = ADV_OFFLINE ? TR("В лобби") : TR("Вернуться в комнату");
+    $("hud").hidden = true; $("resultOv").hidden = false;
+  }
+  function sunCleanup() {
+    sunChars.forEach(function (c) { if (!c.dead) disposeChar(c); }); sunChars = [];
+    if (sunG) { scene.remove(sunG); sunG.traverse(function (o) { if (o.geometry && sunOwn.indexOf(o.geometry) < 0) o.geometry.dispose(); }); sunG = null; }
+    sunOwn.forEach(function (o) { if (o.dispose) o.dispose(); }); sunOwn = [];
+    ["sunSkip", "sunFlash", "sunTip", "sunWhite"].forEach(function (id) { $(id).hidden = true; });
+    $("sunCap").classList.remove("on"); $("sunCap").hidden = true;
+    $("hud").classList.remove("sunfly");
+    if (player) player.c.root.visible = true;
+    adv.sun = null;
+  }
+  // портал «Тайна Солнца»: золотая арка с солнечным диском
+  (function buildSunStation() {
+    var st = lobbyStation({ id: "sun", where: "solo", x: 14, z: -18, r: 3.8, solid: 1.6, color: 0xffc23a, label: TR("Тайна Солнца"), labelY: 7 });
+    archGate(st, 0xffc23a, 0x5a2a00, 2.2, 4.6, false);
+    var disc = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshBasicMaterial({ color: glowCol(0xffd25a, 1.8) })); disc.position.set(0, 5.6, 0.3); st.group.add(disc);
+    var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: T("glow"), color: glowCol(0xffa030, 1.4), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.set(5, 5, 1); halo.position.set(0, 5.6, 0.4); st.group.add(halo);
+    var prev = st.tick; st.tick = function (t) { var f = 1 + Math.sin(t * 2.2) * 0.08; halo.scale.set(5 * f, 5 * f, 1); if (prev) prev(t); };
+  })();
   // станция в лобби: готическая каменная арка с тыквами и оранжевым вихрем
   (function buildAdvStation() {
     var where = Date.now() < ADV_UNTIL ? "online" : "never";
@@ -9170,7 +9665,7 @@ function growHair(P, F, H, cover) {
     makeTomb(-3.6, -1.2, 0.3, 0.8, st.group); makeTomb(3.7, -1.0, -0.25, 0.75, st.group);
   })();
 
-  if (window.__LG_TEST__) window.__lg = { closeup: function (id, w, h, ang) { var def = HERO_BY_ID[id], c = heroChar(def), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || -0.35; var hy = (1.22 + c.info.headY) * c.scale; var cam = new THREE.PerspectiveCamera(22, w / h, 0.05, 20); cam.position.set(0, hy + 0.02, 1.05 * c.scale); cam.lookAt(0, hy - 0.01, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); return renderer.domElement.toDataURL("image/png"); }, shot: function (id, w, h, ang, cy, dist, ly, fov) { var c = heroChar(HERO_BY_ID[id]), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || 0; var cam = new THREE.PerspectiveCamera(fov || 30, w / h, 0.05, 40); cam.position.set(0, cy, dist); cam.lookAt(0, ly, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); disposeChar(c); return renderer.domElement.toDataURL("image/png"); }, vstart: function () { startAdv({ s: 0, kind: "virus" }); }, online: function () { goOnline(); }, story: function () { return storyQ; }, storyNext: storyNext, adv: function () { return adv; }, enemies: function () { return enemies; }, player: function () { return player; }, save: function () { return save; },
+  if (window.__LG_TEST__) window.__lg = { closeup: function (id, w, h, ang) { var def = HERO_BY_ID[id], c = heroChar(def), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || -0.35; var hy = (1.22 + c.info.headY) * c.scale; var cam = new THREE.PerspectiveCamera(22, w / h, 0.05, 20); cam.position.set(0, hy + 0.02, 1.05 * c.scale); cam.lookAt(0, hy - 0.01, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); return renderer.domElement.toDataURL("image/png"); }, shot: function (id, w, h, ang, cy, dist, ly, fov) { var c = heroChar(HERO_BY_ID[id]), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || 0; var cam = new THREE.PerspectiveCamera(fov || 30, w / h, 0.05, 40); cam.position.set(0, cy, dist); cam.lookAt(0, ly, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); disposeChar(c); return renderer.domElement.toDataURL("image/png"); }, vstart: function () { startAdv({ s: 0, kind: "virus" }); }, sstart: function () { if (save.owned.indexOf("sol") < 0) save.owned.push("sol"); startAdv({ s: 0, kind: "sun" }); }, sun: function () { return adv && adv.sun; }, sunShot: function (i) { storyQ = null; sunShot(i); }, sunFly: function (n) { sunFlyStart(n); }, sunFight: function () { sunFightStart(); }, sunFlash: function () { sunDoFlash(); }, sunWin: function () { sunArrive(2); }, online: function () { goOnline(); }, story: function () { return storyQ; }, storyNext: storyNext, adv: function () { return adv; }, enemies: function () { return enemies; }, player: function () { return player; }, save: function () { return save; },
     go: function (id) { if (save.owned.indexOf(id) < 0) save.owned.push(id); save.sel = id; startRun(); }, inp: function (k) { input[k] = true; },
     room: function (i) { advBeginRoom(i); }, shield: function () { rwShield(); }, rapid: function () { rwRapid(); }, hurtP: hurtPlayer, dboss: function () { return adv && adv.dboss; }, hold: function (v) { input.btnAtk = !!v; }, abil: function () { input.abil = true; }, hurt: hurtEnemy, mode: function () { return mode; }, projs: function () { return projs; }, ROOMS: ROOMS, net: net, chars: function () { return CHARS; }, GFX: GFX, renderer: renderer, fx: function () { return fxList; }, duel: function () { return duel; }, spawn: function (t) { return spawnEnemy(t); }, run: function () { return run; }, heroes: function (on) { setHeroOpen(on); } };
   // ================= Лаборатория лиц =================
@@ -9319,7 +9814,7 @@ function growHair(P, F, H, cover) {
   window.addEventListener("keydown", function (e) { if (!$("resetOv").hidden && e.code === "Escape") setResetOpen(false); });
   $("resetYes").addEventListener("click", function () {
     Object.keys(save).forEach(function (k) { delete save[k]; });
-    Object.assign(save, { money: 0, owned: ["cobalt"], sel: "cobalt", best: 0, pwr: 0, rad: 0, pk: 0, sp: 0, spd: 0, vk: 0, vrw: 0 });
+    Object.assign(save, { money: 0, owned: ["cobalt"], sel: "cobalt", best: 0, pwr: 0, rad: 0, pk: 0, sp: 0, spd: 0, vk: 0, sk: 0, vrw: 0 });
     persist();
     if (window.Claudix && Claudix.flushAll) Claudix.flushAll(true);
     $("resetYes").disabled = true; $("resetNo").disabled = true; $("resetYes").textContent = TR("Сбрасываю…");
