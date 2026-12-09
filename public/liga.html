@@ -9693,8 +9693,10 @@ function growHair(P, F, H, cover) {
     adv.sun = null;
   }
   // портал «Тайна Солнца»: золотая арка с солнечным диском
+  // кампания спрятана до выхода после 0.7: чтобы включить, поставь SUN_ON = true
+  var SUN_ON = false;
   (function buildSunStation() {
-    var st = lobbyStation({ id: "sun", where: "solo", x: 14, z: -18, r: 3.8, solid: 1.6, color: 0xffc23a, label: TR("Тайна Солнца"), labelY: 7 });
+    var st = lobbyStation({ id: "sun", where: SUN_ON ? "solo" : "never", x: 14, z: -18, r: 3.8, solid: 1.6, color: 0xffc23a, label: TR("Тайна Солнца"), labelY: 7 });
     archGate(st, 0xffc23a, 0x5a2a00, 2.2, 4.6, false);
     var disc = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshBasicMaterial({ color: glowCol(0xffd25a, 1.8) })); disc.position.set(0, 5.6, 0.3); st.group.add(disc);
     var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: T("glow"), color: glowCol(0xffa030, 1.4), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.set(5, 5, 1); halo.position.set(0, 5.6, 0.4); st.group.add(halo);
