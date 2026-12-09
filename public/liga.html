@@ -704,11 +704,11 @@ Claudix.ready(function () {
   // планшеты и телефоны: волос вдвое меньше, пряди толще — выглядит так же, а строится и рисуется в два раза легче
   // Качество волос подбирается под устройство: сначала везде максимум. Если устройство не тянет (кадры проседают или
   // герой строится слишком долго), запоминаем «облегчённо» — со следующего запуска волос вдвое меньше, пряди толще.
-  var HAIR_Q = "full"; try { HAIR_Q = localStorage.getItem("liga-hairq") || "full"; } catch (e) { /* без памяти — максимум */ }
+  var HAIR_Q = "full"; try { HAIR_Q = localStorage.getItem("liga-hairq") || (window.CX_TV ? "lite" : "full"); } catch (e) { /* без памяти — максимум */ }
   var HAIR_K = HAIR_Q === "lite" ? 0.5 : 1, HAIR_W = HAIR_K < 1 ? 1.45 : 1;
   function hairLite(why) { if (HAIR_Q === "lite") return; HAIR_Q = "lite"; try { localStorage.setItem("liga-hairq", "lite"); } catch (e) { /* ничего */ } if (window.__LG_TEST__) console.log("hair lite:", why); }
   if (window.CLAUDIX_LAB) GFX.hi = true;   // в лаборатории всегда максимальное качество
-  try { var gfxSaved = localStorage.getItem("liga-gfx"); GFX.hi = gfxSaved ? gfxSaved === "hi" : !(window.matchMedia && matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700); } catch (e) { /* по умолчанию высокая */ }
+  try { var gfxSaved = localStorage.getItem("liga-gfx"); GFX.hi = gfxSaved ? gfxSaved === "hi" : !window.CX_TV && !(window.matchMedia && matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700); } catch (e) { /* по умолчанию высокая */ }
 
   // ---------- сцена ----------
   var stageEl = $("stage");
@@ -971,8 +971,8 @@ Claudix.ready(function () {
   var perf = { acc: 0, n: 0, t: 0, good: 0, bad: 0 };
   function basePixelRatio() {
     var w = stageEl.clientWidth || 800, h = stageEl.clientHeight || 600, dpr = window.devicePixelRatio || 1;
-    var cap = GFX.hi ? 2 : 1.5, maxPx = GFX.hi ? 2.6e6 : 1.2e6;
-    return Math.max(0.75, Math.min(dpr, cap, Math.sqrt(maxPx / (w * h))));
+    var cap = GFX.hi ? 2 : 1.5, maxPx = window.CX_TV ? 6e5 : GFX.hi ? 2.6e6 : 1.2e6;
+    return Math.max(window.CX_TV ? 0.5 : 0.75, Math.min(dpr, cap, Math.sqrt(maxPx / (w * h))));
   }
   function applyPixelRatio() { renderer.setPixelRatio(basePixelRatio() * GFX.scale); lastW = 0; }
   function perfTick(dt) {

@@ -1,4 +1,17 @@
 // Claudix: язык интерфейса (русский / английский).
+// Телевизор (Android TV, Google TV, приставки): слабое железо и мало памяти — игры берут лёгкую графику.
+// ?tv=1 / ?tv=0 в адресе включает или выключает режим вручную (запоминается на устройстве).
+window.CX_TV = (function () {
+  try {
+    var q = location.search.match(/[?&]tv=([01])/); if (q) localStorage.setItem("cx-tv", q[1]);
+    var s = localStorage.getItem("cx-tv"); if (s) return s === "1";
+  } catch (e) { /* без памяти — по устройству */ }
+  var ua = navigator.userAgent || "";
+  if (/Android ?TV|Google ?TV|AFT[A-Z]|BRAVIA|MiTV|MIBOX|Mi ?Box|SmartTV|SMART-TV|Tizen|Web0S|webOS|HbbTV|Chromecast|; ?TV\b/i.test(ua)) return true;
+  return /Android/i.test(ua) && !/Mobile/i.test(ua) && (navigator.maxTouchPoints || 0) === 0;
+})();
+// на телеке рисуем не больше ~0,6 Мп: картинку растягивает сам телек, зато нет лагов и вылетов
+window.CX_TV_PR = function (w, h) { return Math.max(0.5, Math.min(window.devicePixelRatio || 1, Math.sqrt(6e5 / Math.max(1, w * h)))); };
 // Русский текст остаётся в разметке и коде как есть, а английский берётся из словаря по точному совпадению строки.
 (function () {
   "use strict";

@@ -91,7 +91,7 @@ h1 span { color: var(--rust); }
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var TR = window.TR || function (s) { return s; };
-  var GFX_HI = (function () { try { return localStorage.getItem("gavan-gfx") !== "lo"; } catch (e) { return true; } })();
+  var GFX_HI = (function () { try { var gs = localStorage.getItem("gavan-gfx"); return gs ? gs !== "lo" : !window.CX_TV; } catch (e) { return true; } })();
   var TEST = !!window.__GV_TEST__;
 
   // ---------- рандом с зерном: город всегда одинаковый ----------
@@ -109,7 +109,7 @@ h1 span { color: var(--rust); }
 
   // ---------- рендер ----------
   var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, GFX_HI ? 2 : 1.25));
+  renderer.setPixelRatio(window.CX_TV ? window.CX_TV_PR(innerWidth, innerHeight) : Math.min(window.devicePixelRatio || 1, GFX_HI ? 2 : 1.25));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = GFX_HI; renderer.shadowMap.type = THREE.PCFSoftShadowMap;

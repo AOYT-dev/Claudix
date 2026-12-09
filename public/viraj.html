@@ -602,11 +602,11 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   // ---------- графика: настройки ----------
   // «Высокая» — всё на максимум, «Быстрая» — для слабых телефонов. Выбор хранится только на этом устройстве.
   var GFX = { hi: true };
-  try { var gfxSaved = localStorage.getItem("viraj-gfx"); GFX.hi = gfxSaved ? gfxSaved === "hi" : !(window.matchMedia && matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700); } catch (e) { /* по умолчанию высокая */ }
+  try { var gfxSaved = localStorage.getItem("viraj-gfx"); GFX.hi = gfxSaved ? gfxSaved === "hi" : !window.CX_TV && !(window.matchMedia && matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700); } catch (e) { /* по умолчанию высокая */ }
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
   function applyGfx() {
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, GFX.hi ? 1.5 : 1));
+    renderer.setPixelRatio(window.CX_TV ? window.CX_TV_PR(innerWidth, innerHeight) : Math.min(window.devicePixelRatio || 1, GFX.hi ? 1.5 : 1));
     renderer.shadowMap.enabled = true;
     lw = 0; // пересчитать размер холста
   }
