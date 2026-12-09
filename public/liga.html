@@ -9482,9 +9482,9 @@ function growHair(P, F, H, cover) {
     adv.sun.set.ship.visible = true;
   }
   function sunSpawnRock(F, z) {
-    var Z = adv.sun.set, s = 0.7 + Math.random() * 1.7 + F.d / F.L * 0.6, m = new THREE.Mesh(Z.rockGeo[Math.floor(Math.random() * 4)], Z.rockM[Math.random() < 0.5 ? 0 : 1]);
+    var Z = adv.sun.set, s = 0.6 + Math.random() * 1.2 + F.d / F.L * 0.4, m = new THREE.Mesh(Z.rockGeo[Math.floor(Math.random() * 4)], Z.rockM[Math.random() < 0.5 ? 0 : 1]);
     // каждый пятый камень летит прямо в челнок
-    var x = Math.random() < 0.2 ? F.x + rnd(-1, 1) : rnd(-8, 8), y = Math.random() < 0.2 ? F.y + rnd(-1, 1) : rnd(-4.5, 4.5);
+    var x = Math.random() < 0.1 ? F.x + rnd(-1, 1) : rnd(-8, 8), y = Math.random() < 0.1 ? F.y + rnd(-1, 1) : rnd(-4.5, 4.5);
     m.position.set(x, y, z); m.scale.setScalar(s); m.rotation.set(Math.random() * 6, Math.random() * 6, 0); sunG.add(m);
     F.obs.push({ m: m, r: s * 0.95, sx: rnd(-1, 1), sy: rnd(-1, 1) });
   }
@@ -9511,9 +9511,9 @@ function growHair(P, F, H, cover) {
     Z.goal.scale.setScalar(gs); Z.goal.position.set(0, -6 - gs * 0.25, z - 300 - gs * 0.6 + 120 * prog); Z.goal.rotation.y += dt * 0.05;
     // новые препятствия впереди
     var ahead = F.d + 190;
-    var gap = 13 - 6 * prog - (F.n === 2 ? 2 : 0);
-    while (F.nextA < ahead && F.nextA < F.L - 60) { sunSpawnRock(F, -F.nextA); if (Math.random() < 0.4 + prog * 0.4) sunSpawnRock(F, -F.nextA - rnd(2, 6)); F.nextA += gap * (0.6 + Math.random() * 0.8); }
-    while (F.nextP < ahead && F.nextP < F.L - 120) { sunSpawnPlanet(F, -F.nextP); F.nextA = Math.max(F.nextA, F.nextP + 18); F.nextP += F.n === 1 ? 240 + Math.random() * 120 : 200 + Math.random() * 100; }
+    var gap = 22 - 7 * prog - (F.n === 2 ? 3 : 0);
+    while (F.nextA < ahead && F.nextA < F.L - 60) { sunSpawnRock(F, -F.nextA); if (Math.random() < 0.12 + prog * 0.2) sunSpawnRock(F, -F.nextA - rnd(3, 7)); F.nextA += gap * (0.6 + Math.random() * 0.8); }
+    while (F.nextP < ahead && F.nextP < F.L - 120) { sunSpawnPlanet(F, -F.nextP); F.nextA = Math.max(F.nextA, F.nextP + 18); F.nextP += F.n === 1 ? 340 + Math.random() * 140 : 300 + Math.random() * 120; }
     for (var i = F.obs.length - 1; i >= 0; i--) {
       var o = F.obs[i], p = o.m.position;
       if (!o.planet) { o.m.rotation.x += o.sx * dt; o.m.rotation.y += o.sy * dt; } else o.m.rotation.y += dt * 0.1;
