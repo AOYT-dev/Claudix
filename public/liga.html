@@ -152,6 +152,14 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #sunCap.on { opacity: 1; }
 #sunCap b { font-family: var(--font-display); font-weight: 400; letter-spacing: .06em; color: #ffc23a; font-size: clamp(1.6rem, 6vw, 3rem); text-shadow: 0 0 24px rgba(255,194,58,.55); }
 #sunCap span { color: #d8dcea; font-size: clamp(.95rem, 3vw, 1.2rem); }
+#sunBlood { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+#sunBlood i { position: absolute; display: block; background: #d0101c; box-shadow: inset -5px -6px 0 rgba(110,0,10,.45); transform: translate(-50%, -50%) scale(0);
+  animation: blotIn .22s cubic-bezier(.3,1.6,.5,1) forwards, blotDrip 3s ease-in forwards; }
+#sunBlood i.dot { height: auto; aspect-ratio: 1; border-radius: 50%; }
+#sunBlood b { position: relative; font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 8vw, 4rem); letter-spacing: .05em; color: #fff; text-shadow: 0 3px 0 #6a0008, 0 0 24px rgba(0,0,0,.6); }
+#sunBlood span { position: relative; color: #fff; font: 600 1rem var(--font-body); text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+@keyframes blotIn { to { transform: translate(-50%, -50%) scale(1); } }
+@keyframes blotDrip { from { margin-top: 0; opacity: 1; } 80% { opacity: 1; } to { margin-top: 60px; opacity: .85; } }
 #sunWhite { position: absolute; inset: 0; z-index: 8; background: #fff; opacity: 0; pointer-events: none; }
 #sunWhite.on { animation: sunWhiteFx 1.8s ease-out; }
 @keyframes sunWhiteFx { 0% { opacity: 0; } 8% { opacity: 1; } 45% { opacity: 1; } 100% { opacity: 0; } }
@@ -473,6 +481,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
 <div id="rewind" hidden></div>
 <div id="sunCap" hidden><b id="sunCapT"></b><span id="sunCapS"></span></div>
 <div id="sunWhite" hidden></div>
+<div id="sunBlood" hidden></div>
 <button id="sunSkip" type="button" hidden>Пропустить ›</button>
 <button id="sunFlash" type="button" hidden><b>ВСПЫШКА</b><span>F</span></button>
 <div id="sunTip" hidden></div>
@@ -7407,6 +7416,9 @@ function growHair(P, F, H, cover) {
     hf_graviton: { kind: "graviton", name: TR("Гравитон"), hp: 440, speed: 4.0, dmg: 11, range: 0, cd: 1.4, wind: 0, scale: 1, kb: 0.8, ranged: true, shot: 0xb070ff, heroFoe: true },
     hf_storm:    { kind: "storm", name: TR("Шторм-Джей"), hp: 440, speed: 4.6, dmg: 12, range: 0, cd: 1.2, wind: 0, scale: 1, kb: 0.8, ranged: true, shot: 0x5ad8ff, heroFoe: true },
     hf_titan:    { kind: "titan", name: TR("Титан"), hp: 900, speed: 2.9, dmg: 20, range: 2.3, cd: 1.6, wind: 0.5, scale: 1, kb: 0.2, heroFoe: true },
+    hf_virus:    { kind: "virus", name: TR("Вирус"), hp: 460, speed: 4.6, dmg: 12, range: 0, cd: 1.2, wind: 0, scale: 1, kb: 0.8, ranged: true, shot: 0x39ff88, heroFoe: true },
+    hf_phantom:  { kind: "phantom", name: TR("Фантом"), hp: 480, speed: 5.2, dmg: 12, range: 1.9, cd: 0.8, wind: 0.22, scale: 1, kb: 0.6, heroFoe: true },
+    hf_abyss:    { kind: "abyss", name: TR("Бездна"), hp: 500, speed: 3.8, dmg: 13, range: 0, cd: 1.4, wind: 0, scale: 1, kb: 0.7, ranged: true, shot: 0x8a3aff, heroFoe: true },
     tongue:  { name: TR("Тварь"), hp: 380, speed: 3.7, dmg: 15, range: 2.5, cd: 1.2, wind: 0.42, scale: 1.5, kb: 0.35, tongue: true },
     metal:   { name: TR("Боец из сплава"), hp: 430, speed: 3.5, dmg: 17, range: 1.8, cd: 1.15, wind: 0.35, scale: 1.08, kb: 0.45, suit: 0x8a929e, pants: 0x6c747f, skin: 0x8f98a4, accent: 0x8ae8ff, metal: true },
     pking:   { name: TR("Тыквенный король"), hp: 3500, speed: 2.8, dmg: 30, range: 3.2, cd: 1.5, wind: 0.6, scale: 2.6, kb: 0.1, suit: 0x3a1f4f, pants: 0x1f1430, skin: 0xff8a1a, accent: 0x6fd14a, boss: true }
@@ -9215,7 +9227,8 @@ function growHair(P, F, H, cover) {
   STORY.sunMercury = [["Сол", "Двенадцать лет я смотрю на это Солнце и думаю о ней.", C_SOL], ["Сол", "Кто-то построил толкатель. Кто-то хотел, чтобы Талария сгорела.", C_SOL],
     ["Сол", "На Земле живёт Лига — самые сильные герои. Может, они знают ответ. Пора лететь.", C_SOL]];
   STORY.sunEarth = [["Кобальт", "Стой! Ты кто такой? Светишься, как бомба!", 0x5a8aff], ["Сол", "Я Сол, с Таларии. Я прилетел поговорить.", C_SOL],
-    ["Тень", "С Таларии? Её нет уже двенадцать лет. Врёт.", 0xb48cff], ["Кобальт", "Лига, взять его!", 0x5a8aff]];
+    ["Тень", "С Таларии? Её нет уже двенадцать лет. Врёт.", 0xb48cff], ["Вирус", "Ха, светлячок прилетел. Лига, сегодня мы с вами — такого гостя никто не звал.", 0x39ff88],
+    ["Кобальт", "Не нужна нам ваша помощь, но ладно. Лига, взять его!", 0x5a8aff]];
   STORY.sunTut = [["Подсказка", "Их слишком много, и они сильнее. Сделай ВСПЫШКУ: она ослепит Лигу, и ты успеешь улететь.", C_TIP]];
   STORY.sunAway = [["Сол", "Они меня даже не выслушали… Ладно. Отсижусь на Марсе и вернусь.", C_SOL]];
   STORY.sunMars = [["Сол", "Марс. Здесь меня никто не найдёт. Пока что.", C_SOL]];
@@ -9317,7 +9330,7 @@ function growHair(P, F, H, cover) {
   function sunBegin() {
     adv.sun = { ph: "cut", shot: -1, t: 0, lbl: TR("Тайна Солнца"), foe: "", set: {} };
     adv.state = "story";
-    ["solkid#0", "solmom#0", "talar#0", "cobalt#0", "shade#0", "flame#0", "graviton#0", "storm#0", "titan#0"].forEach(function (k) { if (!CH_TPL[k]) CH_TPL[k] = buildTemplate(k.split("#")[0], 0); });
+    ["solkid#0", "solmom#0", "talar#0", "virus#0", "phantom#0", "abyss#0", "cobalt#0", "shade#0", "flame#0", "graviton#0", "storm#0", "titan#0"].forEach(function (k) { if (!CH_TPL[k]) CH_TPL[k] = buildTemplate(k.split("#")[0], 0); });
     $("hud").hidden = true; $("sunSkip").hidden = false;
     sunShot(0);
   }
@@ -9439,7 +9452,7 @@ function growHair(P, F, H, cover) {
   // ---------- полёт ----------
   function sunFlyStart(n) {
     var S = adv.sun; storyQ = null; $("story").hidden = true;
-    S.ph = n === 1 ? "fly" : "fly2"; S.fly = { n: n, L: n === 1 ? 1500 : 950, v: n === 1 ? 40 : 46, d: 0, x: 0, y: 0, vx: 0, vy: 0, hp: 3, inv: 0, obs: [], nextA: 30, nextP: 160, crash: 0, done: false, t: 0 };
+    S.shot = -99; S.ph = n === 1 ? "fly" : "fly2"; S.fly = { n: n, L: n === 1 ? 1500 : 950, v: n === 1 ? 40 : 46, d: 0, x: 0, y: 0, vx: 0, vy: 0, hp: 1, inv: 0, obs: [], nextA: 30, nextP: 160, crash: 0, done: false, t: 0 };
     $("sunSkip").hidden = true;
     sunClearSet(); sunWorld("space"); var Z = S.set;
     Z.stars = sunStars(1800, 500);
@@ -9465,7 +9478,7 @@ function growHair(P, F, H, cover) {
   }
   function sunFlyReset(F) {
     F.obs.forEach(function (o) { sunG.remove(o.m); }); F.obs = [];
-    F.d = 0; F.x = F.y = F.vx = F.vy = 0; F.hp = 3; F.inv = 1.5; F.nextA = 30; F.nextP = 160; F.crash = 0;
+    F.d = 0; F.x = F.y = F.vx = F.vy = 0; F.hp = 1; F.inv = 1.5; sunBlood(false); F.nextA = 30; F.nextP = 160; F.crash = 0;
     adv.sun.set.ship.visible = true;
   }
   function sunSpawnRock(F, z) {
@@ -9484,7 +9497,7 @@ function growHair(P, F, H, cover) {
   }
   function sunFlyTick(dt) {
     var S = adv.sun, F = S.fly, Z = S.set; F.t += dt;
-    if (F.crash > 0) { F.crash -= dt; if (F.crash <= 0) { sunFlyReset(F); banner(TR("Ещё раз"), S.lbl); } sunFlyCam(); return; }
+    if (F.crash > 0) { F.crash -= dt; F.t += 0; shake = Math.max(shake, F.crash > 4.4 ? 0.5 : 0); if (F.crash <= 0) { sunFlyReset(F); banner(TR("Ещё раз"), S.lbl); } sunFlyCam(); return; }
     if (F.done) return;
     var mv = readMove(), ax = mv.x, ay = -mv.z;
     F.vx += (ax * 10 - F.vx) * Math.min(1, dt * 6); F.vy += (ay * 8 - F.vy) * Math.min(1, dt * 6);
@@ -9508,17 +9521,40 @@ function growHair(P, F, H, cover) {
       if (F.inv <= 0 && Math.abs(p.z - z) < o.r + 1.2) {
         var dx = p.x - F.x, dy = p.y - F.y, dz = p.z - z;
         if (dx * dx + dy * dy + dz * dz < (o.r + 0.55) * (o.r + 0.55)) {
-          F.hp--; F.inv = 1.4; shake = Math.max(shake, 0.7); buzz("heavy");
-          var h = $("hurt"); h.classList.add("on"); setTimeout(function () { h.classList.remove("on"); }, 120);
-          burst(F.x, F.y, z, 0xffa04a, 16, 7, 0.6, 0.3, 1);
-          if (!o.planet) { sunG.remove(o.m); F.obs.splice(i, 1); }
-          if (F.hp <= 0) { F.crash = 1.6; sh.visible = false; burst(F.x, F.y, z, 0xff6a2a, 40, 10, 1, 0.5, 1); flashFx(F.x, F.y, z, 0xff8a3a, 6, 0.5); banner(TR("Челнок разбит"), TR("Начинаем полёт заново")); return; }
-          if (o.planet) { F.x += (F.x - p.x) * 0.25; F.y += (F.y - p.y) * 0.25; }
+          sunCrash(F, o, z); return;
         }
       }
     }
     sunFlyCam();
     if (F.d >= F.L) { F.done = true; sunArrive(F.n); }
+  }
+  // удар: челнок втыкается в камень или планету, остаётся кратер, экран в мультяшных кляксах, через 5 секунд заново
+  function sunCrash(F, o, z) {
+    var sh = adv.sun.set.ship, p = o.m.position, nx = F.x - p.x, ny = F.y - p.y, nz = z - p.z, nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    var R = o.r, sx = p.x + nx * R * 0.92, sy = p.y + ny * R * 0.92, sz = p.z + nz * R * 0.92;
+    F.hp = 0; F.crash = 5; F.x = sx; F.y = sy; F.d = -sz + 0.0001;
+    sh.visible = true; sh.position.set(sx, sy, sz); sh.lookAt(p.x, p.y, p.z); sh.rotateX(Math.PI / 2); sh.rotateZ(0.35); shuttleFire(sh, false, 0);
+    var cr = Math.min(R * 0.9, o.planet ? 3.2 : R * 0.8), crater = new THREE.Group();
+    var rim = new THREE.Mesh(sunGeo(new THREE.TorusGeometry(cr, cr * 0.22, 8, 20)), sunMat(new THREE.MeshStandardMaterial({ color: col(0x3a2a22), roughness: 1, flatShading: true })));
+    var hole = new THREE.Mesh(sunGeo(new THREE.CircleGeometry(cr, 20)), sunMat(new THREE.MeshBasicMaterial({ color: col(0x0c0806) })));
+    hole.position.z = 0.02; crater.add(rim); crater.add(hole);
+    crater.position.set(p.x + nx * R * 0.97, p.y + ny * R * 0.97, p.z + nz * R * 0.97); crater.lookAt(p.x + nx * R * 3, p.y + ny * R * 3, p.z + nz * R * 3); sunG.add(crater);
+    burst(sx, sy, sz, 0x8a7a6a, 30, 9, 1, 0.4, 1); burst(sx, sy, sz, 0xff6a2a, 24, 7, 0.7, 0.35, 1); flashFx(sx, sy, sz, 0xff8a3a, 5, 0.4);
+    shake = 1; buzz("warning");
+    adv.sun.set.goal.visible = true;
+    sunBlood(true);
+  }
+  function sunBlood(on) {
+    var el = $("sunBlood");
+    if (!on) { el.hidden = true; el.innerHTML = ""; return; }
+    var h = "";
+    for (var i = 0; i < 16; i++) {
+      var sz = 70 + Math.random() * 190, x = Math.random() * 100, y = Math.random() * 90, r = function () { return 38 + Math.floor(Math.random() * 24) + "%"; };
+      h += '<i style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + sz.toFixed(0) + 'px;height:' + (sz * (0.75 + Math.random() * 0.5)).toFixed(0) + 'px;border-radius:' + r() + ' ' + r() + ' ' + r() + ' ' + r() + ';animation-delay:' + (i * 0.04).toFixed(2) + 's,' + (1.4 + Math.random()).toFixed(2) + 's"></i>';
+      for (var d = 0; d < 3; d++) h += '<i class="dot" style="left:calc(' + x.toFixed(1) + '% + ' + ((Math.random() - 0.3) * sz * 1.3).toFixed(0) + 'px);top:calc(' + y.toFixed(1) + '% + ' + ((Math.random() - 0.3) * sz * 1.3).toFixed(0) + 'px);width:' + (12 + Math.random() * 26).toFixed(0) + 'px;animation-delay:' + (i * 0.04 + 0.05).toFixed(2) + 's,' + (1.6 + Math.random()).toFixed(2) + 's"></i>';
+    }
+    el.innerHTML = h + '<b>' + TR("Сол погиб") + '</b><span>' + TR("Полёт начнётся заново через 5 секунд") + '</span>'; el.hidden = false;
   }
   function sunArrive(n) {
     var S = adv.sun; sunTipShow("");
@@ -9533,8 +9569,8 @@ function growHair(P, F, H, cover) {
   function sunHud() {
     var S = adv.sun, F = S.fly;
     if (F && (S.ph === "fly" || S.ph === "fly2")) {
-      hpFill.style.transform = "scaleX(" + (F.hp / 3).toFixed(3) + ")"; hpFill.classList.toggle("low", F.hp <= 1);
-      hpTxt.textContent = TR("Корпус ") + Math.max(0, F.hp) + " / 3";
+      hpFill.style.transform = "scaleX(" + (F.hp > 0 ? 1 : 0) + ")"; hpFill.classList.toggle("low", F.hp <= 0);
+      hpTxt.textContent = F.hp > 0 ? TR("Один удар — и конец") : TR("Разбит");
       foeEl.textContent = (F.n === 1 ? TR("До Земли · ") : TR("До Марса · ")) + Math.floor(100 * Math.min(1, F.d / F.L)) + "%";
     } else if (S.ph === "fight") foeEl.textContent = TR("Лига · героев: ") + heroFoesAll().filter(function (e) { return !e.c.down; }).length;
     else if (S.ph === "flash") foeEl.textContent = TR("Сделай Вспышку!");
@@ -9544,14 +9580,14 @@ function growHair(P, F, H, cover) {
   // ---------- бой на Земле ----------
   function sunFightStart() {
     var S = adv.sun; S.ph = "fight"; S.fly = null;
-    $("sunSkip").hidden = true; sunTipShow("");
+    $("sunSkip").hidden = true; sunTipShow(""); sunBlood(false);
     sunClearSet(); sunWorld("city");
     $("hud").classList.remove("sunfly"); resetJoy();
     $("hName").textContent = player.def.name;
     S.lbl = TR("Земля · центральная площадь");
     player.hp = player.maxHp; player.pos.set(0, 0, -2); player.face = 0; player.c.root.visible = true; player.c.root.position.set(0, 0, -2);
     adv.state = "story"; adv.heroDown = 0; adv.foes = [];
-    cam(0, 6, -11, 0, 1.4, 3, true);
+    cam(0, 7, -12, 0, 1.4, 5, true);
     banner(TR("Земля"), TR("Сол приземлился на главной площади"));
     HERO_FOES.forEach(function (id, k) {
       setTimeout(function () {
@@ -9560,6 +9596,16 @@ function growHair(P, F, H, cover) {
         e.face = Math.PI; e.c.heroFoe = true; e.c.body.rotation.y = Math.PI; adv.foes.push(e);
       }, 900 + k * 300);
     });
+    // антигерои прилетают следом и встают за Лигой
+    [["virus", -4, 11], ["phantom", 0, 12.5], ["abyss", 4, 11]].forEach(function (a, k) {
+      setTimeout(function () {
+        if (!adv || adv.over || !adv.sun) return;
+        var e = spawnMon("hf_" + a[0], a[1], a[2], adv.nextId++);
+        e.face = Math.PI; e.c.heroFoe = true; e.c.body.rotation.y = Math.PI; adv.foes.push(e);
+        burst(a[1], 1.4, a[2], a[0] === "virus" ? 0x39ff88 : 0x8a3aff, 14, 5, 0.6, 0.2, 1);
+        if (k === 0) banner(TR("Антигерои"), TR("Они тоже здесь"));
+      }, 2900 + k * 350);
+    });
     setTimeout(function () {
       if (!adv || adv.over || !adv.sun) return;
       storyPlay(STORY.sunEarth, function () {
@@ -9567,13 +9613,13 @@ function growHair(P, F, H, cover) {
         adv.camOvr = null; adv.state = "sunFight"; S.fightT = 0;
         banner(TR("Бой"), TR("Лига против Сола"));
       });
-    }, 3400);
+    }, 4400);
   }
   function sunFightTick(dt) {
     var S = adv.sun; S.fightT += dt;
     // Лига со временем давит сильнее; когда Солу плохо — подсказка про вспышку
     if (S.fightT > 8) adv.pScale = Math.min(2.4, adv.pScale + dt * 0.05);
-    var low = player.hp < player.maxHp * 0.42, downs = (adv.heroDown || 0) >= 3;
+    var low = player.hp < player.maxHp * 0.42, downs = (adv.heroDown || 0) >= 4;
     if (low || downs || S.fightT > 30) sunFlashPrompt(downs && !low);
   }
   function sunFlashPrompt(strong) {
@@ -9639,6 +9685,7 @@ function growHair(P, F, H, cover) {
     sunChars.forEach(function (c) { if (!c.dead) disposeChar(c); }); sunChars = [];
     if (sunG) { scene.remove(sunG); sunG.traverse(function (o) { if (o.geometry && sunOwn.indexOf(o.geometry) < 0) o.geometry.dispose(); }); sunG = null; }
     sunOwn.forEach(function (o) { if (o.dispose) o.dispose(); }); sunOwn = [];
+    sunBlood(false);
     ["sunSkip", "sunFlash", "sunTip", "sunWhite"].forEach(function (id) { $(id).hidden = true; });
     $("sunCap").classList.remove("on"); $("sunCap").hidden = true;
     $("hud").classList.remove("sunfly");
