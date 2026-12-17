@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0d0f14">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Ржавая Гавань | Claudix</title>
-<meta name="description" content="Ржавая Гавань: открытый портовый город в браузере. Порт, центр, старый город, промзона и холм с виллами.">
+<meta name="description" content="Ржавая Гавань, демо: катайся по портовому городу на машинах из Виража, удирай от полиции. Порт, центр, старый город, промзона и холм с виллами.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap">
 <style>
@@ -51,12 +51,59 @@ h1 span { color: var(--rust); }
 #dist .d b { display: block; font-size: 1.15rem; }
 #dist .d i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
 #dist .d small { color: var(--dim); font-size: .92rem; }
-#note { left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100% - 380px)); min-width: 220px; padding: 8px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--dim); font: 500 .95rem/1.3 var(--font); text-align: center; pointer-events: none; }
+#note { left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100% - 460px)); min-width: 220px; padding: 8px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--dim); font: 500 .95rem/1.3 var(--font); text-align: center; pointer-events: none; }
 #note b { color: var(--fg); }
 #load { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #0d0f14; }
 #load b { font: 700 2.2rem var(--font); letter-spacing: .06em; text-transform: uppercase; }
 #load b span { color: var(--rust); }
 #load small { color: var(--dim); font: 500 1rem var(--font); }
+/* ---------- демо: езда ---------- */
+#mapWrap { bottom: auto; top: calc(150px + env(safe-area-inset-top, 0px)); width: clamp(110px, 18vw, 170px); }
+#dStars { left: 50%; transform: translateX(-50%); top: calc(12px + env(safe-area-inset-top, 0px)); display: flex; gap: 2px; font: 700 1.9rem/1 var(--font); pointer-events: none; }
+#dStars i { font-style: normal; color: rgba(255,255,255,.18); text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+#dStars i.on { color: #ffd23f; text-shadow: 0 0 10px rgba(255,200,40,.8), 0 2px 6px rgba(0,0,0,.6); }
+#dStars.hide i.on { animation: blink 0.8s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+#dSpeedBox { right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(176px + env(safe-area-inset-bottom, 0px)); padding: 4px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); text-align: right; pointer-events: none; }
+#dSpeed { font: 700 2rem/1 var(--mono); }
+#dSpeedBox small { display: block; color: var(--dim); font: 700 .8rem var(--font); letter-spacing: .06em; }
+#dPedals { right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; gap: 10px; align-items: end; }
+.ped { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 700 1rem var(--font); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; touch-action: none; }
+.ped.on { background: rgba(58,224,255,.25); border-color: var(--neon); }
+#dGas { grid-row: 1 / 3; grid-column: 2; width: 86px; height: 150px; }
+#dBrake { width: 86px; height: 84px; }
+#dHand { width: 86px; height: 56px; font-size: .85rem; }
+#dToast { position: fixed; z-index: 7; left: 50%; top: calc(56px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -10px); padding: 8px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font: 700 1.15rem var(--font); letter-spacing: .03em; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; white-space: nowrap; }
+#dToast.show { opacity: 1; transform: translate(-50%, 0); }
+#dToast.good { border-color: #39ff88; color: #b8ffd4; }
+#dToast.bad { border-color: #ff4a4a; color: #ffc4c4; }
+#dArrest { left: 50%; transform: translateX(-50%); top: calc(104px + env(safe-area-inset-top, 0px)); width: 200px; padding: 6px 10px; border-radius: 12px; background: rgba(60,8,8,.7); border: 1px solid #ff4a4a; font: 700 .95rem var(--font); text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#dArrest div { margin-top: 4px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
+#dArrestBar { height: 100%; width: 0; background: #ff4a4a; }
+#dBusted { position: fixed; z-index: 8; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: radial-gradient(rgba(20,0,0,.35), rgba(20,0,0,.8)); pointer-events: none; }
+#dBusted b { font: 700 clamp(2.6rem, 10vw, 5rem)/1 var(--font); letter-spacing: .08em; color: #ff4a4a; text-shadow: 0 0 24px rgba(255,40,40,.6); }
+#dBusted small { color: var(--fg); font: 500 1.1rem var(--font); }
+#dGarage { position: fixed; z-index: 6; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5,6,9,.6); }
+#dGarage .box { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow: auto; padding: 16px; border-radius: 16px; background: #12151c; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+#dGarage h2 { margin: 0; font: 700 1.4rem var(--font); text-transform: uppercase; letter-spacing: .04em; color: var(--neon); }
+#dGarage p { margin: 0 0 4px; color: var(--dim); font: 500 .95rem/1.3 var(--font); }
+#dCars { display: flex; flex-direction: column; gap: 8px; }
+#dCars .car { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #191d26; color: var(--fg); text-align: left; cursor: pointer; font: 500 1rem/1.25 var(--font); }
+#dCars .car.on { border-color: var(--neon); }
+#dCars .car i { flex: none; width: 26px; height: 14px; border-radius: 4px; }
+#dCars .car b { display: block; font-size: 1.15rem; }
+#dCars .car small { color: var(--dim); font-size: .92rem; }
+#bStreet { display: none; }
+@media (max-width: 1000px), (max-height: 560px) { #note { display: none; } }
+@media (max-height: 560px) {
+  h1 { display: none; }
+  #dPedals { transform: scale(.86); transform-origin: right bottom; }
+  #dSpeedBox { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+  #dStars { left: max(16px, env(safe-area-inset-left, 0px)); transform: none; top: calc(84px + env(safe-area-inset-top, 0px)); font-size: 1.5rem; }
+  #mapWrap { right: auto; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(112px + env(safe-area-inset-top, 0px)); width: 88px; }
+  #dArrest { top: calc(60px + env(safe-area-inset-top, 0px)); }
+  #dToast { top: 30%; }
+}
 @media (max-width: 700px) { #note { display: none; } .tools { max-width: 55vw; } }
 </style>
 </head>
@@ -81,13 +128,24 @@ h1 span { color: var(--rust); }
 <div class="ui" id="joy"><div id="knob"></div></div>
 <div class="ui" id="zoom"><button class="btn" id="zIn" type="button" aria-label="Ближе">+</button><button class="btn" id="zOut" type="button" aria-label="Дальше">−</button></div>
 <div class="ui" id="mapWrap"><canvas id="map" width="360" height="360"></canvas></div>
-<div class="ui" id="note"><b>Этап 1: город.</b> Покрути камеру и полетай по районам. Дальше будут твой аватар, прохожие и тачки.</div>
+<div class="ui" id="note"><b>Демо: катайся.</b> Гони аккуратно: больше 115 км/ч и сбитые прохожие злят полицию. Скройся, и звёзды уйдут, а за побег капнут монеты в Вираж. В гараже (G на карте) можно сменить тачку.</div>
+<div class="ui" id="dStars"></div>
+<div class="ui" id="dSpeedBox"><span id="dSpeed">0</span><small>км/ч</small></div>
+<div class="ui" id="dPedals"><button class="ped" id="dBrake" type="button">Тормоз</button><button class="ped" id="dGas" type="button">Газ</button><button class="ped" id="dHand" type="button">Ручник</button></div>
+<div class="ui" id="dArrest">Окружают…<div><div id="dArrestBar"></div></div></div>
+<div id="dToast"></div>
+<div id="dBusted" hidden><b>Арестован</b><small>Отпустят у ближайшего гаража</small></div>
+<div id="dGarage" hidden><div class="box"><h2>Гараж</h2><p id="dGarageS"></p><div id="dCars"></div><button class="btn" id="dGarageClose" type="button">Ехать дальше</button></div></div>
 <div id="dist" hidden><div class="box"><h2>Районы</h2><div id="distList"></div><button class="btn" id="distClose" type="button">Закрыть</button></div></div>
 
 <script src="lang.js"></script>
+<script src="claudix.js"></script>
+<script src="gamepad.js"></script>
 <script src="vendor/three.min.js"></script>
+<script src="cars3d.js"></script>
 <script>
-(function () {
+// сначала подтягиваем сохранения из облака (машины и монеты Виража), потом строим город
+(window.Claudix ? Claudix.ready : function (f) { f(); })(function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var TR = window.TR || function (s) { return s; };
@@ -1352,7 +1410,7 @@ h1 span { color: var(--rust); }
   Object.keys(DISTRICTS).forEach(function (k) {
     var D = DISTRICTS[k], b = document.createElement("button"); b.type = "button"; b.className = "d"; b.style.setProperty("--c", D.c);
     b.innerHTML = "<i></i><span><b></b><small></small></span>"; b.querySelector("b").textContent = TR(D.name); b.querySelector("small").textContent = TR(D.d);
-    b.addEventListener("click", function () { $("dist").hidden = true; if (state.street) $("bStreet").click(); flyTo(D.at[0], D.at[1], 130, 0.6); });
+    b.addEventListener("click", function () { $("dist").hidden = true; if (DEMO) { DEMO.teleport(k); return; } if (state.street) $("bStreet").click(); flyTo(D.at[0], D.at[1], 130, 0.6); });
     $("distList").appendChild(b);
   });
 
@@ -1377,11 +1435,12 @@ h1 span { color: var(--rust); }
   })();
   function drawMap() {
     mg.drawImage(mapBase, 0, 0);
-    var x = mx(cam.x), y = mz(cam.z);
-    mg.save(); mg.translate(x, y); mg.rotate(-cam.yaw + Math.PI);
+    if (DEMO) DEMO.mapDots(mg, mx, mz);
+    var P = DEMO && DEMO.player, x = mx(P ? P.x : cam.x), y = mz(P ? P.z : cam.z);
+    mg.save(); mg.translate(x, y); mg.rotate(P ? Math.PI - P.h : -cam.yaw + Math.PI);
     mg.fillStyle = "#3ae0ff"; mg.beginPath(); mg.moveTo(0, -11); mg.lineTo(7, 8); mg.lineTo(0, 4); mg.lineTo(-7, 8); mg.closePath(); mg.fill(); mg.restore();
   }
-  mapC.addEventListener("click", function (e) { var r = mapC.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * MW - MW / 2, z = (e.clientY - r.top) / r.height * MW - MW / 2 + 60; if (state.street) $("bStreet").click(); flyTo(x, z); });
+  mapC.addEventListener("click", function (e) { if (DEMO) return; var r = mapC.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * MW - MW / 2, z = (e.clientY - r.top) / r.height * MW - MW / 2 + 60; if (state.street) $("bStreet").click(); flyTo(x, z); });
 
   // ---------- пост-обработка: свечение ярких огней (bloom) и виньетка ----------
   var POST = (function () {
@@ -1435,6 +1494,533 @@ h1 span { color: var(--rust); }
     renderer.render(scene, camera); return [renderer.info.render.calls, renderer.info.render.triangles];
   }
 
+  // ================= ДЕМО: твоя тачка, прохожие, полиция, розыск =================
+  // Машины и монеты общие с Виражом-9: берём сохранение Виража (тот же ключ, что и у него, в аккаунте уходит в облако).
+  var DEMO = (function () {
+    if (!window.CXCars) return null;
+    var SES = window.Claudix ? Claudix.session() : null;
+    var VKEY = window.Claudix ? Claudix.saveKey("viraj", SES ? SES.user : "") : "viraj-9-v1";
+    function vLoad() { var s = null; try { s = JSON.parse(localStorage.getItem(VKEY) || "null"); } catch (e) { s = null; } return s && typeof s === "object" && !Array.isArray(s) ? s : { v: 1 }; }
+    function vSave(s) { try { localStorage.setItem(VKEY, JSON.stringify(s)); } catch (e) { /* ничего */ } if (SES && window.Claudix) Claudix.push("viraj"); }
+    function owned() { var o = vLoad().owned; o = Array.isArray(o) ? o.slice() : ["junk"]; if (o.indexOf("junk") < 0) o.unshift("junk"); return o; }
+    var CC = CXCars.init(renderer, { hi: GFX_HI }), MBY = {};
+    CC.MODELS.forEach(function (m) { MBY[m.id] = m; });
+    function angD(a, b) { var d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
+
+    // ---------- сетка столкновений, 1 м: 0 — дорога/земля, 1 — тротуар (выше на бордюр), 2 — стена ----------
+    var GX0 = -330, GZ0 = -330, GN = 660, GRD = new Uint8Array(GN * GN);
+    function cell(x, z) { var i = Math.floor(x - GX0), j = Math.floor(z - GZ0); return i < 0 || j < 0 || i >= GN || j >= GN ? 2 : GRD[j * GN + i]; }
+    function fill(x0, z0, x1, z1, v) {
+      var i0 = Math.max(0, Math.floor(x0 - GX0)), i1 = Math.min(GN - 1, Math.floor(x1 - GX0)), j0 = Math.max(0, Math.floor(z0 - GZ0)), j1 = Math.min(GN - 1, Math.floor(z1 - GZ0));
+      for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) if (GRD[j * GN + i] < v) GRD[j * GN + i] = v;
+    }
+    function fillOBB(x, z, L, W, ry) { // прямоугольник L×W, повёрнутый как модель (длина по локальной x)
+      var c = Math.cos(ry), s = Math.sin(ry);
+      for (var a = -L / 2; a <= L / 2; a += 0.5) for (var b = -W / 2; b <= W / 2; b += 0.5) { var px = x + a * c + b * s, pz = z - a * s + b * c; fill(px, pz, px, pz, 2); }
+    }
+    for (var bi = 0; bi < XL.length - 1; bi++) for (var bj = 0; bj < ZL.length - 1; bj++) {
+      var bcx = (XL[bi] + XL[bi + 1]) / 2, bcz = (ZL[bj] + ZL[bj + 1]) / 2, bd = district(bcx, bcz);
+      if (bd === "center" || bd === "old" || bd === "ind") fill(bcx - 19, bcz - 19, bcx + 18.99, bcz + 18.99, 1);
+      if (bd === "hill") for (var k = -16; k <= 16; k += 4) fill(bcx + k - 2, bcz + 17.5, bcx + k + 2, bcz + 18.5, 2);
+    }
+    BUILDINGS.forEach(function (b) { fill(b.x - b.w / 2 + 0.2, b.z - b.d / 2 + 0.2, b.x + b.w / 2 - 0.2, b.z + b.d / 2 - 0.2, 2); });
+    CONTS.forEach(function (c) { if (c[1] < 3) fillOBB(c[0], c[2], 12.2, 2.44, c[4] || 0); });
+    CARS.forEach(function (c) { var T = CAR_TYPES[c.t]; fillOBB(c.x, c.z, T.L - 0.2, T.W - 0.1, c.ry); });
+    TREES.forEach(function (t) { fill(t[0] - 0.3, t[2] - 0.3, t[0] + 0.3, t[2] + 0.3, 2); });
+    PALMS.forEach(function (t) { fill(t[0] - 0.3, t[2] - 0.3, t[0] + 0.3, t[2] + 0.3, 2); });
+    fill(-330, QUAY - 0.5, 330, 330, 2);                        // причал: дальше вода
+    fill(-330, -330, 330, ZMIN - 9, 2); fill(-330, -330, XMIN - 9, 330, 2); fill(XMAX + 9, -330, 330, 330, 2);
+    fill(-330, -6, XMIN - 9, 6, 0);                             // дороги за город открыты до края карты
+    for (var j0 = Math.floor(-6 - GZ0); j0 <= Math.floor(6 - GZ0); j0++) for (var i0 = 0; i0 < GN; i0++) { var xx = i0 + GX0; if (xx < XMIN - 9 || xx > XMAX + 9) GRD[j0 * GN + i0] = 0; }
+    // виллы на холме: терраса под домом — сплошная
+    BUILDINGS.forEach(function (b) { if (b.z < -150) fill(b.x - 7.5, b.z - 5, b.x + 7.5, b.z + 14, 2); });
+
+    // ---------- гаражи: ворота в стене дома у тротуара, перед ними зона ----------
+    var GARAGES = [];
+    (function () {
+      var DOOR = (function () {
+        var c = document.createElement("canvas"); c.width = 128; c.height = 128; var g = c.getContext("2d");
+        g.fillStyle = "#5a5e64"; g.fillRect(0, 0, 128, 128);
+        for (var y = 0; y < 128; y += 8) { g.fillStyle = "#3e4248"; g.fillRect(0, y, 128, 2); g.fillStyle = "#70747a"; g.fillRect(0, y + 2, 128, 1); }
+        g.fillStyle = "rgba(120,60,20,.35)"; for (var i = 0; i < 40; i++) g.fillRect(Math.random() * 128, Math.random() * 128, 2 + Math.random() * 6, 1 + Math.random() * 3);
+        var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+      })();
+      var SIGN = (function () {
+        var c = document.createElement("canvas"); c.width = 256; c.height = 64; var g = c.getContext("2d");
+        g.fillStyle = "#0c1a20"; g.fillRect(0, 0, 256, 64); g.strokeStyle = "#3ae0ff"; g.lineWidth = 4; g.strokeRect(3, 3, 250, 58);
+        g.fillStyle = "#3ae0ff"; g.font = "bold 40px Arial"; g.textAlign = "center"; g.fillText(TR("ГАРАЖ"), 128, 47);
+        var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+      })();
+      var doorM = new THREE.MeshStandardMaterial({ map: DOOR, roughness: 0.6, metalness: 0.5 }), signM = new THREE.MeshBasicMaterial({ map: SIGN, color: col(0xffffff).multiplyScalar(1.6) });
+      var ringT = (function () { var c = document.createElement("canvas"); c.width = c.height = 128; var g = c.getContext("2d"); g.strokeStyle = "#fff"; g.lineWidth = 10; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke(); g.globalAlpha = 0.25; g.fillStyle = "#fff"; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.fill(); return new THREE.CanvasTexture(c); })();
+      ["center", "old", "ind", "port"].forEach(function (dk) {
+        var at = DISTRICTS[dk].at, best = null;
+        BUILDINGS.forEach(function (b) {
+          if (district(b.x, b.z) !== dk || b.h < 4 || b.h > 80) return;
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (n) {
+            var span = n[0] ? b.d : b.w; if (span < 7) return;
+            var fx = b.x + n[0] * b.w / 2, fz = b.z + n[1] * b.d / 2, gx = fx + n[0] * 3, gz = fz + n[1] * 3;
+            // перед воротами 6 м свободно и рядом дорога
+            for (var s = 1; s <= 6; s++) if (cell(fx + n[0] * s, fz + n[1] * s) === 2) return;
+            var road = false; for (var s2 = 7; s2 <= 14; s2++) { var cx = fx + n[0] * s2, cz = fz + n[1] * s2; if (cell(cx, cz) === 0 && cell(cx + n[1] * 2, cz + n[0] * 2) === 0) { road = true; break; } }
+            if (!road) return;
+            var d = Math.hypot(gx - at[0], gz - at[1]); if (!best || d < best.d) best = { d: d, b: b, n: n, fx: fx, fz: fz, gx: gx, gz: gz };
+          });
+        });
+        if (!best) return;
+        var n = best.n, ry = Math.atan2(n[0], n[1]), y = H(best.fx, best.fz) + 0.18;
+        var door = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.2), doorM); door.position.set(best.fx + n[0] * 0.06, y + 1.6, best.fz + n[1] * 0.06); door.rotation.y = ry; scene.add(door);
+        var frame = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.6, 0.1), new THREE.MeshStandardMaterial({ color: col(0x2a2c30), roughness: 0.7 })); frame.position.set(best.fx + n[0] * 0.03, y + 1.75, best.fz + n[1] * 0.03); frame.rotation.y = ry; scene.add(frame);
+        var sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), signM); sign.position.set(best.fx + n[0] * 0.1, y + 3.9, best.fz + n[1] * 0.1); sign.rotation.y = ry; scene.add(sign);
+        var ring = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: ringT, color: col(0x3ae0ff).multiplyScalar(1.5), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(best.gx, H(best.gx, best.gz) + 0.25, best.gz); ring.renderOrder = 4; scene.add(ring);
+        // выезд: правая полоса дороги перед гаражом, вдоль дороги
+        var s0 = 7; while (s0 < 16 && cell(best.fx + n[0] * s0, best.fz + n[1] * s0) !== 0) s0++;
+        var ox = best.fx + n[0] * (s0 + 3.6), oz = best.fz + n[1] * (s0 + 3.6), oh = Math.atan2(n[1], -n[0]);
+        GARAGES.push({ dk: dk, x: best.gx, z: best.gz, ring: ring, out: [ox, oz], oh: oh });
+      });
+    })();
+
+    // ---------- физика машины: аркада по мотивам Виража ----------
+    function makeDriver(model, cop) {
+      var m = cop ? copModel() : CC.make(model);
+      m.root.traverse(function (o) { if (o.isMesh) o.castShadow = GFX_HI && !cop; });
+      scene.add(m.root);
+      return { m: m, model: model, e: cop ? null : CC.effModel(model, vLoad().ups), x: 0, z: 0, h: 0, y: 0, vx: 0, vz: 0, vf: 0, vl: 0, th: 0, steer: 0, hand: false, roll: 0, pitch: 0, len: m.S.L || 4.3, wid: m.S.Wd || 1.9, stuck: 0 };
+    }
+    function footBlocked(x, z, h, P) {
+      var fx = Math.sin(h), fz = Math.cos(h), rx = Math.cos(h), rz = -Math.sin(h), l = P.len / 2 - 0.15, w = P.wid / 2 - 0.1;
+      for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b += 2) if (cell(x + fx * l * a + rx * w * b, z + fz * l * a + rz * w * b) === 2) return true;
+      return false;
+    }
+    var hitFx = null;
+    function drive(P, dt, e) {
+      var fx = Math.sin(P.h), fz = Math.cos(P.h), rx = fz, rz = -fx;
+      var vf = P.vx * fx + P.vz * fz, vl = P.vx * rx + P.vz * rz, th = P.th;
+      if (th > 0) vf += th * e.accel * dt * Math.max(0, 1 - Math.max(0, vf) / e.maxV);
+      else if (th < 0) { if (vf > 0.5) vf = Math.max(0, vf + th * 34 * dt); else vf = Math.max(-10, vf + th * 11 * dt); }
+      vf -= vf * (th ? 0.05 : 0.35) * dt;
+      if (P.hand) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 8 * dt);
+      var sp = Math.abs(vf), steerK = Math.min(1, sp / 5) * (1 - 0.55 * Math.min(1, sp / e.maxV)), h0 = P.h;
+      P.h -= P.steer * e.turn * steerK * dt * (vf >= 0 ? 1 : -1);
+      if (footBlocked(P.x, P.z, P.h, P) && !footBlocked(P.x, P.z, h0, P)) P.h = h0;
+      vl *= Math.exp(-e.grip * (P.hand ? 0.22 : 1) * dt);
+      fx = Math.sin(P.h); fz = Math.cos(P.h); rx = fz; rz = -fx;
+      P.vx = fx * vf + rx * vl; P.vz = fz * vf + rz * vl; P.vf = vf; P.vl = vl;
+      var nx = P.x + P.vx * dt, nz = P.z + P.vz * dt, imp = 0;
+      if (!footBlocked(nx, nz, P.h, P) || footBlocked(P.x, P.z, P.h, P)) { P.x = nx; P.z = nz; }
+      else if (!footBlocked(nx, P.z, P.h, P)) { P.x = nx; imp = Math.abs(P.vz); P.vz *= -0.2; }
+      else if (!footBlocked(P.x, nz, P.h, P)) { P.z = nz; imp = Math.abs(P.vx); P.vx *= -0.2; }
+      else { imp = Math.hypot(P.vx, P.vz); P.vx *= -0.25; P.vz *= -0.25; }
+      if (imp > 7 && hitFx) hitFx(P, imp);
+      // высота: тротуар чуть выше дороги, на холме — по склону
+      var yt = H(P.x, P.z) + (cell(P.x, P.z) === 1 ? 0.18 : 0.04);
+      P.y += (yt - P.y) * Math.min(1, dt * 14);
+    }
+    function pose(P, dt, night) {
+      var m = P.m, fx = Math.sin(P.h), fz = Math.cos(P.h);
+      m.root.position.set(P.x, P.y, P.z); m.root.rotation.order = "YXZ"; m.root.rotation.y = P.h;
+      var sl = (H(P.x + fx * 1.6, P.z + fz * 1.6) - H(P.x - fx * 1.6, P.z - fz * 1.6)) / 3.2, sr = (H(P.x + fz * 0.9, P.z - fx * 0.9) - H(P.x - fz * 0.9, P.z + fx * 0.9)) / 1.8;
+      m.root.rotation.x = -Math.atan(sl); m.root.rotation.z = Math.atan(sr);
+      var acc = (P.vf - (P.pvf == null ? P.vf : P.pvf)) / Math.max(dt, 0.001); P.pvf = P.vf;
+      var rollT = clamp(P.vl * 0.012 + P.steer * Math.min(1, Math.abs(P.vf) / 35) * 0.045, -0.085, 0.085), pitchT = clamp(-acc * 0.0035, -0.05, 0.04);
+      P.roll += (rollT - P.roll) * Math.min(1, dt * 6); P.pitch += (pitchT - P.pitch) * Math.min(1, dt * 5);
+      if (m.body) { m.body.rotation.z = P.roll; m.body.rotation.x = P.pitch; }
+      var spin = P.vf * dt / (m.S.wR * (m.S.scale || 1));
+      m.wheels.forEach(function (w) { w.rotation.x += spin; });
+      m.steerP.forEach(function (p) { p.rotation.y = -P.steer * 0.42; });
+      if (m.tailM) m.tailM.emissiveIntensity = P.th < 0 && P.vf > 1 ? 5 : night ? 1.6 : 0.7;
+      if (m.headM) m.headM.emissiveIntensity = night ? 3 : 0.5;
+      if (m.glows) m.glows.forEach(function (g) { g.visible = night; });
+      if (m.flames) m.flames.forEach(function (f) { f.visible = false; });
+    }
+
+    // ---------- полицейская машина: белый Призрак с мигалкой; модель одна, копии делят геометрию ----------
+    var COP_SRC = null;
+    var GLOW_T = (function () { var c = document.createElement("canvas"); c.width = c.height = 64; var g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.35, "rgba(255,255,255,.5)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+    var COP_RED = new THREE.MeshBasicMaterial({ color: col(0xff2a2a).multiplyScalar(2) }), COP_BLUE = new THREE.MeshBasicMaterial({ color: col(0x2a6aff).multiplyScalar(2) });
+    function copModel() {
+      if (!COP_SRC) {
+        COP_SRC = CC.make(Object.assign({}, MBY.ghost || CC.MODELS[0], { color: 0xf2f4f6 }));
+        var S = COP_SRC.S, rz = S.cab ? (S.cab[1] + S.cab[2]) / 2 : 0, ry = S.F && S.F.top ? S.F.top(rz) : 1.4;
+        var bar = new THREE.Group(); bar.position.set(0, ry + 0.06, rz); (COP_SRC.body || COP_SRC.root).add(bar);
+        bar.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 0.3), new THREE.MeshStandardMaterial({ color: col(0x1a1a1c), roughness: 0.5 })));
+        var r = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.12, 0.26), COP_RED); r.position.set(-0.28, 0.08, 0); r.name = "copR"; bar.add(r);
+        var b = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.12, 0.26), COP_BLUE); b.position.set(0.28, 0.08, 0); b.name = "copB"; bar.add(b);
+        [["copGR", 0xff3030, -0.28], ["copGB", 0x3070ff, 0.28]].forEach(function (q) { var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW_T, color: col(q[1]).multiplyScalar(2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.set(2.6, 2.6, 1); s.position.set(q[2], 0.1, 0); s.name = q[0]; bar.add(s); });
+        // полосы по бокам
+        var stripe = new THREE.MeshStandardMaterial({ color: col(0x1a4ad8), roughness: 0.4 });
+        [-1, 1].forEach(function (sd) { var st = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.16, (S.L || 4.4) * 0.7), stripe); st.position.set(sd * ((S.Wd || 1.9) / 2 + 0.02), (S.wR || 0.33) + 0.42, 0); (COP_SRC.body || COP_SRC.root).add(st); });
+      }
+      // копия: геометрия и материалы общие, ссылки на колёса и кузов ищем по тем же местам в дереве
+      var src = COP_SRC, root = src.root.clone(true), A = [], B = [];
+      src.root.traverse(function (o) { A.push(o); }); root.traverse(function (o) { B.push(o); });
+      function map(o) { var i = A.indexOf(o); return i >= 0 ? B[i] : o; }
+      var c = { root: root, body: map(src.body), wheels: src.wheels.map(map), steerP: src.steerP.map(map), S: src.S, glows: (src.glows || []).map(map), flames: [], headM: null, tailM: null };
+      root.traverse(function (o) { if (o.name === "copR") c.r = o; if (o.name === "copB") c.b = o; if (o.name === "copGR") c.gr = o; if (o.name === "copGB") c.gb = o; });
+      return c;
+    }
+
+    // ---------- игрок ----------
+    var player = null, save0 = vLoad(), myCar = MBY[save0.car] && owned().indexOf(save0.car) >= 0 ? save0.car : "junk";
+    function placeAt(P, g) { // у выезда гаража, на свободное место
+      P.h = g.oh; P.vx = P.vz = 0;
+      for (var r = 0; r < 14; r++) for (var a = 0; a < 8; a++) { var x = g.out[0] + Math.cos(a * 0.785) * r, z = g.out[1] + Math.sin(a * 0.785) * r; if (!footBlocked(x, z, P.h, P)) { P.x = x; P.z = z; return; } if (!r) break; }
+      P.x = g.out[0]; P.z = g.out[1];
+    }
+    function spawnPlayer(id, g) {
+      var keep = player;
+      if (keep) { scene.remove(keep.m.root); try { CC.dispose(keep.m); } catch (e) { /* ничего */ } }
+      var model = MBY[id] || MBY.junk;
+      if (model.moto) model = MBY.junk;          // мотоцикл в город пока не выпускаем
+      player = makeDriver(model, false); myCar = model.id;
+      g = g || GARAGES[0];
+      if (g) placeAt(player, g); else { player.x = 3; player.z = 25; player.h = 0; }
+      player.y = H(player.x, player.z) + 0.1; player.vx = player.vz = 0;
+    }
+
+    // ---------- прохожие: случайные аватары, одна инстанс-меш на каждую часть тела ----------
+    var SKIN_C = [0xeccab0, 0xe6bb98, 0xe8b48a, 0xd9a27a, 0xc68a5e, 0xa86c44, 0x8a5434, 0x6a3e26, 0x4a2a1a];
+    var HAIR_C = [0x0b0d0c, 0x2a1c12, 0x5a3a22, 0x8a5a30, 0xd8b070, 0xf0e2b8, 0xa83a1a, 0xdcdce4, 0x39ff88, 0x2ae0ff, 0x3a6aff, 0x9b6bff, 0xff3a8a, 0xff8a1a, 0xffd23f];
+    var CLOTH_C = [0x16171b, 0xf2f2f0, 0x8a8f98, 0x2b6cff, 0x15306a, 0xe8251a, 0x7a1424, 0x1f8a4c, 0x2e4a2a, 0xffc933, 0xff8a1a, 0xff5ca8, 0x9b6bff, 0x2ae0ff, 0x8a6240, 0xd8c8a8];
+    var PANTS_C = [0x232a38, 0x1a1c22, 0x3a4a6a, 0x4a3a2a, 0x6a6a6e, 0x2a3a2a];
+    var PN = GFX_HI ? 46 : 24, PEDS = [];
+    function pk(a) { return a[Math.floor(Math.random() * a.length)]; }
+    var PART = {
+      torso: [new THREE.BoxGeometry(0.44, 0.62, 0.26), 1], head: [new THREE.IcosahedronGeometry(0.13, 1), 1], hair: [new THREE.SphereGeometry(0.145, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), 1],
+      cap: [new THREE.CylinderGeometry(0.15, 0.15, 0.08, 10), 1], leg: [new THREE.BoxGeometry(0.17, 0.86, 0.19).translate(0, -0.43, 0), 2], arm: [new THREE.BoxGeometry(0.12, 0.62, 0.14).translate(0, -0.31, 0), 2],
+      hand: [new THREE.BoxGeometry(0.1, 0.12, 0.1).translate(0, -0.68, 0), 2]
+    };
+    var IM = {}, pedMat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
+    Object.keys(PART).forEach(function (k) { var im = new THREE.InstancedMesh(PART[k][0], pedMat, PN * PART[k][1]); im.castShadow = GFX_HI; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.setColorAt(0, new THREE.Color()); scene.add(im); IM[k] = im; });
+    var WALKB = []; // кварталы с тротуаром: центр, полтротуара (м)
+    for (var wi = 0; wi < XL.length - 1; wi++) for (var wj = 0; wj < ZL.length - 1; wj++) {
+      var wx = (XL[wi] + XL[wi + 1]) / 2, wz = (ZL[wj] + ZL[wj + 1]) / 2, wd = district(wx, wz);
+      if (wd === "center" || wd === "old" || wd === "ind") WALKB.push({ x: wx, z: wz, a: { center: 17, old: 17.5, ind: 18 }[wd], w: wd === "ind" ? 0.3 : 1 });
+    }
+    function pedAt(p) { // точка на периметре квартала
+      var a = p.b.a, L = a * 2, t = ((p.t % (L * 4)) + L * 4) % (L * 4), s = Math.floor(t / L), u = t - s * L - a, o = a + p.lane;
+      var x, z, dx, dz;
+      if (s === 0) { x = p.b.x + u; z = p.b.z - o; dx = 1; dz = 0; } else if (s === 1) { x = p.b.x + o; z = p.b.z + u; dx = 0; dz = 1; }
+      else if (s === 2) { x = p.b.x - u; z = p.b.z + o; dx = -1; dz = 0; } else { x = p.b.x - o; z = p.b.z - u; dx = 0; dz = -1; }
+      return [x, z, Math.atan2(dx * p.dir, dz * p.dir)];
+    }
+    function newLook(p) {
+      p.skin = col(pk(SKIN_C)); p.cloth = col(pk(CLOTH_C)); p.pants = col(pk(PANTS_C)); p.hairC = col(pk(HAIR_C));
+      var r = Math.random(); p.hairS = r < 0.12 ? 0 : r < 0.5 ? 1 : r < 0.8 ? 1.5 : 0.7; p.cap = Math.random() < 0.22 ? col(pk(CLOTH_C)) : null;
+      p.size = 0.92 + Math.random() * 0.16;
+    }
+    function placePed(p, near) {
+      var c = [];
+      WALKB.forEach(function (b) { var d = Math.hypot(b.x - near[0], b.z - near[1]); if (d > 35 && d < 140 && Math.random() < b.w) c.push(b); });
+      if (!c.length) c = WALKB;
+      p.b = pk(c); p.t = Math.random() * p.b.a * 8; p.dir = Math.random() < 0.5 ? 1 : -1; p.lane = (Math.random() - 0.5) * 1.6; p.sp = 1.05 + Math.random() * 0.55;
+      p.st = "walk"; p.ph = Math.random() * 6; p.fade = 1; newLook(p);
+      var q = pedAt(p); p.x = q[0]; p.z = q[1]; p.yaw = q[2]; p.y = H(p.x, p.z) + 0.18;
+    }
+    for (var pi = 0; pi < PN; pi++) { var pp = {}; placePed(pp, [0, 20]); PEDS.push(pp); }
+    var _m = new THREE.Matrix4(), _b = new THREE.Matrix4(), _l = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+    var cnt = {};
+    function put(k, local, c) { var i = cnt[k]++; _m.multiplyMatrices(_b, local); IM[k].setMatrixAt(i, _m); IM[k].setColorAt(i, c); }
+    function L(x, y, z, rx, ry, rz, sx, sy, sz) { _e.set(rx || 0, ry || 0, rz || 0); _q.setFromEuler(_e); return _l.compose(_p.set(x, y, z), _q, _s.set(sx || 1, sy || 1, sz || 1)); }
+    function drawPeds() {
+      Object.keys(IM).forEach(function (k) { cnt[k] = 0; });
+      PEDS.forEach(function (p) {
+        _e.set(p.tilt || 0, p.yaw, p.roll || 0, "YXZ"); _q.setFromEuler(_e); var sc = p.size * p.fade;
+        _b.compose(_p.set(p.x, p.y, p.z), _q, _s.set(sc, sc, sc));
+        var sw = p.st === "walk" ? Math.sin(p.ph) * 0.55 : p.st === "fly" ? 1.1 : 0.15, bob = p.st === "walk" ? Math.abs(Math.cos(p.ph)) * 0.04 : 0;
+        put("leg", L(-0.1, 0.9 + bob, 0, sw), p.pants); put("leg", L(0.1, 0.9 + bob, 0, -sw), p.pants);
+        put("torso", L(0, 1.22 + bob, 0), p.cloth);
+        put("arm", L(-0.29, 1.5 + bob, 0, -sw * 0.8, 0, p.st === "fly" ? 1.2 : 0.05), p.cloth); put("arm", L(0.29, 1.5 + bob, 0, sw * 0.8, 0, p.st === "fly" ? -1.2 : -0.05), p.cloth);
+        put("hand", L(-0.29, 1.5 + bob, 0, -sw * 0.8, 0, p.st === "fly" ? 1.2 : 0.05), p.skin); put("hand", L(0.29, 1.5 + bob, 0, sw * 0.8, 0, p.st === "fly" ? -1.2 : -0.05), p.skin);
+        put("head", L(0, 1.7 + bob, 0, 0, 0, 0, 1, 1.12, 1), p.skin);
+        put("hair", p.hairS ? L(0, 1.72 + bob, -0.01, 0, 0, 0, 1, p.hairS, 1.02) : ZERO, p.hairC);
+        put("cap", p.cap ? L(0, 1.84 + bob, 0) : ZERO, p.cap || p.hairC);
+      });
+      Object.keys(IM).forEach(function (k) { IM[k].count = cnt[k]; IM[k].instanceMatrix.needsUpdate = true; if (IM[k].instanceColor) IM[k].instanceColor.needsUpdate = true; });
+    }
+
+    // ---------- брызги: мультяшные капли и пятно, без жести ----------
+    var DROPS = [], DN = 60, dropIM = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), new THREE.MeshBasicMaterial({ color: col(0xd81830) }), DN);
+    dropIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); dropIM.count = 0; scene.add(dropIM);
+    var SPLAT_T = (function () { var c = document.createElement("canvas"); c.width = c.height = 128; var g = c.getContext("2d"); g.fillStyle = "#fff"; g.beginPath(); g.arc(64, 64, 30, 0, 7); g.fill(); for (var i = 0; i < 9; i++) { var a = i / 9 * 6.28 + Math.random() * 0.4, r = 36 + Math.random() * 18; g.beginPath(); g.arc(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 5 + Math.random() * 7, 0, 7); g.fill(); g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + Math.cos(a - 0.15) * r * 0.8, 64 + Math.sin(a - 0.15) * r * 0.8); g.lineTo(64 + Math.cos(a + 0.15) * r * 0.8, 64 + Math.sin(a + 0.15) * r * 0.8); g.fill(); } return new THREE.CanvasTexture(c); })();
+    var SPLATS = []; for (var si = 0; si < 10; si++) { var sp = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), new THREE.MeshBasicMaterial({ map: SPLAT_T, color: col(0xb81428), transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 })); sp.rotation.x = -Math.PI / 2; sp.visible = false; sp.renderOrder = 3; scene.add(sp); SPLATS.push({ m: sp, t: 0 }); }
+    var splatI = 0;
+    function splash(x, y, z, vx, vz) {
+      for (var i = 0; i < 14; i++) DROPS.push({ x: x, y: y + 1, z: z, vx: vx * 0.3 + (Math.random() - 0.5) * 5, vy: 2 + Math.random() * 4, vz: vz * 0.3 + (Math.random() - 0.5) * 5, t: 1.2 });
+      while (DROPS.length > DN) DROPS.shift();
+      var S = SPLATS[splatI++ % SPLATS.length]; S.t = 25; S.m.visible = true; S.m.position.set(x + vx * 0.08, H(x, z) + (cell(x, z) === 1 ? 0.2 : 0.07), z + vz * 0.08); S.m.rotation.z = Math.random() * 6.28; S.m.scale.setScalar(0.8 + Math.random() * 0.5);
+    }
+    function updateDrops(dt) {
+      var n = 0;
+      for (var i = DROPS.length - 1; i >= 0; i--) { var d = DROPS[i]; d.t -= dt; d.vy -= 14 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; var g = H(d.x, d.z) + 0.1; if (d.y < g) { d.y = g; d.vx *= 0.3; d.vz *= 0.3; d.vy = 0; } if (d.t <= 0) { DROPS.splice(i, 1); continue; } }
+      DROPS.forEach(function (d) { dropIM.setMatrixAt(n++, _m.makeTranslation(d.x, d.y, d.z)); }); dropIM.count = n; dropIM.instanceMatrix.needsUpdate = true;
+      SPLATS.forEach(function (S) { if (S.t > 0) { S.t -= dt; S.m.material.opacity = Math.min(0.85, S.t / 4); if (S.t <= 0) S.m.visible = false; } });
+    }
+
+    // ---------- розыск ----------
+    var W = { stars: 0, maxStars: 0, seenT: 0, loseT: 0, dropT: 0, speedT: 0, chaseT: 0, arrestT: 0, lastHit: -9, arrested: 0, msgT: 0 };
+    var COPS = [], COP_MAX = GFX_HI ? [0, 1, 2, 3, 5, 7] : [0, 1, 2, 2, 3, 4], REW = [0, 30, 70, 140, 250, 400];
+    function toast(t, cls) { var el = $("dToast"); el.textContent = t; el.className = "show " + (cls || ""); clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = ""; }, 2600); }
+    function addStar(n, why) {
+      var s0 = W.stars; W.stars = Math.min(5, W.stars + n); W.maxStars = Math.max(W.maxStars, W.stars); W.loseT = 0; W.dropT = 0;
+      if (W.stars > s0) toast(why + " · " + "★".repeat(W.stars), "bad");
+      drawStars();
+    }
+    function drawStars() {
+      var h = ""; for (var i = 1; i <= 5; i++) h += '<i class="' + (i <= W.stars ? "on" : "") + '">★</i>';
+      $("dStars").innerHTML = h; $("dStars").classList.toggle("hide", W.stars > 0 && W.loseT > 0.5);
+    }
+    function los(ax, az, bx, bz) { var d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / 2); for (var i = 1; i < n; i++) { var t = i / n; if (cell(ax + (bx - ax) * t, az + (bz - az) * t) === 2) return false; } return true; }
+    // дороги — сетка перекрёстков; полиция едет по ним, а рядом с тобой — прямо на тебя
+    function node(x, z) { return [clamp(Math.round((x - XMIN) / GRID), 0, XL.length - 1), clamp(Math.round((z - ZMIN) / GRID), 0, ZL.length - 1)]; }
+    function nextNode(a, b) {
+      if (a[0] === b[0] && a[1] === b[1]) return b;
+      var dx = b[0] - a[0], dz = b[1] - a[1];
+      return Math.abs(dx) >= Math.abs(dz) ? [a[0] + Math.sign(dx), a[1]] : [a[0], a[1] + Math.sign(dz)];
+    }
+    function spawnCop() {
+      var best = null;
+      for (var t = 0; t < 30; t++) {
+        var i = Math.floor(Math.random() * XL.length), j = Math.floor(Math.random() * ZL.length), x = XL[i], z = ZL[j], d = Math.hypot(x - player.x, z - player.z);
+        if (d < 90 || d > 190 || cell(x, z) === 2) continue;
+        var ahead = (x - player.x) * Math.sin(player.h) + (z - player.z) * Math.cos(player.h);
+        var sc = d + (ahead > 0 ? 40 : 0); if (!best || sc < best.sc) best = { x: x, z: z, sc: sc };
+      }
+      if (!best) return;
+      var C = makeDriver(null, true); C.x = best.x; C.z = best.z; C.y = H(C.x, C.z) + 0.04; C.h = Math.atan2(player.x - C.x, player.z - C.z); C.cop = true; C.tgt = null; C.rev = 0; C.flash = Math.random() * 6;
+      COPS.push(C);
+    }
+    function removeCop(C) { scene.remove(C.m.root); COPS.splice(COPS.indexOf(C), 1); }
+    function copAI(C, dt) {
+      var s = W.stars, e = { maxV: 44 + s * 6, accel: 24 + s * 3, turn: 2.1, grip: 6.5 };
+      var d = Math.hypot(player.x - C.x, player.z - C.z), tx, tz;
+      if (d < 45 && los(C.x, C.z, player.x, player.z)) { tx = player.x + player.vx * 0.5; tz = player.z + player.vz * 0.5; }
+      else {
+        var a = node(C.x, C.z), b = node(player.x, player.z), n = nextNode(a, b), nx = XL[n[0]], nz = ZL[n[1]];
+        if (Math.hypot(nx - C.x, nz - C.z) < 9) { n = nextNode(n, b); nx = XL[n[0]]; nz = ZL[n[1]]; }
+        tx = nx; tz = nz;
+      }
+      var want = Math.atan2(tx - C.x, tz - C.z), err = angD(want, C.h), sp = Math.hypot(C.vx, C.vz);
+      if (C.rev > 0) { C.rev -= dt; C.th = -1; C.steer = err > 0 ? 1 : -1; }
+      else {
+        C.steer = clamp(-err * 2.2, -1, 1); C.th = Math.abs(err) > 1.3 && sp > 14 ? -0.7 : d < 7 && player && Math.hypot(player.vx, player.vz) < 3 ? 0 : 1;
+        if (sp < 1.2 && C.th > 0) { C.stuck += dt; if (C.stuck > 1.2) { C.rev = 1.1; C.stuck = 0; } } else C.stuck = 0;
+      }
+      C.hand = false; drive(C, dt, e);
+    }
+    // машины толкают друг друга
+    function bump(A, B) {
+      var dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz), R = 2.3;
+      if (d >= R || d < 0.01) return 0;
+      var nx = dx / d, nz = dz / d, push = (R - d) / 2;
+      if (!footBlocked(A.x - nx * push, A.z - nz * push, A.h, A)) { A.x -= nx * push; A.z -= nz * push; }
+      if (!footBlocked(B.x + nx * push, B.z + nz * push, B.h, B)) { B.x += nx * push; B.z += nz * push; }
+      var rv = (B.vx - A.vx) * nx + (B.vz - A.vz) * nz; if (rv >= 0) return 0;
+      var j = -rv * 0.6; A.vx -= nx * j; A.vz -= nz * j; B.vx += nx * j; B.vz += nz * j; return -rv;
+    }
+
+    // ---------- звук: мотор и сирена (включаются от первого касания) ----------
+    var AU = null;
+    function audioOn() {
+      if (AU || TEST) return; var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      try {
+        var ac = new AC(), master = ac.createGain(); master.gain.value = 0.22; master.connect(ac.destination);
+        var eng = ac.createOscillator(), ef = ac.createBiquadFilter(), eg = ac.createGain(); eng.type = "sawtooth"; ef.type = "lowpass"; ef.frequency.value = 420; eg.gain.value = 0; eng.connect(ef); ef.connect(eg); eg.connect(master); eng.start();
+        var sir = ac.createOscillator(), sg = ac.createGain(); sir.type = "triangle"; sg.gain.value = 0; sir.connect(sg); sg.connect(master); sir.start();
+        AU = { ac: ac, eng: eng, eg: eg, sir: sir, sg: sg, hit: function (k) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = 70; g.gain.setValueAtTime(Math.min(0.5, k), ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.25); o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime + 0.3); } };
+      } catch (e) { AU = null; }
+    }
+    window.addEventListener("pointerdown", audioOn, true); window.addEventListener("keydown", audioOn, true);
+    document.addEventListener("visibilitychange", function () { if (AU) { if (document.hidden) AU.ac.suspend(); else AU.ac.resume(); } });
+    hitFx = function (P, imp) { if (P === player) { shake = Math.min(0.6, imp * 0.025); if (AU) AU.hit(imp * 0.02); } };
+
+    // ---------- управление ----------
+    var ctl = { gas: false, brake: false, hand: false }, shake = 0, menuOpen = false;
+    function hold(id, k) {
+      var b = $(id); if (!b) return;
+      b.addEventListener("pointerdown", function (e) { e.preventDefault(); ctl[k] = true; b.classList.add("on"); b.setPointerCapture(e.pointerId); });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (ev) { b.addEventListener(ev, function () { ctl[k] = false; b.classList.remove("on"); }); });
+    }
+    hold("dGas", "gas"); hold("dBrake", "brake"); hold("dHand", "hand");
+    if (window.CXPad) CXPad.nav({ active: function () { return menuOpen; } });
+    function input(dt) {
+      var st = joy.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
+      var th = (ctl.gas || keys.KeyW || keys.ArrowUp ? 1 : 0) - (ctl.brake || keys.KeyS || keys.ArrowDown ? 1 : 0), hand = ctl.hand || !!keys.Space;
+      if (!th && Math.abs(joy.y) > 0.35) th = -joy.y;
+      var gp = window.CXPad && !menuOpen ? CXPad.pad() : null;
+      if (gp) {
+        var ax = gp.axes[0] || 0; if (Math.abs(ax) > 0.15) st += ax;
+        if (CXPad.down(gp, 14)) st -= 1; if (CXPad.down(gp, 15)) st += 1;
+        var rt = gp.buttons[7] ? gp.buttons[7].value : 0, lt = gp.buttons[6] ? gp.buttons[6].value : 0;
+        if (CXPad.down(gp, 0)) rt = Math.max(rt, 1); if (CXPad.down(gp, 2)) lt = Math.max(lt, 1);
+        if (rt > 0.1 || lt > 0.1) th = rt - lt; if (CXPad.down(gp, 5) || CXPad.down(gp, 1)) hand = true;
+      }
+      player.steer += (clamp(st, -1, 1) - player.steer) * Math.min(1, dt * 8); player.th = clamp(th, -1, 1); player.hand = hand;
+    }
+
+    // ---------- камера за машиной ----------
+    var CH = { dist: 8.5, yawOff: 0, yawT: 0, x: 0, y: 6, z: 0, init: false, fov: 58 };
+    renderer.domElement.addEventListener("pointermove", function (e) { if (e.buttons && !menuOpen) { CH.yawOff -= (e.movementX || 0) * 0.006; CH.yawT = 1.6; } });
+    renderer.domElement.addEventListener("wheel", function (e) { CH.dist = clamp(CH.dist * Math.exp(e.deltaY * 0.001), 5, 22); }, { passive: true });
+    $("zIn").addEventListener("click", function () { CH.dist = clamp(CH.dist * 0.8, 5, 22); });
+    $("zOut").addEventListener("click", function () { CH.dist = clamp(CH.dist * 1.25, 5, 22); });
+    function chaseCam(dt) {
+      var P = player, sp = Math.hypot(P.vx, P.vz);
+      CH.yawT -= dt; if (CH.yawT <= 0) CH.yawOff *= Math.exp(-dt * 2.5);
+      var face = P.vf < -2 ? P.h + Math.PI : P.h, yaw = face + CH.yawOff, dist = CH.dist + sp * 0.06, hgt = 2.6 + dist * 0.22;
+      var tx = P.x - Math.sin(yaw) * dist, tz = P.z - Math.cos(yaw) * dist, ty = Math.max(P.y + hgt, H(tx, tz) + 1.5);
+      if (!CH.init) { CH.x = tx; CH.y = ty; CH.z = tz; CH.init = true; }
+      var k = 1 - Math.exp(-dt * 5); CH.x += (tx - CH.x) * k; CH.y += (ty - CH.y) * k; CH.z += (tz - CH.z) * k;
+      // не залезаем в стену: подтягиваем камеру ближе к машине
+      for (var t = 1; t > 0.2; t -= 0.1) { if (cell(P.x + (CH.x - P.x) * t, P.z + (CH.z - P.z) * t) !== 2) break; CH.x = P.x + (CH.x - P.x) * 0.9; CH.z = P.z + (CH.z - P.z) * 0.9; }
+      shake *= Math.exp(-dt * 6);
+      camera.position.set(CH.x + (Math.random() - 0.5) * shake, CH.y + (Math.random() - 0.5) * shake, CH.z + (Math.random() - 0.5) * shake);
+      camera.lookAt(P.x + Math.sin(face) * 3, P.y + 1.3, P.z + Math.cos(face) * 3);
+      var fov = 58 + Math.min(14, sp * 0.18); if (Math.abs(fov - CH.fov) > 0.05) { CH.fov += (fov - CH.fov) * Math.min(1, dt * 3); camera.fov = CH.fov; camera.updateProjectionMatrix(); }
+      sky.position.copy(camera.position);
+      cam.x = cam.tx = P.x; cam.z = cam.tz = P.z; cam.yaw = cam.tyaw = face + Math.PI; cam.dist = cam.tdist = 30;
+      var fx = P.x + Math.sin(face) * 25, fz = P.z + Math.cos(face) * 25, sd = skyU.sunDir.value;
+      sun.target.position.set(fx, 0, fz); sun.position.set(fx + sd.x * 300, sd.y * 300, fz + sd.z * 300);
+      SC.left = SC.bottom = -90; SC.right = SC.top = 90; SC.updateProjectionMatrix();
+      moon.target.position.set(fx, 0, fz); moon.position.set(fx - sd.x * 300, 200, fz - sd.z * 300);
+    }
+    // фара игрока ночью
+    var headL = new THREE.SpotLight(0xfff2dc, 0, 60, 0.6, 0.6, 1.2); scene.add(headL); scene.add(headL.target);
+
+    // ---------- гараж: выбор машины ----------
+    function openGarage(g) {
+      menuOpen = true; $("dGarage").hidden = false; var list = $("dCars"); list.innerHTML = "";
+      owned().forEach(function (id) {
+        var m = MBY[id]; if (!m || m.moto) return;
+        var e = CC.effModel(m, vLoad().ups), b = document.createElement("button"); b.type = "button"; b.className = "car" + (id === myCar ? " on" : "");
+        b.innerHTML = "<i></i><span><b></b><small></small></span>"; b.querySelector("i").style.background = "#" + new THREE.Color(m.color).getHexString();
+        b.querySelector("b").textContent = TR(m.name); b.querySelector("small").textContent = (id === myCar ? TR("Сейчас твоя") + " · " : "") + TR("макс.") + " " + Math.round(e.maxV * 3.6) + " " + TR("км/ч");
+        b.addEventListener("click", function () { closeGarage(); if (id !== myCar) { spawnPlayer(id, g); var s = vLoad(); s.car = id; vSave(s); toast(TR("Выехал на") + " " + TR(m.name)); } });
+        list.appendChild(b);
+      });
+      var mo = owned().filter(function (id) { return MBY[id] && !MBY[id].moto; }).length; $("dGarageS").textContent = TR("Машины из Виража") + ": " + mo + ". " + TR("Новые и тюнинг — в гараже Виража.");
+      if (window.CXPad) setTimeout(function () { var f = list.querySelector("button"); if (f && CXPad.focus) CXPad.focus(f); }, 50);
+    }
+    function closeGarage() { menuOpen = false; $("dGarage").hidden = true; }
+    $("dGarageClose").addEventListener("click", closeGarage);
+    window.addEventListener("keydown", function (e) { if (e.code === "Escape" && menuOpen) closeGarage(); });
+    var inGarage = null, garageT = 0, garageShown = null;
+
+    // ---------- шаг демо ----------
+    var hidden = false, siren = 0;
+    function step(dt, now) {
+      if (!player) spawnPlayer(myCar);
+      var night = NIGHT > 0.35 || state.rain > 0.5;
+      if (W.arrested > 0) { W.arrested -= dt; player.th = 0; player.steer = 0; player.hand = true; if (W.arrested <= 0) release(); }
+      else if (!menuOpen) input(dt); else { player.th = 0; player.hand = true; }
+      drive(player, dt, player.e); pose(player, dt, night);
+      // фара
+      headL.intensity = night ? 2.2 : 0; if (night) { var hf = Math.sin(player.h), hz = Math.cos(player.h); headL.position.set(player.x + hf * 2.2, player.y + 0.9, player.z + hz * 2.2); headL.target.position.set(player.x + hf * 18, player.y, player.z + hz * 18); }
+      var sp = Math.hypot(player.vx, player.vz), kmh = sp * 3.6;
+      $("dSpeed").textContent = Math.round(kmh);
+      // прохожие
+      PEDS.forEach(function (p) {
+        if (p.st === "walk") {
+          p.t += p.sp * p.dir * dt; p.ph += p.sp * dt * 5.2; var q = pedAt(p); p.x = q[0]; p.z = q[1]; p.yaw = q[2]; p.y = H(p.x, p.z) + 0.18;
+          // наезд
+          var dx = p.x - player.x, dz = p.z - player.z, fx = Math.sin(player.h), fz = Math.cos(player.h), a = dx * fx + dz * fz, b = dx * fz - dz * fx;
+          if (Math.abs(a) < player.len / 2 + 0.3 && Math.abs(b) < player.wid / 2 + 0.3 && sp > 2.5) {
+            p.st = "fly"; p.vx = player.vx * 0.8 + fx * 2; p.vz = player.vz * 0.8 + fz * 2; p.vy = 3 + sp * 0.18; p.spin = (Math.random() < 0.5 ? -1 : 1) * (4 + sp * 0.2); p.tilt = 0; p.roll = 0;
+            player.vx *= 0.92; player.vz *= 0.92; splash(p.x, p.y, p.z, player.vx, player.vz); if (AU) AU.hit(0.25);
+            if (now - W.lastHit > 2) addStar(1, TR("Сбил прохожего")); W.lastHit = now;
+          } else if (Math.hypot(dx, dz) > 170) placePed(p, [player.x, player.z]);
+          COPS.forEach(function (C) { var cx = p.x - C.x, cz = p.z - C.z; if (cx * cx + cz * cz < 2.2 && Math.hypot(C.vx, C.vz) > 3) { p.st = "fly"; p.vx = C.vx * 0.6; p.vz = C.vz * 0.6; p.vy = 4; p.spin = 5; p.tilt = 0; splash(p.x, p.y, p.z, C.vx, C.vz); } });
+        } else if (p.st === "fly") {
+          p.vy -= 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.tilt += p.spin * dt; p.roll += p.spin * 0.4 * dt;
+          if (cell(p.x, p.z) === 2) { p.vx *= -0.3; p.vz *= -0.3; }
+          var g = H(p.x, p.z) + (cell(p.x, p.z) === 1 ? 0.2 : 0.06);
+          if (p.y < g && p.vy < 0) { p.y = g; p.st = "down"; p.tilt = -Math.PI / 2; p.roll = 0; p.downT = 5; p.y = g + 0.12; }
+        } else if (p.st === "down") { p.downT -= dt; if (p.downT < 1) p.fade = Math.max(0.01, p.downT); if (p.downT <= 0) placePed(p, [player.x, player.z]); }
+      });
+      drawPeds(); updateDrops(dt);
+      // розыск: скорость
+      if (W.arrested <= 0) {
+        if (W.stars === 0) { if (kmh > 115) { W.speedT += dt; if (W.speedT > 3.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
+        // полиция
+        var want = COP_MAX[W.stars];
+        if (COPS.length < want && Math.random() < dt * 0.8) spawnCop();
+        var seen = false, near = 0;
+        COPS.slice().forEach(function (C) {
+          var d = Math.hypot(C.x - player.x, C.z - player.z);
+          if (W.stars === 0 || COPS.length > want) { C.leave = (C.leave || 0) + dt; if (d > 120 || C.leave > 12) { removeCop(C); return; } }
+          copAI(C, dt); pose(C, dt, night);
+          C.flash += dt * 9; var on = Math.sin(C.flash) > 0; C.m.r.visible = on; C.m.b.visible = !on; C.m.gr.visible = on; C.m.gb.visible = !on;
+          var hit = bump(player, C); if (hit > 6) { shake = Math.min(0.5, hit * 0.03); if (AU) AU.hit(hit * 0.02); }
+          if (d < 75 && !hidden && los(C.x, C.z, player.x, player.z)) seen = true;
+          if (d < 8) near++;
+        });
+        for (var i = 0; i < COPS.length; i++) for (var j = i + 1; j < COPS.length; j++) bump(COPS[i], COPS[j]);
+        if (W.stars > 0) {
+          if (seen) {
+            W.loseT = 0; W.dropT = 0; W.chaseT += dt;
+            if (W.chaseT > 30 && W.stars < 5) { W.chaseT = 0; addStar(1, TR("Погоня продолжается")); }
+          } else {
+            W.loseT += dt * (hidden ? 2 : 1);
+            if (W.loseT > 5 + W.stars * 1.5) { W.dropT += dt * (hidden ? 2 : 1); if (W.dropT > 3.5) { W.dropT = 0; W.stars--; if (W.stars === 0) escaped(); } }
+          }
+          // арест: окружили и ты стоишь
+          var need = Math.min(2, COPS.length);
+          if (near >= Math.max(1, need) && sp < 3) { W.arrestT += dt * (0.7 + near * 0.3); } else W.arrestT = Math.max(0, W.arrestT - dt * 1.5);
+          if (W.arrestT > 3) arrest();
+        } else { W.arrestT = 0; W.chaseT = 0; }
+        drawStars();
+        $("dArrest").style.opacity = W.arrestT > 0.2 ? 1 : 0; $("dArrestBar").style.width = Math.min(100, W.arrestT / 3 * 100) + "%";
+        // сирена
+        var nearest = 1e9; COPS.forEach(function (C) { nearest = Math.min(nearest, Math.hypot(C.x - player.x, C.z - player.z)); });
+        siren = W.stars > 0 && nearest < 140 ? Math.min(1, 1.6 - nearest / 100) : 0;
+      }
+      // гаражи: остановился в кольце — выбор машины; в розыске гараж прячет
+      inGarage = null;
+      GARAGES.forEach(function (g) { g.ring.material.opacity = 0.5 + Math.sin(now * 3) * 0.3; if (Math.hypot(g.x - player.x, g.z - player.z) < 3.2) inGarage = g; });
+      hidden = !!inGarage && sp < 2;
+      if (inGarage && sp < 1.5 && !menuOpen && W.arrested <= 0) {
+        garageT += dt;
+        if (W.stars > 0) { if (garageShown !== inGarage) { toast(TR("Спрятался в гараже! Звёзды уходят быстрее")); garageShown = inGarage; } }
+        else if (garageT > 0.6 && garageShown !== inGarage) { garageShown = inGarage; openGarage(inGarage); }
+      } else if (!inGarage) { garageT = 0; garageShown = null; }
+      if (AU) {
+        var t = AU.ac.currentTime; AU.eng.frequency.setTargetAtTime(38 + sp * 2.4 + (player.th > 0 ? 14 : 0), t, 0.08); AU.eg.gain.setTargetAtTime(0.05 + Math.min(0.12, sp * 0.003) + (player.th > 0 ? 0.04 : 0), t, 0.1);
+        AU.sir.frequency.setTargetAtTime(700 + Math.sin(now * 5) * 220, t, 0.02); AU.sg.gain.setTargetAtTime(siren * 0.09, t, 0.1);
+      }
+      chaseCam(dt);
+    }
+    function escaped() {
+      var rew = REW[W.maxStars] || 0; W.maxStars = 0; W.chaseT = 0;
+      if (rew) { var c = vAddCoins(rew); toast(TR("Оторвался!") + " +$" + rew + " " + TR("в Вираж") + " · $" + Math.round(c).toLocaleString("ru-RU"), "good"); }
+      else toast(TR("Оторвался!"), "good");
+    }
+    function vAddCoins(n) { var s = vLoad(); s.coins = (+s.coins || 0) + n; vSave(s); return s.coins; }
+    function arrest() {
+      W.arrested = 3; W.arrestT = 0; $("dBusted").hidden = false; toast(TR("Арестован! Штрафа нет"), "bad");
+      player.vx = player.vz = 0;
+    }
+    function release() {
+      $("dBusted").hidden = true; W.stars = 0; W.maxStars = 0; W.loseT = 0; W.chaseT = 0; COPS.slice().forEach(removeCop); drawStars();
+      var g = GARAGES.slice().sort(function (a, b) { return Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z); })[0];
+      if (g) { placeAt(player, g); player.y = H(player.x, player.z) + 0.1; CH.init = false; }
+    }
+    function teleport(dk) {
+      if (W.stars > 0) { toast(TR("Сначала оторвись от полиции"), "bad"); return; }
+      var g = GARAGES.filter(function (q) { return q.dk === dk; })[0];
+      if (!g) { var at = DISTRICTS[dk].at, n = node(at[0], at[1]); player.x = XL[n[0]]; player.z = ZL[n[1]] + 12; player.h = 0; }
+      else placeAt(player, g);
+      player.vx = player.vz = 0; player.y = H(player.x, player.z) + 0.1; CH.init = false; garageShown = g || null;
+    }
+    function mapDots(g2, mx, mz) {
+      GARAGES.forEach(function (g) { g2.fillStyle = "#3ae0ff"; g2.fillRect(mx(g.x) - 5, mz(g.z) - 5, 10, 10); g2.fillStyle = "#0a1a20"; g2.font = "bold 9px Arial"; g2.textAlign = "center"; g2.fillText("G", mx(g.x), mz(g.z) + 3.5); });
+      COPS.forEach(function (C) { g2.fillStyle = Math.sin(C.flash) > 0 ? "#ff3a3a" : "#3a7aff"; g2.beginPath(); g2.arc(mx(C.x), mz(C.z), 5, 0, 7); g2.fill(); });
+    }
+    drawStars();
+    setTimeout(function () { var n = $("note"); if (n) n.style.display = "none"; }, 20000);
+    return { step: step, teleport: teleport, mapDots: mapDots, get player() { return player; }, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH };
+  })();
+
   // ---------- цикл ----------
   var last = performance.now(), envTick = 0, curD = "", _dbs = new THREE.Vector2();
   function resize() {
@@ -1450,7 +2036,7 @@ h1 span { color: var(--rust); }
     state.rain += ((state.rainOn ? 1 : 0) - state.rain) * Math.min(1, dt * 0.8);
     skyU.time.value = now / 1000;
     applyTime();
-    updateCam(dt);
+    if (DEMO) DEMO.step(dt, now / 1000); else updateCam(dt);
     // дождь
     rain.visible = state.rain > 0.03; rain.material.opacity = 0.42 * state.rain;
     if (rain.visible) {
@@ -1476,16 +2062,18 @@ h1 span { color: var(--rust); }
     drawMap();
     if (!window.__NO_RENDER__) draw();
   }
-  applyTime(); updateCam(0.016);
+  applyTime(); if (DEMO) DEMO.step(0.016, performance.now() / 1000); else updateCam(0.016);
+  window.addEventListener("pagehide", function () { if (window.Claudix && Claudix.flushAll) Claudix.flushAll(true); });
   $("load").hidden = true;
   requestAnimationFrame(frame);
 
   if (TEST) window.__gv = {
-    cam: cam, state: state, flyTo: flyTo, post: !!POST, scene: scene, MESH: MESH, M: { asph: M_ASPH, walk: M_WALK, light: M_LIGHT, ao: M_AO }, applyTime: applyTime, render: function () { return draw(); }, tris: function () { var n = 0; scene.traverse(function (o) { if (o.geometry && o.geometry.attributes.position) n += o.geometry.attributes.position.count / 3 * (o.count || 1); }); return n; },
+    cam: cam, state: state, flyTo: flyTo, demo: DEMO,
+    sim: function (sec) { var t0 = performance.now() / 1000; for (var t = 0; t < sec; t += 1 / 30) DEMO.step(1 / 30, t0 + t); }, post: !!POST, scene: scene, MESH: MESH, M: { asph: M_ASPH, walk: M_WALK, light: M_LIGHT, ao: M_AO }, applyTime: applyTime, render: function () { return draw(); }, tris: function () { var n = 0; scene.traverse(function (o) { if (o.geometry && o.geometry.attributes.position) n += o.geometry.attributes.position.count / 3 * (o.count || 1); }); return n; },
     set: function (o) { Object.keys(o).forEach(function (k) { cam[k] = cam["t" + k] = o[k]; }); },
     stats: function () { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, buildings: BUILDINGS.length, lamps: LAMPS.length, conts: CONTS.length }; }
   };
-})();
+});
 </script>
 </body>
 </html>
