@@ -52,7 +52,9 @@ ${parts.join("\n")}
     }
     if (c.cape) clothTick(c, dt);
   }
-  return { make: function (kind) { return makeChar({ kind: kind || "mine", scale: (KIND[kind] && KIND[kind].heroScale) || 1 }); }, tick: tick, dispose: disposeChar, KIND: KIND, hasAvatar: function () { try { return !!localStorage.getItem("claudix-avatar-v1"); } catch (e) { return false; } } };
+  return { make: function (kind) { return makeChar({ kind: kind || "mine", scale: (KIND[kind] && KIND[kind].heroScale) || 1 }); }, tick: tick, walk: animWalk, dispose: disposeChar, KIND: KIND, AVA_DEF: AVA_DEF,
+    // случайный прохожий: облик как у аватара Claudix, регистрируем под своим именем
+    avatar: function (name, a) { var o = {}; Object.keys(AVA_DEF).forEach(function (k) { o[k] = Object.assign({}, AVA_DEF[k], (a && a[k]) || {}); }); KIND[name] = avatarKind(o); return name; }, hasAvatar: function () { try { return !!localStorage.getItem("claudix-avatar-v1"); } catch (e) { return false; } } };
   } };
 })();
 `;

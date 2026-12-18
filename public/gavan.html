@@ -143,6 +143,7 @@ h1 span { color: var(--rust); }
 <script src="gamepad.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="cars3d.js"></script>
+<script src="hero3d.js"></script>
 <script>
 // сначала подтягиваем сохранения из облака (машины и монеты Виража), потом строим город
 (window.Claudix ? Claudix.ready : function (f) { f(); })(function () {
@@ -1679,20 +1680,35 @@ h1 span { color: var(--rust); }
       player.y = H(player.x, player.z) + 0.1; player.vx = player.vz = 0;
     }
 
-    // ---------- прохожие: случайные аватары, одна инстанс-меш на каждую часть тела ----------
-    var SKIN_C = [0xeccab0, 0xe6bb98, 0xe8b48a, 0xd9a27a, 0xc68a5e, 0xa86c44, 0x8a5434, 0x6a3e26, 0x4a2a1a];
-    var HAIR_C = [0x0b0d0c, 0x2a1c12, 0x5a3a22, 0x8a5a30, 0xd8b070, 0xf0e2b8, 0xa83a1a, 0xdcdce4, 0x39ff88, 0x2ae0ff, 0x3a6aff, 0x9b6bff, 0xff3a8a, 0xff8a1a, 0xffd23f];
+    // ---------- прохожие: настоящие аватары Claudix (как в редакторе и Лиге), у каждого случайная внешность ----------
+    var SKIN_C = [0xf3d6c0, 0xeccab0, 0xe6bb98, 0xe8b48a, 0xd9a27a, 0xc68a5e, 0xa86c44, 0x8a5434, 0x6a3e26, 0x4a2a1a];
+    var HAIR_N = [0x0b0d0c, 0x1c1410, 0x2a1c12, 0x5a3a22, 0x8a5a30, 0xb07a40, 0xd8b070, 0xf0e2b8, 0xa83a1a, 0xdcdce4];
+    var HAIR_B = [0x39ff88, 0x2ae0ff, 0x3a6aff, 0x9b6bff, 0xff3a8a, 0xff8a1a, 0xffd23f, 0xe8251a];
+    var IRIS_C = [0x5a3a22, 0x3a2416, 0x2a1c12, 0x4a6a8a, 0x3a7a5a, 0x6a8aa8, 0x7a5a2a];
     var CLOTH_C = [0x16171b, 0xf2f2f0, 0x8a8f98, 0x2b6cff, 0x15306a, 0xe8251a, 0x7a1424, 0x1f8a4c, 0x2e4a2a, 0xffc933, 0xff8a1a, 0xff5ca8, 0x9b6bff, 0x2ae0ff, 0x8a6240, 0xd8c8a8];
-    var PANTS_C = [0x232a38, 0x1a1c22, 0x3a4a6a, 0x4a3a2a, 0x6a6a6e, 0x2a3a2a];
-    var PN = GFX_HI ? 46 : 24, PEDS = [];
+    var HSTY = ["bald", "buzz", "crop", "spiky", "up", "slick", "fringe", "undercut", "mohawk", "curly", "bob", "long", "pony", "bun", "dreads"];
     function pk(a) { return a[Math.floor(Math.random() * a.length)]; }
-    var PART = {
-      torso: [new THREE.BoxGeometry(0.44, 0.62, 0.26), 1], head: [new THREE.IcosahedronGeometry(0.13, 1), 1], hair: [new THREE.SphereGeometry(0.145, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), 1],
-      cap: [new THREE.CylinderGeometry(0.15, 0.15, 0.08, 10), 1], leg: [new THREE.BoxGeometry(0.17, 0.86, 0.19).translate(0, -0.43, 0), 2], arm: [new THREE.BoxGeometry(0.12, 0.62, 0.14).translate(0, -0.31, 0), 2],
-      hand: [new THREE.BoxGeometry(0.1, 0.12, 0.1).translate(0, -0.68, 0), 2]
-    };
-    var IM = {}, pedMat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
-    Object.keys(PART).forEach(function (k) { var im = new THREE.InstancedMesh(PART[k][0], pedMat, PN * PART[k][1]); im.castShadow = GFX_HI; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.setColorAt(0, new THREE.Color()); scene.add(im); IM[k] = im; });
+    function rr(k) { return Math.round((Math.random() * 2 - 1) * k * 100) / 100; }
+    function randAvatar() {
+      var hc = Math.random() < 0.82 ? pk(HAIR_N) : pk(HAIR_B), r = Math.random();
+      return {
+        face: { shape: pk(["oval", "oval", "round", "square", "heart", "long", "sport"]), jaw: rr(0.7), chin: rr(0.7), cheek: rr(0.6), nose: rr(0.7), noseW: rr(0.7), width: rr(0.6), lips: rr(0.6),
+          skin: pk(SKIN_C), iris: pk(IRIS_C), brow: Math.random() < 0.7 ? hc : 0x2a1c12, freckles: Math.random() < 0.18 ? 0.6 : 0, stubble: Math.random() < 0.22 ? 0.3 + Math.random() * 0.6 : 0, expr: pk(["calm", "calm", "smile", "smirk", "serious", "cocky"]) },
+        hair: { style: pk(HSTY), c1: hc, c2: pk(HAIR_B), mode: r < 0.7 ? "one" : pk(["tips", "ombre", "streaks", "split"]), beard: Math.random() < 0.14 ? pk(["beard", "goatee"]) : "none" },
+        acc: { head: pk(["none", "none", "none", "none", "none", "cap", "cap", "beanie", "bandana", "hood"]), eyes: "none", ears: Math.random() < 0.15 ? "phones" : "none", neck: Math.random() < 0.15 ? "chain" : "none", face: "none", c: pk(CLOTH_C), c2: pk([0xe0c060, 0xc0c4c8, 0x39ff88]) },
+        cloth: { type: Math.random() < 0.5 ? "hoodie" : "tee", c: pk(CLOTH_C), c2: pk(CLOTH_C) }
+      };
+    }
+    // волосы у прохожих облегчённые: так же, как «лёгкие волосы» в Лиге
+    var HERO = (function () {
+      if (!window.CXHero) return null;
+      var hq = null; try { hq = localStorage.getItem("liga-hairq"); localStorage.setItem("liga-hairq", "lite"); } catch (e) { /* без памяти */ }
+      var h = null; try { h = CXHero.init(renderer); } catch (e) { console.warn("hero off", e); }
+      try { if (hq == null) localStorage.removeItem("liga-hairq"); else localStorage.setItem("liga-hairq", hq); } catch (e) { /* без памяти */ }
+      return h && h.avatar ? h : null;
+    })();
+    var LOOKS = [], NL = GFX_HI ? 12 : 6, PN = HERO ? (GFX_HI ? 18 : 10) : 0, PVIS = GFX_HI ? 85 : 60, PEDS = [];
+    for (var li = 0; li < NL && HERO; li++) LOOKS.push(HERO.avatar("gavanPed" + li, randAvatar()));
     var WALKB = []; // кварталы с тротуаром: центр, полтротуара (м)
     for (var wi = 0; wi < XL.length - 1; wi++) for (var wj = 0; wj < ZL.length - 1; wj++) {
       var wx = (XL[wi] + XL[wi + 1]) / 2, wz = (ZL[wj] + ZL[wj + 1]) / 2, wd = district(wx, wz);
@@ -1706,40 +1722,34 @@ h1 span { color: var(--rust); }
       return [x, z, Math.atan2(dx * p.dir, dz * p.dir)];
     }
     function newLook(p) {
-      p.skin = col(pk(SKIN_C)); p.cloth = col(pk(CLOTH_C)); p.pants = col(pk(PANTS_C)); p.hairC = col(pk(HAIR_C));
-      var r = Math.random(); p.hairS = r < 0.12 ? 0 : r < 0.5 ? 1 : r < 0.8 ? 1.5 : 0.7; p.cap = Math.random() < 0.22 ? col(pk(CLOTH_C)) : null;
-      p.size = 0.92 + Math.random() * 0.16;
+      if (p.c) { scene.remove(p.c.root); try { HERO.dispose(p.c); } catch (e) { /* ничего */ } }
+      var c = HERO.make(pk(LOOKS)); p.c = c; p.size = 0.9 + Math.random() * 0.12;
+      c.root.scale.setScalar(p.size); c.root.rotation.order = "YXZ";
+      c.root.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } }); p.sh = false;
+      if (c.shadow) c.shadow.visible = false;
+      scene.add(c.root);
     }
     function placePed(p, near) {
       var c = [];
-      WALKB.forEach(function (b) { var d = Math.hypot(b.x - near[0], b.z - near[1]); if (d > 35 && d < 140 && Math.random() < b.w) c.push(b); });
+      WALKB.forEach(function (b) { var d = Math.hypot(b.x - near[0], b.z - near[1]); if (d > 30 && d < 95 && Math.random() < b.w) c.push(b); });
       if (!c.length) c = WALKB;
-      p.b = pk(c); p.t = Math.random() * p.b.a * 8; p.dir = Math.random() < 0.5 ? 1 : -1; p.lane = (Math.random() - 0.5) * 1.6; p.sp = 1.05 + Math.random() * 0.55;
-      p.st = "walk"; p.ph = Math.random() * 6; p.fade = 1; newLook(p);
+      p.b = pk(c); p.t = Math.random() * p.b.a * 8; p.dir = Math.random() < 0.5 ? 1 : -1; p.lane = (Math.random() - 0.5) * 1.6; p.sp = 1.05 + Math.random() * 0.5;
+      p.st = "walk"; p.tilt = 0; p.roll = 0; newLook(p);
       var q = pedAt(p); p.x = q[0]; p.z = q[1]; p.yaw = q[2]; p.y = H(p.x, p.z) + 0.18;
     }
     for (var pi = 0; pi < PN; pi++) { var pp = {}; placePed(pp, [0, 20]); PEDS.push(pp); }
-    var _m = new THREE.Matrix4(), _b = new THREE.Matrix4(), _l = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
-    var cnt = {};
-    function put(k, local, c) { var i = cnt[k]++; _m.multiplyMatrices(_b, local); IM[k].setMatrixAt(i, _m); IM[k].setColorAt(i, c); }
-    function L(x, y, z, rx, ry, rz, sx, sy, sz) { _e.set(rx || 0, ry || 0, rz || 0); _q.setFromEuler(_e); return _l.compose(_p.set(x, y, z), _q, _s.set(sx || 1, sy || 1, sz || 1)); }
-    function drawPeds() {
-      Object.keys(IM).forEach(function (k) { cnt[k] = 0; });
+    var _m = new THREE.Matrix4();
+    function drawPeds(dt, px, pz) {
       PEDS.forEach(function (p) {
-        _e.set(p.tilt || 0, p.yaw, p.roll || 0, "YXZ"); _q.setFromEuler(_e); var sc = p.size * p.fade;
-        _b.compose(_p.set(p.x, p.y, p.z), _q, _s.set(sc, sc, sc));
-        var sw = p.st === "walk" ? Math.sin(p.ph) * 0.55 : p.st === "fly" ? 1.1 : 0.15, bob = p.st === "walk" ? Math.abs(Math.cos(p.ph)) * 0.04 : 0;
-        put("leg", L(-0.1, 0.9 + bob, 0, sw), p.pants); put("leg", L(0.1, 0.9 + bob, 0, -sw), p.pants);
-        put("torso", L(0, 1.22 + bob, 0), p.cloth);
-        put("arm", L(-0.29, 1.5 + bob, 0, -sw * 0.8, 0, p.st === "fly" ? 1.2 : 0.05), p.cloth); put("arm", L(0.29, 1.5 + bob, 0, sw * 0.8, 0, p.st === "fly" ? -1.2 : -0.05), p.cloth);
-        put("hand", L(-0.29, 1.5 + bob, 0, -sw * 0.8, 0, p.st === "fly" ? 1.2 : 0.05), p.skin); put("hand", L(0.29, 1.5 + bob, 0, sw * 0.8, 0, p.st === "fly" ? -1.2 : -0.05), p.skin);
-        put("head", L(0, 1.7 + bob, 0, 0, 0, 0, 1, 1.12, 1), p.skin);
-        put("hair", p.hairS ? L(0, 1.72 + bob, -0.01, 0, 0, 0, 1, p.hairS, 1.02) : ZERO, p.hairC);
-        put("cap", p.cap ? L(0, 1.84 + bob, 0) : ZERO, p.cap || p.hairC);
+        var c = p.c, R = c.root, d = Math.hypot(p.x - px, p.z - pz), vis = d < PVIS;
+        R.visible = vis; if (!vis) return;
+        var sh = GFX_HI && d < 28; if (sh !== p.sh) { p.sh = sh; R.traverse(function (o) { if (o.isMesh) o.castShadow = sh; }); }
+        R.position.set(p.x, p.y, p.z); R.rotation.set(p.tilt || 0, p.yaw, p.roll || 0); R.scale.setScalar(p.size * (p.st === "down" && p.downT < 1 ? Math.max(0.01, p.downT) : 1));
+        if (p.st === "walk") HERO.walk(c, dt, p.sp);
+        else if (p.st === "fly") { c.armL.rotation.set(-2.4, 0, -0.6); c.armR.rotation.set(-2.2, 0, 0.6); c.legL.rotation.x = 0.7; c.legR.rotation.x = -0.4; c.shinL.rotation.x = 0.9; c.shinR.rotation.x = 0.5; }
+        else { c.armL.rotation.set(-0.3, 0, -1.1); c.armR.rotation.set(-0.2, 0, 1.0); c.legL.rotation.x = 0.15; c.legR.rotation.x = -0.1; c.shinL.rotation.x = 0.3; c.shinR.rotation.x = 0.05; c.body.position.y = 0; }
       });
-      Object.keys(IM).forEach(function (k) { IM[k].count = cnt[k]; IM[k].instanceMatrix.needsUpdate = true; if (IM[k].instanceColor) IM[k].instanceColor.needsUpdate = true; });
     }
-
     // ---------- брызги: мультяшные капли и пятно, без жести ----------
     var DROPS = [], DN = 60, dropIM = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), new THREE.MeshBasicMaterial({ color: col(0xd81830) }), DN);
     dropIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); dropIM.count = 0; scene.add(dropIM);
@@ -1929,16 +1939,16 @@ h1 span { color: var(--rust); }
             p.st = "fly"; p.vx = player.vx * 0.8 + fx * 2; p.vz = player.vz * 0.8 + fz * 2; p.vy = 3 + sp * 0.18; p.spin = (Math.random() < 0.5 ? -1 : 1) * (4 + sp * 0.2); p.tilt = 0; p.roll = 0;
             player.vx *= 0.92; player.vz *= 0.92; splash(p.x, p.y, p.z, player.vx, player.vz); if (AU) AU.hit(0.25);
             if (now - W.lastHit > 2) addStar(1, TR("Сбил прохожего")); W.lastHit = now;
-          } else if (Math.hypot(dx, dz) > 170) placePed(p, [player.x, player.z]);
+          } else if (Math.hypot(dx, dz) > 110) placePed(p, [player.x, player.z]);
           COPS.forEach(function (C) { var cx = p.x - C.x, cz = p.z - C.z; if (cx * cx + cz * cz < 2.2 && Math.hypot(C.vx, C.vz) > 3) { p.st = "fly"; p.vx = C.vx * 0.6; p.vz = C.vz * 0.6; p.vy = 4; p.spin = 5; p.tilt = 0; splash(p.x, p.y, p.z, C.vx, C.vz); } });
         } else if (p.st === "fly") {
           p.vy -= 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.tilt += p.spin * dt; p.roll += p.spin * 0.4 * dt;
           if (cell(p.x, p.z) === 2) { p.vx *= -0.3; p.vz *= -0.3; }
           var g = H(p.x, p.z) + (cell(p.x, p.z) === 1 ? 0.2 : 0.06);
           if (p.y < g && p.vy < 0) { p.y = g; p.st = "down"; p.tilt = -Math.PI / 2; p.roll = 0; p.downT = 5; p.y = g + 0.12; }
-        } else if (p.st === "down") { p.downT -= dt; if (p.downT < 1) p.fade = Math.max(0.01, p.downT); if (p.downT <= 0) placePed(p, [player.x, player.z]); }
+        } else if (p.st === "down") { p.downT -= dt; if (p.downT <= 0) placePed(p, [player.x, player.z]); }
       });
-      drawPeds(); updateDrops(dt);
+      drawPeds(dt, player.x, player.z); updateDrops(dt);
       // розыск: скорость
       if (W.arrested <= 0) {
         if (W.stars === 0) { if (kmh > 115) { W.speedT += dt; if (W.speedT > 3.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }

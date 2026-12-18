@@ -1668,6 +1668,9 @@
       cape: { c: 0x1f6b3a, w: 0.95, l: 1.4, trim: 0xc8202a }, clockHalo: 0xffd25a
     },
     sol: starKind(0xffc23a, 1.06, 1.25, { c: 0xe8b030, t: 0xb07814 }),          // золотая броня
+    solkid: starKind(0xffc23a, 0.62, 0.55),                                     // маленький Сол
+    solmom: Object.assign(starKind(0xffdc8a, 0.98, 0.5), { body: "slim" }),     // мама Сола
+    talar: starKind(0xffb04a, 0.96, 0.8),                                       // жители Таларии
     sirius: starKind(0x9fdcff, 1.0, 0.95, { c: 0x0f2768, t: 0x234aa6 }),        // тёмно-синяя
     beta: Object.assign(starKind(0xff4a1a, 1.36, 1.05, { c: 0xe3201b, t: 0x8e0d12 }), { body: "big" }),  // алая  // красный великан: крупнее всех героев
     // ---------- портал «Код Вируса» ----------
@@ -3124,6 +3127,8 @@ function growHair(P, F, H, cover) {
     }
     if (c.cape) clothTick(c, dt);
   }
-  return { make: function (kind) { return makeChar({ kind: kind || "mine", scale: (KIND[kind] && KIND[kind].heroScale) || 1 }); }, tick: tick, dispose: disposeChar, KIND: KIND, hasAvatar: function () { try { return !!localStorage.getItem("claudix-avatar-v1"); } catch (e) { return false; } } };
+  return { make: function (kind) { return makeChar({ kind: kind || "mine", scale: (KIND[kind] && KIND[kind].heroScale) || 1 }); }, tick: tick, walk: animWalk, dispose: disposeChar, KIND: KIND, AVA_DEF: AVA_DEF,
+    // случайный прохожий: облик как у аватара Claudix, регистрируем под своим именем
+    avatar: function (name, a) { var o = {}; Object.keys(AVA_DEF).forEach(function (k) { o[k] = Object.assign({}, AVA_DEF[k], (a && a[k]) || {}); }); KIND[name] = avatarKind(o); return name; }, hasAvatar: function () { try { return !!localStorage.getItem("claudix-avatar-v1"); } catch (e) { return false; } } };
   } };
 })();
