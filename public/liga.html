@@ -5719,21 +5719,185 @@ function growHair(P, F, H, cover) {
   ABIL2.keeper = keeperMeteors;
   var ABIL3 = { keeper: keeperHack }, ABIL4 = { keeper: keeperEnd };
   // ---------- Мой герой: нейросеть-генератор выбирает силу из 16 (номер приходит с сервера в save.myAb) ----------
-  // [чей удар и способность взять, 1 — первая способность героя, 2 — вторая]
-  var MINE_AB = [["storm", 1], ["shade", 1], ["graviton", 1], ["flame", 1], ["abyss", 1], ["virus", 1], ["phantom", 1], ["titan", 1],
-    ["chronos", 1], ["cobalt", 1], ["sirius", 1], ["beta", 1], ["sol", 2], ["sirius", 2], ["beta", 2], ["keeper", 2]];
-  function mineAb() { var n = save.myAb; return MINE_AB[n >= 0 && n < MINE_AB.length ? n : 0]; }
+  // Способности у Моего героя свои, ни у кого из героев Лиги таких нет. Удар берётся у одного из героев.
+  var MINE_ATK = ["storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "cobalt", "sirius", "beta", "sol", "sirius", "beta", "keeper"];
+  function mFoes(x, z, R, fn) { enemies.slice().forEach(function (e) { if (e.dead) return; var dx = e.pos.x - x, dz = e.pos.z - z, d = Math.hypot(dx, dz) || 0.001; if (d <= R + e.r) fn(e, dx / d, dz / d, d); }); }
+  function mGlow(geo, color, op) { return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: glowCol(color, 1.6), transparent: true, opacity: op == null ? 0.85 : op, depthWrite: false, blending: THREE.AdditiveBlending })); }
+  function mAim(p, R) { var t = nearest(p.pos.x, p.pos.z, R * rm()); if (t) p.face = Math.atan2(t.e.pos.x - p.pos.x, t.e.pos.z - p.pos.z); return t; }
+  function mAdd(o) { scene.add(o); return o; }
+  function mBoss(e) { return e.type === "boss" || (e.T && e.T.boss); }
+  var MINE_POW = [
+    { name: TR("Кристальная клетка"), cd: 12, d: TR("Кристальная клетка: вокруг ближайших врагов вырастают кристаллы и держат их 2,5 секунды, потом лопаются и бьют ещё раз"), c: 0x8ae8ff,
+      fn: function (p) {
+        var R = 9 * rm(), n = 0; ringFx(p.pos.x, p.pos.z, R, 0.5, 0x8ae8ff, 0.8);
+        mFoes(p.pos.x, p.pos.z, R, function (e) {
+          if (n++ >= 8) return;
+          hurtEnemy(e, 35, { color: "#bff4ff", stun: mBoss(e) ? 1.2 : 2.5 });
+          var g = new THREE.Group(); for (var q = 0; q < 5; q++) { var m = mGlow(new THREE.OctahedronGeometry(0.35, 0), 0x8ae8ff, 0.7); var a = q / 5 * 6.28; m.position.set(Math.cos(a) * 0.9 * (e.scale || 1), 0.6, Math.sin(a) * 0.9 * (e.scale || 1)); m.scale.set(1, 3, 1); g.add(m); }
+          g.position.set(e.pos.x, 0, e.pos.z); mAdd(g);
+          addFx(2.5, function (k) { g.position.set(e.pos.x, 0, e.pos.z); g.scale.setScalar(Math.min(1, k * 8)); }, function () { disposeObj(g); burst(e.pos.x, 1.3, e.pos.z, 0xbff4ff, 18, 7, 0.6, 0.2, 0.5); if (!e.dead) hurtEnemy(e, 40, { color: "#bff4ff", big: true }); });
+        });
+        if (!n) { popText(p.pos.x, 3.2, p.pos.z, TR("Некого"), "#bff4ff", false); return false; }
+      } },
+    { name: TR("Бумеранг-диск"), cd: 8, d: TR("Бумеранг-диск: светящийся диск летит вперёд на 13 метров и возвращается, режет всех на пути туда и обратно"), c: 0xffd23f,
+      fn: function (p) {
+        mAim(p, 14); var fx = Math.sin(p.face), fz = Math.cos(p.face), L = 13 * rm(), disk = mAdd(mGlow(new THREE.CylinderGeometry(0.7, 0.7, 0.08, 20), 0xffd23f, 0.9)), hit1 = [], hit2 = [];
+        addFx(1.3, function (k) {
+          var back = k > 0.5, u = back ? (1 - k) * 2 : k * 2, x = back ? player.pos.x + (disk.position.x - player.pos.x) * 0.9 : p.pos.x, z = 0;
+          var dd = Math.sin(u * Math.PI / 2) * L; x = back ? disk.position.x + (player.pos.x - disk.position.x) * 0.12 : p.pos.x + fx * dd; z = back ? disk.position.z + (player.pos.z - disk.position.z) * 0.12 : p.pos.z + fz * dd;
+          disk.position.set(x, 1.3, z); disk.rotation.y += 0.6;
+          var H2 = back ? hit2 : hit1;
+          mFoes(x, z, 1.2, function (e, nx, nz) { if (H2.indexOf(e) >= 0) return; H2.push(e); hurtEnemy(e, 45, { color: "#ffe27a", kx: nx * 4 * e.kb, kz: nz * 4 * e.kb }); burst(e.pos.x, 1.3, e.pos.z, 0xffd23f, 6, 5, 0.3, 0.15, 0.4); });
+        }, function () { disposeObj(disk); });
+      } },
+    { name: TR("Звуковой удар"), cd: 9, d: TR("Звуковой удар: мощная волна конусом вперёд отбрасывает всех на 10 метров и оглушает"), c: 0xff5ca8,
+      fn: function (p) {
+        mAim(p, 10); var fx = Math.sin(p.face), fz = Math.cos(p.face), R = 10 * rm();
+        for (var i = 1; i <= 3; i++) (function (i) { addFx(0.12 * i, null, function () { ringFx(p.pos.x + fx * i * 2.5, p.pos.z + fz * i * 2.5, 1.5 + i, 0.4, 0xff5ca8, 0.8); }); })(i);
+        shake = Math.max(shake, 0.35);
+        mFoes(p.pos.x, p.pos.z, R, function (e, nx, nz) { if (nx * fx + nz * fz < 0.5) return; hurtEnemy(e, 70, { color: "#ff8ac4", big: true, stun: 0.8, kx: nx * 11 * e.kb, kz: nz * 11 * e.kb }); });
+      } },
+    { name: TR("Ракетный прыжок"), cd: 10, d: TR("Ракетный прыжок: ранец уносит тебя в небо, и ты падаешь прямо на врагов, круша всё вокруг"), c: 0xff8a1a,
+      fn: function (p) {
+        var t = mAim(p, 13), fx = Math.sin(p.face), fz = Math.cos(p.face), x0 = p.pos.x, z0 = p.pos.z, x1 = t ? t.e.pos.x : x0 + fx * 8, z1 = t ? t.e.pos.z : z0 + fz * 8;
+        p.held = 1; p.iframes = Math.max(p.iframes || 0, 0.9);
+        addFx(0.6, function (k) {
+          p.pos.x = x0 + (x1 - x0) * k; p.pos.z = z0 + (z1 - z0) * k; clampPos(p.pos); var y = Math.sin(k * Math.PI) * 5; p.pos.y = y; p.c.shadow.position.y = -y / (p.c.scale || 1) + 0.03;
+          if (Math.random() < 0.7) burst(p.pos.x, y + 0.6, p.pos.z, 0xff8a1a, 2, 2, 0.4, 0.2, -0.5);
+        }, function () {
+          if (!player) return; p.pos.y = 0; p.held = 0; p.c.shadow.position.y = 0.03; var R = 4.5 * rm();
+          flashFx(p.pos.x, 1, p.pos.z, 0xff8a1a, 7, 0.3); ringFx(p.pos.x, p.pos.z, R, 0.45, 0xff8a1a, 0.9); burst(p.pos.x, 0.5, p.pos.z, 0xff8a1a, 30, 9, 0.6, 0.25, 0.8); shake = Math.max(shake, 0.5);
+          mFoes(p.pos.x, p.pos.z, R, function (e, nx, nz) { hurtEnemy(e, 90, { color: "#ffb36b", big: true, stun: 0.8, kx: nx * 8 * e.kb, kz: nz * 8 * e.kb }); });
+        });
+      } },
+    { name: TR("Мины-ловушки"), cd: 11, d: TR("Мины-ловушки: вокруг тебя появляются 6 мин, враг наступил — бабах"), c: 0xff3a3a,
+      fn: function (p) {
+        for (var i = 0; i < 6; i++) (function (i) {
+          var a = p.face + i / 6 * 6.28, x = p.pos.x + Math.sin(a) * 3.5, z = p.pos.z + Math.cos(a) * 3.5, m = mAdd(mGlow(new THREE.CylinderGeometry(0.35, 0.45, 0.16, 12), 0xff3a3a, 0.9)), boom = false;
+          m.position.set(x, 0.1, z);
+          addFx(10, function (k, dt, f) {
+            m.material.opacity = 0.5 + Math.sin(k * 60) * 0.4; if (boom) return;
+            var hit = false; mFoes(x, z, 1.6, function () { hit = true; });
+            if (hit) { boom = true; f.t = f.life; flashFx(x, 0.8, z, 0xff5a3a, 5, 0.25); burst(x, 0.5, z, 0xff7a3a, 20, 8, 0.5, 0.22, 0.9); smokePuff(x, 0.6, z, 0x3a2a2a, 1.3, 0.8); mFoes(x, z, 3 * rm(), function (e, nx, nz) { hurtEnemy(e, 60, { color: "#ff9a7a", big: true, kx: nx * 7 * e.kb, kz: nz * 7 * e.kb }); }); }
+          }, function () { disposeObj(m); });
+        })(i);
+      } },
+    { name: TR("Пружинный щит"), cd: 14, d: TR("Пружинный щит: 4 секунды тебя не пробить, а кто подойдёт — отлетает как от батута"), c: 0x39ff88,
+      fn: function (p) {
+        var sh = mAdd(mGlow(new THREE.SphereGeometry(1.6, 20, 14), 0x39ff88, 0.25)), last = [];
+        p.iframes = Math.max(p.iframes || 0, 4);
+        addFx(4, function (k, dt) {
+          if (!player) return; sh.position.set(p.pos.x, 1.2, p.pos.z); sh.scale.setScalar(1 + Math.sin(k * 40) * 0.05); p.iframes = Math.max(p.iframes || 0, 0.1);
+          mFoes(p.pos.x, p.pos.z, 2.6, function (e, nx, nz) { var L = last.filter(function (q) { return q[0] === e; })[0]; if (L && L[1] > 0) return; if (L) L[1] = 0.5; else last.push([e, 0.5]); hurtEnemy(e, 25, { color: "#7dffb0", stun: 0.5, kx: nx * 13 * e.kb, kz: nz * 13 * e.kb }); burst(e.pos.x, 1.2, e.pos.z, 0x39ff88, 6, 5, 0.3, 0.15, 0.4); });
+          last.forEach(function (q) { q[1] -= dt; });
+        }, function () { disposeObj(sh); });
+      } },
+    { name: TR("Вихрь клинков"), cd: 10, d: TR("Вихрь клинков: вокруг тебя 2,5 секунды крутятся световые клинки и режут всех рядом"), c: 0x3ae0ff,
+      fn: function (p) {
+        var g = new THREE.Group(); for (var i = 0; i < 6; i++) { var b = mGlow(new THREE.BoxGeometry(0.12, 0.12, 1.6), 0x3ae0ff, 0.9), a = i / 6 * 6.28; b.position.set(Math.sin(a) * 2.4, 1.2, Math.cos(a) * 2.4); b.rotation.y = a + 1.57; g.add(b); }
+        mAdd(g); var tick = 0;
+        addFx(2.5, function (k, dt) {
+          if (!player) return; g.position.set(p.pos.x, 0, p.pos.z); g.rotation.y += dt * 14; tick -= dt; if (tick > 0) return; tick = 0.2;
+          mFoes(p.pos.x, p.pos.z, 3.6 * rm(), function (e, nx, nz) { hurtEnemy(e, 14, { color: "#9ff3ff", kx: nx * 2 * e.kb, kz: nz * 2 * e.kb }); });
+        }, function () { disposeObj(g); });
+      } },
+    { name: TR("Лазерный веер"), cd: 9, d: TR("Лазерный веер: пять лазеров веером прожигают всё перед тобой насквозь"), c: 0xff3a8a,
+      fn: function (p) {
+        mAim(p, 14); var L = 14 * rm(), hit = [];
+        [-0.42, -0.21, 0, 0.21, 0.42].forEach(function (a) {
+          var f = p.face + a, fx = Math.sin(f), fz = Math.cos(f), A = new THREE.Vector3(p.pos.x + fx * 0.6, 1.5, p.pos.z + fz * 0.6);
+          beamFx(A, new THREE.Vector3(A.x + fx * L, 1.4, A.z + fz * L), 0xff3a8a, 0.16, 0.35);
+          enemies.slice().forEach(function (e) { if (e.dead || hit.indexOf(e) >= 0) return; var dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z, u = dx * fx + dz * fz; if (u < 0 || u > L) return; if (Math.abs(dx * fz - dz * fx) > e.r + 0.6) return; hit.push(e); hurtEnemy(e, 55, { color: "#ff8ac4", big: true, stun: 0.3 }); });
+        });
+        shake = Math.max(shake, 0.2);
+      } },
+    { name: TR("Бомба-конфетти"), cd: 11, d: TR("Бомба-конфетти: кидаешь бомбу, она взрывается разноцветным конфетти и раскидывает всех"), c: 0xffc933,
+      fn: function (p) {
+        var t = mAim(p, 13), fx = Math.sin(p.face), fz = Math.cos(p.face), x0 = p.pos.x, z0 = p.pos.z, x1 = t ? t.e.pos.x : x0 + fx * 9, z1 = t ? t.e.pos.z : z0 + fz * 9, b = mAdd(mGlow(new THREE.SphereGeometry(0.4, 12, 8), 0xff5ca8, 1));
+        addFx(0.7, function (k) { b.position.set(x0 + (x1 - x0) * k, 1.4 + Math.sin(k * Math.PI) * 3, z0 + (z1 - z0) * k); }, function () {
+          disposeObj(b); var R = 5 * rm(); flashFx(x1, 1, z1, 0xffffff, 8, 0.3); shake = Math.max(shake, 0.45);
+          [0xff3a8a, 0xffd23f, 0x3ae0ff, 0x39ff88, 0x9b6bff].forEach(function (c2) { burst(x1, 1.2, z1, c2, 14, 9, 0.9, 0.18, 0.9); });
+          ringFx(x1, z1, R, 0.5, 0xffd23f, 0.8);
+          mFoes(x1, z1, R, function (e, nx, nz) { hurtEnemy(e, 85, { color: "#ffe27a", big: true, stun: 0.6, kx: nx * 9 * e.kb, kz: nz * 9 * e.kb }); });
+        });
+      } },
+    { name: TR("Пузыри"), cd: 12, d: TR("Пузыри: ближайшие враги попадают в мыльные пузыри, взлетают и лопаются"), c: 0x9fdcff,
+      fn: function (p) {
+        var n = 0;
+        mFoes(p.pos.x, p.pos.z, 9 * rm(), function (e) {
+          if (n++ >= 7) return; var boss = mBoss(e), bub = mAdd(mGlow(new THREE.SphereGeometry(1.2 * (e.scale || 1), 16, 12), 0x9fdcff, 0.3));
+          hurtEnemy(e, 10, { color: "#dff4ff", stun: boss ? 1.2 : 3 });
+          addFx(boss ? 1.2 : 3, function (k) { bub.position.set(e.pos.x, e.pos.y + 1.2 * (e.scale || 1) + Math.sin(k * 6) * 0.15, e.pos.z); bub.scale.setScalar(Math.min(1, k * 6)); }, function () { disposeObj(bub); burst(e.pos.x, 1.6, e.pos.z, 0xdff4ff, 16, 6, 0.5, 0.15, 0.4); if (!e.dead) hurtEnemy(e, 55, { color: "#dff4ff", big: true }); });
+        });
+        if (!n) { popText(p.pos.x, 3.2, p.pos.z, TR("Некого"), "#dff4ff", false); return false; }
+      } },
+    { name: TR("Гарпун"), cd: 7, d: TR("Гарпун: цепляешь врага издалека и подтягиваешь прямо к себе под удар"), c: 0xc0c4c8,
+      fn: function (p) {
+        var t = mAim(p, 15); if (!t) { popText(p.pos.x, 3.2, p.pos.z, TR("Некого"), "#e0e4e8", false); return false; }
+        var e = t.e, dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z, d = Math.hypot(dx, dz) || 1;
+        beamFx(new THREE.Vector3(p.pos.x, 1.5, p.pos.z), new THREE.Vector3(e.pos.x, e.pos.y + 1.4, e.pos.z), 0xc0c4c8, 0.08, 0.35);
+        hurtEnemy(e, 70, { color: "#ffffff", big: true, stun: 1.2, kx: -dx / d * Math.min(16, d * 1.6) * e.kb, kz: -dz / d * Math.min(16, d * 1.6) * e.kb });
+      } },
+    { name: TR("Кольцо-вампир"), cd: 12, d: TR("Кольцо-вампир: высасывает силу у всех вокруг и лечит тебя за каждого врага"), c: 0xd81830,
+      fn: function (p) {
+        var R = 7 * rm(), n = 0; ringFx(p.pos.x, p.pos.z, R, 0.6, 0xd81830, 0.9);
+        mFoes(p.pos.x, p.pos.z, R, function (e) { n++; hurtEnemy(e, 35, { color: "#ff6a7a" }); if (n <= 8) beamFx(new THREE.Vector3(e.pos.x, e.pos.y + 1.4, e.pos.z), new THREE.Vector3(p.pos.x, 1.5, p.pos.z), 0xd81830, 0.1, 0.4); });
+        var heal = Math.min(p.maxHp * 0.3, n * 8); if (heal > 0) { p.hp = Math.min(p.maxHp, p.hp + heal); popText(p.pos.x, 3.6, p.pos.z, "+" + Math.round(heal), "#7dffb0", true); }
+      } },
+    { name: TR("Турель"), cd: 14, d: TR("Турель: ставишь пушку, она 8 секунд сама стреляет по ближайшим врагам"), c: 0x3a6aff,
+      fn: function (p) {
+        var x = p.pos.x + Math.sin(p.face) * 1.5, z = p.pos.z + Math.cos(p.face) * 1.5, g = new THREE.Group(), tick = 0;
+        var base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 0.8, 10), new THREE.MeshStandardMaterial({ color: col(0x2a3040), roughness: 0.5, metalness: 0.6 })); base.position.y = 0.4; g.add(base);
+        var head = mGlow(new THREE.BoxGeometry(0.5, 0.4, 1), 0x3a6aff, 0.95); head.position.y = 1.1; g.add(head); g.position.set(x, 0, z); mAdd(g);
+        addFx(8, function (k, dt) {
+          tick -= dt; if (tick > 0) return; tick = 0.5; var t = nearest(x, z, 12 * rm()); if (!t) return;
+          head.rotation.y = Math.atan2(t.e.pos.x - x, t.e.pos.z - z);
+          beamFx(new THREE.Vector3(x, 1.1, z), new THREE.Vector3(t.e.pos.x, t.e.pos.y + 1.3, t.e.pos.z), 0x3a8aff, 0.1, 0.15); hurtEnemy(t.e, 18, { color: "#9fc4ff", silent: true });
+        }, function () { smokePuff(x, 0.8, z, 0x3a3e48, 1, 0.6); disposeObj(g); });
+      } },
+    { name: TR("Ядовитое облако"), cd: 12, d: TR("Ядовитое облако: впереди 6 секунд висит фиолетовое облако, и все в нём теряют здоровье"), c: 0x9b6bff,
+      fn: function (p) {
+        mAim(p, 10); var x = p.pos.x + Math.sin(p.face) * 5, z = p.pos.z + Math.cos(p.face) * 5, R = 4.5 * rm(), tick = 0, puff = 0;
+        ringFx(x, z, R, 0.6, 0x9b6bff, 0.7);
+        addFx(6, function (k, dt) {
+          puff -= dt; if (puff <= 0) { puff = 0.12; smokePuff(x + rnd(-R, R) * 0.7, 0.6 + Math.random(), z + rnd(-R, R) * 0.7, 0x7a3aff, 2.2, 1.2); }
+          tick -= dt; if (tick > 0) return; tick = 0.4; mFoes(x, z, R, function (e) { hurtEnemy(e, 9, { color: "#c4a4ff", silent: true }); });
+        });
+      } },
+    { name: TR("Торнадо"), cd: 11, d: TR("Торнадо: смерч катится вперёд, крутит и тащит врагов, а в конце подбрасывает"), c: 0xd8e4ec,
+      fn: function (p) {
+        mAim(p, 14); var fx = Math.sin(p.face), fz = Math.cos(p.face), x0 = p.pos.x, z0 = p.pos.z, L = 14 * rm(), tick = 0, caught = [];
+        var tw = mAdd(mGlow(new THREE.ConeGeometry(2, 5, 16, 1, true), 0xd8e4ec, 0.25)); tw.rotation.x = Math.PI;
+        addFx(2.2, function (k, dt) {
+          var x = x0 + fx * L * k, z = z0 + fz * L * k; tw.position.set(x, 2.5, z); tw.rotation.y += dt * 18; if (Math.random() < 0.5) smokePuff(x, 0.5, z, 0xb8c4cc, 1.4, 0.6);
+          tick -= dt; if (tick > 0) return; tick = 0.2;
+          mFoes(x, z, 2.8, function (e) { if (caught.indexOf(e) < 0) caught.push(e); hurtEnemy(e, 10, { color: "#e8f0f4", silent: true, stun: 0.3, kx: fx * 8 * e.kb, kz: fz * 8 * e.kb }); });
+        }, function () { disposeObj(tw); caught.forEach(function (e) { if (!e.dead) hurtEnemy(e, 35, { color: "#e8f0f4", big: true, stun: 1 }); }); });
+      } },
+    { name: TR("Рой дронов"), cd: 14, d: TR("Рой дронов: три дрона 8 секунд кружат вокруг тебя и бьют током ближайших врагов"), c: 0x2ae0ff,
+      fn: function (p) {
+        var ds = [0, 1, 2].map(function () { return mAdd(mGlow(new THREE.SphereGeometry(0.22, 10, 8), 0x2ae0ff, 1)); }), tick = [0.2, 0.4, 0.6];
+        addFx(8, function (k, dt) {
+          if (!player) return;
+          ds.forEach(function (dr, i) {
+            var a = k * 8 * 3 + i * 2.09; dr.position.set(p.pos.x + Math.sin(a) * 1.6, 2.4 + Math.sin(k * 30 + i) * 0.15, p.pos.z + Math.cos(a) * 1.6);
+            tick[i] -= dt; if (tick[i] > 0) return; tick[i] = 0.6; var t = nearest(dr.position.x, dr.position.z, 7 * rm()); if (!t) return;
+            beamFx(dr.position.clone(), new THREE.Vector3(t.e.pos.x, t.e.pos.y + 1.3, t.e.pos.z), 0x9ff3ff, 0.07, 0.15); hurtEnemy(t.e, 14, { color: "#9ff3ff", silent: true, stun: 0.15 });
+          });
+        }, function () { ds.forEach(disposeObj); });
+      } }
+  ];
+  function mineAb() { var n = save.myAb; return n >= 0 && n < MINE_POW.length ? n : 0; }
   function applyMine() {
-    var d = HERO_BY_ID.mine, K = KIND.mine, m = mineAb(), src = HERO_BY_ID[m[0]], has = save.owned.indexOf("mine") >= 0 && save.myAb >= 0;
+    var d = HERO_BY_ID.mine, K = KIND.mine, n = mineAb(), P = MINE_POW[n], src = HERO_BY_ID[MINE_ATK[n]], has = save.owned.indexOf("mine") >= 0 && save.myAb >= 0;
     d.suit = K.suit.base; d.accent = K.suit.buckle; d.skin = K.face.skin;
     if (!has) { d.atk = TR("Удар тоже выберет нейросеть"); d.abilName = "???"; d.abil = TR("Способность выберет нейросеть, когда купишь героя"); return; }
     d.atk = src.atk; d.atkCd = src.atkCd;
-    d.abilName = m[1] === 2 ? src.abil2Name : src.abilName; d.abil = m[1] === 2 ? src.abil2 : src.abil; d.cd = m[1] === 2 ? src.cd2 : src.cd;
-    if (m[0] === "keeper") { d.abilName = TR("Метеоры"); d.abil = TR("Метеоритный дождь: ты закрываешься щитом, а с неба 5 секунд падают зелёные метеоры"); d.cd = 20; }
-    ATK_DUR.mine = ATK_DUR[m[0]]; ABIL_DUR.mine = ABIL_DUR[m[0]];
+    d.abilName = P.name; d.abil = P.d; d.cd = P.cd;
+    ATK_DUR.mine = ATK_DUR[MINE_ATK[n]]; ABIL_DUR.mine = 0.6;
   }
-  ATK.mine = function (p) { return ATK[mineAb()[0]](p); };
-  ABIL.mine = function (p) { var m = mineAb(); return (m[1] === 2 ? ABIL2 : ABIL)[m[0]](p); };
+  ATK.mine = function (p) { return ATK[MINE_ATK[mineAb()]](p); };
+  ABIL.mine = function (p) { return MINE_POW[mineAb()].fn(p); };
   ATK_DUR.mine = 0.3; ABIL_DUR.mine = 0.6;
   ATK_DUR.keeper = 0.32; ABIL_DUR.keeper = 0.7;
   // ---------- Титан и Хронос ----------
@@ -6422,7 +6586,7 @@ function growHair(P, F, H, cover) {
     ov.querySelector(".sr-t").textContent = TR("НЕЙРОСЕТЬ ПОДБИРАЕТ СИЛУ…");
     document.body.appendChild(ov);
     var nEl = ov.querySelector(".sr-n"), sEl = ov.querySelector(".sr-s"), ok = ov.querySelector(".act"), n = 0;
-    var names = MINE_AB.map(function (m) { var s2 = HERO_BY_ID[m[0]]; return m[1] === 2 ? s2.abil2Name : s2.abilName; });
+    var names = MINE_POW.map(function (m) { return m.name; });
     nEl.style.color = h; nEl.style.textShadow = "0 0 30px " + h + ", 0 0 80px " + h;
     var T2 = setInterval(function () {
       nEl.textContent = names[Math.floor(Math.random() * names.length)]; n++;
@@ -9716,7 +9880,7 @@ function growHair(P, F, H, cover) {
 
   if (window.__LG_TEST__) window.__lg = { closeup: function (id, w, h, ang) { var def = HERO_BY_ID[id], c = heroChar(def), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || -0.35; var hy = (1.22 + c.info.headY) * c.scale; var cam = new THREE.PerspectiveCamera(22, w / h, 0.05, 20); cam.position.set(0, hy + 0.02, 1.05 * c.scale); cam.lookAt(0, hy - 0.01, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); return renderer.domElement.toDataURL("image/png"); }, shot: function (id, w, h, ang, cy, dist, ly, fov) { var c = heroChar(HERO_BY_ID[id]), sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(col(0xe8f0ff), col(0x3a3040), 0.6)); var k = new THREE.DirectionalLight(col(0xfff2e0), 2.6); k.position.set(-1.4, 2, 2.2); sc.add(k); var r = new THREE.DirectionalLight(col(0x9fc8ff), 2.2); r.position.set(1.6, 1.4, -2); sc.add(r); sc.environment = scene.environment; sc.background = col(0x1a2026); sc.add(c.root); c.body.rotation.y = ang || 0; var cam = new THREE.PerspectiveCamera(fov || 30, w / h, 0.05, 40); cam.position.set(0, cy, dist); cam.lookAt(0, ly, 0); renderer.setSize(w, h, false); renderer.render(sc, cam); disposeChar(c); return renderer.domElement.toDataURL("image/png"); }, vstart: function () { startAdv({ s: 0, kind: "virus" }); }, sstart: function () { if (save.owned.indexOf("sol") < 0) save.owned.push("sol"); startAdv({ s: 0, kind: "sun" }); }, sun: function () { return adv && adv.sun; }, sunShot: function (i) { storyQ = null; sunShot(i); }, sunFly: function (n) { sunFlyStart(n); }, sunFight: function () { sunFightStart(); }, sunFlash: function () { sunDoFlash(); }, sunWin: function () { sunArrive(2); }, online: function () { goOnline(); }, story: function () { return storyQ; }, storyNext: storyNext, adv: function () { return adv; }, enemies: function () { return enemies; }, player: function () { return player; }, save: function () { return save; },
     go: function (id) { if (save.owned.indexOf(id) < 0) save.owned.push(id); save.sel = id; startRun(); }, inp: function (k) { input[k] = true; },
-    room: function (i) { advBeginRoom(i); }, shield: function () { rwShield(); }, rapid: function () { rwRapid(); }, hurtP: hurtPlayer, dboss: function () { return adv && adv.dboss; }, hold: function (v) { input.btnAtk = !!v; }, abil: function () { input.abil = true; }, hurt: hurtEnemy, mode: function () { return mode; }, projs: function () { return projs; }, ROOMS: ROOMS, net: net, chars: function () { return CHARS; }, GFX: GFX, renderer: renderer, fx: function () { return fxList; }, duel: function () { return duel; }, spawn: function (t) { return spawnEnemy(t); }, run: function () { return run; }, heroes: function (on) { setHeroOpen(on); } };
+    room: function (i) { advBeginRoom(i); }, shield: function () { rwShield(); }, rapid: function () { rwRapid(); }, hurtP: hurtPlayer, dboss: function () { return adv && adv.dboss; }, hold: function (v) { input.btnAtk = !!v; }, abil: function () { input.abil = true; }, mine: function (n) { save.myAb = n; applyMine(); if (player) player.abilT = 0; return HERO_BY_ID.mine.abilName; }, foes: function () { var n = 0, h = 0; enemies.forEach(function (e) { if (!e.dead) { n++; h += e.hp; } }); return [n, Math.round(h), fxList.length, scene.children.length]; }, hurt: hurtEnemy, mode: function () { return mode; }, projs: function () { return projs; }, ROOMS: ROOMS, net: net, chars: function () { return CHARS; }, GFX: GFX, renderer: renderer, fx: function () { return fxList; }, duel: function () { return duel; }, spawn: function (t) { return spawnEnemy(t); }, run: function () { return run; }, heroes: function (on) { setHeroOpen(on); } };
   // ================= Лаборатория лиц =================
   // Режим для просмотра героев крупным планом: вращение пальцем, студийный свет с мягкими тенями,
   // переключатель «Было / Стало». Включается, только если страница задала window.CLAUDIX_LAB.
