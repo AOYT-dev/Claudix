@@ -438,24 +438,8 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
 
   <section class="sec" id="shop" aria-labelledby="shopH">
     <h2 id="shopH">Claudix Токены</h2>
-    <div class="panel">
-      <div class="tokbal"><span class="tok" aria-hidden="true"></span><div><div class="tokn" id="tokN">0</div><p class="hint" style="margin:2px 0 0">Один кошелёк на все игры Claudix.</p></div></div>
-      <p class="hint" id="shopGuest" style="margin:0">Войди в аккаунт ниже, чтобы у тебя был кошелёк токенов.</p>
-      <h3 class="shop-h">Купить токены</h3>
-      <div class="packs">
-        <div class="pack"><b>100 токенов</b><span id="pk1">99 ₽</span><button type="button" disabled>Скоро</button></div>
-        <div class="pack"><b>550 токенов</b><span id="pk2">499 ₽ · +10% в подарок</span><button type="button" disabled>Скоро</button></div>
-        <div class="pack"><b>1 200 токенов</b><span id="pk3">999 ₽ · +20% в подарок</span><button type="button" disabled>Скоро</button></div>
-      </div>
-      <p class="hint" style="margin:0">Оплата скоро появится. А пока токены можно получить в подарок от разработчика.</p>
-      <h3 class="shop-h">Потратить токены</h3>
-      <div class="tabs" role="tablist" aria-label="Игра">
-        <button class="tab" id="spLemon" role="tab" type="button" aria-selected="true">Лимонный Икс</button>
-        <button class="tab" id="spLiga" role="tab" type="button" aria-selected="false">Лига Улиц</button>
-        <button class="tab" id="spViraj" role="tab" type="button" aria-selected="false">Вираж-9</button>
-      </div>
-      <div class="shopgrid" id="shopGrid" aria-live="polite"></div>
-      <p class="msg" id="shopMsg" role="status"></p>
+    <div class="panel soon">
+      <div class="tokbal"><span class="tok" aria-hidden="true"></span><div><div class="tokn">Скоро</div><p class="hint" style="margin:2px 0 0">Магазин токенов откроется позже. А пока всё в играх покупается за игровые монеты.</p></div></div>
     </div>
   </section>
 
@@ -552,7 +536,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
           <div class="field" id="devXRow" hidden><label for="devX">Какой икс</label><select id="devX"></select></div>
           <div class="field" id="devInfRow" hidden><label for="devInf">Сколько раз ×2</label><input type="number" id="devInf" min="1" max="900" value="10" inputmode="numeric"></div>
           <div class="field" id="devAmtRow"><label for="devAmt" id="devAmtLbl">Сколько монет</label><input type="number" id="devAmt" min="1" value="5000" inputmode="numeric"><div class="quick" id="devQuick" hidden><button type="button" class="uchip" data-v="1e33">Дециллион</button><button type="button" class="uchip" data-v="1e50">10⁵⁰</button><button type="button" class="uchip" data-v="1e100">Гугол</button></div></div>
-          <div class="field" id="devHeroRow" hidden><label for="devHero">Какого героя</label><select id="devHero"><option value="storm">Шторм-Джей</option><option value="shade">Тень-9</option><option value="graviton">Гравитон</option><option value="flame">Пламень</option><option value="abyss">Бездна</option><option value="virus">Вирус</option><option value="phantom">Фантом</option><option value="titan">Титан</option><option value="chronos">Хронос</option><option value="sol">Сол</option><option value="sirius">Сириус</option><option value="beta">Бет</option></select></div>
+          <div class="field" id="devHeroRow" hidden><label for="devHero">Какого героя</label><select id="devHero"><option value="storm">Шторм-Джей</option><option value="shade">Тень-9</option><option value="graviton">Гравитон</option><option value="flame">Пламень</option><option value="abyss">Бездна</option><option value="virus">Вирус</option><option value="phantom">Фантом</option><option value="titan">Титан</option><option value="chronos">Хронос</option><option value="sol">Сол</option><option value="keeper">Хранитель Вирус</option><option value="sirius">Сириус</option><option value="beta">Бет</option></select></div>
           <div class="field" id="devSpRow" hidden><label for="devSp">Сколько скиллпойнтов</label><input type="number" id="devSp" min="1" max="100" value="2" inputmode="numeric"></div>
           <button class="go2" id="devSend" type="button">Отправить подарок</button>
           <p class="msg" id="devMsg" aria-live="polite"></p>
@@ -856,6 +840,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
 // ---------- Claudix Токены: кошелёк и магазин (цены и списание — на сервере) ----------
 (function () {
   var $ = function (id) { return document.getElementById(id); }, C = window.Claudix;
+  if (!$("shopGrid")) return; // магазин токенов пока закрыт: «Скоро»
   var ITEMS = CXTok.ITEMS;
   var ERR = { no_tokens: "Не хватает токенов", owned: "Это у тебя уже есть", network: "Нет связи с сервером", unauthorized: "Войди в аккаунт заново", slow_down: "Слишком много покупок подряд, подожди минутку", busy: "Игра сейчас сохраняется, попробуй ещё раз" };
   var tab = "lemon", tokens = 0, prices = null, sure = null, sureT, busy = false;

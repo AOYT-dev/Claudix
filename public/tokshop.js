@@ -6,20 +6,23 @@
   if (window.CXTok) return;
   var T = function (s) { return window.TR ? window.TR(s) : s; };
   var LX = [2, 3, 5, 10, 20, 50, 100, 300, 1000];
-  var HEROES = [["storm", "Шторм-Джей"], ["shade", "Тень-9"], ["graviton", "Гравитон"], ["flame", "Пламень"], ["abyss", "Бездна"], ["virus", "Вирус"], ["phantom", "Фантом"], ["titan", "Титан"], ["chronos", "Хронос"], ["sol", "Сол"]];
+  var HEROES = [["storm", "Шторм-Джей"], ["shade", "Тень-9"], ["graviton", "Гравитон"], ["flame", "Пламень"], ["abyss", "Бездна"], ["virus", "Вирус"], ["phantom", "Фантом"], ["titan", "Титан"], ["chronos", "Хронос"], ["sol", "Сол"], ["keeper", "Хранитель Вирус"]];
   var ITEMS = {
     lemon: LX.map(function (x, i) { return { id: "lemon-x" + i, name: T("Икс") + " ×" + x, sub: T("Сразу умножает все лимоны"), tier: i }; })
       .concat([{ id: "lemon-inf", name: T("Икс без конца"), sub: T("Ещё ×2 ко всему. Можно брать много раз") }]),
     liga: [{ id: "liga-5k", name: "5 000", sub: T("монет Лиги Улиц") }, { id: "liga-25k", name: "25 000", sub: T("монет Лиги Улиц") }, { id: "liga-100k", name: "100 000", sub: T("монет Лиги Улиц") }]
-      .concat(HEROES.map(function (h) { return { id: "hero-" + h[0], name: T(h[1]), sub: T("Герой Лиги Улиц"), hero: h[0] }; })),
+      .concat(HEROES.map(function (h) { return { id: "hero-" + h[0], name: T(h[1]), sub: T("Герой Лиги Улиц"), hero: h[0] }; }))
+      .concat([{ id: "hero-mine", name: T("Мой герой"), sub: T("Герой из твоего аватара, способность выбирает нейросеть"), hero: "mine" },
+        { id: "mine-reroll", name: T("Новая способность"), sub: T("Нейросеть заново выберет способность твоему герою"), needs: "mine" }]),
     viraj: [{ id: "viraj-10k", name: "10 000", sub: T("монет Виража-9") }, { id: "viraj-50k", name: "50 000", sub: T("монет Виража-9") }, { id: "viraj-200k", name: "200 000", sub: T("монет Виража-9") }]
     // Призрак-X пока спрятан (дизайн решаем): { id: "car-ghostx", name: T("Призрак-X"), sub: T("Эксклюзивная машина. Новая модель Призрака"), car: "ghostx" }
   };
-  var ERR = { no_tokens: "Не хватает токенов", owned: "Это у тебя уже есть", network: "Нет связи с сервером", unauthorized: "Войди в аккаунт заново", slow_down: "Слишком много покупок подряд, подожди минутку", busy: "Игра сейчас сохраняется, попробуй ещё раз" };
+  var ERR = { not_owned: "Сначала купи своего героя", no_tokens: "Не хватает токенов", owned: "Это у тебя уже есть", network: "Нет связи с сервером", unauthorized: "Войди в аккаунт заново", slow_down: "Слишком много покупок подряд, подожди минутку", busy: "Игра сейчас сохраняется, попробуй ещё раз" };
 
   function C() { return window.Claudix; }
   function fmt(n) { return Number(n || 0).toLocaleString(window.CLX ? window.CLX.LOCALE : "ru-RU"); }
   function local(game) { var c = C(), s = c && c.session(); if (!s) return {}; try { return JSON.parse(localStorage.getItem(c.saveKey(game, s.user)) || "{}") || {}; } catch (e) { return {}; } }
+  function locked(it) { if (!it.needs) return false; var o = local("liga").owned; return !(Array.isArray(o) && o.indexOf(it.needs) >= 0); }
   function owned(it) {
     if (it.hero) { var o = local("liga").owned; return Array.isArray(o) && o.indexOf(it.hero) >= 0; }
     if (it.car) { var c = local("viraj").owned; return Array.isArray(c) && c.indexOf(it.car) >= 0; }
@@ -47,6 +50,7 @@
     "#cxtok .cx-msg{margin:0;min-height:1.3em;font-size:.9rem}#cxtok .cx-msg.bad{color:#ff8da8}#cxtok .cx-msg.ok{color:#7ff0b4}" +
     "#cxtok .cx-note{margin:0;color:#94b0b6;font-size:.85rem}#cxtok a{color:#58d6ff}";
 
+  var SOON = true; // магазин токенов пока закрыт
   var box = null, game = null, saveFn = null, tokens = 0, prices = null, sure = null, sureT, busy = false, buttons = [];
   function $(sel) { return box.querySelector(sel); }
   function build() {
@@ -66,16 +70,23 @@
     // Escape (и B на геймпаде) закрывает окно, а не ставит игру на паузу
     window.addEventListener("keydown", function (e) { if (!box.hidden && (e.key === "Escape" || e.code === "Escape")) { e.stopImmediatePropagation(); e.preventDefault(); close(); } }, true);
     document.body.appendChild(box);
+    if (SOON) {
+      $(".cx-bal").innerHTML = '<span class="cxtok-coin" aria-hidden="true"></span><span>' + T("Скоро") + "</span>";
+      $(".cx-grid").hidden = true; $(".cx-guest").hidden = true;
+      $(".cx-pay").textContent = T("Магазин токенов откроется позже. А пока всё в играх покупается за игровые монеты.");
+    }
   }
   function say(t, ok) { var m = $(".cx-msg"); m.textContent = t ? T(t) : ""; m.className = "cx-msg" + (ok === true ? " ok" : ok === false ? " bad" : ""); }
-  function paintButtons() { buttons.forEach(function (b) { var n = b.querySelector(".cxtok-n"); if (n) n.textContent = fmt(tokens); }); }
+  function paintButtons() { if (SOON) return; buttons.forEach(function (b) { var n = b.querySelector(".cxtok-n"); if (n) n.textContent = fmt(tokens); }); }
   function paint() {
+    if (SOON) return;
     var c = C(), s = !!(c && c.session());
     $(".cx-n").textContent = fmt(tokens);
     $(".cx-guest").hidden = s;
     $(".cx-grid").innerHTML = (ITEMS[game] || []).map(function (it) {
-      var price = prices ? prices[it.id] : null, has = s && owned(it), label, dis = !s || price == null || has || busy;
+      var price = prices ? prices[it.id] : null, has = s && owned(it), lk = s && locked(it), label, dis = !s || price == null || has || lk || busy;
       if (has) label = T("Уже есть");
+      else if (lk) label = T("Сначала купи героя");
       else if (sure === it.id) label = T("Точно? Купить");
       else label = '<span class="cxtok-coin" aria-hidden="true"></span>' + (price == null ? "…" : fmt(price));
       return '<div class="cx-it"><b>' + it.name + "</b><span>" + it.sub + '</span><button type="button" data-id="' + it.id + '"' + (sure === it.id ? ' class="sure"' : "") + (dis ? " disabled" : "") + ">" + label + "</button></div>";
@@ -83,6 +94,7 @@
     paintButtons();
   }
   function load() {
+    if (SOON) return;
     var c = C();
     if (!c || !c.session() || !c.wallet) { tokens = 0; if (box) paint(); else paintButtons(); return; }
     c.wallet().then(function (w) { if (w) { tokens = w.tokens; prices = w.shop; } if (box && !box.hidden) paint(); else paintButtons(); });
@@ -110,7 +122,7 @@
   function close() { if (box) box.hidden = true; }
 
   window.CXTok = {
-    ITEMS: ITEMS,
+    ITEMS: ITEMS, SOON: SOON,
     isOpen: function () { return !!box && !box.hidden; },
     open: open, close: close,
     // кнопка с балансом внутри игры
@@ -118,7 +130,7 @@
       if (!btn) return;
       game = o.game; saveFn = o.save || null;
       btn.classList.add("cxtok-btn");
-      btn.innerHTML = '<span class="cxtok-coin" aria-hidden="true"></span><span class="cxtok-n">0</span>';
+      btn.innerHTML = '<span class="cxtok-coin" aria-hidden="true"></span><span class="cxtok-n">' + (SOON ? T("Скоро") : "0") + "</span>";
       btn.setAttribute("aria-label", T("Claudix Токены"));
       btn.title = T("Claudix Токены");
       btn.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); });
