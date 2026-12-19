@@ -1769,11 +1769,11 @@ h1 span { color: var(--rust); }
     }
 
     // ---------- розыск ----------
-    var W = { stars: 0, maxStars: 0, seenT: 0, loseT: 0, dropT: 0, speedT: 0, chaseT: 0, arrestT: 0, lastHit: -9, arrested: 0, msgT: 0 };
-    var COPS = [], COP_MAX = GFX_HI ? [0, 1, 2, 3, 5, 7] : [0, 1, 2, 2, 3, 4], REW = [0, 30, 70, 140, 250, 400];
+    var W = { lx: 0, lz: 0, lvx: 0, lvz: 0, seenAgo: 99, stars: 0, maxStars: 0, seenT: 0, loseT: 0, dropT: 0, speedT: 0, chaseT: 0, arrestT: 0, lastHit: -9, arrested: 0, msgT: 0 };
+    var COPS = [], COP_MAX = GFX_HI ? [0, 2, 4, 6, 8, 10] : [0, 2, 3, 4, 5, 6], REW = [0, 40, 100, 200, 350, 600], blockT = 8;
     function toast(t, cls) { var el = $("dToast"); el.textContent = t; el.className = "show " + (cls || ""); clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = ""; }, 2600); }
     function addStar(n, why) {
-      var s0 = W.stars; W.stars = Math.min(5, W.stars + n); W.maxStars = Math.max(W.maxStars, W.stars); W.loseT = 0; W.dropT = 0;
+      var s0 = W.stars; W.stars = Math.min(5, W.stars + n); if (player) { W.lx = player.x; W.lz = player.z; W.lvx = W.lvz = 0; W.seenAgo = 0; } W.maxStars = Math.max(W.maxStars, W.stars); W.loseT = 0; W.dropT = 0;
       if (W.stars > s0) toast(why + " · " + "★".repeat(W.stars), "bad");
       drawStars();
     }
@@ -1793,7 +1793,7 @@ h1 span { color: var(--rust); }
       var best = null;
       for (var t = 0; t < 30; t++) {
         var i = Math.floor(Math.random() * XL.length), j = Math.floor(Math.random() * ZL.length), x = XL[i], z = ZL[j], d = Math.hypot(x - player.x, z - player.z);
-        if (d < 90 || d > 190 || cell(x, z) === 2) continue;
+        if (d < 60 || d > 150 || cell(x, z) === 2) continue;
         var ahead = (x - player.x) * Math.sin(player.h) + (z - player.z) * Math.cos(player.h);
         var sc = d + (ahead > 0 ? 40 : 0); if (!best || sc < best.sc) best = { x: x, z: z, sc: sc };
       }
@@ -1803,21 +1803,84 @@ h1 span { color: var(--rust); }
     }
     function removeCop(C) { scene.remove(C.m.root); COPS.splice(COPS.indexOf(C), 1); }
     function copAI(C, dt) {
-      var s = W.stars, e = { maxV: 44 + s * 6, accel: 24 + s * 3, turn: 2.1, grip: 6.5 };
-      var d = Math.hypot(player.x - C.x, player.z - C.z), tx, tz;
-      if (d < 45 && los(C.x, C.z, player.x, player.z)) { tx = player.x + player.vx * 0.5; tz = player.z + player.vz * 0.5; }
-      else {
-        var a = node(C.x, C.z), b = node(player.x, player.z), n = nextNode(a, b), nx = XL[n[0]], nz = ZL[n[1]];
+      var s = W.stars, e = { maxV: 50 + s * 9, accel: 30 + s * 6, turn: 2.6, grip: 8 };
+      var d = Math.hypot(player.x - C.x, player.z - C.z), tx, tz, sp = Math.hypot(C.vx, C.vz);
+      // заслон: стоит поперёк дороги, пока ты не подъедешь
+      if (C.block) { C.th = 0; C.hand = true; C.steer = 0; drive(C, dt, e); if (d < 22 || C.blockT > 40) C.block = false; C.blockT = (C.blockT || 0) + dt; return; }
+      var see = d < 90 && !hidden && los(C.x, C.z, player.x, player.z);
+      if (see) {
+        // перехват: целимся туда, где ты будешь, а вплотную — таран
+        var close = Math.max(12, sp - ((player.vx * (player.x - C.x) + player.vz * (player.z - C.z)) / Math.max(1, d))), lead = d < 14 ? 0.15 : clamp(d / close, 0, 1.6);
+        tx = player.x + player.vx * lead; tz = player.z + player.vz * lead;
+        if (d < 16) e.maxV *= 1.18, e.accel *= 1.5;
+        C.search = null;
+      } else {
+        // не видит: едет туда, где тебя последний раз видели (по рации от всех), потом прочёсывает соседние улицы
+        var known = W.seenAgo < 1.5, T = known ? [W.lx + W.lvx, W.lz + W.lvz] : C.search || [W.lx, W.lz];
+        var a = node(C.x, C.z), b = node(T[0], T[1]), n = nextNode(a, b), nx = XL[n[0]], nz = ZL[n[1]];
         if (Math.hypot(nx - C.x, nz - C.z) < 9) { n = nextNode(n, b); nx = XL[n[0]]; nz = ZL[n[1]]; }
+        if (a[0] === b[0] && a[1] === b[1]) { var r = nearestRoad(T[0], T[1]); nx = r[0]; nz = r[1]; }
+        if (!known && Math.hypot(nx - C.x, nz - C.z) < 10) { var q = node(C.x, C.z); C.search = [XL[clamp(q[0] + (Math.random() < 0.5 ? -1 : 1) * (1 + (Math.random() * 2 | 0)), 0, XL.length - 1)], ZL[clamp(q[1] + (Math.random() < 0.5 ? -1 : 1) * (Math.random() * 2 | 0), 0, ZL.length - 1)]]; }
         tx = nx; tz = nz;
       }
-      var want = Math.atan2(tx - C.x, tz - C.z), err = angD(want, C.h), sp = Math.hypot(C.vx, C.vz);
+      var want = Math.atan2(tx - C.x, tz - C.z), err = angD(want, C.h);
       if (C.rev > 0) { C.rev -= dt; C.th = -1; C.steer = err > 0 ? 1 : -1; }
       else {
-        C.steer = clamp(-err * 2.2, -1, 1); C.th = Math.abs(err) > 1.3 && sp > 14 ? -0.7 : d < 7 && player && Math.hypot(player.vx, player.vz) < 3 ? 0 : 1;
-        if (sp < 1.2 && C.th > 0) { C.stuck += dt; if (C.stuck > 1.2) { C.rev = 1.1; C.stuck = 0; } } else C.stuck = 0;
+        C.steer = clamp(-err * 2.6, -1, 1); C.th = Math.abs(err) > 1.4 && sp > 18 ? -0.6 : 1;
+        if (sp < 1.2 && C.th > 0) { C.stuck += dt; if (C.stuck > 0.9) { C.rev = 0.9; C.stuck = 0; C.stuckN = (C.stuckN || 0) + 1; } } else { C.stuck = 0; if (sp > 8) C.stuckN = 0; }
       }
-      C.hand = false; drive(C, dt, e);
+      C.hand = Math.abs(err) > 1 && sp > 20; drive(C, dt, e);
+      // отстал далеко и не видит — вызывают свежий экипаж поближе
+      C.farT = (d > 170 && !see) || C.stuckN > 3 ? (C.farT || 0) + dt : 0;
+    }
+    // заслон на перекрёстке впереди: две машины поперёк дороги
+    function roadBlock() {
+      var fx = Math.sin(player.h), fz = Math.cos(player.h), sp = Math.hypot(player.vx, player.vz); if (sp < 12) return;
+      var n = node(player.x + fx * 120, player.z + fz * 120), x = XL[n[0]], z = ZL[n[1]];
+      if (Math.hypot(x - player.x, z - player.z) < 70 || (x - player.x) * fx + (z - player.z) * fz < 0 || cell(x, z) === 2) return;
+      var along = Math.abs(fx) > Math.abs(fz), h = along ? 0 : Math.PI / 2;
+      [-2.6, 2.6].forEach(function (o) {
+        var C = makeDriver(null, true); C.x = x + (along ? 0 : o); C.z = z + (along ? o : 0); C.h = h + (o > 0 ? Math.PI : 0); C.y = H(C.x, C.z) + 0.04;
+        C.cop = true; C.rev = 0; C.flash = Math.random() * 6; C.block = true; COPS.push(C);
+      });
+      toast(TR("Впереди заслон!"), "bad");
+    }
+    // вертолёт: с 3 звёзд висит над тобой и видит сверху; спрятаться можно только в гараже или удрать на очень быстрой тачке
+    var HELI = (function () {
+      var g = new THREE.Group(), dark = new THREE.MeshStandardMaterial({ color: col(0x1c2026), roughness: 0.5, metalness: 0.4 }), white = new THREE.MeshStandardMaterial({ color: col(0xe8eaec), roughness: 0.4, metalness: 0.3 });
+      var body = new THREE.Mesh(new THREE.SphereGeometry(1.4, 16, 10), white); body.scale.set(1, 0.85, 1.7); g.add(body);
+      var glass = new THREE.Mesh(new THREE.SphereGeometry(1.05, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: col(0x203040), roughness: 0.1, metalness: 0.6 })); glass.position.set(0, 0.1, 1.2); glass.rotation.x = 0.9; g.add(glass);
+      var tail = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.4, 5), white); tail.position.set(0, 0.25, -3.6); g.add(tail);
+      var fin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.7), dark); fin.position.set(0, 0.7, -6); g.add(fin);
+      [-0.9, 0.9].forEach(function (x) { var sk = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 3.2), dark); sk.position.set(x, -1.35, 0.2); g.add(sk); });
+      var rotor = new THREE.Group(); rotor.position.y = 1.35; g.add(rotor);
+      [0, Math.PI / 2].forEach(function (a) { var b = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 11), dark); b.rotation.y = a; rotor.add(b); });
+      var tr = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.4, 0.16), dark); tr.position.set(0.25, 0.7, -6); g.add(tr);
+      var lr = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 4), COP_RED), lb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 4), COP_BLUE); lr.position.set(-0.6, -0.9, 0.8); lb.position.set(0.6, -0.9, 0.8); g.add(lr); g.add(lb);
+      var spot = new THREE.SpotLight(0xf0f6ff, 0, 140, 0.16, 0.5, 1); spot.position.set(0, -1.2, 1); g.add(spot); scene.add(spot.target);
+      var cone = new THREE.Mesh(new THREE.ConeGeometry(7, 44, 20, 1, true), new THREE.MeshBasicMaterial({ color: col(0xbfd8ff), transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      cone.visible = false; scene.add(cone);
+      g.visible = false; scene.add(g);
+      return { g: g, rotor: rotor, tr: tr, lr: lr, lb: lb, spot: spot, cone: cone, x: 0, z: 0, y: 80, on: false, h: 0 };
+    })();
+    function heliStep(dt, now, night) {
+      var Hh = HELI, want = W.stars >= 3 && W.arrested <= 0;
+      if (want && !Hh.on) { Hh.on = true; Hh.g.visible = true; var a = Math.random() * 6.28; Hh.x = player.x + Math.cos(a) * 160; Hh.z = player.z + Math.sin(a) * 160; Hh.y = H(Hh.x, Hh.z) + 70; toast(TR("Полицейский вертолёт!"), "bad"); }
+      if (!Hh.on) return false;
+      var tx = player.x + player.vx * 0.6, tz = player.z + player.vz * 0.6, ty = Math.max(H(tx, tz), 0) + 40;
+      if (!want) { ty += 120; tx = Hh.x + 40; }
+      var dx = tx - Hh.x, dz = tz - Hh.z, dd = Math.hypot(dx, dz), vmax = 60 * dt;
+      if (dd > 0.01) { var k = Math.min(1, vmax / dd); Hh.x += dx * k; Hh.z += dz * k; Hh.h = Math.atan2(dx, dz); }
+      Hh.y += (ty - Hh.y) * Math.min(1, dt * 1.5);
+      Hh.g.position.set(Hh.x, Hh.y, Hh.z); Hh.g.rotation.set(Math.min(0.3, dd * 0.004), Hh.h, 0, "YXZ");
+      Hh.rotor.rotation.y += dt * 40; Hh.tr.rotation.x += dt * 50;
+      var on = Math.sin(now * 8) > 0; Hh.lr.visible = on; Hh.lb.visible = !on;
+      var hor = Math.hypot(player.x - Hh.x, player.z - Hh.z);
+      var lit = want && hor < 60;
+      Hh.spot.intensity = lit && night ? 6 : 0; Hh.spot.target.position.set(player.x, player.y, player.z);
+      Hh.cone.visible = lit && night; if (Hh.cone.visible) { var mx2 = (Hh.x + player.x) / 2, my = (Hh.y + player.y) / 2, mz2 = (Hh.z + player.z) / 2; Hh.cone.position.set(mx2, my, mz2); Hh.cone.lookAt(Hh.x, Hh.y, Hh.z); Hh.cone.rotateX(Math.PI / 2); Hh.cone.scale.y = Math.hypot(Hh.x - player.x, Hh.y - player.y, Hh.z - player.z) / 44; }
+      if (!want && Hh.y > ty - 10 && hor > 250) { Hh.on = false; Hh.g.visible = false; Hh.spot.intensity = 0; Hh.cone.visible = false; }
+      return want && hor < 140 && !hidden;
     }
     // машины толкают друг друга
     function bump(A, B) {
@@ -1827,7 +1890,7 @@ h1 span { color: var(--rust); }
       if (!footBlocked(A.x - nx * push, A.z - nz * push, A.h, A)) { A.x -= nx * push; A.z -= nz * push; }
       if (!footBlocked(B.x + nx * push, B.z + nz * push, B.h, B)) { B.x += nx * push; B.z += nz * push; }
       var rv = (B.vx - A.vx) * nx + (B.vz - A.vz) * nz; if (rv >= 0) return 0;
-      var j = -rv * 0.6; A.vx -= nx * j; A.vz -= nz * j; B.vx += nx * j; B.vz += nz * j; return -rv;
+      var j = -rv * (A.cop || B.cop ? 0.85 : 0.6); A.vx -= nx * j; A.vz -= nz * j; B.vx += nx * j; B.vz += nz * j; return -rv;
     }
 
     // ---------- звук: мотор и сирена (включаются от первого касания) ----------
@@ -1951,36 +2014,47 @@ h1 span { color: var(--rust); }
       drawPeds(dt, player.x, player.z); updateDrops(dt);
       // розыск: скорость
       if (W.arrested <= 0) {
-        if (W.stars === 0) { if (kmh > 115) { W.speedT += dt; if (W.speedT > 3.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
+        if (W.stars === 0) { if (kmh > 115) { W.speedT += dt; if (W.speedT > 2.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
         // полиция
         var want = COP_MAX[W.stars];
-        if (COPS.length < want && Math.random() < dt * 0.8) spawnCop();
+        if (COPS.length < want && Math.random() < dt * 2.5) spawnCop();
+        if (W.stars >= 3) { blockT -= dt; if (blockT <= 0 && COPS.length < want + 2) { blockT = 26 - W.stars * 2; roadBlock(); } } else blockT = 8;
         var seen = false, near = 0;
         COPS.slice().forEach(function (C) {
           var d = Math.hypot(C.x - player.x, C.z - player.z);
-          if (W.stars === 0 || COPS.length > want) { C.leave = (C.leave || 0) + dt; if (d > 120 || C.leave > 12) { removeCop(C); return; } }
+          if (W.stars === 0 || COPS.length > want + 2) { C.leave = (C.leave || 0) + dt; if (d > 120 || C.leave > 12) { removeCop(C); return; } }
           copAI(C, dt); pose(C, dt, night);
+          if (C.farT > 4) { removeCop(C); spawnCop(); return; }
           C.flash += dt * 9; var on = Math.sin(C.flash) > 0; C.m.r.visible = on; C.m.b.visible = !on; C.m.gr.visible = on; C.m.gb.visible = !on;
-          var hit = bump(player, C); if (hit > 6) { shake = Math.min(0.5, hit * 0.03); if (AU) AU.hit(hit * 0.02); }
-          if (d < 75 && !hidden && los(C.x, C.z, player.x, player.z)) seen = true;
-          if (d < 8) near++;
+          var hit = bump(player, C);
+          if (hit > 6) {
+            shake = Math.min(0.6, hit * 0.035); if (AU) AU.hit(hit * 0.02);
+            // таран копа разворачивает тебя, как в настоящей погоне
+            player.h += (Math.random() < 0.5 ? -1 : 1) * Math.min(0.45, hit * 0.018);
+            var mine = (player.vx * (C.x - player.x) + player.vz * (C.z - player.z)) > 0;
+            if (mine && hit > 9 && now - (W.ramT || -9) > 4) { W.ramT = now; addStar(1, TR("Таран полиции")); }
+          }
+          if (d < 110 && !hidden && los(C.x, C.z, player.x, player.z)) seen = true;
+          if (d < 10) near++;
         });
         for (var i = 0; i < COPS.length; i++) for (var j = i + 1; j < COPS.length; j++) bump(COPS[i], COPS[j]);
+        if (heliStep(dt, now, night)) seen = true;
+        if (seen) { W.lx = player.x; W.lz = player.z; W.lvx = player.vx * 1.2; W.lvz = player.vz * 1.2; W.seenAgo = 0; } else W.seenAgo += dt;
         if (W.stars > 0) {
           if (seen) {
             W.loseT = 0; W.dropT = 0; W.chaseT += dt;
-            if (W.chaseT > 30 && W.stars < 5) { W.chaseT = 0; addStar(1, TR("Погоня продолжается")); }
+            if (W.chaseT > 20 && W.stars < 5) { W.chaseT = 0; addStar(1, TR("Погоня продолжается")); }
           } else {
             W.loseT += dt * (hidden ? 2 : 1);
-            if (W.loseT > 5 + W.stars * 1.5) { W.dropT += dt * (hidden ? 2 : 1); if (W.dropT > 3.5) { W.dropT = 0; W.stars--; if (W.stars === 0) escaped(); } }
+            if (W.loseT > 8 + W.stars * 2.5) { W.dropT += dt * (hidden ? 2 : 1); if (W.dropT > 6) { W.dropT = 0; W.stars--; if (W.stars === 0) escaped(); } }
           }
           // арест: окружили и ты стоишь
-          var need = Math.min(2, COPS.length);
-          if (near >= Math.max(1, need) && sp < 3) { W.arrestT += dt * (0.7 + near * 0.3); } else W.arrestT = Math.max(0, W.arrestT - dt * 1.5);
-          if (W.arrestT > 3) arrest();
+          var need = W.stars >= 3 ? Math.min(2, COPS.length) : 1;
+          if (near >= Math.max(1, need) && sp < 6 && !hidden) { W.arrestT += dt * (0.8 + near * 0.4); } else W.arrestT = Math.max(0, W.arrestT - dt * 1.2);
+          if (W.arrestT > 2) arrest();
         } else { W.arrestT = 0; W.chaseT = 0; }
         drawStars();
-        $("dArrest").style.opacity = W.arrestT > 0.2 ? 1 : 0; $("dArrestBar").style.width = Math.min(100, W.arrestT / 3 * 100) + "%";
+        $("dArrest").style.opacity = W.arrestT > 0.2 ? 1 : 0; $("dArrestBar").style.width = Math.min(100, W.arrestT / 2 * 100) + "%";
         // сирена
         var nearest = 1e9; COPS.forEach(function (C) { nearest = Math.min(nearest, Math.hypot(C.x - player.x, C.z - player.z)); });
         siren = W.stars > 0 && nearest < 140 ? Math.min(1, 1.6 - nearest / 100) : 0;
@@ -2025,6 +2099,7 @@ h1 span { color: var(--rust); }
     function mapDots(g2, mx, mz) {
       GARAGES.forEach(function (g) { g2.fillStyle = "#3ae0ff"; g2.fillRect(mx(g.x) - 5, mz(g.z) - 5, 10, 10); g2.fillStyle = "#0a1a20"; g2.font = "bold 9px Arial"; g2.textAlign = "center"; g2.fillText("G", mx(g.x), mz(g.z) + 3.5); });
       COPS.forEach(function (C) { g2.fillStyle = Math.sin(C.flash) > 0 ? "#ff3a3a" : "#3a7aff"; g2.beginPath(); g2.arc(mx(C.x), mz(C.z), 5, 0, 7); g2.fill(); });
+      if (HELI.on) { g2.strokeStyle = "#ffd23f"; g2.lineWidth = 2; g2.beginPath(); g2.arc(mx(HELI.x), mz(HELI.z), 9, 0, 7); g2.stroke(); g2.fillStyle = "#ffd23f"; g2.font = "bold 10px Arial"; g2.textAlign = "center"; g2.fillText("H", mx(HELI.x), mz(HELI.z) + 3.5); }
     }
     drawStars();
     setTimeout(function () { var n = $("note"); if (n) n.style.display = "none"; }, 20000);
