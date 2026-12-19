@@ -1789,11 +1789,11 @@ h1 span { color: var(--rust); }
       var dx = b[0] - a[0], dz = b[1] - a[1];
       return Math.abs(dx) >= Math.abs(dz) ? [a[0] + Math.sign(dx), a[1]] : [a[0], a[1] + Math.sign(dz)];
     }
-    function spawnCop() {
+    function spawnCop(nearby) {
       var best = null;
-      for (var t = 0; t < 30; t++) {
+      for (var t = 0; t < 40; t++) {
         var i = Math.floor(Math.random() * XL.length), j = Math.floor(Math.random() * ZL.length), x = XL[i], z = ZL[j], d = Math.hypot(x - player.x, z - player.z);
-        if (d < 60 || d > 150 || cell(x, z) === 2) continue;
+        if (d < (nearby ? 45 : 60) || d > (nearby ? 100 : 150) || cell(x, z) === 2 || (nearby && los(x, z, player.x, player.z))) continue;
         var ahead = (x - player.x) * Math.sin(player.h) + (z - player.z) * Math.cos(player.h);
         var sc = d + (ahead > 0 ? 40 : 0); if (!best || sc < best.sc) best = { x: x, z: z, sc: sc };
       }
@@ -1802,36 +1802,102 @@ h1 span { color: var(--rust); }
       COPS.push(C);
     }
     function removeCop(C) { scene.remove(C.m.root); COPS.splice(COPS.indexOf(C), 1); }
-    function copAI(C, dt) {
+    // ---------- ИИ полиции: у каждого экипажа своя роль, вместе они окружают ----------
+    // 0 — давит сзади и таранит; 1 — обгоняет и встаёт поперёк на перекрёстке впереди; 2 и 3 — заходят с боков и прижимают;
+    // остальные перекрывают улицы впереди. Если ты медленный — встают кольцом вокруг. Не видят — оцепляют квартал, где тебя видели.
+    var ROLE_N = 0;
+    function freeAt(x, z) { return cell(x, z) !== 2 && cell(x + 1.2, z) !== 2 && cell(x - 1.2, z) !== 2 && cell(x, z + 1.2) !== 2 && cell(x, z - 1.2) !== 2; }
+    function ringSlot(i, n) {
+      var base = player.h + Math.PI / Math.max(2, n);
+      for (var R = 5; R >= 3.4; R -= 0.8) for (var k = 0; k < 6; k++) {
+        var a = base + (i + k * 0.37) * Math.PI * 2 / Math.max(2, n), x = player.x + Math.sin(a) * R, z = player.z + Math.cos(a) * R;
+        if (freeAt(x, z)) return [x, z];
+      }
+      return [player.x, player.z];
+    }
+    function aheadNode(steps) { // перекрёсток впереди по ходу движения
+      var fx = player.vx, fz = player.vz, sp = Math.hypot(fx, fz); if (sp < 3) { fx = Math.sin(player.h); fz = Math.cos(player.h); sp = 1; }
+      fx /= sp; fz /= sp;
+      var n = node(player.x, player.z), ax = Math.abs(fx) > Math.abs(fz);
+      var i = clamp(n[0] + (ax ? Math.sign(fx) * steps : 0), 0, XL.length - 1), j = clamp(n[1] + (ax ? 0 : Math.sign(fz) * steps), 0, ZL.length - 1);
+      // если ближайший перекрёсток уже позади — берём следующий
+      if ((XL[i] - player.x) * fx + (ZL[j] - player.z) * fz < 6) { i = clamp(i + (ax ? Math.sign(fx) : 0), 0, XL.length - 1); j = clamp(j + (ax ? 0 : Math.sign(fz)), 0, ZL.length - 1); }
+      return { x: XL[i], z: ZL[j], ax: ax, i: i, j: j };
+    }
+    function routeTo(C, T) { // по сетке дорог к точке
+      var a = node(C.x, C.z), b = node(T[0], T[1]), n = nextNode(a, b), nx = XL[n[0]], nz = ZL[n[1]];
+      if (Math.hypot(nx - C.x, nz - C.z) < 9) { n = nextNode(n, b); nx = XL[n[0]]; nz = ZL[n[1]]; }
+      if (a[0] === b[0] && a[1] === b[1]) { var r = Math.hypot(T[0] - C.x, T[1] - C.z) < 30 && los(C.x, C.z, T[0], T[1]) ? T : nearestRoad(T[0], T[1]); nx = r[0]; nz = r[1]; }
+      return [nx, nz];
+    }
+    function copAI(C, dt, role, nRole) {
       var s = W.stars, e = { maxV: 50 + s * 9, accel: 30 + s * 6, turn: 2.6, grip: 8 };
-      var d = Math.hypot(player.x - C.x, player.z - C.z), tx, tz, sp = Math.hypot(C.vx, C.vz);
+      var d = Math.hypot(player.x - C.x, player.z - C.z), tx, tz, sp = Math.hypot(C.vx, C.vz), psp = Math.hypot(player.vx, player.vz), stopAt = false;
       // заслон: стоит поперёк дороги, пока ты не подъедешь
-      if (C.block) { C.th = 0; C.hand = true; C.steer = 0; drive(C, dt, e); if (d < 22 || C.blockT > 40) C.block = false; C.blockT = (C.blockT || 0) + dt; return; }
-      var see = d < 90 && !hidden && los(C.x, C.z, player.x, player.z);
-      if (see) {
-        // перехват: целимся туда, где ты будешь, а вплотную — таран
-        var close = Math.max(12, sp - ((player.vx * (player.x - C.x) + player.vz * (player.z - C.z)) / Math.max(1, d))), lead = d < 14 ? 0.15 : clamp(d / close, 0, 1.6);
-        tx = player.x + player.vx * lead; tz = player.z + player.vz * lead;
+      if (C.block) { C.th = sp > 1 ? -1 : 0; C.hand = true; C.steer = 0; drive(C, dt, e); C.blockT = (C.blockT || 0) + dt; if (d < 18 || C.blockT > 30 || (d > 140 && C.blockT > 6)) C.block = false; return; }
+      var see = d < 90 && !hidden && los(C.x, C.z, player.x, player.z), known = W.seenAgo < 1.5;
+      C.role = role;
+      if (known && psp < 7) {
+        // ты почти стоишь — кольцо вокруг
+        var R = ringSlot(role, Math.min(nRole, 6)); tx = R[0]; tz = R[1];
+        var dr = Math.hypot(tx - C.x, tz - C.z);
+        if (dr > 25 && !los(C.x, C.z, tx, tz)) { var rt = routeTo(C, R); tx = rt[0]; tz = rt[1]; }
+        e.maxV = Math.min(e.maxV, 6 + dr * 1.4); stopAt = dr < 2.2;
+      } else if (known && role === 1 && psp > 10) {
+        // обгон: успеваю к перекрёстку впереди раньше тебя — встаю там поперёк
+        var A = aheadNode(1), tMe = Math.hypot(A.x - C.x, A.z - C.z) / Math.max(20, e.maxV * 0.7), tYou = Math.hypot(A.x - player.x, A.z - player.z) / Math.max(8, psp);
+        if (tMe < tYou * 1.1) {
+          var rt2 = Math.hypot(A.x - C.x, A.z - C.z) < 30 ? [A.x, A.z] : routeTo(C, [A.x, A.z]); tx = rt2[0]; tz = rt2[1];
+          if (Math.hypot(A.x - C.x, A.z - C.z) < 6 && Math.hypot(A.x - player.x, A.z - player.z) > 25) { C.block = true; C.blockT = 0; C.h = A.ax ? 0 : Math.PI / 2; }
+        } else { tx = player.x + player.vx * 0.6; tz = player.z + player.vz * 0.6; }
+      } else if (known && (role === 2 || role === 3) && see && d < 45) {
+        // с боков: встаём рядом и прижимаем к обочине
+        var side = role === 2 ? 1 : -1, px = Math.cos(player.h) * side, pz = -Math.sin(player.h) * side, off = d < 12 ? 1.6 : 4.5, lead = 0.5;
+        tx = player.x + player.vx * lead + px * off; tz = player.z + player.vz * lead + pz * off;
+        if (!freeAt(tx, tz)) { tx = player.x + player.vx * lead; tz = player.z + player.vz * lead; }
+        e.maxV *= 1.15; e.accel *= 1.3;
+      } else if (known && role >= 4) {
+        // оцепление: перекрываем улицы на два перекрёстка впереди и сбоку
+        var B = aheadNode(2), k = role - 4, oi = B.ax ? 0 : (k % 2 ? 1 : -1), oj = B.ax ? (k % 2 ? 1 : -1) : 0;
+        var T = [XL[clamp(B.i + oi * (k < 2 ? 0 : 1), 0, XL.length - 1)], ZL[clamp(B.j + oj * (k < 2 ? 0 : 1), 0, ZL.length - 1)]];
+        if (k === 1) T = [B.x, B.z];
+        if (see && d < 30) { tx = player.x + player.vx * 0.3; tz = player.z + player.vz * 0.3; }
+        else { var rt3 = routeTo(C, T); tx = rt3[0]; tz = rt3[1]; if (Math.hypot(T[0] - C.x, T[1] - C.z) < 6 && d > 40) { C.block = true; C.blockT = 0; C.h = B.ax ? 0 : Math.PI / 2; } }
+      } else if (see) {
+        // давит сзади: перехват с упреждением, вплотную — таран
+        var close = Math.max(12, sp - ((player.vx * (player.x - C.x) + player.vz * (player.z - C.z)) / Math.max(1, d))), lead2 = d < 14 ? 0.15 : clamp(d / close, 0, 1.6);
+        tx = player.x + player.vx * lead2; tz = player.z + player.vz * lead2;
         if (d < 16) e.maxV *= 1.18, e.accel *= 1.5;
         C.search = null;
       } else {
-        // не видит: едет туда, где тебя последний раз видели (по рации от всех), потом прочёсывает соседние улицы
-        var known = W.seenAgo < 1.5, T = known ? [W.lx + W.lvx, W.lz + W.lvz] : C.search || [W.lx, W.lz];
-        var a = node(C.x, C.z), b = node(T[0], T[1]), n = nextNode(a, b), nx = XL[n[0]], nz = ZL[n[1]];
-        if (Math.hypot(nx - C.x, nz - C.z) < 9) { n = nextNode(n, b); nx = XL[n[0]]; nz = ZL[n[1]]; }
-        if (a[0] === b[0] && a[1] === b[1]) { var r = nearestRoad(T[0], T[1]); nx = r[0]; nz = r[1]; }
-        if (!known && Math.hypot(nx - C.x, nz - C.z) < 10) { var q = node(C.x, C.z); C.search = [XL[clamp(q[0] + (Math.random() < 0.5 ? -1 : 1) * (1 + (Math.random() * 2 | 0)), 0, XL.length - 1)], ZL[clamp(q[1] + (Math.random() < 0.5 ? -1 : 1) * (Math.random() * 2 | 0), 0, ZL.length - 1)]]; }
-        tx = nx; tz = nz;
+        // не видит: оцепляем квартал вокруг места, где тебя видели — каждый к своему углу, потом прочёсываем
+        var T2;
+        if (known || !C.search) {
+          var q0 = node(W.lx + W.lvx, W.lz + W.lvz), cr = [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]][role % 9];
+          T2 = [XL[clamp(q0[0] + cr[0], 0, XL.length - 1)], ZL[clamp(q0[1] + cr[1], 0, ZL.length - 1)]];
+          if (role === 0) T2 = [W.lx + W.lvx, W.lz + W.lvz];
+          if (!known) C.search = T2;
+        } else T2 = C.search;
+        var rt4 = routeTo(C, T2); tx = rt4[0]; tz = rt4[1];
+        if (!known && Math.hypot(T2[0] - C.x, T2[1] - C.z) < 10) { var q = node(C.x, C.z); C.search = [XL[clamp(q[0] + (Math.random() < 0.5 ? -1 : 1) * (1 + (Math.random() * 2 | 0)), 0, XL.length - 1)], ZL[clamp(q[1] + (Math.random() < 0.5 ? -1 : 1) * (Math.random() * 2 | 0), 0, ZL.length - 1)]]; }
       }
       var want = Math.atan2(tx - C.x, tz - C.z), err = angD(want, C.h);
+      if (stopAt) {
+        // на месте в кольце: тормозим и разворачиваемся носом к тебе
+        var face = angD(Math.atan2(player.x - C.x, player.z - C.z), C.h);
+        C.th = sp > 0.8 ? -1 : 0; C.steer = clamp(-face * 2, -1, 1); C.hand = true; drive(C, dt, e); C.stuck = 0; C.farT = 0; return;
+      }
       if (C.rev > 0) { C.rev -= dt; C.th = -1; C.steer = err > 0 ? 1 : -1; }
       else {
         C.steer = clamp(-err * 2.6, -1, 1); C.th = Math.abs(err) > 1.4 && sp > 18 ? -0.6 : 1;
+        var dT = Math.hypot(tx - C.x, tz - C.z); if (dT < 12 && sp > dT * 2.2 + 4) C.th = -0.5;
         if (sp < 1.2 && C.th > 0) { C.stuck += dt; if (C.stuck > 0.9) { C.rev = 0.9; C.stuck = 0; C.stuckN = (C.stuckN || 0) + 1; } } else { C.stuck = 0; if (sp > 8) C.stuckN = 0; }
       }
       C.hand = Math.abs(err) > 1 && sp > 20; drive(C, dt, e);
-      // отстал далеко и не видит — вызывают свежий экипаж поближе
-      C.farT = (d > 170 && !see) || C.stuckN > 3 ? (C.farT || 0) + dt : 0;
+      // отстал далеко и не видит, или застрял — вызывают свежий экипаж поближе
+      // нет продвижения к тебе за 4 с — тоже меняем
+      C.pgT = (C.pgT || 0) + dt; if (C.pgT > 4) { C.noProg = d > 35 && C.pgD != null && d > C.pgD - 6 ? (C.noProg || 0) + 1 : 0; C.pgD = d; C.pgT = 0; }
+      C.farT = (d > 170 && !see) || C.stuckN > 3 || C.noProg >= 2 ? (C.farT || 0) + dt : 0;
     }
     // заслон на перекрёстке впереди: две машины поперёк дороги
     function roadBlock() {
@@ -2020,11 +2086,14 @@ h1 span { color: var(--rust); }
         if (COPS.length < want && Math.random() < dt * 2.5) spawnCop();
         if (W.stars >= 3) { blockT -= dt; if (blockT <= 0 && COPS.length < want + 2) { blockT = 26 - W.stars * 2; roadBlock(); } } else blockT = 8;
         var seen = false, near = 0;
+        // роли раздаём по расстоянию: ближний давит, следующий обгоняет, потом бока и оцепление
+        var roles = COPS.filter(function (C) { return !C.block; }).sort(function (A, B) { return (A.rk || 0) - (B.rk || 0); });
+        roles.forEach(function (C) { C.rk = Math.hypot(C.x - player.x, C.z - player.z) + (C.role != null ? -6 : 0); });
         COPS.slice().forEach(function (C) {
           var d = Math.hypot(C.x - player.x, C.z - player.z);
           if (W.stars === 0 || COPS.length > want + 2) { C.leave = (C.leave || 0) + dt; if (d > 120 || C.leave > 12) { removeCop(C); return; } }
-          copAI(C, dt); pose(C, dt, night);
-          if (C.farT > 4) { removeCop(C); spawnCop(); return; }
+          copAI(C, dt, roles.indexOf(C), roles.length); pose(C, dt, night);
+          if (C.farT > 2) { removeCop(C); spawnCop(true); return; }
           C.flash += dt * 9; var on = Math.sin(C.flash) > 0; C.m.r.visible = on; C.m.b.visible = !on; C.m.gr.visible = on; C.m.gb.visible = !on;
           var hit = bump(player, C);
           if (hit > 6) {
@@ -2035,7 +2104,7 @@ h1 span { color: var(--rust); }
             if (mine && hit > 9 && now - (W.ramT || -9) > 4) { W.ramT = now; addStar(1, TR("Таран полиции")); }
           }
           if (d < 110 && !hidden && los(C.x, C.z, player.x, player.z)) seen = true;
-          if (d < 10) near++;
+          if (d < 10 || (d < 16 && Math.hypot(C.vx, C.vz) < 3 && !C.block && los(C.x, C.z, player.x, player.z))) near++;
         });
         for (var i = 0; i < COPS.length; i++) for (var j = i + 1; j < COPS.length; j++) bump(COPS[i], COPS[j]);
         if (heliStep(dt, now, night)) seen = true;
