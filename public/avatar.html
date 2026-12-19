@@ -74,7 +74,7 @@ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46%) minmax
   <a class="back" href="./">← Claudix</a>
   <h1>Аватар</h1>
   <span id="tok">Монеты Лиги</span>
-  <div class="pf"><img id="pfImg" alt="Твой аватар" hidden><div class="ph" id="pfEmpty">нет</div><div><b id="pfName">Саня</b><small>профиль Claudix</small></div></div>
+  <div class="pf"><img id="pfImg" alt="Твой аватар" hidden><div class="ph" id="pfEmpty">нет</div><div><b id="pfName">Гость</b><small>профиль Claudix</small></div></div>
 </header>
 <main>
   <div class="stage">
@@ -2439,7 +2439,7 @@ $("save").addEventListener("click", function () {
 });
 function showCard() {
   var img = $("pfImg"); if (S.img) { img.src = S.img; img.hidden = false; $("pfEmpty").hidden = true; } else { img.hidden = true; $("pfEmpty").hidden = false; }
-  var ses = window.Claudix && Claudix.session && Claudix.session(); $("pfName").textContent = ses ? ses.name : "Саня";
+  var ses = window.Claudix && Claudix.session && Claudix.session(); $("pfName").textContent = ses ? ses.name : "Гость";
 }
 paintMoney(); if (window.Claudix) Claudix.ready(paintMoney); window.addEventListener("focus", paintMoney);
 
