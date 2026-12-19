@@ -6363,9 +6363,9 @@ function growHair(P, F, H, cover) {
     HEROES.forEach(function (d) {
       var owned = save.owned.indexOf(d.id) >= 0, sel = save.sel === d.id, btn;
       if (owned) btn = '<button class="act' + (sel ? " sec" : "") + '" data-do="pick" type="button"' + (sel ? " disabled" : "") + ">" + (sel ? TR("Выбран") : TR("Выбрать")) + "</button>" +
-        (d.mine ? '<button class="act tok reroll" data-do="tok" type="button">' + TR("Новая способность · ") + '<span class="cxtok-coin" aria-hidden="true"></span>2 000</button>' : "");
+        (d.mine ? '<button class="act tok reroll" data-do="tok" type="button">' + TR("Новая способность · ") + '<span class="cxtok-coin" aria-hidden="true"></span>' + TR("Скоро") + '</button>' : "");
       else if (d.roll) btn = '<button class="act" type="button" disabled>' + TR("Только из звёздной крутки") + "</button>";
-      else if (d.tok) btn = '<button class="act tok" data-do="tok" type="button"><span class="cxtok-coin" aria-hidden="true"></span>' + fmt(d.tok) + TR(" токенов") + "</button>";
+      else if (d.tok) btn = '<button class="act tok" data-do="tok" type="button"><span class="cxtok-coin" aria-hidden="true"></span>' + TR("Скоро") + "</button>";
       else btn = '<button class="act" data-do="buy" type="button"' + (save.money < d.price ? " disabled" : "") + ">" + (save.money < d.price ? TR("Нужно ") + fmt(d.price) : TR("Купить за ") + fmt(d.price)) + "</button>";
       html += '<article class="card' + (sel ? " sel" : "") + '" data-id="' + d.id + '" style="--hc:' + hex(d.accent) + '">' +
         (PORTRAITS[d.id] ? '<img class="big" src="' + PORTRAITS[d.id] + '" alt="">' : "") + '<div class="chead">' + (PORTRAITS[d.id] ? "" : figSvg(d)) + "<div><h3>" + d.name + "</h3><p>" + d.role + "</p>" + (d.lore ? '<p class="lore">' + d.lore + "</p>" : "") + "</div></div>" +

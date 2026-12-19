@@ -50,6 +50,7 @@
     "#cxtok .cx-msg{margin:0;min-height:1.3em;font-size:.9rem}#cxtok .cx-msg.bad{color:#ff8da8}#cxtok .cx-msg.ok{color:#7ff0b4}" +
     "#cxtok .cx-note{margin:0;color:#94b0b6;font-size:.85rem}#cxtok a{color:#58d6ff}";
 
+  var SOON = true; // магазин токенов пока закрыт
   var box = null, game = null, saveFn = null, tokens = 0, prices = null, sure = null, sureT, busy = false, buttons = [];
   function $(sel) { return box.querySelector(sel); }
   function build() {
@@ -69,10 +70,16 @@
     // Escape (и B на геймпаде) закрывает окно, а не ставит игру на паузу
     window.addEventListener("keydown", function (e) { if (!box.hidden && (e.key === "Escape" || e.code === "Escape")) { e.stopImmediatePropagation(); e.preventDefault(); close(); } }, true);
     document.body.appendChild(box);
+    if (SOON) {
+      $(".cx-bal").innerHTML = '<span class="cxtok-coin" aria-hidden="true"></span><span>' + T("Скоро") + "</span>";
+      $(".cx-grid").hidden = true; $(".cx-guest").hidden = true;
+      $(".cx-pay").textContent = T("Магазин токенов откроется позже. А пока всё в играх покупается за игровые монеты.");
+    }
   }
   function say(t, ok) { var m = $(".cx-msg"); m.textContent = t ? T(t) : ""; m.className = "cx-msg" + (ok === true ? " ok" : ok === false ? " bad" : ""); }
-  function paintButtons() { buttons.forEach(function (b) { var n = b.querySelector(".cxtok-n"); if (n) n.textContent = fmt(tokens); }); }
+  function paintButtons() { if (SOON) return; buttons.forEach(function (b) { var n = b.querySelector(".cxtok-n"); if (n) n.textContent = fmt(tokens); }); }
   function paint() {
+    if (SOON) return;
     var c = C(), s = !!(c && c.session());
     $(".cx-n").textContent = fmt(tokens);
     $(".cx-guest").hidden = s;
@@ -87,6 +94,7 @@
     paintButtons();
   }
   function load() {
+    if (SOON) return;
     var c = C();
     if (!c || !c.session() || !c.wallet) { tokens = 0; if (box) paint(); else paintButtons(); return; }
     c.wallet().then(function (w) { if (w) { tokens = w.tokens; prices = w.shop; } if (box && !box.hidden) paint(); else paintButtons(); });
@@ -114,7 +122,7 @@
   function close() { if (box) box.hidden = true; }
 
   window.CXTok = {
-    ITEMS: ITEMS,
+    ITEMS: ITEMS, SOON: SOON,
     isOpen: function () { return !!box && !box.hidden; },
     open: open, close: close,
     // кнопка с балансом внутри игры
@@ -122,7 +130,7 @@
       if (!btn) return;
       game = o.game; saveFn = o.save || null;
       btn.classList.add("cxtok-btn");
-      btn.innerHTML = '<span class="cxtok-coin" aria-hidden="true"></span><span class="cxtok-n">0</span>';
+      btn.innerHTML = '<span class="cxtok-coin" aria-hidden="true"></span><span class="cxtok-n">' + (SOON ? T("Скоро") : "0") + "</span>";
       btn.setAttribute("aria-label", T("Claudix Токены"));
       btn.title = T("Claudix Токены");
       btn.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); });

@@ -73,7 +73,7 @@ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46%) minmax
 <header>
   <a class="back" href="./">← Claudix</a>
   <h1>Аватар</h1>
-  <span id="tok">∞ токенов</span>
+  <span id="tok">Монеты Лиги</span>
   <div class="pf"><img id="pfImg" alt="Твой аватар" hidden><div class="ph" id="pfEmpty">нет</div><div><b id="pfName">Саня</b><small>профиль Claudix</small></div></div>
 </header>
 <main>
@@ -92,6 +92,7 @@ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46%) minmax
   </div>
 </main>
 </div>
+<script src="claudix.js"></script>
 <script src="vendor/three.min.js"></script>
 <script>
 (function () {
@@ -1697,7 +1698,7 @@ var ACC = {
     { id: "santa", name: "Шапка Деда Мороза", ny: true }, { id: "antlers", name: "Рожки оленя", ny: true }],
   eyes: [{ id: "none", name: "Нет" }, { id: "round", name: "Круглые очки" }, { id: "frames", name: "Очки в оправе" }, { id: "shades", name: "Тёмные очки" },
     { id: "aviator", name: "Авиаторы" }, { id: "goggles", name: "Гоночные очки" }, { id: "visor", name: "Визор" }],
-  ears: [{ id: "none", name: "Нет" }, { id: "phones", name: "Наушники" }, { id: "virus", name: "Наушники Вируса", tokens: 50 },
+  ears: [{ id: "none", name: "Нет" }, { id: "phones", name: "Наушники" }, { id: "virus", name: "Наушники Вируса", coins: 2000 },
     { id: "headset", name: "Гарнитура" }, { id: "earring", name: "Серьги" }],
   neck: [{ id: "none", name: "Нет" }, { id: "chain", name: "Цепь" }, { id: "scarf", name: "Шарф" }, { id: "kerchief", name: "Платок" }],
   face: [{ id: "none", name: "Нет" }, { id: "mask", name: "Маска" }, { id: "plaster", name: "Пластырь" }, { id: "eyeblack", name: "Боевой раскрас" }, { id: "scar", name: "Шрам" }]
@@ -2128,7 +2129,14 @@ var DEF = {
 var SAVE_KEY = "claudix-avatar-v1", S = { a: JSON.parse(JSON.stringify(DEF)), own: [], img: null };
 try { var sv = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); if (sv && sv.a) { ["face", "hair", "acc", "cloth", "bg"].forEach(function (k) { Object.assign(S.a[k], sv.a[k] || {}); }); S.own = sv.own || []; S.img = sv.img || null; } } catch (e) { /* без памяти */ }
 var A = S.a;
-function owned(it) { return !it.tokens || S.own.indexOf(it.id) >= 0; }
+function owned(it) { return !it.coins || S.own.indexOf(it.id) >= 0; }
+// платные вещи — за монеты Лиги Улиц: берём их прямо из сохранения Лиги (в аккаунте оно уходит в облако)
+var LSES = window.Claudix ? Claudix.session() : null, LKEY = window.Claudix ? Claudix.saveKey("liga", LSES ? LSES.user : "") : "liga-ulic-v1";
+function ligaSave() { try { var v = JSON.parse(localStorage.getItem(LKEY) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
+function ligaMoney() { var v = ligaSave(); return v ? Math.max(0, Math.floor(+v.money || 0)) : 0; }
+function ligaSpend(n) { var v = ligaSave(); if (!v || (+v.money || 0) < n) return false; v.money = Math.floor(+v.money) - n; try { localStorage.setItem(LKEY, JSON.stringify(v)); } catch (e) { return false; } if (LSES && window.Claudix) Claudix.push("liga"); return true; }
+function fmtN(n) { return Number(n || 0).toLocaleString("ru-RU"); }
+function paintMoney() { $("tok").textContent = "Монеты Лиги: " + fmtN(ligaMoney()); }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ничего */ } }
 
 // ---------- сцена ----------
@@ -2367,7 +2375,7 @@ function renderTabs() {
     if (r.k === "chips") {
       var cur = getP(r.path);
       html += '<section><h3>' + r.name + '</h3><div class="chips">' + r.items.filter(function (it) { return !it.ny || nyOn(); }).map(function (it) {
-        var badge = it.tokens && !owned(it) ? '<i class="tok">' + it.tokens + ' ток.</i>' : it.ny ? '<i class="ny">Новый год</i>' : "";
+        var badge = it.coins && !owned(it) ? '<i class="tok">' + fmtN(it.coins) + ' мон.</i>' : it.ny ? '<i class="ny">Новый год</i>' : "";
         return '<button class="chip' + (it.id === cur ? " on" : "") + '" data-path="' + r.path + '" data-v="' + it.id + '">' + esc(it.name) + badge + "</button>";
       }).join("") + "</div></section>";
     } else if (r.k === "sw") {
@@ -2387,7 +2395,7 @@ function renderTabs() {
 function lockedWorn() { var out = []; Object.keys(ACC).forEach(function (s) { ACC[s].forEach(function (it) { if (A.acc[s] === it.id && !owned(it)) out.push(it); }); }); return out; }
 function buyBar() {
   var L = lockedWorn(); $("buy").hidden = !L.length;
-  if (L.length) $("buyTxt").textContent = "Примерка: " + L[0].name + " · " + L[0].tokens + " токенов";
+  if (L.length) $("buyTxt").textContent = "Примерка: " + L[0].name + " · " + fmtN(L[0].coins) + " монет Лиги";
 }
 function change(path, v) {
   if (getP(path) === v) return;
@@ -2406,10 +2414,11 @@ $("panel").addEventListener("input", function (e) { var t = e.target; if (!t.dat
 var buyArm = 0;
 $("buyBtn").addEventListener("click", function () {
   var L = lockedWorn(); if (!L.length) return;
-  if (!buyArm) { buyArm = 1; $("buyBtn").textContent = "Точно? " + L[0].tokens + " токенов"; setTimeout(function () { buyArm = 0; $("buyBtn").textContent = "Купить"; }, 3000); return; }
+  if (ligaMoney() < L[0].coins) { toast("Не хватает монет Лиги: нужно " + fmtN(L[0].coins) + ", у тебя " + fmtN(ligaMoney())); return; }
+  if (!buyArm) { buyArm = 1; $("buyBtn").textContent = "Точно? " + fmtN(L[0].coins) + " монет"; setTimeout(function () { buyArm = 0; $("buyBtn").textContent = "Купить"; }, 3000); return; }
   buyArm = 0; $("buyBtn").textContent = "Купить";
-  // на сайте спишем токены через магазин Claudix; в превью токенов бесконечно
-  S.own.push(L[0].id); persist(); renderTabs(); toast(L[0].name + " теперь твои");
+  if (!ligaSpend(L[0].coins)) { toast("Не хватает монет Лиги"); return; }
+  S.own.push(L[0].id); persist(); renderTabs(); paintMoney(); toast(L[0].name + " теперь твои");
 });
 function toast(t) { var el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(function () { el.hidden = true; }, 2200); }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -2432,7 +2441,7 @@ function showCard() {
   var img = $("pfImg"); if (S.img) { img.src = S.img; img.hidden = false; $("pfEmpty").hidden = true; } else { img.hidden = true; $("pfEmpty").hidden = false; }
   var ses = window.Claudix && Claudix.session && Claudix.session(); $("pfName").textContent = ses ? ses.name : "Саня";
 }
-$("tok").textContent = PREVIEW ? "∞ токенов" : "Токены";
+paintMoney(); if (window.Claudix) Claudix.ready(paintMoney); window.addEventListener("focus", paintMoney);
 
 applyLook(); renderTabs(); showCard(); focus("face"); rebuild("head acc hair cloth"); requestAnimationFrame(loop);
 window.__ava = { A: A, set: function (o) { Object.keys(o).forEach(function (g) { Object.assign(A[g], o[g]); }); applyLook(); rebuild("head acc hair cloth"); renderTabs(); },

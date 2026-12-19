@@ -732,6 +732,7 @@ window.CX_TV_PR = function (w, h) { return Math.max(0.5, Math.min(window.deviceP
 "+10% в подарок": "+10% bonus",
 "+20% в подарок": "+20% bonus",
 "Скоро": "Soon",
+"Магазин токенов откроется позже. А пока всё в играх покупается за игровые монеты.": "The token shop opens later. For now everything in the games is bought with game coins.",
 "Оплата скоро появится. А пока токены можно получить в подарок от разработчика.": "Payments are coming soon. For now you can get tokens as a gift from the developer.",
 "Потратить токены": "Spend tokens",
 "Икс": "X",
