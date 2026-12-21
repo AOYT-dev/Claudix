@@ -80,6 +80,20 @@ h1 span { color: var(--rust); }
 #dArrest { left: 50%; transform: translateX(-50%); top: calc(104px + env(safe-area-inset-top, 0px)); width: 200px; padding: 6px 10px; border-radius: 12px; background: rgba(60,8,8,.7); border: 1px solid #ff4a4a; font: 700 .95rem var(--font); text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
 #dArrest div { margin-top: 4px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
 #dArrestBar { height: 100%; width: 0; background: #ff4a4a; }
+#fBtns { right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: 72px 72px 100px; grid-template-rows: auto 72px 72px; gap: 10px; align-items: end; justify-items: center; }
+#fBtns .ped { width: 72px; height: 72px; border-radius: 50%; font-size: .8rem; padding: 0; }
+#fPunch { grid-column: 3; grid-row: 2 / 4; width: 100px !important; height: 100px !important; font-size: 1.05rem !important; background: rgba(224,112,58,.28); border-color: var(--rust); }
+#fBlock { grid-column: 2; grid-row: 3; } #fDodge { grid-column: 1; grid-row: 3; } #fRun { grid-column: 2; grid-row: 2; }
+#fUse { grid-column: 1 / 4; grid-row: 1; width: auto !important; height: 46px !important; border-radius: 14px !important; padding: 0 22px !important; font-size: 1rem !important; background: rgba(58,224,255,.22); border-color: var(--neon); }
+#dExit { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 190px); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 76px; height: 56px; font-size: .9rem; }
+body.onfoot #dPedals, body.onfoot #dSpeedBox, body.onfoot #dExit { display: none; }
+body.incar #fBtns { display: none; }
+#hpBar { left: 50%; transform: translateX(-50%); top: calc(50px + env(safe-area-inset-top, 0px)); width: 170px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.2); overflow: hidden; pointer-events: none; }
+#hpBar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #39d36a, #8aff9a); transition: width .2s; }
+#hpBar.low i { background: linear-gradient(90deg, #ff3a3a, #ff8a6a); }
+#dKO { position: fixed; z-index: 8; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: radial-gradient(rgba(0,0,0,.2), rgba(0,0,0,.8)); pointer-events: none; }
+#dKO b { font: 700 clamp(2.6rem, 10vw, 5rem)/1 var(--font); letter-spacing: .08em; color: #f2f2f0; text-shadow: 0 0 24px rgba(0,0,0,.8); }
+#dKO small { color: var(--fg); font: 500 1.1rem var(--font); }
 #dBusted { position: fixed; z-index: 8; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: radial-gradient(rgba(20,0,0,.35), rgba(20,0,0,.8)); pointer-events: none; }
 #dBusted b { font: 700 clamp(2.6rem, 10vw, 5rem)/1 var(--font); letter-spacing: .08em; color: #ff4a4a; text-shadow: 0 0 24px rgba(255,40,40,.6); }
 #dBusted small { color: var(--fg); font: 500 1.1rem var(--font); }
@@ -97,7 +111,9 @@ h1 span { color: var(--rust); }
 @media (max-width: 1000px), (max-height: 560px) { #note { display: none; } }
 @media (max-height: 560px) {
   h1 { display: none; }
-  #dPedals { transform: scale(.86); transform-origin: right bottom; }
+  #dPedals, #fBtns { transform: scale(.82); transform-origin: right bottom; }
+  #hpBar { top: calc(206px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); transform: none; width: 88px; }
+  #dExit { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 160px); }
   #dSpeedBox { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
   #dStars { left: max(16px, env(safe-area-inset-left, 0px)); transform: none; top: calc(84px + env(safe-area-inset-top, 0px)); font-size: 1.5rem; }
   #mapWrap { right: auto; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(112px + env(safe-area-inset-top, 0px)); width: 88px; }
@@ -128,10 +144,14 @@ h1 span { color: var(--rust); }
 <div class="ui" id="joy"><div id="knob"></div></div>
 <div class="ui" id="zoom"><button class="btn" id="zIn" type="button" aria-label="Ближе">+</button><button class="btn" id="zOut" type="button" aria-label="Дальше">−</button></div>
 <div class="ui" id="mapWrap"><canvas id="map" width="360" height="360"></canvas></div>
-<div class="ui" id="note"><b>Демо: катайся.</b> Гони аккуратно: больше 115 км/ч и сбитые прохожие злят полицию. Скройся, и звёзды уйдут, а за побег капнут монеты в Вираж. В гараже (G на карте) можно сменить тачку.</div>
+<div class="ui" id="note"><b>Ты в городе пешком.</b> Джойстик — идти, «Бег», «Удар» (жми подряд — комбо), «Блок», «Уворот». У своей тачки — «Сесть». На клаве: WASD, Shift, J, K, пробел, F. Драка и сбитые прохожие злят полицию.</div>
 <div class="ui" id="dStars"></div>
 <div class="ui" id="dSpeedBox"><span id="dSpeed">0</span><small>км/ч</small></div>
 <div class="ui" id="dPedals"><button class="ped" id="dBrake" type="button">Тормоз</button><button class="ped" id="dGas" type="button">Газ</button><button class="ped" id="dHand" type="button">Ручник</button></div>
+<button class="ui ped" id="dExit" type="button">Выйти</button>
+<div class="ui" id="fBtns"><button class="ped" id="fUse" type="button" hidden>Сесть</button><button class="ped" id="fRun" type="button">Бег</button><button class="ped" id="fDodge" type="button">Уворот</button><button class="ped" id="fBlock" type="button">Блок</button><button class="ped" id="fPunch" type="button">Удар</button></div>
+<div class="ui" id="hpBar"><i></i></div>
+<div id="dKO" hidden><b>Нокаут</b><small>Очнёшься у гаража</small></div>
 <div class="ui" id="dArrest">Окружают…<div><div id="dArrestBar"></div></div></div>
 <div id="dToast"></div>
 <div id="dBusted" hidden><b>Арестован</b><small>Отпустят у ближайшего гаража</small></div>
@@ -1662,53 +1682,203 @@ h1 span { color: var(--rust); }
       return c;
     }
 
-    // ---------- игрок ----------
-    var player = null, save0 = vLoad(), myCar = MBY[save0.car] && owned().indexOf(save0.car) >= 0 ? save0.car : "junk";
+    // ---------- игрок: твоя машина (car) и ты сам (me); player — за кем следит полиция: машина, если ты в ней, иначе ты ----------
+    var car = null, player = null, save0 = vLoad(), myCar = MBY[save0.car] && owned().indexOf(save0.car) >= 0 ? save0.car : "junk";
     function placeAt(P, g) { // у выезда гаража, на свободное место
       P.h = g.oh; P.vx = P.vz = 0;
       for (var r = 0; r < 14; r++) for (var a = 0; a < 8; a++) { var x = g.out[0] + Math.cos(a * 0.785) * r, z = g.out[1] + Math.sin(a * 0.785) * r; if (!footBlocked(x, z, P.h, P)) { P.x = x; P.z = z; return; } if (!r) break; }
       P.x = g.out[0]; P.z = g.out[1];
     }
     function spawnPlayer(id, g) {
-      var keep = player;
+      var keep = car;
       if (keep) { scene.remove(keep.m.root); try { CC.dispose(keep.m); } catch (e) { /* ничего */ } }
       var model = MBY[id] || MBY.junk;
       if (model.moto) model = MBY.junk;          // мотоцикл в город пока не выпускаем
-      player = makeDriver(model, false); myCar = model.id;
+      car = makeDriver(model, false); myCar = model.id; car.isCar = true;
       g = g || GARAGES[0];
-      if (g) placeAt(player, g); else { player.x = 3; player.z = 25; player.h = 0; }
-      player.y = H(player.x, player.z) + 0.1; player.vx = player.vz = 0;
+      if (g) placeAt(car, g); else { car.x = 3; car.z = 25; car.h = 0; }
+      car.y = H(car.x, car.z) + 0.1; car.vx = car.vz = 0;
+      if (car.m.helmet) car.m.helmet.forEach(function (o) { o.visible = false; });
+      // стёкла твоей машины светлее: видно, что за рулём ты
+      car.m.root.traverse(function (o) { var mt = o.isMesh && o.material; if (mt && mt.transparent && mt.opacity > 0.6 && mt.opacity < 0.8 && mt.color && mt.color.r < 0.05) { o.material = mt.clone(); o.material.opacity = 0.34; o.material.color.setRGB(0.03, 0.04, 0.05); } });
+      // где сидит водитель: сиденье слева (+x), руль перед ним
+      var S = car.m.S, F = S.F, k = S.scale || 1, seatZ = S.cab ? S.cab[2] + 0.42 * (S.cab[1] - S.cab[2]) : 0;
+      car.seat = F ? { x: F.half(seatZ) * 0.42 * k, y: (F.bot(seatZ) + 0.26) * k, z: (seatZ + 0.06) * k, door: (F.half(seatZ) + 0.55) * k } : { x: 0.4, y: 0.4, z: 0, door: 1.4 };
+      if (me && me.mode === "car") { me.mode = "foot"; me.c.root.visible = true; }
     }
 
-    // ---------- прохожие: настоящие аватары Claudix (как в редакторе и Лиге), у каждого случайная внешность ----------
-    var SKIN_C = [0xf3d6c0, 0xeccab0, 0xe6bb98, 0xe8b48a, 0xd9a27a, 0xc68a5e, 0xa86c44, 0x8a5434, 0x6a3e26, 0x4a2a1a];
-    var HAIR_N = [0x0b0d0c, 0x1c1410, 0x2a1c12, 0x5a3a22, 0x8a5a30, 0xb07a40, 0xd8b070, 0xf0e2b8, 0xa83a1a, 0xdcdce4];
-    var HAIR_B = [0x39ff88, 0x2ae0ff, 0x3a6aff, 0x9b6bff, 0xff3a8a, 0xff8a1a, 0xffd23f, 0xe8251a];
-    var IRIS_C = [0x5a3a22, 0x3a2416, 0x2a1c12, 0x4a6a8a, 0x3a7a5a, 0x6a8aa8, 0x7a5a2a];
-    var CLOTH_C = [0x16171b, 0xf2f2f0, 0x8a8f98, 0x2b6cff, 0x15306a, 0xe8251a, 0x7a1424, 0x1f8a4c, 0x2e4a2a, 0xffc933, 0xff8a1a, 0xff5ca8, 0x9b6bff, 0x2ae0ff, 0x8a6240, 0xd8c8a8];
-    var HSTY = ["bald", "buzz", "crop", "spiky", "up", "slick", "fringe", "undercut", "mohawk", "curly", "bob", "long", "pony", "bun", "dreads"];
-    function pk(a) { return a[Math.floor(Math.random() * a.length)]; }
-    function rr(k) { return Math.round((Math.random() * 2 - 1) * k * 100) / 100; }
-    function randAvatar() {
-      var hc = Math.random() < 0.82 ? pk(HAIR_N) : pk(HAIR_B), r = Math.random();
-      return {
-        face: { shape: pk(["oval", "oval", "round", "square", "heart", "long", "sport"]), jaw: rr(0.7), chin: rr(0.7), cheek: rr(0.6), nose: rr(0.7), noseW: rr(0.7), width: rr(0.6), lips: rr(0.6),
-          skin: pk(SKIN_C), iris: pk(IRIS_C), brow: Math.random() < 0.7 ? hc : 0x2a1c12, freckles: Math.random() < 0.18 ? 0.6 : 0, stubble: Math.random() < 0.22 ? 0.3 + Math.random() * 0.6 : 0, expr: pk(["calm", "calm", "smile", "smirk", "serious", "cocky"]) },
-        hair: { style: pk(HSTY), c1: hc, c2: pk(HAIR_B), mode: r < 0.7 ? "one" : pk(["tips", "ombre", "streaks", "split"]), beard: Math.random() < 0.14 ? pk(["beard", "goatee"]) : "none" },
-        acc: { head: pk(["none", "none", "none", "none", "none", "cap", "cap", "beanie", "bandana", "hood"]), eyes: "none", ears: Math.random() < 0.15 ? "phones" : "none", neck: Math.random() < 0.15 ? "chain" : "none", face: "none", c: pk(CLOTH_C), c2: pk([0xe0c060, 0xc0c4c8, 0x39ff88]) },
-        cloth: { type: Math.random() < 0.5 ? "hoodie" : "tee", c: pk(CLOTH_C), c2: pk(CLOTH_C) }
-      };
-    }
-    // волосы у прохожих облегчённые: так же, как «лёгкие волосы» в Лиге
+    // ---------- люди: прохожие и ты — настоящие люди из hero3d (тело, одежда, лицо, волосы) ----------
     var HERO = (function () {
       if (!window.CXHero) return null;
-      var hq = null; try { hq = localStorage.getItem("liga-hairq"); localStorage.setItem("liga-hairq", "lite"); } catch (e) { /* без памяти */ }
       var h = null; try { h = CXHero.init(renderer); } catch (e) { console.warn("hero off", e); }
-      try { if (hq == null) localStorage.removeItem("liga-hairq"); else localStorage.setItem("liga-hairq", hq); } catch (e) { /* без памяти */ }
-      return h && h.avatar ? h : null;
+      return h && h.civ ? h : null;
     })();
-    var LOOKS = [], NL = GFX_HI ? 12 : 6, PN = HERO ? (GFX_HI ? 18 : 10) : 0, PVIS = GFX_HI ? 85 : 60, PEDS = [];
-    for (var li = 0; li < NL && HERO; li++) LOOKS.push(HERO.avatar("gavanPed" + li, randAvatar()));
+    var HS = 0.7;   // модель человека в hero3d ростом ~2,45 → в городе ~1,7 м
+    var SKIN_C = [0xf3d6c0, 0xeccab0, 0xe6bb98, 0xe8b48a, 0xd9a27a, 0xc68a5e, 0xa86c44, 0x8a5434, 0x6a3e26, 0x4a2a1a];
+    var HAIR_N = [0x0b0d0c, 0x1c1410, 0x2a1c12, 0x3a2416, 0x5a3a22, 0x8a5a30, 0xb07a40, 0xd8b070, 0xa83a1a], GREY = [0x8a8a90, 0xb8b8bc, 0xdcdce0];
+    var IRIS_C = [0x5a3a22, 0x3a2416, 0x2a1c12, 0x4a6a8a, 0x3a7a5a, 0x6a8aa8, 0x7a5a2a];
+    // городская одежда: в основном спокойные цвета, иногда яркое пятно
+    var TOP_C = [0x16171b, 0x2a2c30, 0x3a3e46, 0x5a5e66, 0x8a8f98, 0xd8d8d4, 0xf2f2f0, 0x1e2a3a, 0x2b3a5a, 0x2a4a6a, 0x3a5a3a, 0x4a5a2a, 0x6a2a2a, 0x7a3a2a, 0x8a6240, 0xb89a70, 0xd8c8a8, 0x5a3a5a, 0x2a5a5a, 0xa8382a];
+    var BRIGHT = [0xe8251a, 0xffc933, 0x2b6cff, 0xff8a1a, 0x1f8a4c, 0xff5ca8], JEANS = [0x2a3a5a, 0x1e2636, 0x3a4a6a, 0x5a7090, 0x1a1a1e, 0x2a2c30], CHINO = [0xb89a70, 0x6a6a5a, 0x2a2c30, 0x3a4a5a, 0x5a4a3a, 0x8a8a80];
+    function pk(a) { return a[Math.floor(Math.random() * a.length)]; }
+    function rr(k) { return Math.round((Math.random() * 2 - 1) * k * 100) / 100; }
+    function randCiv(i) {
+      var f = Math.random() < 0.48, r = Math.random(), age = r < 0.14 ? 0.6 + Math.random() * 0.4 : r < 0.35 ? 0.25 : 0;
+      var hc = age > 0.5 ? pk(GREY) : pk(HAIR_N), sk = pk(SKIN_C);
+      var hs = f ? pk(["long", "long", "bob", "pony", "bun", "curly", "long", "bob"]) : (age > 0.5 && Math.random() < 0.4 ? "bald" : pk(["buzz", "crop", "crop", "fringe", "slick", "undercut", "curly", "spiky", "dreads", "crop"]));
+      var look = {
+        face: { shape: f ? pk(["oval", "heart", "oval", "round", "long"]) : pk(["oval", "square", "round", "long", "sport"]), jaw: f ? -0.3 + rr(0.25) : 0.15 + rr(0.35), chin: f ? -0.15 + rr(0.2) : rr(0.4), cheek: rr(0.4), nose: rr(0.5),
+          noseW: f ? -0.2 + rr(0.2) : rr(0.4), width: rr(0.35), lips: f ? 0.3 + rr(0.25) : rr(0.3), skin: sk, iris: pk(IRIS_C), brow: age > 0.5 ? 0x8a8a90 : hc, freckles: Math.random() < 0.1 ? 0.5 : 0,
+          stubble: !f && Math.random() < 0.3 ? 0.3 + Math.random() * 0.5 : 0, expr: pk(["calm", "calm", "calm", "smile", "serious"]) },
+        hair: { style: hs, c1: hc, c2: hc, mode: "one", beard: !f && Math.random() < 0.18 ? pk(["beard", "goatee"]) : "none" },
+        acc: { head: Math.random() < 0.1 ? "cap" : Math.random() < 0.08 ? "beanie" : "none", eyes: "none", ears: "none", neck: "none", face: "none", c: pk(TOP_C), c2: 0xc0c4c8 }
+      };
+      var top = pk(f ? ["tee", "vneck", "sweater", "hoodie", "leather", "coat", "shirt", "bomber"] : ["tee", "tee", "hoodie", "hoodie", "shirt", "bomber", "leather", "sweater", "coat"]);
+      var pants = f && Math.random() < 0.35 ? "skirt" : pk(["jeans", "jeans", "jeans", "chinos", "track"]), shoes = pk(["sneak", "sneak", "sneak", "boots", "dress"]);
+      var spec = { sex: f ? "f" : "m", build: pk(f ? ["slim", "avg", "avg", "heavy"] : ["slim", "avg", "avg", "athl", "heavy"]), top: top, topC: Math.random() < 0.15 ? pk(BRIGHT) : pk(TOP_C),
+        topC2: pk([0xf2f2f0, 0x16171b, 0xe8251a, 0xffc933, 0x2b6cff, 0xd8c8a8]), print: top === "tee" ? (Math.random() < 0.6 ? 1 + (Math.random() * 5 | 0) : 0) : top === "shirt" || top === "sweater" || top === "hoodie" ? (Math.random() < 0.45 ? 1 : 0) : 0,
+        pants: pants, pantsC: pants === "jeans" ? pk(JEANS) : pants === "chinos" ? pk(CHINO) : pk([0x1a1c22, 0x2a2c30, 0x3a3e46, 0x15306a]), pantsC2: pk([0xf2f2f0, 0xe8251a, 0xffc933]),
+        skirtC: pk([0x16171b, 0x2a2c30, 0x3a2a3a, 0x6a2a2a, 0x2b3a5a, 0x8a6240]), legs: Math.random() < 0.55 ? 0x1a1a1e : 1, belt: Math.random() < 0.4 ? 1 + (Math.random() * 2 | 0) : 0,
+        shoes: shoes, shoeC: shoes === "sneak" ? pk([0xf2f2f0, 0xf2f2f0, 0xf2f2f0, 0x16171b, 0x8a8f98, 0x2a3a5a]) : shoes === "boots" ? pk([0x2a1c14, 0x16171b, 0x5a3a22]) : pk([0x141210, 0x3a2416]),
+        shoeC2: pk([0x2a2a2e, 0x2b6cff, 0xe8251a, 0x8a8f98]), sole: shoes === "sneak" ? pk([0xf4f4f2, 0xf4f4f2, 0xb88a5a]) : 0x1a1410,
+        glasses: Math.random() < (age > 0.5 ? 0.45 : 0.12) ? pk(["frames", "round", "shades"]) : "none", phones: Math.random() < 0.08 ? 1 : 0, phonesC: pk([0x16171b, 0xf2f2f0, 0xe8251a]),
+        neck: Math.random() < 0.08 ? "scarf" : "none", neckC: pk(TOP_C), bag: Math.random() < 0.2 ? "backpack" : f && Math.random() < 0.25 ? "shoulder" : "none",
+        bagC: pk([0x16171b, 0x2a2c30, 0x3a2a1a, 0x2e4a2a, 0x6a2a2a, 0x2b3a5a]), age: age, seed: i * 7 + 3 };
+      if (look.hair.style === "bald") spec.headRes = 76;
+      return { look: look, spec: spec, tough: !f && (spec.build === "athl" || spec.build === "heavy" || Math.random() < 0.15) };
+    }
+    // облики: у каждого два варианта — подробный вблизи и лёгкий вдали; подробные дособираются понемногу, чтобы не было рывков
+    var NL = HERO ? (GFX_HI ? 10 : 6) : 0, LOOKS = [];
+    for (var li = 0; li < NL; li++) {
+      var rc = randCiv(li); HERO.civ("gpF" + li, rc.look, Object.assign({}, rc.spec, { near: false, hairK: 0.12, hairW: 2.4 }));
+      HERO.civ("gpN" + li, rc.look, Object.assign({}, rc.spec, { near: true, hairK: GFX_HI ? 0.5 : 0.35, hairW: 1.35, headRes: rc.spec.headRes || 84 }));
+      LOOKS.push({ far: "gpF" + li, near: "gpN" + li, nearOk: false, tough: rc.tough, sex: rc.spec.sex });
+    }
+    (function warm(i) { if (i >= LOOKS.length || TEST) return; setTimeout(function () { try { HERO.dispose(HERO.make(LOOKS[i].near)); LOOKS[i].nearOk = true; } catch (e) { /* ничего */ } warm(i + 1); }, i ? 900 : 2500); })(0);
+    function mkChar(kind, near) {
+      var c = HERO.make(kind); c.root.scale.setScalar(HS); c.root.rotation.order = "YXZ";
+      c.root.traverse(function (o) { if (o.isMesh) { o.castShadow = !!near && GFX_HI; o.receiveShadow = true; } });
+      if (c.shadow) c.shadow.visible = false;
+      // кисти: открытая и кулак (у кого есть)
+      c.handO = []; c.handF = [];
+      c.body.children.forEach(function (o) { if (!o.isSkinnedMesh) return; if (o.material === c.M["handO#s"]) c.handO.push(o); if (o.material === c.M["handF#s"]) c.handF.push(o); });
+      c.handF.forEach(function (o) { o.visible = false; });
+      scene.add(c.root); return c;
+    }
+
+    // ---------- позы: все суставы задаём сами каждый кадр ----------
+    // смотрит в +z. Бедро rotation.x > 0 — нога назад; голень > 0 — сгиб колена; плечо x < 0 — рука вперёд, z — в сторону (у L наружу < 0); предплечье x < 0 — сгиб локтя
+    function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+    function bump3(t, a, b, c) { return t < a ? ease(t / a) : t < b ? 1 : 1 - ease((t - b) / (c - b)); }   // выход, удержание, возврат
+    function cdist(a, b) { var d = ((a - b) % 6.2832 + 6.2832) % 6.2832; return d > 3.1416 ? 6.2832 - d : d; }
+    function gauss(x, s) { return Math.exp(-(x * x) / (s * s)); }
+    function poseReset(c) {
+      c.body.position.set(0, 0, 0); c.body.rotation.set(0, 0, 0); c.lift.rotation.set(0, 0, 0); c.lift.position.set(0, 0, 0);
+      c.hips.rotation.set(0, 0, 0); c.torso.rotation.set(0, 0, 0); c.head.rotation.set(0, 0, 0);
+      ["legL", "legR", "shinL", "shinR", "armL", "armR", "foreL", "foreR"].forEach(function (k) { c[k].rotation.set(0, 0, 0); });
+    }
+    // A — состояние анимации: { m: режим, spd, ph, t, act: {k, t, d}, look, guard, steer, fall, ... }
+    function animMan(c, A, dt) {
+      A.t = (A.t || 0) + dt; poseReset(c);
+      var m = A.m || "idle", spd = A.spd || 0, t = A.t;
+      var br = Math.sin(t * 1.9 + (A.seed || 0)) * 0.5 + 0.5; c.torso.scale.set(1 + br * 0.008, 1 + br * 0.006, 1 + br * 0.012);
+      if (m === "sit") { poseSit(c, A); }
+      else if (m === "down" || m === "fall" || m === "getup") { poseDown(c, A, m); }
+      else if (m === "fly") { poseFly(c, A); }
+      else {
+        var guard = m === "guard";
+        if (spd > 0.15) poseGait(c, A, dt, spd, guard); else poseIdle(c, A, guard);
+        if (guard) poseGuard(c, A, spd);
+        if (A.phone) posePhone(c, A);
+      }
+      if (A.act) poseAct(c, A, dt);
+      // взгляд: голова поворачивается к цели, но не больше, чем позволяет шея
+      var ly = clamp(A.look || 0, -1.1, 1.1); c.head.rotation.y += ly * 0.75; c.torso.rotation.y += ly * 0.15;
+      // моргание
+      if (c.eyes) { A.bl = (A.bl == null ? 2 + Math.random() * 3 : A.bl) - dt; if (A.bl < 0) A.bl = 2 + Math.random() * 4; var by = c.info.eyeScale ? c.info.eyeScale[1] : 1; c.eyes.scale.y = A.bl < 0.14 ? by * (0.15 + Math.abs(A.bl - 0.07) / 0.07 * 0.85) : by; }
+      // кулаки сжимаются в драке
+      var fist = m === "guard" || (A.act && /jab|cross|hook|upper|block/.test(A.act.k));
+      if (c.handF.length && fist !== !!c.fistOn) { c.fistOn = fist; c.handO.forEach(function (o) { o.visible = !fist; }); c.handF.forEach(function (o) { o.visible = fist; }); }
+    }
+    function poseIdle(c, A, guard) {
+      var t = A.t + (A.seed || 0) * 3, sw = Math.sin(t * 0.45), f = A.fem ? 1 : 0;
+      c.legL.rotation.z = -0.035 - f * 0.01; c.legR.rotation.z = 0.035 + f * 0.01;
+      c.legL.rotation.x = -0.02 + sw * 0.02; c.legR.rotation.x = 0.02 - sw * 0.02; c.shinL.rotation.x = 0.04 + Math.max(0, -sw) * 0.08; c.shinR.rotation.x = 0.04 + Math.max(0, sw) * 0.08;
+      c.body.position.x = sw * 0.02; c.hips.rotation.z = sw * 0.035; c.torso.rotation.z = -sw * 0.02;
+      c.armL.rotation.set(0.02 + Math.sin(t * 0.7) * 0.015, 0, -0.045 - f * 0.02); c.armR.rotation.set(0.02 - Math.sin(t * 0.7) * 0.015, 0, 0.045 + f * 0.02);
+      c.foreL.rotation.x = -0.14; c.foreR.rotation.x = -0.14; c.torso.rotation.x = 0.015; c.head.rotation.x = -0.02;
+    }
+    function poseGait(c, A, dt, spd, guard) {
+      var run = clamp((spd - 2.3) / 2.4, 0, 1), k = clamp(spd / 1.3, 0, 1), f = A.fem ? 1 : 0;
+      var rate = guard ? 7.5 : 4.2 + spd * 1.25 - run * 0.9;            // шагов в секунду × π: ходьба ~1,9 шага/с, бег ~2,8
+      A.ph = (A.ph || 0) + dt * rate;
+      var L = A.ph, R = L + Math.PI, aT = (guard ? 0.22 : 0.34 + run * 0.42) * k;
+      function leg(psi, th, sh) {
+        var kn = (0.2 + run * 0.35) * gauss(cdist(psi, 0.45), 0.5) + (0.95 + run * 0.95) * gauss(cdist(psi, 4.05), 0.75) + 0.05;
+        th.rotation.x = -aT * Math.cos(psi) + run * 0.12; sh.rotation.x = kn * k + 0.04;
+      }
+      leg(L, c.legL, c.shinL); leg(R, c.legR, c.shinR);
+      c.legL.rotation.z = -0.02 - f * 0.012; c.legR.rotation.z = 0.02 + f * 0.012;
+      c.hips.rotation.y = (0.11 + f * 0.05) * Math.cos(L) * k; c.hips.rotation.z = -(0.035 + f * 0.03) * Math.sin(L) * k * (1 - run);
+      c.torso.rotation.y = -0.075 * Math.cos(L) * k * (1 - run * 0.4); c.torso.rotation.x = 0.035 + run * 0.17;
+      c.body.position.y = run ? 0.05 * run * Math.abs(Math.sin(L)) - 0.03 * run + (1 - run) * 0.022 * k * (1 - Math.cos(2 * L)) * 0.5 : 0.022 * k * (1 - Math.cos(2 * L)) * 0.5;
+      c.body.position.x = -0.018 * Math.sin(L) * k * (1 - run);
+      var aA = (0.28 + run * 0.55) * k;
+      c.armL.rotation.set(aA * Math.cos(L), 0, -0.05 - run * 0.08 - f * 0.02); c.armR.rotation.set(aA * Math.cos(R), 0, 0.05 + run * 0.08 + f * 0.02);
+      c.foreL.rotation.x = -(0.18 + run * 1.15) - 0.22 * Math.max(0, -Math.cos(L)) * k; c.foreR.rotation.x = -(0.18 + run * 1.15) - 0.22 * Math.max(0, -Math.cos(R)) * k;
+      c.head.rotation.x = -c.torso.rotation.x * 0.6 + 0.02 * Math.sin(2 * L); c.head.rotation.y = -c.torso.rotation.y * 0.8;
+    }
+    function poseGuard(c, A, spd) {
+      var b = Math.sin(A.t * 6.5) * 0.008;
+      if (spd < 0.15) { c.legL.rotation.x = -0.22; c.legR.rotation.x = 0.26; c.shinL.rotation.x = 0.22; c.shinR.rotation.x = 0.3; c.legL.rotation.z = -0.07; c.legR.rotation.z = 0.07; c.body.position.y = -0.035 + b; }
+      c.torso.rotation.y += 0.32; c.hips.rotation.y += 0.22; c.torso.rotation.x += 0.08; c.head.rotation.y -= 0.28; c.head.rotation.x = 0.06;
+      c.armL.rotation.set(-0.95, 0, -0.18); c.foreL.rotation.x = -1.85; c.armR.rotation.set(-0.62, 0, 0.3); c.foreR.rotation.x = -2.05;
+    }
+    function posePhone(c, A) { c.armR.rotation.set(-0.35, 0, 0.2); c.foreR.rotation.set(-2.25, 0, 0); c.head.rotation.x += 0.08; c.head.rotation.z = 0.08; }
+    function poseSit(c, A) {
+      c.legL.rotation.set(-1.42, 0, -0.06); c.legR.rotation.set(-1.42, 0, 0.06); c.shinL.rotation.x = 1.25; c.shinR.rotation.x = 1.3;
+      c.torso.rotation.x = -0.16; c.head.rotation.x = 0.12;
+      var st = A.steer || 0;
+      c.armL.rotation.set(-0.98 + st * 0.22, 0, -0.1 + st * 0.12); c.foreL.rotation.x = -0.62; c.armR.rotation.set(-0.98 - st * 0.22, 0, 0.1 + st * 0.12); c.foreR.rotation.x = -0.62;
+      c.head.rotation.y = -st * 0.25;
+    }
+    // упал: от стояния к лежанию на спине (fall), лежит (down), встаёт (getup)
+    function poseDown(c, A, m) {
+      var k = m === "down" ? 1 : m === "fall" ? ease((A.ft || 0) / 0.5) : 1 - ease((A.ft || 0) / 0.9);
+      var front = A.front ? -1 : 1;
+      c.lift.rotation.x = -1.5 * k * front; c.lift.position.y = 0.2 * k; c.lift.position.z = -0.25 * k * front;
+      var bend = m === "getup" ? Math.sin(k * Math.PI) : m === "fall" ? Math.sin(k * Math.PI) * 0.8 : 0;
+      c.legL.rotation.set(-0.15 * k - bend * 1.2, 0, -0.12 * k); c.legR.rotation.set(0.05 * k - bend * 1.0, 0, 0.16 * k); c.shinL.rotation.x = 0.25 * k + bend * 1.6; c.shinR.rotation.x = 0.1 * k + bend * 1.4;
+      c.armL.rotation.set(-0.4 * k - bend * 0.8, 0, -1.15 * k); c.armR.rotation.set(-0.2 * k - bend * 0.8, 0, 1.25 * k); c.foreL.rotation.x = -0.4 * k; c.foreR.rotation.x = -0.25 * k;
+      c.head.rotation.set(-0.15 * k, (A.seed || 0) % 2 ? 0.5 * k : -0.5 * k, 0); c.torso.rotation.x = -bend * 0.3;
+    }
+    function poseFly(c, A) {
+      var s = A.spin || 0;
+      c.lift.rotation.x = A.tilt || 0; c.lift.rotation.z = A.roll || 0; c.lift.position.y = 0.5;
+      c.armL.rotation.set(-2.3, 0, -0.7 + Math.sin(A.t * 9) * 0.3); c.armR.rotation.set(-2.1, 0, 0.7 + Math.cos(A.t * 9) * 0.3); c.foreL.rotation.x = -0.6; c.foreR.rotation.x = -0.4;
+      c.legL.rotation.set(0.7 + Math.sin(A.t * 8) * 0.3, 0, -0.2); c.legR.rotation.set(-0.5, 0, 0.25); c.shinL.rotation.x = 0.9; c.shinR.rotation.x = 0.6; c.head.rotation.x = -0.4; void s;
+    }
+    // удары и реакции поверх основной позы
+    var ACTS = {
+      jab: { d: 0.34, hit: 0.13, dmg: 9, reach: 1.05, push: 1.2 }, cross: { d: 0.42, hit: 0.16, dmg: 13, reach: 1.1, push: 2.2 },
+      hook: { d: 0.5, hit: 0.22, dmg: 17, reach: 0.95, push: 3.2 }, upper: { d: 0.62, hit: 0.27, dmg: 24, reach: 0.95, push: 4.8, knock: 1 },
+      dodge: { d: 0.42 }, hit: { d: 0.36 }, hitH: { d: 0.62 }, enter: { d: 0.75 }, exit: { d: 0.7 }
+    };
+    function poseAct(c, A, dt) {
+      var a = A.act; a.t += dt; var d = a.d || (ACTS[a.k] && ACTS[a.k].d) || 0.4, u = a.t / d;
+      if (u >= 1) { A.act = null; return; }
+      var e;
+      if (a.k === "jab") { e = bump3(u, 0.32, 0.5, 1); c.armL.rotation.x += (-1.52 - c.armL.rotation.x) * e; c.armL.rotation.z += (-0.04 - c.armL.rotation.z) * e; c.foreL.rotation.x += (-0.06 - c.foreL.rotation.x) * e; c.torso.rotation.y += 0.22 * e; c.body.position.z += 0.06 * e; c.head.rotation.y -= 0.12 * e; }
+      else if (a.k === "cross") { e = bump3(u, 0.35, 0.5, 1); c.armR.rotation.x += (-1.55 - c.armR.rotation.x) * e; c.armR.rotation.z += (0.02 - c.armR.rotation.z) * e; c.foreR.rotation.x += (-0.06 - c.foreR.rotation.x) * e; c.torso.rotation.y += -0.62 * e; c.hips.rotation.y += -0.35 * e; c.legR.rotation.x -= 0.18 * e; c.body.position.z += 0.1 * e; c.head.rotation.y += 0.3 * e; }
+      else if (a.k === "hook") { e = bump3(u, 0.42, 0.55, 1); c.armL.rotation.x += (-1.3 - c.armL.rotation.x) * e; c.armL.rotation.z += (-1.25 - c.armL.rotation.z) * e; c.foreL.rotation.x += (-1.55 - c.foreL.rotation.x) * e; c.torso.rotation.y += (-0.75 * e + 0.25 * (1 - e) * Math.sin(u * 3)); c.hips.rotation.y -= 0.3 * e; c.body.position.y -= 0.02 * e; }
+      else if (a.k === "upper") { var dip = u < 0.3 ? ease(u / 0.3) : 1 - ease((u - 0.3) / 0.3); e = bump3(u, 0.45, 0.58, 1); c.body.position.y += -0.08 * dip + 0.04 * e; c.armR.rotation.x += (-2.05 - c.armR.rotation.x) * e + 0.4 * dip; c.foreR.rotation.x += (-1.45 - c.foreR.rotation.x) * e; c.armR.rotation.z += (0.12 - c.armR.rotation.z) * e; c.torso.rotation.y -= 0.4 * e; c.torso.rotation.x += -0.12 * e + 0.15 * dip; c.shinL.rotation.x += 0.25 * dip; c.shinR.rotation.x += 0.25 * dip; }
+      else if (a.k === "dodge") { e = bump3(u, 0.3, 0.55, 1); var sd = a.side || 1; c.body.position.y -= 0.12 * e; c.torso.rotation.z += -0.35 * sd * e; c.torso.rotation.x += 0.25 * e; c.shinL.rotation.x += 0.4 * e; c.shinR.rotation.x += 0.4 * e; c.legL.rotation.x -= 0.25 * e; c.legR.rotation.x -= 0.25 * e; }
+      else if (a.k === "hit" || a.k === "hitH") { e = bump3(u, a.k === "hit" ? 0.18 : 0.15, a.k === "hit" ? 0.3 : 0.4, 1); var hs = a.side || 1; c.head.rotation.x -= 0.45 * e; c.head.rotation.y += 0.35 * hs * e; c.torso.rotation.x -= (a.k === "hit" ? 0.18 : 0.35) * e; c.torso.rotation.z += 0.15 * hs * e; c.body.position.z -= 0.08 * e; c.armL.rotation.z -= 0.35 * e; c.armR.rotation.z += 0.35 * e; c.foreL.rotation.x -= 0.6 * e; c.foreR.rotation.x -= 0.6 * e; if (a.k === "hitH") { c.shinL.rotation.x += 0.3 * e; c.shinR.rotation.x += 0.2 * e; c.body.position.y -= 0.05 * e; } }
+      else if (a.k === "block") { c.armL.rotation.set(-1.25, 0, -0.3); c.foreL.rotation.x = -2.25; c.armR.rotation.set(-1.15, 0, 0.32); c.foreR.rotation.x = -2.3; c.head.rotation.x = 0.18; c.torso.rotation.x += 0.12; a.t = Math.min(a.t, d * 0.5); }
+    }
+
+    // ---------- прохожие ----------
+    var PN = HERO ? (GFX_HI ? 16 : 10) : 0, PVIS = GFX_HI ? 90 : 60, NEAR_D = GFX_HI ? 15 : 9, NEAR_MAX = GFX_HI ? 6 : 3, PEDS = [];
     var WALKB = []; // кварталы с тротуаром: центр, полтротуара (м)
     for (var wi = 0; wi < XL.length - 1; wi++) for (var wj = 0; wj < ZL.length - 1; wj++) {
       var wx = (XL[wi] + XL[wi + 1]) / 2, wz = (ZL[wj] + ZL[wj + 1]) / 2, wd = district(wx, wz);
@@ -1721,34 +1891,55 @@ h1 span { color: var(--rust); }
       else if (s === 2) { x = p.b.x - u; z = p.b.z + o; dx = -1; dz = 0; } else { x = p.b.x - o; z = p.b.z - u; dx = 0; dz = -1; }
       return [x, z, Math.atan2(dx * p.dir, dz * p.dir)];
     }
-    function newLook(p) {
-      if (p.c) { scene.remove(p.c.root); try { HERO.dispose(p.c); } catch (e) { /* ничего */ } }
-      var c = HERO.make(pk(LOOKS)); p.c = c; p.size = 0.9 + Math.random() * 0.12;
-      c.root.scale.setScalar(p.size); c.root.rotation.order = "YXZ";
-      c.root.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } }); p.sh = false;
-      if (c.shadow) c.shadow.visible = false;
-      scene.add(c.root);
+    function pedLook(p, li) {
+      ["c", "cn"].forEach(function (k) { if (p[k]) { scene.remove(p[k].root); try { HERO.dispose(p[k]); } catch (e) { /* ничего */ } p[k] = null; } });
+      p.li = li; var L = LOOKS[li]; p.c = mkChar(L.far, false); p.cn = null; p.lod = "f"; p.tough = L.tough; p.A = { m: "walk", ph: Math.random() * 6, seed: Math.random() * 10, fem: L.sex === "f" };
     }
     function placePed(p, near) {
       var c = [];
       WALKB.forEach(function (b) { var d = Math.hypot(b.x - near[0], b.z - near[1]); if (d > 30 && d < 95 && Math.random() < b.w) c.push(b); });
       if (!c.length) c = WALKB;
-      p.b = pk(c); p.t = Math.random() * p.b.a * 8; p.dir = Math.random() < 0.5 ? 1 : -1; p.lane = (Math.random() - 0.5) * 1.6; p.sp = 1.05 + Math.random() * 0.5;
-      p.st = "walk"; p.tilt = 0; p.roll = 0; newLook(p);
+      p.b = pk(c); p.t = Math.random() * p.b.a * 8; p.dir = Math.random() < 0.5 ? 1 : -1; p.lane = (Math.random() - 0.5) * 1.6; p.sp = 1.1 + Math.random() * 0.45;
+      p.st = "walk"; p.hp = 40; p.vx = p.vz = 0; p.fleeT = 0; p.atkT = 0; p.stun = 0; pedLook(p, Math.floor(Math.random() * LOOKS.length));
+      p.A.phone = Math.random() < 0.12;
       var q = pedAt(p); p.x = q[0]; p.z = q[1]; p.yaw = q[2]; p.y = H(p.x, p.z) + 0.18;
     }
     for (var pi = 0; pi < PN; pi++) { var pp = {}; placePed(pp, [0, 20]); PEDS.push(pp); }
     var _m = new THREE.Matrix4();
-    function drawPeds(dt, px, pz) {
-      PEDS.forEach(function (p) {
-        var c = p.c, R = c.root, d = Math.hypot(p.x - px, p.z - pz), vis = d < PVIS;
-        R.visible = vis; if (!vis) return;
-        var sh = GFX_HI && d < 28; if (sh !== p.sh) { p.sh = sh; R.traverse(function (o) { if (o.isMesh) o.castShadow = sh; }); }
-        R.position.set(p.x, p.y, p.z); R.rotation.set(p.tilt || 0, p.yaw, p.roll || 0); R.scale.setScalar(p.size * (p.st === "down" && p.downT < 1 ? Math.max(0.01, p.downT) : 1));
-        if (p.st === "walk") HERO.walk(c, dt, p.sp);
-        else if (p.st === "fly") { c.armL.rotation.set(-2.4, 0, -0.6); c.armR.rotation.set(-2.2, 0, 0.6); c.legL.rotation.x = 0.7; c.legR.rotation.x = -0.4; c.shinL.rotation.x = 0.9; c.shinR.rotation.x = 0.5; }
-        else { c.armL.rotation.set(-0.3, 0, -1.1); c.armR.rotation.set(-0.2, 0, 1.0); c.legL.rotation.x = 0.15; c.legR.rotation.x = -0.1; c.shinL.rotation.x = 0.3; c.shinR.rotation.x = 0.05; c.body.position.y = 0; }
+    // близкие — подробные, дальние — лёгкие; совсем далёкие не рисуем
+    function drawPeds(dt) {
+      var cx = camera.position.x, cz = camera.position.z, order = PEDS.map(function (p) { p.cd = Math.hypot(p.x - cx, p.z - cz); return p; }).sort(function (a, b) { return a.cd - b.cd; }), nn = 0;
+      order.forEach(function (p) {
+        var vis = p.cd < PVIS, wantN = vis && p.cd < (p.lod === "n" ? NEAR_D + 3 : NEAR_D) && nn < NEAR_MAX && LOOKS[p.li].nearOk;
+        if (wantN) nn++;
+        if (wantN && !p.cn) p.cn = mkChar(LOOKS[p.li].near, true);
+        p.lod = wantN ? "n" : "f";
+        var on = p.lod === "n" ? p.cn : p.c, off = p.lod === "n" ? p.c : p.cn;
+        if (off) off.root.visible = false;
+        on.root.visible = vis; if (!vis) return;
+        on.root.position.set(p.x, p.y, p.z); on.root.rotation.set(0, p.yaw, 0);
+        on.root.scale.setScalar(HS * (p.st === "down" && p.downT < 1 && p.gone ? Math.max(0.01, p.downT) : 1));
+        animMan(on, p.A, dt);
       });
+    }
+
+    // ---------- ты: аватар из аватарни ----------
+    function myLook() {
+      var a = null; try { var sv = JSON.parse(localStorage.getItem("claudix-avatar-v1") || "null"); if (sv && sv.a) a = sv.a; } catch (e) { a = null; }
+      a = a || {}; var cl = a.cloth || {}, ac = a.acc || {}, top = ({ tee: "tee", hoodie: "hoodie", bomber: "bomber", leather: "leather", race: "race" })[cl.type] || "hoodie";
+      var glasses = ({ round: "round", frames: "frames", shades: "shades", aviator: "aviator", goggles: "shades", visor: "shades" })[ac.eyes] || "none";
+      return { look: { face: a.face || {}, hair: a.hair || {}, acc: { head: ac.head || "none", eyes: "none", ears: "none", neck: "none", face: ac.face || "none", c: ac.c != null ? ac.c : 0x16171b, c2: ac.c2 != null ? ac.c2 : 0xe0c060 } },
+        spec: { sex: "m", build: "avg", top: top, topC: cl.c != null ? cl.c : 0x16171b, topC2: cl.c2 != null ? cl.c2 : 0x39ff88, print: top === "tee" ? 1 : 0, pants: "jeans", pantsC: 0x23304a, belt: 1,
+          shoes: top === "race" ? "boots" : "sneak", shoeC: top === "race" ? 0x16171b : 0xf2f2f0, shoeC2: cl.c2 != null ? cl.c2 : 0x2a2a2e, sole: 0xf4f4f2, glasses: glasses,
+          phones: ac.ears === "phones" || ac.ears === "virus" || ac.ears === "headset" ? 1 : 0, phonesC: ac.ears === "virus" ? 0x39ff88 : ac.c != null ? ac.c : 0x16171b,
+          neck: ac.neck === "chain" ? "chain" : ac.neck === "scarf" || ac.neck === "kerchief" ? "scarf" : "none", neckC: ac.neck === "chain" ? (ac.c2 != null ? ac.c2 : 0xe0c060) : (ac.c != null ? ac.c : 0x6a2a2a),
+          near: true, fists: 1, hairK: GFX_HI ? 1 : 0.55, hairW: GFX_HI ? 1 : 1.3, texW: GFX_HI ? 2048 : 1024, seed: 77 } };
+    }
+    var me = null;
+    if (HERO) {
+      var ml = myLook(); HERO.civ("gavanMe", ml.look, ml.spec);
+      me = { x: 0, z: 0, y: 0, h: 0, vx: 0, vz: 0, len: 0.6, wid: 0.6, hp: 100, hpT: 9, mode: "car", A: { m: "sit", seed: 1 }, c: mkChar("gavanMe", true), combo: 0, comboT: 0, dodgeT: 0, ifr: 0, isMe: true };
+      me.c.root.traverse(function (o) { if (o.isMesh) o.castShadow = GFX_HI; });
     }
     // ---------- брызги: мультяшные капли и пятно, без жести ----------
     var DROPS = [], DN = 60, dropIM = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), new THREE.MeshBasicMaterial({ color: col(0xd81830) }), DN);
@@ -1756,10 +1947,12 @@ h1 span { color: var(--rust); }
     var SPLAT_T = (function () { var c = document.createElement("canvas"); c.width = c.height = 128; var g = c.getContext("2d"); g.fillStyle = "#fff"; g.beginPath(); g.arc(64, 64, 30, 0, 7); g.fill(); for (var i = 0; i < 9; i++) { var a = i / 9 * 6.28 + Math.random() * 0.4, r = 36 + Math.random() * 18; g.beginPath(); g.arc(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 5 + Math.random() * 7, 0, 7); g.fill(); g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + Math.cos(a - 0.15) * r * 0.8, 64 + Math.sin(a - 0.15) * r * 0.8); g.lineTo(64 + Math.cos(a + 0.15) * r * 0.8, 64 + Math.sin(a + 0.15) * r * 0.8); g.fill(); } return new THREE.CanvasTexture(c); })();
     var SPLATS = []; for (var si = 0; si < 10; si++) { var sp = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), new THREE.MeshBasicMaterial({ map: SPLAT_T, color: col(0xb81428), transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 })); sp.rotation.x = -Math.PI / 2; sp.visible = false; sp.renderOrder = 3; scene.add(sp); SPLATS.push({ m: sp, t: 0 }); }
     var splatI = 0;
-    function splash(x, y, z, vx, vz) {
-      for (var i = 0; i < 14; i++) DROPS.push({ x: x, y: y + 1, z: z, vx: vx * 0.3 + (Math.random() - 0.5) * 5, vy: 2 + Math.random() * 4, vz: vz * 0.3 + (Math.random() - 0.5) * 5, t: 1.2 });
+    function splash(x, y, z, vx, vz, n) {
+      n = n || 14; var sp = n < 10 ? 2.2 : 5;
+      for (var i = 0; i < n; i++) DROPS.push({ x: x, y: y + 1, z: z, vx: vx * 0.3 + (Math.random() - 0.5) * sp, vy: (n < 10 ? 1 : 2) + Math.random() * (n < 10 ? 2.5 : 4), vz: vz * 0.3 + (Math.random() - 0.5) * sp, t: 1.2 });
       while (DROPS.length > DN) DROPS.shift();
-      var S = SPLATS[splatI++ % SPLATS.length]; S.t = 25; S.m.visible = true; S.m.position.set(x + vx * 0.08, H(x, z) + (cell(x, z) === 1 ? 0.2 : 0.07), z + vz * 0.08); S.m.rotation.z = Math.random() * 6.28; S.m.scale.setScalar(0.8 + Math.random() * 0.5);
+      if (n < 8) return;
+      var S = SPLATS[splatI++ % SPLATS.length]; S.t = 25; S.m.visible = true; S.m.position.set(x + vx * 0.08, H(x, z) + (cell(x, z) === 1 ? 0.2 : 0.07), z + vz * 0.08); S.m.rotation.z = Math.random() * 6.28; S.m.scale.setScalar((0.8 + Math.random() * 0.5) * (n < 14 ? 0.55 : 1));
     }
     function updateDrops(dt) {
       var n = 0;
@@ -1967,27 +2160,41 @@ h1 span { color: var(--rust); }
         var ac = new AC(), master = ac.createGain(); master.gain.value = 0.22; master.connect(ac.destination);
         var eng = ac.createOscillator(), ef = ac.createBiquadFilter(), eg = ac.createGain(); eng.type = "sawtooth"; ef.type = "lowpass"; ef.frequency.value = 420; eg.gain.value = 0; eng.connect(ef); ef.connect(eg); eg.connect(master); eng.start();
         var sir = ac.createOscillator(), sg = ac.createGain(); sir.type = "triangle"; sg.gain.value = 0; sir.connect(sg); sg.connect(master); sir.start();
-        AU = { ac: ac, eng: eng, eg: eg, sir: sir, sg: sg, hit: function (k) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = 70; g.gain.setValueAtTime(Math.min(0.5, k), ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.25); o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime + 0.3); } };
+        var nb = ac.createBuffer(1, ac.sampleRate * 0.25, ac.sampleRate), nd = nb.getChannelData(0); for (var ni = 0; ni < nd.length; ni++) nd[ni] = (Math.random() * 2 - 1) * Math.pow(1 - ni / nd.length, 2);
+        function noise(gain, f, q, dur) { var s2 = ac.createBufferSource(), bf = ac.createBiquadFilter(), g2 = ac.createGain(); s2.buffer = nb; bf.type = "bandpass"; bf.frequency.value = f; bf.Q.value = q; g2.gain.setValueAtTime(gain, ac.currentTime); g2.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur); s2.connect(bf); bf.connect(g2); g2.connect(master); s2.start(); s2.stop(ac.currentTime + dur + 0.02); }
+        AU = { ac: ac, eng: eng, eg: eg, sir: sir, sg: sg,
+          punch: function (k) { noise(0.5 * k, 900, 0.8, 0.12); var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(140, ac.currentTime); o.frequency.exponentialRampToValueAtTime(55, ac.currentTime + 0.12); g.gain.setValueAtTime(0.7 * k, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.16); o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime + 0.18); },
+          swoosh: function () { noise(0.18, 1800, 0.6, 0.18); },
+          step: function (k) { noise(0.05 + 0.08 * k, 420 + Math.random() * 160, 1.4, 0.07); },
+          hit: function (k) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = 70; g.gain.setValueAtTime(Math.min(0.5, k), ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.25); o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime + 0.3); } };
       } catch (e) { AU = null; }
     }
     window.addEventListener("pointerdown", audioOn, true); window.addEventListener("keydown", audioOn, true);
     document.addEventListener("visibilitychange", function () { if (AU) { if (document.hidden) AU.ac.suspend(); else AU.ac.resume(); } });
-    hitFx = function (P, imp) { if (P === player) { shake = Math.min(0.6, imp * 0.025); if (AU) AU.hit(imp * 0.02); } };
+    hitFx = function (P, imp) { if (P === car && (!me || me.mode === "car")) { shake = Math.min(0.6, imp * 0.025); if (AU) AU.hit(imp * 0.02); } };
 
     // ---------- управление ----------
-    var ctl = { gas: false, brake: false, hand: false }, shake = 0, menuOpen = false;
+    var ctl = { gas: false, brake: false, hand: false, run: false, block: false }, taps = { punch: 0, dodge: 0, use: 0 }, shake = 0, menuOpen = false;
     function hold(id, k) {
       var b = $(id); if (!b) return;
       b.addEventListener("pointerdown", function (e) { e.preventDefault(); ctl[k] = true; b.classList.add("on"); b.setPointerCapture(e.pointerId); });
       ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (ev) { b.addEventListener(ev, function () { ctl[k] = false; b.classList.remove("on"); }); });
     }
-    hold("dGas", "gas"); hold("dBrake", "brake"); hold("dHand", "hand");
+    function tap(id, k) { var b = $(id); if (!b) return; b.addEventListener("pointerdown", function (e) { e.preventDefault(); taps[k] = 1; b.classList.add("on"); setTimeout(function () { b.classList.remove("on"); }, 140); }); }
+    hold("dGas", "gas"); hold("dBrake", "brake"); hold("dHand", "hand"); hold("fRun", "run"); hold("fBlock", "block");
+    tap("fPunch", "punch"); tap("fDodge", "dodge"); tap("fUse", "use"); tap("dExit", "use");
+    window.addEventListener("keydown", function (e) {
+      if (e.repeat || menuOpen) return;
+      if (e.code === "KeyJ") taps.punch = 1; if (e.code === "KeyF" || e.code === "KeyE") taps.use = 1;
+      if (e.code === "Space" && me && me.mode === "foot") taps.dodge = 1;
+    });
     if (window.CXPad) CXPad.nav({ active: function () { return menuOpen; } });
-    function input(dt) {
+    var gpPrev = {};
+    function gpTap(gp, b) { var on = CXPad.down(gp, b), was = !!gpPrev[b]; gpPrev[b] = on; return on && !was; }
+    function carInput(dt, gp) {
       var st = joy.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
       var th = (ctl.gas || keys.KeyW || keys.ArrowUp ? 1 : 0) - (ctl.brake || keys.KeyS || keys.ArrowDown ? 1 : 0), hand = ctl.hand || !!keys.Space;
       if (!th && Math.abs(joy.y) > 0.35) th = -joy.y;
-      var gp = window.CXPad && !menuOpen ? CXPad.pad() : null;
       if (gp) {
         var ax = gp.axes[0] || 0; if (Math.abs(ax) > 0.15) st += ax;
         if (CXPad.down(gp, 14)) st -= 1; if (CXPad.down(gp, 15)) st += 1;
@@ -1995,34 +2202,67 @@ h1 span { color: var(--rust); }
         if (CXPad.down(gp, 0)) rt = Math.max(rt, 1); if (CXPad.down(gp, 2)) lt = Math.max(lt, 1);
         if (rt > 0.1 || lt > 0.1) th = rt - lt; if (CXPad.down(gp, 5) || CXPad.down(gp, 1)) hand = true;
       }
-      player.steer += (clamp(st, -1, 1) - player.steer) * Math.min(1, dt * 8); player.th = clamp(th, -1, 1); player.hand = hand;
+      car.steer += (clamp(st, -1, 1) - car.steer) * Math.min(1, dt * 8); car.th = clamp(th, -1, 1); car.hand = hand;
     }
 
-    // ---------- камера за машиной ----------
+    // ---------- камеры: за машиной и за плечом ----------
     var CH = { dist: 8.5, yawOff: 0, yawT: 0, x: 0, y: 6, z: 0, init: false, fov: 58 };
-    renderer.domElement.addEventListener("pointermove", function (e) { if (e.buttons && !menuOpen) { CH.yawOff -= (e.movementX || 0) * 0.006; CH.yawT = 1.6; } });
-    renderer.domElement.addEventListener("wheel", function (e) { CH.dist = clamp(CH.dist * Math.exp(e.deltaY * 0.001), 5, 22); }, { passive: true });
-    $("zIn").addEventListener("click", function () { CH.dist = clamp(CH.dist * 0.8, 5, 22); });
-    $("zOut").addEventListener("click", function () { CH.dist = clamp(CH.dist * 1.25, 5, 22); });
+    var CF = { yaw: 0, pitch: 0.24, dist: 3.4, x: 0, y: 2, z: 0, init: false, manT: 0 };
+    (function () {
+      var el = renderer.domElement, P = {}, moved = 0, t0 = 0;
+      el.addEventListener("pointerdown", function (e) { P[e.pointerId] = { x: e.clientX, y: e.clientY }; moved = 0; t0 = performance.now(); });
+      el.addEventListener("pointermove", function (e) {
+        var p = P[e.pointerId]; if (!p || menuOpen) return; var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+        if (Object.keys(P).length > 1) return;
+        if (me && me.mode !== "car") { CF.yaw -= dx * 0.0065; CF.pitch = clamp(CF.pitch + dy * 0.0045, -0.25, 1.1); CF.manT = 2.2; }
+        else { CH.yawOff -= dx * 0.006; CH.yawT = 1.6; }
+      });
+      function up(e) { var was = P[e.pointerId]; delete P[e.pointerId]; if (was && moved < 8 && performance.now() - t0 < 350 && e.pointerType === "mouse" && me && me.mode === "foot") taps.punch = 1; }
+      el.addEventListener("pointerup", up); el.addEventListener("pointercancel", function (e) { delete P[e.pointerId]; });
+    })();
+    renderer.domElement.addEventListener("wheel", function (e) { if (me && me.mode !== "car") CF.dist = clamp(CF.dist * Math.exp(e.deltaY * 0.001), 1.8, 9); else CH.dist = clamp(CH.dist * Math.exp(e.deltaY * 0.001), 5, 22); }, { passive: true });
+    $("zIn").addEventListener("click", function () { if (me && me.mode !== "car") CF.dist = clamp(CF.dist * 0.8, 1.8, 9); else CH.dist = clamp(CH.dist * 0.8, 5, 22); });
+    $("zOut").addEventListener("click", function () { if (me && me.mode !== "car") CF.dist = clamp(CF.dist * 1.25, 1.8, 9); else CH.dist = clamp(CH.dist * 1.25, 5, 22); });
+    function lightsAt(x, z) {
+      var sd = skyU.sunDir.value; sky.position.copy(camera.position);
+      sun.target.position.set(x, 0, z); sun.position.set(x + sd.x * 300, sd.y * 300, z + sd.z * 300);
+      SC.left = SC.bottom = -90; SC.right = SC.top = 90; SC.updateProjectionMatrix();
+      moon.target.position.set(x, 0, z); moon.position.set(x - sd.x * 300, 200, z - sd.z * 300);
+    }
+    function setFov(f, dt) { if (Math.abs(f - CH.fov) > 0.05) { CH.fov += (f - CH.fov) * Math.min(1, dt * 3); camera.fov = CH.fov; camera.updateProjectionMatrix(); } }
     function chaseCam(dt) {
-      var P = player, sp = Math.hypot(P.vx, P.vz);
+      var P = car, sp = Math.hypot(P.vx, P.vz);
       CH.yawT -= dt; if (CH.yawT <= 0) CH.yawOff *= Math.exp(-dt * 2.5);
       var face = P.vf < -2 ? P.h + Math.PI : P.h, yaw = face + CH.yawOff, dist = CH.dist + sp * 0.06, hgt = 2.6 + dist * 0.22;
       var tx = P.x - Math.sin(yaw) * dist, tz = P.z - Math.cos(yaw) * dist, ty = Math.max(P.y + hgt, H(tx, tz) + 1.5);
       if (!CH.init) { CH.x = tx; CH.y = ty; CH.z = tz; CH.init = true; }
       var k = 1 - Math.exp(-dt * 5); CH.x += (tx - CH.x) * k; CH.y += (ty - CH.y) * k; CH.z += (tz - CH.z) * k;
-      // не залезаем в стену: подтягиваем камеру ближе к машине
       for (var t = 1; t > 0.2; t -= 0.1) { if (cell(P.x + (CH.x - P.x) * t, P.z + (CH.z - P.z) * t) !== 2) break; CH.x = P.x + (CH.x - P.x) * 0.9; CH.z = P.z + (CH.z - P.z) * 0.9; }
       shake *= Math.exp(-dt * 6);
       camera.position.set(CH.x + (Math.random() - 0.5) * shake, CH.y + (Math.random() - 0.5) * shake, CH.z + (Math.random() - 0.5) * shake);
       camera.lookAt(P.x + Math.sin(face) * 3, P.y + 1.3, P.z + Math.cos(face) * 3);
-      var fov = 58 + Math.min(14, sp * 0.18); if (Math.abs(fov - CH.fov) > 0.05) { CH.fov += (fov - CH.fov) * Math.min(1, dt * 3); camera.fov = CH.fov; camera.updateProjectionMatrix(); }
-      sky.position.copy(camera.position);
+      setFov(58 + Math.min(14, sp * 0.18), dt);
       cam.x = cam.tx = P.x; cam.z = cam.tz = P.z; cam.yaw = cam.tyaw = face + Math.PI; cam.dist = cam.tdist = 30;
-      var fx = P.x + Math.sin(face) * 25, fz = P.z + Math.cos(face) * 25, sd = skyU.sunDir.value;
-      sun.target.position.set(fx, 0, fz); sun.position.set(fx + sd.x * 300, sd.y * 300, fz + sd.z * 300);
-      SC.left = SC.bottom = -90; SC.right = SC.top = 90; SC.updateProjectionMatrix();
-      moon.target.position.set(fx, 0, fz); moon.position.set(fx - sd.x * 300, 200, fz - sd.z * 300);
+      lightsAt(P.x + Math.sin(face) * 25, P.z + Math.cos(face) * 25);
+      CF.yaw = face; CF.init = false;
+    }
+    function footCam(dt) {
+      var tx = me.x, tz = me.z, ty = me.y + (me.mode === "down" ? 0.5 : 1.5), sp = Math.hypot(me.vx, me.vz);
+      CF.manT -= dt;
+      if (CF.manT <= 0 && sp > 0.6 && !(me.A.m === "guard")) CF.yaw += angD(Math.atan2(me.vx, me.vz), CF.yaw) * Math.min(1, dt * 1.4);
+      var dist = CF.dist + (me.A.m === "guard" ? 0.6 : 0) + sp * 0.08, cp = Math.cos(CF.pitch), rx = -Math.cos(CF.yaw), rz = Math.sin(CF.yaw), sh = 0.38;
+      var cx = tx - Math.sin(CF.yaw) * cp * dist + rx * sh, cz = tz - Math.cos(CF.yaw) * cp * dist + rz * sh, cy = ty + Math.sin(CF.pitch) * dist;
+      // стена между тобой и камерой — камера подъезжает ближе
+      var k2 = 1; for (var s2 = 0.08; s2 <= 1.0001; s2 += 0.04) { if (cell(tx + (cx - tx) * s2, tz + (cz - tz) * s2) === 2) { k2 = Math.max(0.12, s2 - 0.1); break; } }
+      cx = tx + (cx - tx) * k2; cz = tz + (cz - tz) * k2; cy = ty + (cy - ty) * k2; cy = Math.max(cy, H(cx, cz) + 0.35);
+      if (!CF.init) { CF.x = cx; CF.y = cy; CF.z = cz; CF.init = true; }
+      var k = 1 - Math.exp(-dt * 14); CF.x += (cx - CF.x) * k; CF.y += (cy - CF.y) * k; CF.z += (cz - CF.z) * k;
+      shake *= Math.exp(-dt * 7);
+      camera.position.set(CF.x + (Math.random() - 0.5) * shake * 0.5, CF.y + (Math.random() - 0.5) * shake * 0.5, CF.z + (Math.random() - 0.5) * shake * 0.5);
+      camera.lookAt(tx + rx * sh * 0.9, ty - 0.05, tz + rz * sh * 0.9);
+      setFov(60 + Math.min(8, sp * 1.2), dt);
+      cam.x = cam.tx = tx; cam.z = cam.tz = tz; cam.yaw = cam.tyaw = CF.yaw + Math.PI; cam.dist = cam.tdist = 20;
+      lightsAt(tx + Math.sin(CF.yaw) * 12, tz + Math.cos(CF.yaw) * 12);
     }
     // фара игрока ночью
     var headL = new THREE.SpotLight(0xfff2dc, 0, 60, 0.6, 0.6, 1.2); scene.add(headL); scene.add(headL.target);
@@ -2035,7 +2275,11 @@ h1 span { color: var(--rust); }
         var e = CC.effModel(m, vLoad().ups), b = document.createElement("button"); b.type = "button"; b.className = "car" + (id === myCar ? " on" : "");
         b.innerHTML = "<i></i><span><b></b><small></small></span>"; b.querySelector("i").style.background = "#" + new THREE.Color(m.color).getHexString();
         b.querySelector("b").textContent = TR(m.name); b.querySelector("small").textContent = (id === myCar ? TR("Сейчас твоя") + " · " : "") + TR("макс.") + " " + Math.round(e.maxV * 3.6) + " " + TR("км/ч");
-        b.addEventListener("click", function () { closeGarage(); if (id !== myCar) { spawnPlayer(id, g); var s = vLoad(); s.car = id; vSave(s); toast(TR("Выехал на") + " " + TR(m.name)); } });
+        b.addEventListener("click", function () {
+          closeGarage(); if (id === myCar) return;
+          var inCar = me && me.mode === "car"; spawnPlayer(id, g); var s = vLoad(); s.car = id; vSave(s); toast(TR(inCar ? "Выехал на" : "Тебе пригнали") + " " + TR(m.name));
+          if (me) { if (inCar) { me.mode = "car"; me.A.m = "sit"; } else meToDoor(); }
+        });
         list.appendChild(b);
       });
       var mo = owned().filter(function (id) { return MBY[id] && !MBY[id].moto; }).length; $("dGarageS").textContent = TR("Машины из Виража") + ": " + mo + ". " + TR("Новые и тюнинг — в гараже Виража.");
@@ -2046,41 +2290,250 @@ h1 span { color: var(--rust); }
     window.addEventListener("keydown", function (e) { if (e.code === "Escape" && menuOpen) closeGarage(); });
     var inGarage = null, garageT = 0, garageShown = null;
 
+    // ---------- ты пешком: движение, драка, посадка ----------
+    function meBlocked(x, z) { if (cell(x, z) === 2) return true; for (var a = 0; a < 8; a++) { var an = a * 0.785; if (cell(x + Math.cos(an) * 0.28, z + Math.sin(an) * 0.28) === 2) return true; } return false; }
+    function pushOutCar(o, P, r) { // круг o выталкиваем из прямоугольника машины P
+      var fx = Math.sin(P.h), fz = Math.cos(P.h), dx = o.x - P.x, dz = o.z - P.z, a = dx * fx + dz * fz, b = dx * fz - dz * fx, hl = P.len / 2 + r, hw = P.wid / 2 + r;
+      if (Math.abs(a) >= hl || Math.abs(b) >= hw) return false;
+      if (hl - Math.abs(a) < hw - Math.abs(b)) a = (a < 0 ? -1 : 1) * hl; else b = (b < 0 ? -1 : 1) * hw;
+      var nx = P.x + a * fx + b * fz, nz = P.z + a * fz - b * fx; if (!meBlocked(nx, nz)) { o.x = nx; o.z = nz; } return true;
+    }
+    function doorPt() { var s = car.seat, c = Math.cos(car.h), sn = Math.sin(car.h); return [car.x + c * s.door + Math.sin(car.h) * s.z, car.z - sn * s.door + Math.cos(car.h) * s.z]; }
+    function meToDoor() {
+      var d = doorPt(); me.x = d[0]; me.z = d[1]; me.h = car.h; me.vx = me.vz = 0; me.y = H(me.x, me.z) + (cell(me.x, me.z) === 1 ? 0.18 : 0);
+      if (meBlocked(me.x, me.z)) { var c = Math.cos(car.h), s = Math.sin(car.h); me.x = car.x - c * car.seat.door; me.z = car.z + s * car.seat.door; }
+      me.mode = "foot"; me.A.m = "idle"; me.A.act = null; me.c.root.visible = true; CF.yaw = car.h; CF.init = false;
+    }
+    function meTarget(r) {
+      var best = null, bd = r, fx = Math.sin(me.h), fz = Math.cos(me.h);
+      PEDS.forEach(function (p) { if (p.st === "down" || p.st === "fly") return; var dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz); if (d < bd && (dx * fx + dz * fz) / (d || 1) > -0.2) { bd = d; best = p; } });
+      return best;
+    }
+    function meAttack() {
+      var a = me.A.act;
+      if (a && a.k !== "block") { if (/jab|cross|hook/.test(a.k) && a.t > a.d * 0.35) me.queue = true; return; }
+      var seq = ["jab", "cross", "hook", "upper"], k = me.comboT > 0 ? seq[me.combo % 4] : "jab";
+      me.combo = me.comboT > 0 ? me.combo + 1 : 1; me.comboT = 0; me.queue = false;
+      var tg = meTarget(2.6); if (tg) me.h = Math.atan2(tg.x - me.x, tg.z - me.z);
+      me.A.act = { k: k, t: 0, d: ACTS[k].d, done: false }; me.guardT = 3;
+    }
+    function meHitCheck(now) {
+      var a = me.A.act; if (!a || a.done || !ACTS[a.k] || !ACTS[a.k].hit || a.t < ACTS[a.k].hit) return;
+      a.done = true; var D = ACTS[a.k], fx = Math.sin(me.h), fz = Math.cos(me.h), n = 0;
+      PEDS.forEach(function (p) {
+        if (p.st === "down" || p.st === "fly") return;
+        var dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz); if (d > D.reach + 0.3 || d < 0.01 || (dx * fx + dz * fz) / d < 0.3) return;
+        n++; pedHit(p, D.dmg * (0.85 + Math.random() * 0.3), dx / d, dz / d, D, a.k, now);
+      });
+      if (n) { shake = Math.max(shake, a.k === "upper" ? 0.2 : 0.11); if (AU) AU.punch(a.k === "upper" || a.k === "hook" ? 1 : 0.6); } else if (AU) AU.swoosh();
+    }
+    function pedHit(p, dmg, nx, nz, D, k, now) {
+      p.hp -= dmg; p.stun = 0.35; p.pvx = nx * D.push; p.pvz = nz * D.push; p.yaw = Math.atan2(-nx, -nz);
+      if (k === "hook" || k === "upper") splash(p.x, p.y + 0.4, p.z, nx * 3, nz * 3, 5);
+      if (p.hp <= 0 || (D.knock && p.hp < 18)) { pedKnock(p, nx, nz, D.push * 1.3, now); return; }
+      p.A.act = { k: dmg > 14 ? "hitH" : "hit", t: 0, d: dmg > 14 ? 0.62 : 0.36, side: Math.random() < 0.5 ? -1 : 1 };
+      if (p.tough && p.hp > 12) { p.st = "fight"; p.atkT = 0.7 + Math.random() * 0.5; } else pedFlee(p, 9 + Math.random() * 5);
+      panicAround(p.x, p.z, 13, p);
+    }
+    function pedKnock(p, nx, nz, push, now) {
+      p.st = "down"; p.A.m = "fall"; p.A.ft = 0; p.A.front = false; p.A.act = null; p.A.phone = false; p.downT = 7 + Math.random() * 4; p.gone = false; p.pvx = nx * push; p.pvz = nz * push;
+      p.yaw = Math.atan2(-nx, -nz); splash(p.x, p.y + 0.3, p.z, nx * 2, nz * 2, 8);
+      if (now - (W.koT || -9) > 3) { W.koT = now; addStar(1, TR("Нокаут прохожего")); }
+      panicAround(p.x, p.z, 18, p);
+    }
+    function pedFlee(p, t) { p.st = "flee"; p.fleeT = t; p.A.phone = false; p.A.m = "walk"; }
+    function panicAround(x, z, r, skip) { PEDS.forEach(function (q) { if (q === skip || q.st !== "walk") return; if (Math.hypot(q.x - x, q.z - z) < r && Math.random() < 0.8) pedFlee(q, 6 + Math.random() * 6); }); }
+    function meDamage(dmg, nx, nz, heavy) {
+      if (!me || me.mode !== "foot" || me.ifr > 0) return false;
+      var blk = ctl.block || keys.KeyK || me.blockGp;
+      if (blk && (nx * Math.sin(me.h) + nz * Math.cos(me.h)) < -0.2) { dmg *= 0.22; me.vx += nx * 1.2; me.vz += nz * 1.2; if (AU) AU.punch(0.3); }
+      else { me.A.act = { k: heavy ? "hitH" : "hit", t: 0, d: heavy ? 0.62 : 0.36, side: Math.random() < 0.5 ? -1 : 1 }; me.vx += nx * (heavy ? 3 : 1.5); me.vz += nz * (heavy ? 3 : 1.5); shake = Math.max(shake, heavy ? 0.35 : 0.18); if (AU) AU.punch(0.8); }
+      me.hp -= dmg; me.hpT = 0; drawHp();
+      if (me.hp <= 0) meKO(nx, nz);
+      return true;
+    }
+    function meKO(nx, nz) {
+      me.hp = 0; me.mode = "down"; me.A.m = "fall"; me.A.ft = 0; me.A.act = null; me.koT = 3.6; me.vx = nx * 2; me.vz = nz * 2;
+      me.h = Math.atan2(-nx, -nz); $("dKO").hidden = false; toast(TR("Нокаут!"), "bad"); drawHp();
+    }
+    function drawHp() { var b = $("hpBar"); if (!b) return; var v = me ? clamp(me.hp, 0, 100) : 100; b.firstChild.style.width = v + "%"; b.classList.toggle("low", v < 30); }
+    function footStep(dt, gp, now) {
+      var mx = joy.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0), mz = joy.y + ((keys.KeyS || keys.ArrowDown) ? 1 : 0) - ((keys.KeyW || keys.ArrowUp) ? 1 : 0);
+      me.blockGp = false; var run = ctl.run || keys.ShiftLeft || keys.ShiftRight;
+      if (gp) {
+        var ax = gp.axes[0] || 0, ay = gp.axes[1] || 0; if (Math.hypot(ax, ay) > 0.18) { mx += ax; mz += ay; }
+        var rx2 = gp.axes[2] || 0, ry2 = gp.axes[3] || 0; if (Math.abs(rx2) > 0.15) { CF.yaw -= rx2 * dt * 2.6; CF.manT = 2; } if (Math.abs(ry2) > 0.15) CF.pitch = clamp(CF.pitch + ry2 * dt * 1.6, -0.25, 1.1);
+        if (CXPad.down(gp, 7) || CXPad.down(gp, 0)) run = true; if (CXPad.down(gp, 4) || CXPad.down(gp, 6)) me.blockGp = true;
+        if (gpTap(gp, 2)) taps.punch = 1; if (gpTap(gp, 1)) taps.dodge = 1;
+      }
+      var l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; l = 1; }
+      var blk = ctl.block || keys.KeyK || me.blockGp, busy = me.A.act && /jab|cross|hook|upper|hit|hitH/.test(me.A.act.k);
+      if (blk) { if (!me.A.act || me.A.act.k !== "block") me.A.act = { k: "block", t: 0, d: 0.4 }; } else if (me.A.act && me.A.act.k === "block") me.A.act = null;
+      if (taps.punch) { taps.punch = 0; if (!blk) meAttack(); }
+      if (taps.dodge && me.dodgeT <= 0 && !busy) {
+        taps.dodge = 0; me.dodgeT = 0.75; me.ifr = 0.42; var dd = l > 0.2 ? Math.atan2(CF2x(mx, mz), CF2z(mx, mz)) : me.h + Math.PI;
+        me.vx = Math.sin(dd) * 6.5; me.vz = Math.cos(dd) * 6.5; me.A.act = { k: "dodge", t: 0, d: 0.42, side: angD(dd, me.h) > 0 ? 1 : -1 };
+      } else taps.dodge = 0;
+      me.dodgeT -= dt; me.ifr -= dt; me.comboT -= dt; me.guardT = (me.guardT || 0) - dt;
+      if (!me.A.act && me.queue) meAttack();
+      if (me.A.act && !me.A.act.done && /jab|cross|hook|upper/.test(me.A.act.k)) meHitCheck(now);
+      if (me.A.act && /jab|cross|hook|upper/.test(me.A.act.k) && me.A.act.t > me.A.act.d * 0.6) me.comboT = 0.5;
+      // куда идти: относительно камеры
+      var fx = Math.sin(CF.yaw), fz = Math.cos(CF.yaw), wx = fx * -mz + -fz * mx, wz = fz * -mz + fx * mx;
+      var fight = blk || me.guardT > 0, sp0 = l < 0.12 ? 0 : (run && !fight ? 5.2 : fight ? 1.6 : 1.55 + l * 0.25) * Math.min(1, l * 1.25);
+      if (busy && me.A.act.k !== "hit" && me.A.act.k !== "hitH") sp0 *= 0.25;
+      var wl = Math.hypot(wx, wz) || 1, tvx = wx / wl * sp0, tvz = wz / wl * sp0, ac = me.A.act && me.A.act.k === "dodge" ? 2 : 10;
+      me.vx += clamp(tvx - me.vx, -ac * dt, ac * dt); me.vz += clamp(tvz - me.vz, -ac * dt, ac * dt);
+      var sp = Math.hypot(me.vx, me.vz);
+      // поворот: по ходу движения, в драке — к ближайшему
+      var tg = fight ? meTarget(5) : null, wantH = tg ? Math.atan2(tg.x - me.x, tg.z - me.z) : sp > 0.3 && !(me.A.act && me.A.act.k === "dodge") ? Math.atan2(me.vx, me.vz) : me.h;
+      me.h += angD(wantH, me.h) * Math.min(1, dt * (tg ? 12 : 9));
+      footMove(me, dt);
+      me.A.m = fight ? "guard" : "walk"; me.A.spd = sp; me.A.look = 0;
+      if (me.hpT > 6 && me.hp < 100) { me.hp = Math.min(100, me.hp + dt * 6); drawHp(); } me.hpT += dt;
+    }
+    function CF2x(mx, mz) { var fx = Math.sin(CF.yaw), fz = Math.cos(CF.yaw); return fx * -mz + -fz * mx; }
+    function CF2z(mx, mz) { var fx = Math.sin(CF.yaw), fz = Math.cos(CF.yaw); return fz * -mz + fx * mx; }
+    function footMove(o, dt) {
+      var nx = o.x + o.vx * dt, nz = o.z + o.vz * dt;
+      if (!meBlocked(nx, nz)) { o.x = nx; o.z = nz; } else if (!meBlocked(nx, o.z)) { o.x = nx; o.vz *= 0.3; } else if (!meBlocked(o.x, nz)) { o.z = nz; o.vx *= 0.3; } else { o.vx = o.vz = 0; }
+      if (car && o !== car) pushOutCar(o, car, 0.32); COPS.forEach(function (C) { pushOutCar(o, C, 0.32); });
+      var ty = H(o.x, o.z) + (cell(o.x, o.z) === 1 ? 0.18 : 0);
+      o.y += (ty - o.y) * Math.min(1, dt * 16);
+    }
+    function meEnterExit(now) {
+      if (!me || !car) return;
+      var csp = Math.hypot(car.vx, car.vz);
+      if (me.mode === "foot") {
+        var d = doorPt(), dd = Math.hypot(me.x - d[0], me.z - d[1]), near = (dd < 2.4 || Math.hypot(me.x - car.x, me.z - car.z) < 2.6) && csp < 2;
+        $("fUse").hidden = !near;
+        if (taps.use && near && !(me.A.act && me.A.act.k !== "block")) { taps.use = 0; me.mode = "enter"; me.enterT = 0; me.from = [me.x, me.z, me.h]; me.A.act = null; return; }
+        taps.use = 0;
+      } else if (me.mode === "car") {
+        $("fUse").hidden = true;
+        if (taps.use) { taps.use = 0; if (csp > 2.5) toast(TR("Сначала остановись")); else if (W.arrested <= 0) { me.mode = "exit"; me.enterT = 0; car.th = 0; car.hand = true; } }
+      } else taps.use = 0;
+    }
+    function seatTransform(o3) { // мировое положение сиденья водителя
+      var s = car.seat, c = Math.cos(car.h), sn = Math.sin(car.h);
+      return [car.x + c * s.x + sn * s.z, car.y + s.y, car.z - sn * s.x + c * s.z];
+    }
+    function meTick(dt, gp, now) {
+      if (!me) return;
+      me.c.root.visible = true;
+      if (me.mode === "foot") footStep(dt, gp, now);
+      else if (me.mode === "enter" || me.mode === "exit") {
+        me.enterT += dt; var T = me.mode === "enter" ? 0.75 : 0.7, u = clamp(me.enterT / T, 0, 1), sp2 = seatTransform(), d = doorPt();
+        var a = me.mode === "enter" ? u : 1 - u, w1 = ease(clamp(a * 1.6, 0, 1)), w2 = ease(clamp((a - 0.45) / 0.55, 0, 1));
+        var fx0 = me.mode === "enter" ? me.from[0] : d[0], fz0 = me.mode === "enter" ? me.from[1] : d[1];
+        var dx = fx0 + (d[0] - fx0) * w1, dz = fz0 + (d[1] - fz0) * w1;
+        me.x = dx + (sp2[0] - dx) * w2; me.z = dz + (sp2[2] - dz) * w2; me.h = car.h + angD(me.mode === "enter" ? me.from[2] : car.h, car.h) * (1 - w1);
+        var gy = H(me.x, me.z) + (cell(me.x, me.z) === 1 ? 0.18 : 0), seatY = sp2[1] - 0.8;
+        me.y = gy + (seatY - gy) * w2; me.A.m = w2 > 0.5 ? "sit" : "walk"; me.A.spd = w2 > 0.5 ? 0 : 1.2; me.A.steer = 0;
+        if (u >= 1) { if (me.mode === "enter") { me.mode = "car"; CH.init = false; CH.yawOff = angD(CF.yaw, car.h); CH.yawT = 1; } else { meToDoor(); } }
+      } else if (me.mode === "car") {
+        var sp3 = seatTransform(); me.x = sp3[0]; me.z = sp3[2]; me.y = sp3[1] - 0.8; me.h = car.h; me.A.m = "sit"; me.A.steer = car.steer; me.vx = car.vx; me.vz = car.vz;
+      } else if (me.mode === "down") {
+        me.A.ft = (me.A.ft || 0) + dt; if (me.A.m === "fall" && me.A.ft > 0.5) me.A.m = "down";
+        me.vx *= Math.exp(-dt * 4); me.vz *= Math.exp(-dt * 4); footMove(me, dt);
+        me.koT -= dt; if (me.koT <= 0) meRespawn();
+      }
+      // поза и место
+      var R = me.c.root;
+      if (me.mode === "car" || me.mode === "enter" || me.mode === "exit") {
+        R.position.set(me.x, me.y, me.z); R.rotation.set(car.m.root.rotation.x, me.h, car.m.root.rotation.z);
+      } else { R.position.set(me.x, me.y, me.z); R.rotation.set(0, me.h, 0); }
+      var ph0 = me.stepPh || 0; animMan(me.c, me.A, dt);
+      if (AU && me.mode === "foot" && me.A.spd > 0.4 && Math.floor((me.A.ph || 0) / Math.PI) !== Math.floor(ph0 / Math.PI)) AU.step(Math.min(1, me.A.spd / 5));
+      me.stepPh = me.A.ph || 0;
+    }
+    function meRespawn() {
+      $("dKO").hidden = true; me.hp = 100; drawHp(); W.stars = 0; W.maxStars = 0; W.loseT = 0; W.chaseT = 0; W.arrestT = 0; COPS.slice().forEach(removeCop); drawStars();
+      var g = GARAGES.slice().sort(function (a, b) { return Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z); })[0];
+      if (g) { placeAt(car, g); car.y = H(car.x, car.z) + 0.1; } meToDoor(); CF.init = false;
+    }
+
+    // ---------- прохожие: ходят, болтают, пугаются, дерутся ----------
+    function pedsStep(dt, now) {
+      var csp = car ? Math.hypot(car.vx, car.vz) : 0, inCar = me && me.mode === "car";
+      PEDS.forEach(function (p) {
+        p.A.spd = 0;
+        if (p.pvx || p.pvz) { p.x += p.pvx * dt; p.z += p.pvz * dt; p.pvx *= Math.exp(-dt * 6); p.pvz *= Math.exp(-dt * 6); if (Math.abs(p.pvx) + Math.abs(p.pvz) < 0.05) p.pvx = p.pvz = 0; if (meBlocked(p.x, p.z)) { p.x -= p.pvx * dt * 1.5; p.z -= p.pvz * dt * 1.5; p.pvx = p.pvz = 0; } }
+        if (p.st === "walk") {
+          // ты стоишь на пути — прохожий останавливается и смотрит на тебя
+          var mdx = me ? me.x - p.x : 99, mdz = me ? me.z - p.z : 99, md = Math.hypot(mdx, mdz), blocked = me && me.mode === "foot" && md < 1.1 && (mdx * Math.sin(p.yaw) + mdz * Math.cos(p.yaw)) > 0;
+          if (!blocked && p.stun <= 0) { p.t += p.sp * p.dir * dt; var q = pedAt(p); p.x = q[0]; p.z = q[1]; p.yaw += angD(q[2], p.yaw) * Math.min(1, dt * 6); p.A.spd = p.sp; }
+          p.y = H(p.x, p.z) + 0.18; p.A.m = "walk"; p.A.look = blocked ? clamp(angD(Math.atan2(mdx, mdz), p.yaw), -1, 1) : 0;
+          if (me && Math.hypot(p.x - (inCar ? car.x : me.x), p.z - (inCar ? car.z : me.z)) > 115) placePed(p, [player.x, player.z]);
+        } else if (p.st === "flee" || p.st === "fight") {
+          var tx = me ? (inCar ? car.x : me.x) : 0, tz = me ? (inCar ? car.z : me.z) : 0, dx = p.x - tx, dz = p.z - tz, d = Math.hypot(dx, dz) || 1, v, wx, wz;
+          if (p.st === "flee") { v = 4.6; wx = dx / d; wz = dz / d; p.fleeT -= dt; p.A.m = "walk"; if (p.fleeT <= 0 && d > 35) { placePed(p, [tx, tz]); return; } }
+          else {
+            if (me.mode !== "foot" || p.hp < 12) { pedFlee(p, 10); return; }
+            v = d > 1.0 ? 2.2 : 0; wx = -dx / d; wz = -dz / d; p.A.m = "guard"; p.atkT -= dt;
+            if (p.atkT <= 0 && d < 1.25 && !p.A.act) { var k = Math.random() < 0.6 ? "jab" : "cross"; p.A.act = { k: k, t: 0, d: ACTS[k].d, done: false }; p.atkT = 1.0 + Math.random() * 0.8; }
+            if (p.A.act && !p.A.act.done && ACTS[p.A.act.k] && ACTS[p.A.act.k].hit && p.A.act.t >= ACTS[p.A.act.k].hit) { p.A.act.done = true; if (d < 1.35) meDamage(p.A.act.k === "cross" ? 9 : 6, -dx / d * -1, -dz / d * -1, false); }
+          }
+          if (p.stun > 0) v = 0;
+          // обход стен: если впереди стена — сворачиваем
+          var nx = p.x + wx * v * dt, nz = p.z + wz * v * dt;
+          if (meBlocked(nx, nz)) { var a2 = Math.atan2(wx, wz) + (p.turn || 1.2); wx = Math.sin(a2); wz = Math.cos(a2); nx = p.x + wx * v * dt; nz = p.z + wz * v * dt; if (meBlocked(nx, nz)) { p.turn = -(p.turn || 1.2); nx = p.x; nz = p.z; } }
+          p.x = nx; p.z = nz; if (v > 0.1) p.yaw += angD(p.st === "fight" ? Math.atan2(-dx, -dz) : Math.atan2(wx, wz), p.yaw) * Math.min(1, dt * 8); else if (p.st === "fight") p.yaw += angD(Math.atan2(-dx, -dz), p.yaw) * Math.min(1, dt * 8);
+          p.A.spd = v; p.y += (H(p.x, p.z) + (cell(p.x, p.z) === 1 ? 0.18 : 0) - p.y) * Math.min(1, dt * 12);
+        } else if (p.st === "fly") {
+          p.vy -= 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.A.tilt = (p.A.tilt || 0) + p.spin * dt; p.A.roll = (p.A.roll || 0) + p.spin * 0.4 * dt;
+          if (cell(p.x, p.z) === 2) { p.vx *= -0.3; p.vz *= -0.3; }
+          var g = H(p.x, p.z) + (cell(p.x, p.z) === 1 ? 0.2 : 0.06);
+          if (p.y < g && p.vy < 0) { p.y = g; p.st = "down"; p.A.m = "down"; p.A.ft = 0; p.A.tilt = p.A.roll = 0; p.A.front = Math.random() < 0.5; p.downT = 6; p.gone = true; }
+        } else if (p.st === "down") {
+          p.A.ft = (p.A.ft || 0) + dt; if (p.A.m === "fall" && p.A.ft > 0.5) { p.A.m = "down"; p.A.ft = 0; }
+          p.downT -= dt;
+          if (p.downT <= 0) { if (p.gone) { placePed(p, [player.x, player.z]); return; } if (p.A.m !== "getup") { p.A.m = "getup"; p.A.ft = 0; } }
+          if (p.A.m === "getup" && p.A.ft > 0.9) { p.hp = 25; pedFlee(p, 14); }
+          p.y += (H(p.x, p.z) + (cell(p.x, p.z) === 1 ? 0.18 : 0) - p.y) * Math.min(1, dt * 12);
+        }
+        p.stun -= dt;
+        // наезд твоей машины
+        if (inCar && csp > 2.5 && p.st !== "fly" && p.st !== "down") {
+          var cx = p.x - car.x, cz = p.z - car.z, fx = Math.sin(car.h), fz = Math.cos(car.h), a = cx * fx + cz * fz, b = cx * fz - cz * fx;
+          if (Math.abs(a) < car.len / 2 + 0.3 && Math.abs(b) < car.wid / 2 + 0.3) carHitsPed(p, car, csp, now, true);
+        }
+        COPS.forEach(function (C) { if (p.st === "fly" || p.st === "down") return; var cx2 = p.x - C.x, cz2 = p.z - C.z; if (cx2 * cx2 + cz2 * cz2 < 2.2 && Math.hypot(C.vx, C.vz) > 3) carHitsPed(p, C, Math.hypot(C.vx, C.vz), now, false); });
+      });
+    }
+    function carHitsPed(p, P, sp, now, mine) {
+      var fx = Math.sin(P.h), fz = Math.cos(P.h);
+      p.st = "fly"; p.A.m = "fly"; p.A.act = null; p.A.phone = false; p.vx = P.vx * 0.8 + fx * 2; p.vz = P.vz * 0.8 + fz * 2; p.vy = 3 + sp * 0.18; p.spin = (Math.random() < 0.5 ? -1 : 1) * (4 + sp * 0.2); p.A.tilt = 0; p.A.roll = 0;
+      P.vx *= 0.92; P.vz *= 0.92; splash(p.x, p.y, p.z, P.vx, P.vz); if (AU) AU.hit(0.25);
+      if (mine) { if (now - W.lastHit > 2) addStar(1, TR("Сбил прохожего")); W.lastHit = now; }
+      panicAround(p.x, p.z, 20, p);
+    }
+
     // ---------- шаг демо ----------
     var hidden = false, siren = 0;
     function step(dt, now) {
-      if (!player) spawnPlayer(myCar);
-      var night = NIGHT > 0.35 || state.rain > 0.5;
-      if (W.arrested > 0) { W.arrested -= dt; player.th = 0; player.steer = 0; player.hand = true; if (W.arrested <= 0) release(); }
-      else if (!menuOpen) input(dt); else { player.th = 0; player.hand = true; }
-      drive(player, dt, player.e); pose(player, dt, night);
+      if (!car) { spawnPlayer(myCar); if (me) meToDoor(); }
+      player = me && me.mode !== "car" ? me : car;
+      var night = NIGHT > 0.35 || state.rain > 0.5, gp = window.CXPad && !menuOpen ? CXPad.pad() : null, inCar = !me || me.mode === "car";
+      document.body.classList.toggle("onfoot", !inCar); document.body.classList.toggle("incar", inCar);
+      if (W.arrested > 0) { W.arrested -= dt; car.th = 0; car.steer = 0; car.hand = true; taps.punch = taps.dodge = taps.use = 0; if (W.arrested <= 0) release(); }
+      else if (menuOpen) { car.th = 0; car.hand = true; }
+      else {
+        if (gp && gpTap(gp, 3)) taps.use = 1;
+        meEnterExit(now);
+        if (inCar) carInput(dt, gp); else { car.th = 0; car.steer *= Math.exp(-dt * 4); car.hand = true; }
+      }
+      drive(car, dt, car.e); pose(car, dt, night && inCar);
+      if (me && W.arrested <= 0 && !menuOpen) meTick(dt, gp, now); else if (me) { me.A.spd = 0; if (me.mode === "car") { var sp0 = seatTransform(); me.x = sp0[0]; me.z = sp0[2]; me.y = sp0[1] - 0.8; me.c.root.position.set(me.x, me.y, me.z); } animMan(me.c, me.A, dt); }
       // фара
-      headL.intensity = night ? 2.2 : 0; if (night) { var hf = Math.sin(player.h), hz = Math.cos(player.h); headL.position.set(player.x + hf * 2.2, player.y + 0.9, player.z + hz * 2.2); headL.target.position.set(player.x + hf * 18, player.y, player.z + hz * 18); }
-      var sp = Math.hypot(player.vx, player.vz), kmh = sp * 3.6;
+      headL.intensity = night && inCar ? 2.2 : 0; if (night && inCar) { var hf = Math.sin(car.h), hz = Math.cos(car.h); headL.position.set(car.x + hf * 2.2, car.y + 0.9, car.z + hz * 2.2); headL.target.position.set(car.x + hf * 18, car.y, car.z + hz * 18); }
+      var sp = Math.hypot(player.vx, player.vz), kmh = Math.hypot(car.vx, car.vz) * 3.6;
       $("dSpeed").textContent = Math.round(kmh);
-      // прохожие
-      PEDS.forEach(function (p) {
-        if (p.st === "walk") {
-          p.t += p.sp * p.dir * dt; p.ph += p.sp * dt * 5.2; var q = pedAt(p); p.x = q[0]; p.z = q[1]; p.yaw = q[2]; p.y = H(p.x, p.z) + 0.18;
-          // наезд
-          var dx = p.x - player.x, dz = p.z - player.z, fx = Math.sin(player.h), fz = Math.cos(player.h), a = dx * fx + dz * fz, b = dx * fz - dz * fx;
-          if (Math.abs(a) < player.len / 2 + 0.3 && Math.abs(b) < player.wid / 2 + 0.3 && sp > 2.5) {
-            p.st = "fly"; p.vx = player.vx * 0.8 + fx * 2; p.vz = player.vz * 0.8 + fz * 2; p.vy = 3 + sp * 0.18; p.spin = (Math.random() < 0.5 ? -1 : 1) * (4 + sp * 0.2); p.tilt = 0; p.roll = 0;
-            player.vx *= 0.92; player.vz *= 0.92; splash(p.x, p.y, p.z, player.vx, player.vz); if (AU) AU.hit(0.25);
-            if (now - W.lastHit > 2) addStar(1, TR("Сбил прохожего")); W.lastHit = now;
-          } else if (Math.hypot(dx, dz) > 110) placePed(p, [player.x, player.z]);
-          COPS.forEach(function (C) { var cx = p.x - C.x, cz = p.z - C.z; if (cx * cx + cz * cz < 2.2 && Math.hypot(C.vx, C.vz) > 3) { p.st = "fly"; p.vx = C.vx * 0.6; p.vz = C.vz * 0.6; p.vy = 4; p.spin = 5; p.tilt = 0; splash(p.x, p.y, p.z, C.vx, C.vz); } });
-        } else if (p.st === "fly") {
-          p.vy -= 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.tilt += p.spin * dt; p.roll += p.spin * 0.4 * dt;
-          if (cell(p.x, p.z) === 2) { p.vx *= -0.3; p.vz *= -0.3; }
-          var g = H(p.x, p.z) + (cell(p.x, p.z) === 1 ? 0.2 : 0.06);
-          if (p.y < g && p.vy < 0) { p.y = g; p.st = "down"; p.tilt = -Math.PI / 2; p.roll = 0; p.downT = 5; p.y = g + 0.12; }
-        } else if (p.st === "down") { p.downT -= dt; if (p.downT <= 0) placePed(p, [player.x, player.z]); }
-      });
-      drawPeds(dt, player.x, player.z); updateDrops(dt);
+      pedsStep(dt, now);
+      drawPeds(dt); updateDrops(dt);
       // розыск: скорость
       if (W.arrested <= 0) {
-        if (W.stars === 0) { if (kmh > 115) { W.speedT += dt; if (W.speedT > 2.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
+        if (W.stars === 0 && inCar) { if (kmh > 115) { W.speedT += dt; if (W.speedT > 2.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
         // полиция
         var want = COP_MAX[W.stars];
         if (COPS.length < want && Math.random() < dt * 2.5) spawnCop();
@@ -2095,13 +2548,22 @@ h1 span { color: var(--rust); }
           copAI(C, dt, roles.indexOf(C), roles.length); pose(C, dt, night);
           if (C.farT > 2) { removeCop(C); spawnCop(true); return; }
           C.flash += dt * 9; var on = Math.sin(C.flash) > 0; C.m.r.visible = on; C.m.b.visible = !on; C.m.gr.visible = on; C.m.gb.visible = !on;
-          var hit = bump(player, C);
-          if (hit > 6) {
-            shake = Math.min(0.6, hit * 0.035); if (AU) AU.hit(hit * 0.02);
-            // таран копа разворачивает тебя, как в настоящей погоне
-            player.h += (Math.random() < 0.5 ? -1 : 1) * Math.min(0.45, hit * 0.018);
-            var mine = (player.vx * (C.x - player.x) + player.vz * (C.z - player.z)) > 0;
-            if (mine && hit > 9 && now - (W.ramT || -9) > 4) { W.ramT = now; addStar(1, TR("Таран полиции")); }
+          if (inCar) {
+            var hit = bump(car, C);
+            if (hit > 6) {
+              shake = Math.min(0.6, hit * 0.035); if (AU) AU.hit(hit * 0.02);
+              car.h += (Math.random() < 0.5 ? -1 : 1) * Math.min(0.45, hit * 0.018);
+              var mine = (car.vx * (C.x - car.x) + car.vz * (C.z - car.z)) > 0;
+              if (mine && hit > 9 && now - (W.ramT || -9) > 4) { W.ramT = now; addStar(1, TR("Таран полиции")); }
+            }
+          } else {
+            bump(car, C);
+            // пешком: коп на скорости сбивает, медленно — толкает
+            var csp2 = Math.hypot(C.vx, C.vz), fx2 = Math.sin(C.h), fz2 = Math.cos(C.h), ddx = me.x - C.x, ddz = me.z - C.z, aa = ddx * fx2 + ddz * fz2, bb = ddx * fz2 - ddz * fx2;
+            if (me.mode === "foot" && Math.abs(aa) < C.len / 2 + 0.35 && Math.abs(bb) < C.wid / 2 + 0.35) {
+              if (csp2 > 4 && me.ifr <= 0) { if (meDamage(10 + csp2 * 1.6, ddx / (Math.hypot(ddx, ddz) || 1), ddz / (Math.hypot(ddx, ddz) || 1), true) && me.mode === "foot") { me.vx += C.vx * 0.5; me.vz += C.vz * 0.5; } C.vx *= 0.7; C.vz *= 0.7; }
+              pushOutCar(me, C, 0.35);
+            }
           }
           if (d < 110 && !hidden && los(C.x, C.z, player.x, player.z)) seen = true;
           if (d < 10 || (d < 16 && Math.hypot(C.vx, C.vz) < 3 && !C.block && los(C.x, C.z, player.x, player.z))) near++;
@@ -2117,14 +2579,13 @@ h1 span { color: var(--rust); }
             W.loseT += dt * (hidden ? 2 : 1);
             if (W.loseT > 8 + W.stars * 2.5) { W.dropT += dt * (hidden ? 2 : 1); if (W.dropT > 6) { W.dropT = 0; W.stars--; if (W.stars === 0) escaped(); } }
           }
-          // арест: окружили и ты стоишь
+          // арест: окружили и ты стоишь (или лежишь)
           var need = W.stars >= 3 ? Math.min(2, COPS.length) : 1;
           if (near >= Math.max(1, need) && sp < 6 && !hidden) { W.arrestT += dt * (0.8 + near * 0.4); } else W.arrestT = Math.max(0, W.arrestT - dt * 1.2);
           if (W.arrestT > 2) arrest();
         } else { W.arrestT = 0; W.chaseT = 0; }
         drawStars();
         $("dArrest").style.opacity = W.arrestT > 0.2 ? 1 : 0; $("dArrestBar").style.width = Math.min(100, W.arrestT / 2 * 100) + "%";
-        // сирена
         var nearest = 1e9; COPS.forEach(function (C) { nearest = Math.min(nearest, Math.hypot(C.x - player.x, C.z - player.z)); });
         siren = W.stars > 0 && nearest < 140 ? Math.min(1, 1.6 - nearest / 100) : 0;
       }
@@ -2132,16 +2593,16 @@ h1 span { color: var(--rust); }
       inGarage = null;
       GARAGES.forEach(function (g) { g.ring.material.opacity = 0.5 + Math.sin(now * 3) * 0.3; if (Math.hypot(g.x - player.x, g.z - player.z) < 3.2) inGarage = g; });
       hidden = !!inGarage && sp < 2;
-      if (inGarage && sp < 1.5 && !menuOpen && W.arrested <= 0) {
+      if (inGarage && sp < 1.5 && !menuOpen && W.arrested <= 0 && (!me || me.mode === "car" || me.mode === "foot")) {
         garageT += dt;
         if (W.stars > 0) { if (garageShown !== inGarage) { toast(TR("Спрятался в гараже! Звёзды уходят быстрее")); garageShown = inGarage; } }
         else if (garageT > 0.6 && garageShown !== inGarage) { garageShown = inGarage; openGarage(inGarage); }
       } else if (!inGarage) { garageT = 0; garageShown = null; }
       if (AU) {
-        var t = AU.ac.currentTime; AU.eng.frequency.setTargetAtTime(38 + sp * 2.4 + (player.th > 0 ? 14 : 0), t, 0.08); AU.eg.gain.setTargetAtTime(0.05 + Math.min(0.12, sp * 0.003) + (player.th > 0 ? 0.04 : 0), t, 0.1);
+        var t = AU.ac.currentTime, csp = Math.hypot(car.vx, car.vz); AU.eng.frequency.setTargetAtTime(38 + csp * 2.4 + (car.th > 0 ? 14 : 0), t, 0.08); AU.eg.gain.setTargetAtTime(inCar ? 0.05 + Math.min(0.12, csp * 0.003) + (car.th > 0 ? 0.04 : 0) : 0.012, t, 0.1);
         AU.sir.frequency.setTargetAtTime(700 + Math.sin(now * 5) * 220, t, 0.02); AU.sg.gain.setTargetAtTime(siren * 0.09, t, 0.1);
       }
-      chaseCam(dt);
+      if (inCar) chaseCam(dt); else footCam(dt);
     }
     function escaped() {
       var rew = REW[W.maxStars] || 0; W.maxStars = 0; W.chaseT = 0;
@@ -2151,19 +2612,21 @@ h1 span { color: var(--rust); }
     function vAddCoins(n) { var s = vLoad(); s.coins = (+s.coins || 0) + n; vSave(s); return s.coins; }
     function arrest() {
       W.arrested = 3; W.arrestT = 0; $("dBusted").hidden = false; toast(TR("Арестован! Штрафа нет"), "bad");
-      player.vx = player.vz = 0;
+      player.vx = player.vz = 0; if (car) { car.vx = car.vz = 0; } if (me && me.mode === "foot") { me.A.act = null; me.A.m = "idle"; me.A.spd = 0; }
     }
     function release() {
       $("dBusted").hidden = true; W.stars = 0; W.maxStars = 0; W.loseT = 0; W.chaseT = 0; COPS.slice().forEach(removeCop); drawStars();
       var g = GARAGES.slice().sort(function (a, b) { return Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z); })[0];
-      if (g) { placeAt(player, g); player.y = H(player.x, player.z) + 0.1; CH.init = false; }
+      if (g) { placeAt(car, g); car.y = H(car.x, car.z) + 0.1; CH.init = false; }
+      if (me) { me.hp = 100; drawHp(); meToDoor(); }
     }
     function teleport(dk) {
       if (W.stars > 0) { toast(TR("Сначала оторвись от полиции"), "bad"); return; }
       var g = GARAGES.filter(function (q) { return q.dk === dk; })[0];
-      if (!g) { var at = DISTRICTS[dk].at, n = node(at[0], at[1]); player.x = XL[n[0]]; player.z = ZL[n[1]] + 12; player.h = 0; }
-      else placeAt(player, g);
-      player.vx = player.vz = 0; player.y = H(player.x, player.z) + 0.1; CH.init = false; garageShown = g || null;
+      if (!g) { var at = DISTRICTS[dk].at, n = node(at[0], at[1]); car.x = XL[n[0]]; car.z = ZL[n[1]] + 12; car.h = 0; }
+      else placeAt(car, g);
+      car.vx = car.vz = 0; car.y = H(car.x, car.z) + 0.1; CH.init = false; garageShown = g || null;
+      if (me && me.mode !== "car") meToDoor();
     }
     function mapDots(g2, mx, mz) {
       GARAGES.forEach(function (g) { g2.fillStyle = "#3ae0ff"; g2.fillRect(mx(g.x) - 5, mz(g.z) - 5, 10, 10); g2.fillStyle = "#0a1a20"; g2.font = "bold 9px Arial"; g2.textAlign = "center"; g2.fillText("G", mx(g.x), mz(g.z) + 3.5); });
@@ -2172,7 +2635,9 @@ h1 span { color: var(--rust); }
     }
     drawStars();
     setTimeout(function () { var n = $("note"); if (n) n.style.display = "none"; }, 20000);
-    return { step: step, teleport: teleport, mapDots: mapDots, get player() { return player; }, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH };
+    drawHp();
+    return { step: step, teleport: teleport, mapDots: mapDots, get player() { return player; }, get car() { return car; }, me: me, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, LOOKS: LOOKS, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH, CF: CF, taps: taps, ctl: ctl,
+      warmAll: function () { LOOKS.forEach(function (L) { if (!L.nearOk) { HERO.dispose(HERO.make(L.near)); L.nearOk = true; } }); }, pedHit: pedHit, meDamage: meDamage, ACTS: ACTS };
   })();
 
   // ---------- цикл ----------

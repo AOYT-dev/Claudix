@@ -17,6 +17,24 @@ const parts = [
   cut("  // ================= HD-персонажи: геометрия", "  // ---------- позы действий ----------"),
   cut("  function clothTick(c, dt) {", "  function ghostTick(c, dt) {")
 ];
+// горожане Ржавой Гавани: свой кусок кода и несколько точечных вставок в сборщик героев (Лига от этого не меняется)
+const civ = fs.readFileSync(path.join(__dirname, "hero3d-civ.js"), "utf8");
+let body = parts.join("\n");
+function patch(from, to) { if (body.split(from).length !== 2) throw new Error("вставка для горожан не нашла место: " + from.slice(0, 70)); body = body.replace(from, () => to); }
+patch('"keeper", "mine", "mineX"].indexOf(kind) >= 0;', '"keeper", "mine", "mineX"].indexOf(kind) >= 0 || !!(K.civ && K.civ.near);');
+patch("var K = KIND[kind] || KIND.thug, B = BODY[K.body] || BODY.hero,", "var K = KIND[kind] || KIND.thug, B = K.civB || BODY[K.body] || BODY.hero,");
+patch("    } else {\n      var tp = lathe((P.sc ? TORSO_PROF_R : TORSO_PROF)", "    } else if (K.civ) {\n      civTorso(tb, K, B, P, info);\n    } else {\n      var tp = lathe((P.sc ? TORSO_PROF_R : TORSO_PROF)");
+patch('var s = side === "L" ? -1 : 1, AG = "arm" + side, FG = "fore" + side;\n      if (K.body === "ghost") return;', 'var s = side === "L" ? -1 : 1, AG = "arm" + side, FG = "fore" + side;\n      if (K.body === "ghost") return;\n      if (K.civ) { civArm(tb, K, B, P, side); return; }');
+patch('var LG = "leg" + side, SG = "shin" + side;\n      if (K.body === "ghost") return;', 'var LG = "leg" + side, SG = "shin" + side;\n      if (K.body === "ghost") return;\n      if (K.civ) { civLeg(tb, K, B, P, side); return; }');
+patch("if (info.suit) suit = suitTex(K, v);", "if (info.suit) suit = K.civ ? civTex(K, P) : suitTex(K, v);");
+patch("var mats = tplMats(face2, suit, K);", "var mats = tplMats(face2, suit, K); if (K.civ) civMats(mats, K, P);");
+patch("var SKIN_MATS = { cloth: 1, clothDS: 1, hard: 1, glow: 1, armor: 1 };", "var SKIN_MATS = { cloth: 1, clothDS: 1, hard: 1, glow: 1, armor: 1, skinB: 1, denim: 1, shoe: 1, handO: 1, handF: 1 };");
+patch("var AH = growHair(P, F, K.avaHair, K.avaCover || null);", "var hk0 = HAIR_K, hw0 = HAIR_W; if (K.civ && K.civ.hairK) { HAIR_K = K.civ.hairK; HAIR_W = K.civ.hairW || 1; } var AH = growHair(P, F, K.avaHair, K.avaCover || null); HAIR_K = hk0; HAIR_W = hw0;");
+patch("    if (K.implant != null && P) {", "    if (K.civ && P && F) civHeadAcc(tb, K, P, F);\n    if (K.implant != null && P) {");
+patch("var W = GFX.hi && F.big ? (REAL ? 2048 : 1024) : 512, H = W / 2, sc = W / 1024;", "var W = F.texW || (GFX.hi && F.big ? (REAL ? 2048 : 1024) : 512), H = W / 2, sc = W / 1024;");
+patch("parts = [{ g: headSphere(P, opt.low ? 32 : P.sc ? 120 : 48, opt.low ? 24 : P.sc ? 110 : 36, 0, mouthCover) }]", "parts = [{ g: headSphere(P, opt.low ? 32 : P.sc ? (P.res || 120) : 48, opt.low ? 24 : P.sc ? (P.resH || 110) : 36, 0, mouthCover) }]");
+patch("if (RM) this.extra.forEach(function (e) {", "if (RM) this.extra.forEach(function (e) {\n      if (e.w3) { civBlend3(e, skin, RM); return; }");
+body += "\n" + civ;
 const out = `// СОБРАНО АВТОМАТИЧЕСКИ из liga.html скриптом scripts/build-hero3d.js — не правь руками.
 // window.CXHero.init(renderer) → { make(kind), avatarKind(), tick(c, dt, lookAt) } — герой Лиги Улиц в любой three.js-сцене.
 (function () {
@@ -27,11 +45,13 @@ const out = `// СОБРАНО АВТОМАТИЧЕСКИ из liga.html скр�
   var GFX = { hi: true, scale: 1 }, REAL = true, HAIR_Q = "full";
   try { HAIR_Q = localStorage.getItem("liga-hairq") || (matchMedia("(pointer: coarse)").matches ? "lite" : "full"); } catch (e) { /* без памяти */ }
   var HAIR_K = HAIR_Q === "lite" ? 0.5 : 1, HAIR_W = HAIR_K < 1 ? 1.45 : 1;
+  // слабое устройство (сборка героя дольше 2,5 с): дальше волосы попроще. В Лиге это ещё и запоминается, здесь — только до перезагрузки
+  function hairLite(why) { if (HAIR_Q === "lite") return; HAIR_Q = "lite"; HAIR_K = 0.5; HAIR_W = 1.45; if (window.console) console.info("hero3d: волосы попроще (" + why + ")"); }
   var MAX_ANI = renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
   var mode = "menu", player = null, enemies = [], lobby = null, camera = null, save = { owned: [] };
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function hex(n) { return "#" + n.toString(16).padStart(6, "0"); }
-${parts.join("\n")}
+${body}
   // ---------- живой герой вне Лиги: дыхание, моргание, взгляд, плащ ----------
   var _lv = new THREE.Vector3();
   function tick(c, dt, look) {
@@ -54,6 +74,8 @@ ${parts.join("\n")}
   }
   return { make: function (kind) { return makeChar({ kind: kind || "mine", scale: (KIND[kind] && KIND[kind].heroScale) || 1 }); }, tick: tick, walk: animWalk, dispose: disposeChar, KIND: KIND, AVA_DEF: AVA_DEF,
     // случайный прохожий: облик как у аватара Claudix, регистрируем под своим именем
+    // горожанин Гавани: облик из аватара, тело и одежда из spec (см. hero3d-civ.js)
+    civ: function (name, a, spec) { var o = {}; Object.keys(AVA_DEF).forEach(function (k) { o[k] = Object.assign({}, AVA_DEF[k], (a && a[k]) || {}); }); KIND[name] = civKind(o, spec); return name; },
     avatar: function (name, a) { var o = {}; Object.keys(AVA_DEF).forEach(function (k) { o[k] = Object.assign({}, AVA_DEF[k], (a && a[k]) || {}); }); KIND[name] = avatarKind(o); return name; }, hasAvatar: function () { try { return !!localStorage.getItem("claudix-avatar-v1"); } catch (e) { return false; } } };
   } };
 })();
