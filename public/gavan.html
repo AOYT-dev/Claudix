@@ -530,7 +530,7 @@ body.incar #fBtns { display: none; }
     sides(o.x, o.z, w, d, function (ax, az, bx, bz, nx, nz, L) {
       var u1 = uo + L / cw, tx = (bx - ax) / L, tz = (bz - az) / L, n = Math.round(L / cw), isFront = front && front[0] === nx && front[1] === nz;
       B.quad([ax, y0 + gf, az], [bx, y0 + gf, bz], [bx, y1, bz], [ax, y1, az], [nx, 0, nz], [uo * K, vo * K, u1 * K, vo * K, u1 * K, (vo + o.floors) * K, uo * K, (vo + o.floors) * K], tint);
-      if (gf) { var s0 = ri(0, 3); SHOPB.quad([ax, y0, az], [bx, y0, bz], [bx, y0 + gf, bz], [ax, y0 + gf, az], [nx, 0, nz], [s0, 0, s0 + L / 8, 0, s0 + L / 8, 1, s0, 1]); lightSpot((ax + bx) / 2 + nx * 2.2, 0.21, (az + bz) / 2 + nz * 2.2, Math.abs(nx) ? 6 : L + 2, Math.abs(nx) ? L + 2 : 6, 0, col(0xffe2b8)); }
+      if (gf) { SHOPF.push([ax, az, bx, bz, nx, nz]); var s0 = ri(0, 3); SHOPB.quad([ax, y0, az], [bx, y0, bz], [bx, y0 + gf, bz], [ax, y0 + gf, az], [nx, 0, nz], [s0, 0, s0 + L / 8, 0, s0 + L / 8, 1, s0, 1]); lightSpot((ax + bx) / 2 + nx * 2.2, 0.21, (az + bz) / 2 + nz * 2.2, Math.abs(nx) ? 6 : L + 2, Math.abs(nx) ? L + 2 : 6, 0, col(0xffe2b8)); }
       if (base > 0) B.quad([ax, y0 - base, az], [bx, y0 - base, bz], [bx, y0 + (gf ? 0 : 0.01), bz], [ax, y0, az], [nx, 0, nz], [uo * K, (vo - base / ch) * K, u1 * K, (vo - base / ch) * K, u1 * K, vo * K, uo * K, vo * K], tint);
       // цоколь из тёмного камня
       if (resid && !base && !o.y0) box(PROPS, (ax + bx) / 2 + nx * 0.04, y0 + 0.1, (az + bz) / 2 + nz * 0.04, Math.abs(nx) ? 0.12 : L + 0.12, 0.62, Math.abs(nx) ? L + 0.12 : 0.12, col(o.style === "stucco" ? 0x8a8478 : 0x4a4642), 4, true);
@@ -640,6 +640,7 @@ body.incar #fBtns { display: none; }
   var TREES = [], PALMS = [];
   var CONTS = [], CONT_COL = [0xb83a2a, 0x2a5ab8, 0x2a8a4a, 0xe08a2a, 0x8a8a8a, 0x6a2a3a, 0x2a7a8a, 0xd8c83a];
   function lamp(x, z, ang) {
+    if (typeof OBS !== "undefined") OBS.push([x, z, 0.22]);
     var y = H(x, z), ax = Math.sin(ang), az = Math.cos(ang), D = district(x, z), sodium = D === "old" || D === "port" || D === "ind";
     var lc = col(sodium ? 0xffb860 : 0xffe4c0);
     if (D === "old") {
@@ -682,6 +683,8 @@ body.incar #fBtns { display: none; }
   }
 
   // ---------- мелочи улиц ----------
+  // OBS — препятствия на тротуарах [x, z, радиус]; лавочки, остановки, витрины, прилавки рынка и ларьки — места, где люди что-то делают
+  var OBS = [], BENCHES = [], STOPS = [], SHOPF = [], STALLS = [], KIOSKS = [];
   var GLASSB = new Batch();
   function rot(x, z, ry) { var c = Math.cos(ry), s = Math.sin(ry); return function (a, b) { return [x + a * c + b * s, z - a * s + b * c]; }; }
   function bench(x, z, ry) {
@@ -690,12 +693,13 @@ body.incar #fBtns { display: none; }
     PROPS.geo(G_BOX, M(bk[0], y + 0.75, bk[1], 1.8, 0.35, 0.05, -0.15, ry, 0, "YXZ"), wood);
     [-0.8, 0.8].forEach(function (a) { var p = P(a, -0.02); PROPS.geo(G_BOX, M(p[0], y + 0.3, p[1], 0.06, 0.6, 0.5, 0, ry, 0), IRON); });
     blob(x, y + 0.012, z, 2.3, 1.0, ry);
+    BENCHES.push({ x: x, z: z, ry: ry, y: y + 0.48, seat: [null, null] }); [-0.55, 0.55].forEach(function (a) { var q = P(a, -0.05); OBS.push([q[0], q[1], 0.48]); });
   }
-  function bin(x, z, y) { y = y == null ? 0.18 : y; PROPS.geo(G_CYL, M(x, y + 0.45, z, 0.27, 0.9, 0.27), col(0x2a3a2e)); PROPS.geo(G_CYL, M(x, y + 0.92, z, 0.29, 0.06, 0.29), col(0x1a1a1a)); blob(x, y + 0.012, z, 0.9, 0.9, 0); }
-  function hydrant(x, z) { var r = col(0xb02a22), y = 0.18; PROPS.geo(G_CYL, M(x, y + 0.35, z, 0.12, 0.7, 0.12), r); PROPS.geo(G_SPH, M(x, y + 0.72, z, 0.13, 0.09, 0.13), r); PROPS.geo(G_CYL, M(x, y + 0.46, z, 0.055, 0.38, 0.055, 0, 0, Math.PI / 2), r); }
-  function dumpster(x, z, ry, y) { y = y == null ? 0.18 : y; var c = col(pick([0x2a5a3a, 0x3a4a6a, 0x5a5a5a, 0x7a3a2a])); PROPS.geo(G_BOX, M(x, y + 0.65, z, 2.0, 1.3, 1.2, 0, ry, 0), c); PROPS.geo(G_BOX, M(x, y + 1.34, z, 2.06, 0.08, 1.26, 0.1, ry, 0, "YXZ"), c.clone().multiplyScalar(0.7)); blob(x, y + 0.012, z, 2.7, 1.9, ry); }
-  function barrels(x, z, y) { var n = ri(2, 5); for (var i = 0; i < n; i++) { var bx = x + rr(-1.2, 1.2), bz = z + rr(-1.2, 1.2); PROPS.geo(G_CYL, M(bx, y + 0.45, bz, 0.3, 0.9, 0.3), col(pick([0x2a4a8a, 0x8a3a22, 0x6a6a2a, 0x3a3a3a])).multiplyScalar(rr(0.6, 1))); } blob(x, y + 0.012, z, 3.4, 3.4, 0); }
-  function pallets(x, z, y, ry) { var n = ri(1, 4); for (var i = 0; i < n; i++) PROPS.geo(G_BOX, M(x, y + 0.08 + i * 0.16, z, 1.2, 0.14, 1.0, 0, ry + rr(-0.1, 0.1), 0), col(0x8a6a44).multiplyScalar(rr(0.7, 1))); blob(x, y + 0.012, z, 1.6, 1.4, ry); }
+  function bin(x, z, y) { OBS.push([x, z, 0.33]); y = y == null ? 0.18 : y; PROPS.geo(G_CYL, M(x, y + 0.45, z, 0.27, 0.9, 0.27), col(0x2a3a2e)); PROPS.geo(G_CYL, M(x, y + 0.92, z, 0.29, 0.06, 0.29), col(0x1a1a1a)); blob(x, y + 0.012, z, 0.9, 0.9, 0); }
+  function hydrant(x, z) { OBS.push([x, z, 0.2]); var r = col(0xb02a22), y = 0.18; PROPS.geo(G_CYL, M(x, y + 0.35, z, 0.12, 0.7, 0.12), r); PROPS.geo(G_SPH, M(x, y + 0.72, z, 0.13, 0.09, 0.13), r); PROPS.geo(G_CYL, M(x, y + 0.46, z, 0.055, 0.38, 0.055, 0, 0, Math.PI / 2), r); }
+  function dumpster(x, z, ry, y) { OBS.push([x, z, 1.1]); y = y == null ? 0.18 : y; var c = col(pick([0x2a5a3a, 0x3a4a6a, 0x5a5a5a, 0x7a3a2a])); PROPS.geo(G_BOX, M(x, y + 0.65, z, 2.0, 1.3, 1.2, 0, ry, 0), c); PROPS.geo(G_BOX, M(x, y + 1.34, z, 2.06, 0.08, 1.26, 0.1, ry, 0, "YXZ"), c.clone().multiplyScalar(0.7)); blob(x, y + 0.012, z, 2.7, 1.9, ry); }
+  function barrels(x, z, y) { OBS.push([x, z, 1.3]); var n = ri(2, 5); for (var i = 0; i < n; i++) { var bx = x + rr(-1.2, 1.2), bz = z + rr(-1.2, 1.2); PROPS.geo(G_CYL, M(bx, y + 0.45, bz, 0.3, 0.9, 0.3), col(pick([0x2a4a8a, 0x8a3a22, 0x6a6a2a, 0x3a3a3a])).multiplyScalar(rr(0.6, 1))); } blob(x, y + 0.012, z, 3.4, 3.4, 0); }
+  function pallets(x, z, y, ry) { OBS.push([x, z, 0.8]); var n = ri(1, 4); for (var i = 0; i < n; i++) PROPS.geo(G_BOX, M(x, y + 0.08 + i * 0.16, z, 1.2, 0.14, 1.0, 0, ry + rr(-0.1, 0.1), 0), col(0x8a6a44).multiplyScalar(rr(0.7, 1))); blob(x, y + 0.012, z, 1.6, 1.4, ry); }
   function busStop(x, z, ry) {
     var P = rot(x, z, ry), y = 0.18, fr = col(0x3a3e44);
     [-1.6, 1.6].forEach(function (a) { [-0.6, 0.6].forEach(function (b) { var p = P(a, b); PROPS.geo(G_BOX, M(p[0], y + 1.25, p[1], 0.08, 2.5, 0.08, 0, ry, 0), fr); }); });
@@ -706,8 +710,9 @@ body.incar #fBtns { display: none; }
     PROPS.geo(G_BOX, M(bn[0], y + 0.45, bn[1], 2.4, 0.06, 0.4, 0, ry, 0), col(0x8a8e94));
     PROPS.geo(G_CYL6, M(sg[0], y + 1.4, sg[1], 0.04, 2.8, 0.04), fr); PROPS.geo(G_BOX, M(sg[0], y + 2.55, sg[1], 0.5, 0.5, 0.04, 0, ry, 0), col(0x2a6ab8));
     blob(x, y + 0.012, z, 4.3, 2.3, ry);
+    STOPS.push({ x: bn[0], z: bn[1], ry: ry, y: y + 0.48, seat: [null, null, null] }); [-1.2, 0, 1.2].forEach(function (a) { var q = P(a, -0.15); OBS.push([q[0], q[1], 0.82]); });
   }
-  function sign(x, z, ry, c) { PROPS.geo(G_CYL6, M(x, 0.18 + 1.25, z, 0.035, 2.5, 0.035), col(0x8a8e94)); PROPS.geo(G_BOX, M(x, 0.18 + 2.35, z, 0.6, 0.6, 0.03, 0, ry, 0), col(c)); }
+  function sign(x, z, ry, c) { OBS.push([x, z, 0.15]); PROPS.geo(G_CYL6, M(x, 0.18 + 1.25, z, 0.035, 2.5, 0.035), col(0x8a8e94)); PROPS.geo(G_BOX, M(x, 0.18 + 2.35, z, 0.6, 0.6, 0.03, 0, ry, 0), col(c)); }
 
   // ---------- дороги ----------
   // планировка всегда с одного зерна: текстуры выше можно менять, город не «переедет»
@@ -764,7 +769,7 @@ body.incar #fBtns { display: none; }
     if (urban) { zebra(x, z - HALF - 2, true); zebra(x, z + HALF + 2, true); zebra(x - HALF - 2, z, false); zebra(x + HALF + 2, z, false); }
     // светофор на углу
     if (urban && Math.abs(x) < 300 && z < 250 && rnd() < 0.7) {
-      var sx = x + HALF + 1.2, sz = z + HALF + 1.2;
+      var sx = x + HALF + 1.2, sz = z + HALF + 1.2; OBS.push([sx - 0.1, sz, 0.3]);
       PROPS.geo(G_CYL6, M(sx, 2.6, sz, 0.1, 5.2, 0.1), col(0x2a2c30)); box(PROPS, sx - 0.2, 4.4, sz, 0.45, 1.3, 0.4, col(0x1a1c20));
       [0xff2a2a, 0xffc82a, 0x2aff5a].forEach(function (c, k) { box(BULB, sx - 0.2, 5.4 - k * 0.4, sz - 0.21, 0.24, 0.24, 0.02, col(c)); });
     }
@@ -861,6 +866,7 @@ body.incar #fBtns { display: none; }
         var x = cx + i * 5.6, z = cz + j * 5.6, c = pick([0xc83a3a, 0x3a7ac8, 0x3ac87a, 0xe8a83a, 0xe8e8e8]);
         box(PROPS, x, 0.2, z, 3.2, 0.9, 2.2, col(0x6a4a30)); for (var p = 0; p < 4; p++) PROPS.geo(G_CYL6, M(x + (p % 2 ? 1.5 : -1.5), 1.4, z + (p < 2 ? 1 : -1), 0.05, 2.4, 0.05), col(0x5a5a5a));
         box(PROPS, x, 2.6, z, 3.6, 0.12, 2.6, col(c)); box(PROPS, x, 1.1, z, 2.8, 0.25, 1.8, col(pick([0xd8a060, 0xa8d870, 0xe07070, 0x70a0e0])));
+        STALLS.push({ x: x, z: z }); OBS.push([x - 0.9, z, 1.12], [x + 0.9, z, 1.12]);
       }
       return;
     }
@@ -885,7 +891,7 @@ body.incar #fBtns { display: none; }
     bin(cx + 9, cz - BS / 2 + 0.8); if (rnd() < 0.5) bin(cx - 9, cz + BS / 2 - 0.8); hydrant(cx - rr(2, 8), cz + BS / 2 - 0.6);
     if (rnd() < 0.4) bench(cx + rr(-6, 6), cz + BS / 2 - 1.6, 0);
     // ларьки у тротуара
-    if (rnd() < 0.5) { var kx = cx + rr(-10, 10), kz = cz + BS / 2 - 2; box(PROPS, kx, 0.18, kz, 2.4, 2.4, 1.8, col(pick([0x3a6a8a, 0x8a3a3a, 0x3a7a4a]))); box(PROPS, kx, 2.58, kz, 2.8, 0.15, 2.2, col(0xd8d4ca)); box(BULB, kx, 1.6, kz + 0.91, 1.8, 0.8, 0.02, col(0xffe2a0)); }
+    if (rnd() < 0.5) { var kx = cx + rr(-10, 10), kz = cz + BS / 2 - 2; KIOSKS.push({ x: kx, z: kz }); OBS.push([kx - 0.6, kz, 0.95], [kx + 0.6, kz, 0.95]); box(PROPS, kx, 0.18, kz, 2.4, 2.4, 1.8, col(pick([0x3a6a8a, 0x8a3a3a, 0x3a7a4a]))); box(PROPS, kx, 2.58, kz, 2.8, 0.15, 2.2, col(0xd8d4ca)); box(BULB, kx, 1.6, kz + 0.91, 1.8, 0.8, 0.02, col(0xffe2a0)); }
   }
   function blockInd(cx, cz) {
     sidewalkRing(cx, cz, BS, 34, "lot");
@@ -1546,9 +1552,11 @@ body.incar #fBtns { display: none; }
     }
     BUILDINGS.forEach(function (b) { fill(b.x - b.w / 2 + 0.2, b.z - b.d / 2 + 0.2, b.x + b.w / 2 - 0.2, b.z + b.d / 2 - 0.2, 2); });
     CONTS.forEach(function (c) { if (c[1] < 3) fillOBB(c[0], c[2], 12.2, 2.44, c[4] || 0); });
+    var BGRD = GRD.slice();   // только стены: сквозь лавки, деревья и машины видно
     CARS.forEach(function (c) { var T = CAR_TYPES[c.t]; fillOBB(c.x, c.z, T.L - 0.2, T.W - 0.1, c.ry); });
     TREES.forEach(function (t) { fill(t[0] - 0.3, t[2] - 0.3, t[0] + 0.3, t[2] + 0.3, 2); });
     PALMS.forEach(function (t) { fill(t[0] - 0.3, t[2] - 0.3, t[0] + 0.3, t[2] + 0.3, 2); });
+    OBS.forEach(function (o) { var r = o[2] * 0.7; fill(o[0] - r, o[1] - r, o[0] + r, o[1] + r, 2); });
     fill(-330, QUAY - 0.5, 330, 330, 2);                        // причал: дальше вода
     fill(-330, -330, 330, ZMIN - 9, 2); fill(-330, -330, XMIN - 9, 330, 2); fill(XMAX + 9, -330, 330, 330, 2);
     fill(-330, -6, XMIN - 9, 6, 0);                             // дороги за город открыты до края карты
@@ -1722,39 +1730,76 @@ body.incar #fBtns { display: none; }
     var BRIGHT = [0xe8251a, 0xffc933, 0x2b6cff, 0xff8a1a, 0x1f8a4c, 0xff5ca8], JEANS = [0x2a3a5a, 0x1e2636, 0x3a4a6a, 0x5a7090, 0x1a1a1e, 0x2a2c30], CHINO = [0xb89a70, 0x6a6a5a, 0x2a2c30, 0x3a4a5a, 0x5a4a3a, 0x8a8a80];
     function pk(a) { return a[Math.floor(Math.random() * a.length)]; }
     function rr(k) { return Math.round((Math.random() * 2 - 1) * k * 100) / 100; }
-    function randCiv(i) {
-      var f = Math.random() < 0.48, r = Math.random(), age = r < 0.14 ? 0.6 + Math.random() * 0.4 : r < 0.35 ? 0.25 : 0;
+    function randCiv(i, kind) {
+      kind = kind || "reg";
+      var f = kind === "port" || kind === "ind" ? Math.random() < 0.15 : kind === "vend" ? Math.random() < 0.55 : Math.random() < 0.48, r = Math.random();
+      var age = kind === "biz" ? (r < 0.3 ? 0.55 + Math.random() * 0.35 : r < 0.55 ? 0.25 : 0) : r < 0.14 ? 0.6 + Math.random() * 0.4 : r < 0.35 ? 0.25 : 0;
       var hc = age > 0.5 ? pk(GREY) : pk(HAIR_N), sk = pk(SKIN_C);
-      var hs = f ? pk(["long", "long", "bob", "pony", "bun", "curly", "long", "bob"]) : (age > 0.5 && Math.random() < 0.4 ? "bald" : pk(["buzz", "crop", "crop", "fringe", "slick", "undercut", "curly", "spiky", "dreads", "crop"]));
+      var hs = f ? pk(kind === "biz" ? ["bob", "bun", "pony", "long"] : ["long", "long", "bob", "pony", "bun", "curly", "long", "bob"])
+        : (age > 0.5 && Math.random() < 0.4 ? "bald" : pk(kind === "biz" ? ["slick", "crop", "crop", "fringe", "undercut"] : ["buzz", "crop", "crop", "fringe", "slick", "undercut", "curly", "spiky", "dreads", "crop"]));
       var look = {
         face: { shape: f ? pk(["oval", "heart", "oval", "round", "long"]) : pk(["oval", "square", "round", "long", "sport"]), jaw: f ? -0.3 + rr(0.25) : 0.15 + rr(0.35), chin: f ? -0.15 + rr(0.2) : rr(0.4), cheek: rr(0.4), nose: rr(0.5),
           noseW: f ? -0.2 + rr(0.2) : rr(0.4), width: rr(0.35), lips: f ? 0.3 + rr(0.25) : rr(0.3), skin: sk, iris: pk(IRIS_C), brow: age > 0.5 ? 0x8a8a90 : hc, freckles: Math.random() < 0.1 ? 0.5 : 0,
-          stubble: !f && Math.random() < 0.3 ? 0.3 + Math.random() * 0.5 : 0, expr: pk(["calm", "calm", "calm", "smile", "serious"]) },
-        hair: { style: hs, c1: hc, c2: hc, mode: "one", beard: !f && Math.random() < 0.18 ? pk(["beard", "goatee"]) : "none" },
-        acc: { head: Math.random() < 0.1 ? "cap" : Math.random() < 0.08 ? "beanie" : "none", eyes: "none", ears: "none", neck: "none", face: "none", c: pk(TOP_C), c2: 0xc0c4c8 }
+          stubble: !f && Math.random() < (kind === "port" || kind === "ind" ? 0.55 : 0.3) ? 0.3 + Math.random() * 0.5 : 0, expr: pk(["calm", "calm", "calm", "smile", "serious"]) },
+        hair: { style: hs, c1: hc, c2: hc, mode: "one", beard: !f && Math.random() < (kind === "port" ? 0.3 : 0.18) ? pk(["beard", "goatee"]) : "none" },
+        acc: { head: kind === "reg" || kind === "vend" ? (Math.random() < 0.1 ? "cap" : Math.random() < 0.08 ? "beanie" : "none") : kind === "ind" && Math.random() < 0.3 ? "beanie" : "none", eyes: "none", ears: "none", neck: "none", face: "none", c: pk(TOP_C), c2: 0xc0c4c8 }
       };
-      var top = pk(f ? ["tee", "vneck", "sweater", "hoodie", "leather", "coat", "shirt", "bomber"] : ["tee", "tee", "hoodie", "hoodie", "shirt", "bomber", "leather", "sweater", "coat"]);
-      var pants = f && Math.random() < 0.35 ? "skirt" : pk(["jeans", "jeans", "jeans", "chinos", "track"]), shoes = pk(["sneak", "sneak", "sneak", "boots", "dress"]);
-      var spec = { sex: f ? "f" : "m", build: pk(f ? ["slim", "avg", "avg", "heavy"] : ["slim", "avg", "avg", "athl", "heavy"]), top: top, topC: Math.random() < 0.15 ? pk(BRIGHT) : pk(TOP_C),
-        topC2: pk([0xf2f2f0, 0x16171b, 0xe8251a, 0xffc933, 0x2b6cff, 0xd8c8a8]), print: top === "tee" ? (Math.random() < 0.6 ? 1 + (Math.random() * 5 | 0) : 0) : top === "shirt" || top === "sweater" || top === "hoodie" ? (Math.random() < 0.45 ? 1 : 0) : 0,
-        pants: pants, pantsC: pants === "jeans" ? pk(JEANS) : pants === "chinos" ? pk(CHINO) : pk([0x1a1c22, 0x2a2c30, 0x3a3e46, 0x15306a]), pantsC2: pk([0xf2f2f0, 0xe8251a, 0xffc933]),
-        skirtC: pk([0x16171b, 0x2a2c30, 0x3a2a3a, 0x6a2a2a, 0x2b3a5a, 0x8a6240]), legs: Math.random() < 0.55 ? 0x1a1a1e : 1, belt: Math.random() < 0.4 ? 1 + (Math.random() * 2 | 0) : 0,
-        shoes: shoes, shoeC: shoes === "sneak" ? pk([0xf2f2f0, 0xf2f2f0, 0xf2f2f0, 0x16171b, 0x8a8f98, 0x2a3a5a]) : shoes === "boots" ? pk([0x2a1c14, 0x16171b, 0x5a3a22]) : pk([0x141210, 0x3a2416]),
-        shoeC2: pk([0x2a2a2e, 0x2b6cff, 0xe8251a, 0x8a8f98]), sole: shoes === "sneak" ? pk([0xf4f4f2, 0xf4f4f2, 0xb88a5a]) : 0x1a1410,
-        glasses: Math.random() < (age > 0.5 ? 0.45 : 0.12) ? pk(["frames", "round", "shades"]) : "none", phones: Math.random() < 0.08 ? 1 : 0, phonesC: pk([0x16171b, 0xf2f2f0, 0xe8251a]),
-        neck: Math.random() < 0.08 ? "scarf" : "none", neckC: pk(TOP_C), bag: Math.random() < 0.2 ? "backpack" : f && Math.random() < 0.25 ? "shoulder" : "none",
-        bagC: pk([0x16171b, 0x2a2c30, 0x3a2a1a, 0x2e4a2a, 0x6a2a2a, 0x2b3a5a]), age: age, seed: i * 7 + 3 };
+      var spec;
+      if (kind === "biz") {
+        // офисные и богачи: костюм с галстуком или пальто, туфли, иногда очки
+        var sc = pk([0x1e2636, 0x2a2c30, 0x16171b, 0x3a3e46, 0x5a5e66, 0x2b3a5a, 0x4a3a2a]), coat = Math.random() < 0.3;
+        spec = { sex: f ? "f" : "m", build: pk(f ? ["slim", "avg"] : ["slim", "avg", "avg", "heavy"]), top: coat ? "coat" : "suit", topC: coat ? pk([0xb89a70, 0x3a3e46, 0x16171b, 0x6a2a2a, 0x2b3a5a]) : sc,
+          shirtC: pk([0xf2f2f0, 0xf2f2f0, 0xdde8f2, 0xe8dcd8]), tieC: f ? null : pk([0x8a1a24, 0x15306a, 0x2a2c30, 0x6a5a2a, 0x2a5a3a]), belt: 1,
+          pants: f && Math.random() < 0.55 ? "skirt" : "chinos", pantsC: coat ? pk([0x2a2c30, 0x1e2636, 0x16171b]) : sc, skirtC: sc, legs: Math.random() < 0.6 ? 0x1a1a1e : 1,
+          shoes: "dress", shoeC: pk([0x141210, 0x141210, 0x3a2416]), sole: 0x1a1410, glasses: Math.random() < 0.35 ? pk(["shades", "aviator", "frames"]) : "none",
+          neck: coat && Math.random() < 0.4 ? "scarf" : "none", neckC: pk([0x6a2a2a, 0x2b3a5a, 0xd8c8a8]), bag: f && Math.random() < 0.45 ? "shoulder" : "none", bagC: pk([0x16171b, 0x3a2416, 0x6a2a2a]), age: age, seed: i * 7 + 3 };
+      } else if (kind === "port") {
+        // портовые: рабочая куртка, яркий жилет, каска, ботинки
+        spec = { sex: f ? "f" : "m", build: pk(["avg", "athl", "heavy", "athl"]), top: "vest", topC: pk([0xff6a10, 0xff8a1a, 0xd8f020, 0xc8e81a]), topC2: pk([0x1e2636, 0x2a2c30, 0x3a3e46, 0x2b3a5a]),
+          pants: "chinos", pantsC: pk([0x2a2c30, 0x3a3e46, 0x4a4a3a, 0x1e2636]), shoes: "boots", shoeC: pk([0x2a1c14, 0x16171b, 0x5a3a22]), sole: 0x1a1410,
+          helmet: Math.random() < 0.75 ? pk([0xf2f2f0, 0xffc933, 0xff8a1a, 0x2b6cff]) : null, glasses: Math.random() < 0.1 ? "shades" : "none", age: age * 0.6, seed: i * 7 + 3 };
+      } else if (kind === "ind") {
+        // промзона: комбинезон (иногда со светоотражающими полосами) или куртка с жилетом
+        var vest = Math.random() < 0.3;
+        spec = { sex: f ? "f" : "m", build: pk(["avg", "athl", "heavy"]), top: vest ? "vest" : "overalls", topC: vest ? pk([0xff6a10, 0xd8f020]) : pk([0x2b4a8a, 0x15306a, 0x5a5e66, 0xd86a1a, 0x3a5a3a]), topC2: pk([0x1e2636, 0x2a2c30]),
+          refl: Math.random() < 0.5 ? 1 : 0, pants: "chinos", pantsC: 0x2a2c30, shoes: "boots", shoeC: pk([0x16171b, 0x2a1c14]), sole: 0x1a1410,
+          helmet: Math.random() < 0.4 ? pk([0xffc933, 0xf2f2f0, 0xff8a1a]) : null, age: age * 0.6, seed: i * 7 + 3 };
+      } else {
+        var top = pk(f ? ["tee", "vneck", "sweater", "hoodie", "leather", "coat", "shirt", "bomber"] : ["tee", "tee", "hoodie", "hoodie", "shirt", "bomber", "leather", "sweater", "coat"]);
+        if (kind === "vend") top = pk(["tee", "sweater", "hoodie", "shirt"]);
+        var pants = f && Math.random() < 0.35 ? "skirt" : pk(["jeans", "jeans", "jeans", "chinos", "track"]), shoes = pk(["sneak", "sneak", "sneak", "boots", "dress"]);
+        spec = { sex: f ? "f" : "m", build: pk(f ? ["slim", "avg", "avg", "heavy"] : ["slim", "avg", "avg", "athl", "heavy"]), top: top, topC: Math.random() < 0.15 ? pk(BRIGHT) : pk(TOP_C),
+          topC2: pk([0xf2f2f0, 0x16171b, 0xe8251a, 0xffc933, 0x2b6cff, 0xd8c8a8]), print: top === "tee" ? (Math.random() < 0.6 ? 1 + (Math.random() * 5 | 0) : 0) : top === "shirt" || top === "sweater" || top === "hoodie" ? (Math.random() < 0.45 ? 1 : 0) : 0,
+          pants: pants, pantsC: pants === "jeans" ? pk(JEANS) : pants === "chinos" ? pk(CHINO) : pk([0x1a1c22, 0x2a2c30, 0x3a3e46, 0x15306a]), pantsC2: pk([0xf2f2f0, 0xe8251a, 0xffc933]),
+          skirtC: pk([0x16171b, 0x2a2c30, 0x3a2a3a, 0x6a2a2a, 0x2b3a5a, 0x8a6240]), legs: Math.random() < 0.55 ? 0x1a1a1e : 1, belt: Math.random() < 0.4 ? 1 + (Math.random() * 2 | 0) : 0,
+          shoes: shoes, shoeC: shoes === "sneak" ? pk([0xf2f2f0, 0xf2f2f0, 0xf2f2f0, 0x16171b, 0x8a8f98, 0x2a3a5a]) : shoes === "boots" ? pk([0x2a1c14, 0x16171b, 0x5a3a22]) : pk([0x141210, 0x3a2416]),
+          shoeC2: pk([0x2a2a2e, 0x2b6cff, 0xe8251a, 0x8a8f98]), sole: shoes === "sneak" ? pk([0xf4f4f2, 0xf4f4f2, 0xb88a5a]) : 0x1a1410,
+          glasses: Math.random() < (age > 0.5 ? 0.45 : 0.12) ? pk(["frames", "round", "shades"]) : "none", phones: Math.random() < 0.08 ? 1 : 0, phonesC: pk([0x16171b, 0xf2f2f0, 0xe8251a]),
+          neck: Math.random() < 0.08 ? "scarf" : "none", neckC: pk(TOP_C), bag: kind === "vend" ? "none" : Math.random() < 0.2 ? "backpack" : f && Math.random() < 0.25 ? "shoulder" : "none",
+          bagC: pk([0x16171b, 0x2a2c30, 0x3a2a1a, 0x2e4a2a, 0x6a2a2a, 0x2b3a5a]), age: age, seed: i * 7 + 3 };
+        if (kind === "vend") spec.apron = pk([0xf2f2f0, 0xe8e4d8, 0x2e6a3a, 0x2b4a8a, 0x8a2a2a]);
+      }
       if (look.hair.style === "bald") spec.headRes = 76;
       return { look: look, spec: spec, tough: !f && (spec.build === "athl" || spec.build === "heavy" || Math.random() < 0.15) };
     }
-    // облики: у каждого два варианта — подробный вблизи и лёгкий вдали; подробные дособираются понемногу, чтобы не было рывков
-    var NL = HERO ? (GFX_HI ? 10 : 6) : 0, LOOKS = [];
-    for (var li = 0; li < NL; li++) {
-      var rc = randCiv(li); HERO.civ("gpF" + li, rc.look, Object.assign({}, rc.spec, { near: false, hairK: 0.12, hairW: 2.4 }));
-      HERO.civ("gpN" + li, rc.look, Object.assign({}, rc.spec, { near: true, hairK: GFX_HI ? 0.5 : 0.35, hairW: 1.35, headRes: rc.spec.headRes || 84 }));
-      LOOKS.push({ far: "gpF" + li, near: "gpN" + li, nearOk: false, tough: rc.tough, sex: rc.spec.sex });
+    // облики: у каждого два варианта — подробный вблизи и лёгкий вдали. Собираются понемногу в фоне, чтобы не было рывков.
+    // kind: reg — обычные, biz — офисные и богачи, port — портовые рабочие, ind — рабочие промзоны, vend — продавцы рынка
+    var LOOKS = [];
+    function addLook(i, kind) {
+      var rc = randCiv(i, kind), L = { kind: kind, far: "gpF" + i, near: "gpN" + i, farOk: false, nearOk: false, tough: rc.tough, sex: rc.spec.sex };
+      HERO.civ(L.far, rc.look, Object.assign({}, rc.spec, { near: false, hairK: 0.12, hairW: 2.4 }));
+      HERO.civ(L.near, rc.look, Object.assign({}, rc.spec, { near: true, hairK: GFX_HI ? 0.5 : 0.35, hairW: 1.35, headRes: rc.spec.headRes || 84 }));
+      LOOKS.push(L); return L;
     }
-    (function warm(i) { if (i >= LOOKS.length || TEST) return; setTimeout(function () { try { HERO.dispose(HERO.make(LOOKS[i].near)); LOOKS[i].nearOk = true; } catch (e) { /* ничего */ } warm(i + 1); }, i ? 900 : 2500); })(0);
+    if (HERO) {
+      (GFX_HI ? ["reg", "reg", "reg", "reg", "reg", "reg", "reg", "reg", "biz", "biz", "port", "port", "ind", "ind", "vend", "vend"] : ["reg", "reg", "reg", "reg", "reg", "biz", "port", "ind", "vend"]).forEach(function (k, i) { addLook(i, k); });
+      // первые обычные — сразу (лёгкие), чтобы улицы не были пустыми; остальное — в фоне
+      LOOKS.forEach(function (L, i) { if (i < (GFX_HI ? 5 : 3)) { HERO.dispose(HERO.make(L.far)); L.farOk = true; } });
+    }
+    var buildQ = [];
+    LOOKS.forEach(function (L) { if (!L.farOk) buildQ.push([L, "far"]); }); LOOKS.forEach(function (L) { buildQ.push([L, "near"]); });
+    (function bg() { if (TEST || !buildQ.length) return; setTimeout(function () { var q = buildQ.shift(); try { HERO.dispose(HERO.make(q[0][q[1]])); q[0][q[1] + "Ok"] = true; } catch (e) { /* ничего */ } bg(); }, buildQ.length === LOOKS.length * 2 - 5 ? 1500 : 650); })();
+    function looksOf(kind) { return LOOKS.filter(function (L) { return L.kind === kind && L.farOk; }); }
     function mkChar(kind, near) {
       var c = HERO.make(kind); c.root.scale.setScalar(HS); c.root.rotation.order = "YXZ";
       c.root.traverse(function (o) { if (o.isMesh) { o.castShadow = !!near && GFX_HI; o.receiveShadow = true; } });
@@ -1777,19 +1822,30 @@ body.incar #fBtns { display: none; }
       c.hips.rotation.set(0, 0, 0); c.torso.rotation.set(0, 0, 0); c.head.rotation.set(0, 0, 0);
       ["legL", "legR", "shinL", "shinR", "armL", "armR", "foreL", "foreR"].forEach(function (k) { c[k].rotation.set(0, 0, 0); });
     }
-    // A — состояние анимации: { m: режим, spd, ph, t, act: {k, t, d}, look, guard, steer, fall, ... }
+    // A — состояние анимации: { m: режим, spd, ph, t, act: {k, t, d}, look, ... } и накладки: phone, film, shock, gest, nod, cross, pocket, chin, lean, umb, hunch, read
     function animMan(c, A, dt) {
       A.t = (A.t || 0) + dt; poseReset(c);
-      var m = A.m || "idle", spd = A.spd || 0, t = A.t;
-      var br = Math.sin(t * 1.9 + (A.seed || 0)) * 0.5 + 0.5; c.torso.scale.set(1 + br * 0.008, 1 + br * 0.006, 1 + br * 0.012);
-      if (m === "sit") { poseSit(c, A); }
-      else if (m === "down" || m === "fall" || m === "getup") { poseDown(c, A, m); }
-      else if (m === "fly") { poseFly(c, A); }
+      var m = A.m || "idle", spd = A.spd || 0;
+      var br = Math.sin(A.t * 1.9 + (A.seed || 0)) * 0.5 + 0.5; c.torso.scale.set(1 + br * 0.008, 1 + br * 0.006, 1 + br * 0.012);
+      if (m === "sit") poseSit(c, A);
+      else if (m === "bench") poseBench(c, A);
+      else if (m === "down" || m === "fall" || m === "getup") poseDown(c, A, m);
+      else if (m === "fly") poseFly(c, A);
       else {
         var guard = m === "guard";
         if (spd > 0.15) poseGait(c, A, dt, spd, guard); else poseIdle(c, A, guard);
         if (guard) poseGuard(c, A, spd);
+        if (A.hunch) { c.torso.rotation.x += 0.12; c.head.rotation.x += 0.14; c.armL.rotation.z += 0.03; c.armR.rotation.z -= 0.03; }
+        if (spd <= 0.15) { if (A.cross) poseCross(c); else if (A.pocket) posePocket(c); }
+        if (A.lean) poseLean(c, A);
+        if (A.gest) poseGest(c, A, spd);
+        if (A.nod) c.head.rotation.x += 0.08 * Math.max(0, Math.sin(A.t * 2.3 + (A.seed || 0)));
+        if (A.chin) { c.armR.rotation.set(-0.5, -0.3, 0.1); c.foreR.rotation.x = -2.35; c.head.rotation.x += 0.05; }
+        if (A.umb) { c.armR.rotation.set(-0.72, 0, 0.16); c.foreR.rotation.x = -1.32; }
         if (A.phone) posePhone(c, A);
+        if (A.film) poseFilm(c, A);
+        if (A.shock) poseShock(c, A, dt);
+        c.head.rotation.x += A.lookUp || 0;
       }
       if (A.act) poseAct(c, A, dt);
       // взгляд: голова поворачивается к цели, но не больше, чем позволяет шея
@@ -1799,7 +1855,12 @@ body.incar #fBtns { display: none; }
       // кулаки сжимаются в драке
       var fist = m === "guard" || (A.act && /jab|cross|hook|upper|block/.test(A.act.k));
       if (c.handF.length && fist !== !!c.fistOn) { c.fistOn = fist; c.handO.forEach(function (o) { o.visible = !fist; }); c.handF.forEach(function (o) { o.visible = fist; }); }
+      // телефон в руке: у уха, при съёмке — перед лицом
+      var ph = !!(A.phone || A.film || A.read);
+      if (ph && !c.phoneM) { c.phoneM = new THREE.Mesh(PHONE_G, PHONE_M); c.phoneM.position.set(0, -0.34, 0.045); c.foreR.add(c.phoneM); }
+      if (c.phoneM) c.phoneM.visible = ph;
     }
+    var PHONE_G = new THREE.BoxGeometry(0.075, 0.15, 0.012), PHONE_M = new THREE.MeshStandardMaterial({ color: col(0x16171b), roughness: 0.25, metalness: 0.4, emissive: col(0x2a3a5a), emissiveIntensity: 0.4 });
     function poseIdle(c, A, guard) {
       var t = A.t + (A.seed || 0) * 3, sw = Math.sin(t * 0.45), f = A.fem ? 1 : 0;
       c.legL.rotation.z = -0.035 - f * 0.01; c.legR.rotation.z = 0.035 + f * 0.01;
@@ -1835,12 +1896,33 @@ body.incar #fBtns { display: none; }
       c.armL.rotation.set(-0.95, 0, -0.18); c.foreL.rotation.x = -1.85; c.armR.rotation.set(-0.62, 0, 0.3); c.foreR.rotation.x = -2.05;
     }
     function posePhone(c, A) { c.armR.rotation.set(-0.35, 0, 0.2); c.foreR.rotation.set(-2.25, 0, 0); c.head.rotation.x += 0.08; c.head.rotation.z = 0.08; }
+    function poseCross(c) { c.armL.rotation.set(-0.42, 0.55, 0.1); c.foreL.rotation.x = -1.9; c.armR.rotation.set(-0.38, -0.55, -0.1); c.foreR.rotation.x = -1.95; }
+    function posePocket(c) { c.armL.rotation.set(0.12, 0, -0.07); c.foreL.rotation.x = -0.5; c.armR.rotation.set(0.12, 0, 0.07); c.foreR.rotation.x = -0.5; }
+    // жесты рассказчика: руки ходят, голова кивает
+    function poseGest(c, A, spd) {
+      var t = A.t + (A.seed || 0);
+      c.armR.rotation.set(-0.5 + 0.25 * Math.sin(t * 2.6), 0, 0.26 + 0.1 * Math.sin(t * 1.7)); c.foreR.rotation.x = -1.3 + 0.35 * Math.sin(t * 4.1);
+      if (Math.sin(t * 0.7) > 0.2 && !A.phone) { c.armL.rotation.set(-0.42 + 0.2 * Math.sin(t * 3.1 + 1), 0, -0.24); c.foreL.rotation.x = -1.15 + 0.3 * Math.sin(t * 3.7); }
+      c.head.rotation.x += 0.04 * Math.sin(t * 5.3); c.head.rotation.z = 0.05 * Math.sin(t * 1.3); if (spd < 0.15) c.torso.rotation.y += 0.05 * Math.sin(t * 0.9);
+    }
+    function poseLean(c, A) { c.torso.rotation.x += 0.24; c.head.rotation.x -= 0.12; c.armL.rotation.set(-0.82, 0, -0.12); c.foreL.rotation.x = -0.5; c.armR.rotation.set(-0.82, 0, 0.12); c.foreR.rotation.x = -0.5; }
+    function poseFilm(c, A) { c.armR.rotation.set(-1.2, -0.35, 0.1); c.foreR.rotation.x = -0.85; c.armL.rotation.set(-1.15, 0.35, -0.1); c.foreL.rotation.x = -0.9; c.head.rotation.x += 0.08; }
+    function poseShock(c, A, dt) { A.shT = (A.shT || 0) + dt; var k = Math.min(1, A.shT * 4); c.armL.rotation.set(-2.55 * k, 0, -0.55 * k); c.foreL.rotation.x = -1.95 * k; c.armR.rotation.set(-2.55 * k, 0, 0.55 * k); c.foreR.rotation.x = -1.95 * k; c.torso.rotation.x -= 0.1 * k; c.head.rotation.x -= 0.1 * k; }
     function poseSit(c, A) {
       c.legL.rotation.set(-1.42, 0, -0.06); c.legR.rotation.set(-1.42, 0, 0.06); c.shinL.rotation.x = 1.25; c.shinR.rotation.x = 1.3;
       c.torso.rotation.x = -0.16; c.head.rotation.x = 0.12;
       var st = A.steer || 0;
       c.armL.rotation.set(-0.98 + st * 0.22, 0, -0.1 + st * 0.12); c.foreL.rotation.x = -0.62; c.armR.rotation.set(-0.98 - st * 0.22, 0, 0.1 + st * 0.12); c.foreR.rotation.x = -0.62;
       c.head.rotation.y = -st * 0.25;
+    }
+    // на лавочке: руки на коленях или телефон, иногда нога на ногу
+    function poseBench(c, A) {
+      var k = A.sitK == null ? 1 : ease(A.sitK);
+      c.legL.rotation.set(-1.38 * k, 0, -0.07 * k); c.legR.rotation.set(-1.38 * k, 0, 0.07 * k); c.shinL.rotation.x = 1.42 * k; c.shinR.rotation.x = 1.36 * k;
+      c.torso.rotation.x = -0.05 * k + (1 - k) * 0.2; c.head.rotation.x = 0.04;
+      if (A.read) { c.armL.rotation.set(-0.72, 0.38, 0.05); c.foreL.rotation.x = -1.3; c.armR.rotation.set(-0.72, -0.38, -0.05); c.foreR.rotation.x = -1.35; c.head.rotation.x = 0.4; }
+      else { c.armL.rotation.set(-0.4 * k, 0, -0.05); c.foreL.rotation.x = -0.95 * k; c.armR.rotation.set(-0.4 * k, 0, 0.05); c.foreR.rotation.x = -0.95 * k; }
+      if (A.gest) poseGest(c, A, 0);
     }
     // упал: от стояния к лежанию на спине (fall), лежит (down), встаёт (getup)
     function poseDown(c, A, m) {
@@ -1853,16 +1935,15 @@ body.incar #fBtns { display: none; }
       c.head.rotation.set(-0.15 * k, (A.seed || 0) % 2 ? 0.5 * k : -0.5 * k, 0); c.torso.rotation.x = -bend * 0.3;
     }
     function poseFly(c, A) {
-      var s = A.spin || 0;
       c.lift.rotation.x = A.tilt || 0; c.lift.rotation.z = A.roll || 0; c.lift.position.y = 0.5;
       c.armL.rotation.set(-2.3, 0, -0.7 + Math.sin(A.t * 9) * 0.3); c.armR.rotation.set(-2.1, 0, 0.7 + Math.cos(A.t * 9) * 0.3); c.foreL.rotation.x = -0.6; c.foreR.rotation.x = -0.4;
-      c.legL.rotation.set(0.7 + Math.sin(A.t * 8) * 0.3, 0, -0.2); c.legR.rotation.set(-0.5, 0, 0.25); c.shinL.rotation.x = 0.9; c.shinR.rotation.x = 0.6; c.head.rotation.x = -0.4; void s;
+      c.legL.rotation.set(0.7 + Math.sin(A.t * 8) * 0.3, 0, -0.2); c.legR.rotation.set(-0.5, 0, 0.25); c.shinL.rotation.x = 0.9; c.shinR.rotation.x = 0.6; c.head.rotation.x = -0.4;
     }
     // удары и реакции поверх основной позы
     var ACTS = {
       jab: { d: 0.34, hit: 0.13, dmg: 9, reach: 1.05, push: 1.2 }, cross: { d: 0.42, hit: 0.16, dmg: 13, reach: 1.1, push: 2.2 },
       hook: { d: 0.5, hit: 0.22, dmg: 17, reach: 0.95, push: 3.2 }, upper: { d: 0.62, hit: 0.27, dmg: 24, reach: 0.95, push: 4.8, knock: 1 },
-      dodge: { d: 0.42 }, hit: { d: 0.36 }, hitH: { d: 0.62 }, enter: { d: 0.75 }, exit: { d: 0.7 }
+      dodge: { d: 0.42 }, hit: { d: 0.36 }, hitH: { d: 0.62 }, enter: { d: 0.75 }, exit: { d: 0.7 }, flinch: { d: 0.4 }
     };
     function poseAct(c, A, dt) {
       var a = A.act; a.t += dt; var d = a.d || (ACTS[a.k] && ACTS[a.k].d) || 0.4, u = a.t / d;
@@ -1872,57 +1953,317 @@ body.incar #fBtns { display: none; }
       else if (a.k === "cross") { e = bump3(u, 0.35, 0.5, 1); c.armR.rotation.x += (-1.55 - c.armR.rotation.x) * e; c.armR.rotation.z += (0.02 - c.armR.rotation.z) * e; c.foreR.rotation.x += (-0.06 - c.foreR.rotation.x) * e; c.torso.rotation.y += -0.62 * e; c.hips.rotation.y += -0.35 * e; c.legR.rotation.x -= 0.18 * e; c.body.position.z += 0.1 * e; c.head.rotation.y += 0.3 * e; }
       else if (a.k === "hook") { e = bump3(u, 0.42, 0.55, 1); c.armL.rotation.x += (-1.3 - c.armL.rotation.x) * e; c.armL.rotation.z += (-1.25 - c.armL.rotation.z) * e; c.foreL.rotation.x += (-1.55 - c.foreL.rotation.x) * e; c.torso.rotation.y += (-0.75 * e + 0.25 * (1 - e) * Math.sin(u * 3)); c.hips.rotation.y -= 0.3 * e; c.body.position.y -= 0.02 * e; }
       else if (a.k === "upper") { var dip = u < 0.3 ? ease(u / 0.3) : 1 - ease((u - 0.3) / 0.3); e = bump3(u, 0.45, 0.58, 1); c.body.position.y += -0.08 * dip + 0.04 * e; c.armR.rotation.x += (-2.05 - c.armR.rotation.x) * e + 0.4 * dip; c.foreR.rotation.x += (-1.45 - c.foreR.rotation.x) * e; c.armR.rotation.z += (0.12 - c.armR.rotation.z) * e; c.torso.rotation.y -= 0.4 * e; c.torso.rotation.x += -0.12 * e + 0.15 * dip; c.shinL.rotation.x += 0.25 * dip; c.shinR.rotation.x += 0.25 * dip; }
-      else if (a.k === "dodge") { e = bump3(u, 0.3, 0.55, 1); var sd = a.side || 1; c.body.position.y -= 0.12 * e; c.torso.rotation.z += -0.35 * sd * e; c.torso.rotation.x += 0.25 * e; c.shinL.rotation.x += 0.4 * e; c.shinR.rotation.x += 0.4 * e; c.legL.rotation.x -= 0.25 * e; c.legR.rotation.x -= 0.25 * e; }
+      else if (a.k === "dodge" || a.k === "flinch") { e = bump3(u, 0.3, 0.55, 1) * (a.k === "flinch" ? 0.6 : 1); var sd = a.side || 1; c.body.position.y -= 0.12 * e; c.torso.rotation.z += -0.35 * sd * e; c.torso.rotation.x += 0.25 * e; c.shinL.rotation.x += 0.4 * e; c.shinR.rotation.x += 0.4 * e; c.legL.rotation.x -= 0.25 * e; c.legR.rotation.x -= 0.25 * e; if (a.k === "flinch") { c.armL.rotation.x -= 0.6 * e; c.armR.rotation.x -= 0.6 * e; c.foreL.rotation.x -= 0.8 * e; c.foreR.rotation.x -= 0.8 * e; } }
       else if (a.k === "hit" || a.k === "hitH") { e = bump3(u, a.k === "hit" ? 0.18 : 0.15, a.k === "hit" ? 0.3 : 0.4, 1); var hs = a.side || 1; c.head.rotation.x -= 0.45 * e; c.head.rotation.y += 0.35 * hs * e; c.torso.rotation.x -= (a.k === "hit" ? 0.18 : 0.35) * e; c.torso.rotation.z += 0.15 * hs * e; c.body.position.z -= 0.08 * e; c.armL.rotation.z -= 0.35 * e; c.armR.rotation.z += 0.35 * e; c.foreL.rotation.x -= 0.6 * e; c.foreR.rotation.x -= 0.6 * e; if (a.k === "hitH") { c.shinL.rotation.x += 0.3 * e; c.shinR.rotation.x += 0.2 * e; c.body.position.y -= 0.05 * e; } }
       else if (a.k === "block") { c.armL.rotation.set(-1.25, 0, -0.3); c.foreL.rotation.x = -2.25; c.armR.rotation.set(-1.15, 0, 0.32); c.foreR.rotation.x = -2.3; c.head.rotation.x = 0.18; c.torso.rotation.x += 0.12; a.t = Math.min(a.t, d * 0.5); }
+      else if (a.k === "wave") { e = bump3(u, 0.2, 0.75, 1); c.armR.rotation.set(c.armR.rotation.x + (-2.6 - c.armR.rotation.x) * e, 0, c.armR.rotation.z + (0.4 - c.armR.rotation.z) * e); c.foreR.rotation.x = -0.4 * e + Math.sin(a.t * 14) * 0.25 * e; }
+    }
+    // ---------- прохожие: город живёт ----------
+    var PN = HERO ? (GFX_HI ? 26 : 14) : 0, NV = HERO ? (GFX_HI ? 7 : 4) : 0, PVIS = GFX_HI ? 90 : 60, NEAR_D = GFX_HI ? 15 : 9, NEAR_MAX = GFX_HI ? 6 : 3, PEDS = [], GROUPS = [], VENDORS = [];
+    function sst(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+    // маршруты: петли по тротуарам кварталов и по краю портовых площадок; линии вдоль набережной и вилл на холме
+    var WALKB = [], BIDX = {}, SN = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    var BK = { center: { a: 17.2, w: 1, lmin: -1.7, lmax: 1.4, y: 0.18 }, old: { a: 17.5, w: 1, lmin: -1.1, lmax: 1.2, y: 0.18 }, ind: { a: 18.25, w: 0.45, lmin: -0.4, lmax: 0.42, y: 0.18 }, port: { a: 16.8, w: 0.55, lmin: -0.5, lmax: 1.3, y: 0.06 } };
+    for (var wi = 0; wi < XL.length - 1; wi++) for (var wj = 0; wj < ZL.length - 1; wj++) {
+      var wx = (XL[wi] + XL[wi + 1]) / 2, wz = (ZL[wj] + ZL[wj + 1]) / 2, wd = district(wx, wz), bk = BK[wd];
+      if (!bk) continue;
+      var Bk = { x: wx, z: wz, k: wd, a: bk.a, w: bk.w, lmin: bk.lmin, lmax: bk.lmax, y: bk.y, market: wx === -175 && wz === 75, so: [[], [], [], []], shop: [[], [], [], []], ben: [[], [], [], []], stop: [[], [], [], []] };
+      WALKB.push(Bk); BIDX[wx + "," + wz] = Bk;
+    }
+    var LINES = [{ k: "quay", x0: -282, x1: 282, z: QUAY - 4.4, lmin: -1.2, lmax: 1.5, y: 0.06 }];
+    [-275, -225, -175].forEach(function (cz) { LINES.push({ k: "hill", x0: -296, x1: 296, z: cz + 19.4, lmin: -0.3, lmax: 0.35, y: 0.04 }); });
+    function sideBase(b, s, u) { var a = b.a; return s === 0 ? [b.x + u, b.z - a] : s === 1 ? [b.x + a, b.z + u] : s === 2 ? [b.x - u, b.z + a] : [b.x - a, b.z - u]; }
+    function uOn(b, s, x, z) { return s === 0 ? x - b.x : s === 1 ? z - b.z : s === 2 ? b.x - x : b.z - z; }
+    function toSide(b, x, z) {   // [сторона, u вдоль, смещение от линии наружу]
+      var dx = x - b.x, dz = z - b.z;
+      if (Math.abs(dz) >= Math.abs(dx)) return dz < 0 ? [0, dx, -dz - b.a] : [2, -dx, dz - b.a];
+      return dx > 0 ? [1, dz, dx - b.a] : [3, -dz, -dx - b.a];
+    }
+    // что стоит на тротуаре каждой стороны: препятствия, лавочки, остановки, витрины
+    (function () {
+      var SOBS = OBS.concat(TREES.map(function (t) { return [t[0], t[2], 0.42]; }), PALMS.map(function (t) { return [t[0], t[2], 0.38]; }));
+      WALKB.forEach(function (b) {
+        SOBS.forEach(function (o) { if (Math.abs(o[0] - b.x) > 21 || Math.abs(o[1] - b.z) > 21) return; var q = toSide(b, o[0], o[1]); if (Math.abs(q[2]) < 3.2 && Math.abs(q[1]) < b.a + 1.5) b.so[q[0]].push({ u: q[1], off: q[2], r: o[2] }); });
+        BENCHES.forEach(function (e) { if (Math.abs(e.x - b.x) > 20 || Math.abs(e.z - b.z) > 20) return; var q = toSide(b, e.x, e.z); if (Math.abs(q[2]) < 2.6) b.ben[q[0]].push({ e: e, u: q[1] }); });
+        STOPS.forEach(function (e) { if (Math.abs(e.x - b.x) > 20 || Math.abs(e.z - b.z) > 20) return; var q = toSide(b, e.x, e.z); if (Math.abs(q[2]) < 2.6) b.stop[q[0]].push({ e: e, u: q[1] }); });
+        SHOPF.forEach(function (f) {
+          var mx = (f[0] + f[2]) / 2, mz = (f[1] + f[3]) / 2; if (Math.abs(mx - b.x) > 19 || Math.abs(mz - b.z) > 19) return;
+          for (var s = 0; s < 4; s++) if (Math.abs(SN[s][0] - f[4]) < 0.01 && Math.abs(SN[s][1] - f[5]) < 0.01) {
+            var d = (mx - b.x) * f[4] + (mz - b.z) * f[5]; if (d < 8 || d > b.a - 0.2) continue;
+            var u0 = uOn(b, s, f[0], f[1]), u1 = uOn(b, s, f[2], f[3]); if (Math.abs(u1 - u0) < 2.5) continue;
+            b.shop[s].push({ u0: Math.min(u0, u1) + 0.8, u1: Math.max(u0, u1) - 0.8, off: d + 0.75 - b.a });
+          }
+        });
+      });
+    })();
+    function pedAt(p) {
+      if (p.L) return [p.t, p.L.z + p.lane, -1, p.t];
+      var b = p.b, a = b.a, L = a * 2, P4 = L * 4, t = ((p.t % P4) + P4) % P4, s = Math.floor(t / L), u = t - s * L - a;
+      var B0 = sideBase(b, s, u), nx = SN[s][0], nz = SN[s][1], w;
+      // на углу нормаль плавно поворачивается — без скачка, даже если идёшь не по центру тротуара
+      if (u > a - 0.9) { w = sst(a - 0.9, a, u) * 0.5; nx += (SN[(s + 1) % 4][0] - nx) * w; nz += (SN[(s + 1) % 4][1] - nz) * w; }
+      else if (u < -a + 0.9) { w = sst(-a + 0.9, -a, u) * 0.5; nx += (SN[(s + 3) % 4][0] - nx) * w; nz += (SN[(s + 3) % 4][1] - nz) * w; }
+      var nl = Math.hypot(nx, nz) || 1;
+      return [B0[0] + nx / nl * p.lane, B0[1] + nz / nl * p.lane, s, u];
+    }
+    function nearestT(b, x, z) { var q = toSide(b, x, z), u = clamp(q[1], -b.a, b.a); return q[0] * b.a * 2 + u + b.a; }
+    function gY(x, z, prev) { var c = cell(x, z); return c === 2 ? (prev != null ? prev : H(x, z) + 0.18) : H(x, z) + (c === 1 ? 0.18 : 0.05); }
+
+    // путь по сетке (для подхода к лавочкам, витринам, прилавкам): поиск в ширину в окрестности, потом спрямление
+    var PSTAMP = new Int32Array(GN * GN), PPREV = new Int32Array(GN * GN), PQUEUE = new Int32Array(12000), pathId = 0, DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1];
+    function losFree(ax, az, bx, bz) { var d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / 0.45); for (var i = 1; i < n; i++) { var t = i / n; if (cell(ax + (bx - ax) * t, az + (bz - az) * t) === 2) return false; } return true; }
+    function gridPath(x0, z0, x1, z1) {
+      if (losFree(x0, z0, x1, z1)) return null;
+      var i0 = Math.floor(x0 - GX0), j0 = Math.floor(z0 - GZ0), i1 = Math.floor(x1 - GX0), j1 = Math.floor(z1 - GZ0);
+      var mi = Math.min(i0, i1) - 8, ma = Math.max(i0, i1) + 8, mj = Math.min(j0, j1) - 8, mb = Math.max(j0, j1) + 8;
+      if ((ma - mi) * (mb - mj) > 10000) return null;
+      pathId++; var h = 0, tl = 0, start = j0 * GN + i0, goal = j1 * GN + i1, found = false;
+      PQUEUE[tl++] = start; PSTAMP[start] = pathId; PPREV[start] = -1;
+      while (h < tl) {
+        var ci0 = PQUEUE[h++]; if (ci0 === goal) { found = true; break; }
+        var ci = ci0 % GN, cj = (ci0 - ci) / GN;
+        for (var k = 0; k < 8; k++) {
+          var ni = ci + DI[k], nj = cj + DJ[k]; if (ni < mi || ni > ma || nj < mj || nj > mb || ni < 0 || nj < 0 || ni >= GN || nj >= GN) continue;
+          var n = nj * GN + ni; if (PSTAMP[n] === pathId) continue;
+          if (GRD[n] === 2 && n !== goal) continue;
+          if (k >= 4 && (GRD[cj * GN + ni] === 2 || GRD[nj * GN + ci] === 2)) continue;
+          PSTAMP[n] = pathId; PPREV[n] = ci0; if (tl < PQUEUE.length) PQUEUE[tl++] = n;
+        }
+      }
+      if (!found) return null;
+      var pts = [], c2 = goal; while (c2 !== -1 && c2 !== start) { pts.push([(c2 % GN) + GX0 + 0.5, Math.floor(c2 / GN) + GZ0 + 0.5]); c2 = PPREV[c2]; }
+      pts.reverse(); if (!pts.length) return null; pts[pts.length - 1] = [x1, z1];
+      var out = [], cur = [x0, z0], i = 0;
+      while (i < pts.length) { var j = pts.length - 1; while (j > i && !losFree(cur[0], cur[1], pts[j][0], pts[j][1])) j--; out.push(pts[j]); cur = pts[j]; i = j + 1; }
+      return out;
     }
 
-    // ---------- прохожие ----------
-    var PN = HERO ? (GFX_HI ? 16 : 10) : 0, PVIS = GFX_HI ? 90 : 60, NEAR_D = GFX_HI ? 15 : 9, NEAR_MAX = GFX_HI ? 6 : 3, PEDS = [];
-    var WALKB = []; // кварталы с тротуаром: центр, полтротуара (м)
-    for (var wi = 0; wi < XL.length - 1; wi++) for (var wj = 0; wj < ZL.length - 1; wj++) {
-      var wx = (XL[wi] + XL[wi + 1]) / 2, wz = (ZL[wj] + ZL[wj + 1]) / 2, wd = district(wx, wz);
-      if (wd === "center" || wd === "old" || wd === "ind") WALKB.push({ x: wx, z: wz, a: { center: 17, old: 17.5, ind: 18 }[wd], w: wd === "ind" ? 0.3 : 1 });
-    }
-    function pedAt(p) { // точка на периметре квартала
-      var a = p.b.a, L = a * 2, t = ((p.t % (L * 4)) + L * 4) % (L * 4), s = Math.floor(t / L), u = t - s * L - a, o = a + p.lane;
-      var x, z, dx, dz;
-      if (s === 0) { x = p.b.x + u; z = p.b.z - o; dx = 1; dz = 0; } else if (s === 1) { x = p.b.x + o; z = p.b.z + u; dx = 0; dz = 1; }
-      else if (s === 2) { x = p.b.x - u; z = p.b.z + o; dx = -1; dz = 0; } else { x = p.b.x - o; z = p.b.z - u; dx = 0; dz = -1; }
-      return [x, z, Math.atan2(dx * p.dir, dz * p.dir)];
-    }
+    // ---------- кто есть кто ----------
+    function pickLook(kind, force) { var L = looksOf(kind); if (!L.length && force) L = LOOKS.filter(function (q) { return q.kind === kind; }); if (!L.length) L = looksOf("reg"); if (!L.length) L = LOOKS.filter(function (q) { return q.farOk; }); if (!L.length) L = LOOKS.slice(0, 1); return LOOKS.indexOf(L[Math.floor(Math.random() * L.length)]); }
+    function kindFor(k) { var r = Math.random(); return k === "port" || k === "quay" ? (r < 0.75 ? "port" : "reg") : k === "ind" ? (r < 0.55 ? "ind" : "reg") : k === "hill" ? (r < 0.8 ? "biz" : "reg") : k === "center" ? (r < 0.28 ? "biz" : "reg") : "reg"; }
     function pedLook(p, li) {
       ["c", "cn"].forEach(function (k) { if (p[k]) { scene.remove(p[k].root); try { HERO.dispose(p[k]); } catch (e) { /* ничего */ } p[k] = null; } });
-      p.li = li; var L = LOOKS[li]; p.c = mkChar(L.far, false); p.cn = null; p.lod = "f"; p.tough = L.tough; p.A = { m: "walk", ph: Math.random() * 6, seed: Math.random() * 10, fem: L.sex === "f" };
+      p.li = li; var L = LOOKS[li]; if (!L.farOk) { try { HERO.dispose(HERO.make(L.far)); L.farOk = true; } catch (e) { /* ничего */ } }
+      p.c = mkChar(L.far, false); p.cn = null; p.lod = "f"; p.tough = L.tough; p.A = { m: "walk", ph: Math.random() * 6, seed: Math.random() * 10, fem: L.sex === "f" };
     }
-    function placePed(p, near) {
-      var c = [];
-      WALKB.forEach(function (b) { var d = Math.hypot(b.x - near[0], b.z - near[1]); if (d > 30 && d < 95 && Math.random() < b.w) c.push(b); });
-      if (!c.length) c = WALKB;
-      p.b = pk(c); p.t = Math.random() * p.b.a * 8; p.dir = Math.random() < 0.5 ? 1 : -1; p.lane = (Math.random() - 0.5) * 1.6; p.sp = 1.1 + Math.random() * 0.45;
-      p.st = "walk"; p.hp = 40; p.vx = p.vz = 0; p.fleeT = 0; p.atkT = 0; p.stun = 0; pedLook(p, Math.floor(Math.random() * LOOKS.length));
-      p.A.phone = Math.random() < 0.12;
-      var q = pedAt(p); p.x = q[0]; p.z = q[1]; p.yaw = q[2]; p.y = H(p.x, p.z) + 0.18;
+    function pedReset(p) {
+      p.hp = 40; p.vx = p.vz = 0; p.pvx = p.pvz = 0; p.stun = 0; p.atkT = 0; p.fleeT = 0; p.grp = null; p.pair = null; p.follow = false; p.seat = null; p.next = null; p.path = null;
+      p.think = Math.random(); p.slow = 1; p.avT = 0; p.blockT = 0; p.xing = null; p.gone = false; p.hitOnce = false; p.cust = null;
+      var A = p.A; A.phone = A.film = A.shock = A.gest = A.nod = A.cross = A.pocket = A.chin = A.lean = A.umb = A.hunch = A.read = false; A.act = null; A.look = 0; A.lookUp = 0; A.m = "walk"; A.sitK = 1;
+      p.crossPref = Math.random() < 0.3; p.pocketPref = Math.random() < 0.35;
+      if (p.icon) { p.icon.visible = false; p.icon = null; }
     }
-    for (var pi = 0; pi < PN; pi++) { var pp = {}; placePed(pp, [0, 20]); PEDS.push(pp); }
+    function pickRoute(near) {
+      var c = [], tot = 0;
+      WALKB.forEach(function (b) { var d = Math.hypot(b.x - near[0], b.z - near[1]); if (d < 58) { var wb = b.w / (1 + d / 25); c.push({ b: b, w: wb }); tot += wb; } });
+      LINES.forEach(function (L) { var x = clamp(near[0] + (Math.random() - 0.5) * 170, L.x0, L.x1), d = Math.hypot(x - near[0], L.z - near[1]); if (d > 12 && d < 56) { c.push({ L: L, t: x, w: L.k === "quay" ? 0.8 : 0.6 }); tot += c[c.length - 1].w; } });
+      if (!c.length) return { b: WALKB[Math.floor(Math.random() * WALKB.length)] };
+      var r = Math.random() * tot; for (var i = 0; i < c.length; i++) { r -= c[i].w; if (r <= 0) return c[i]; } return c[c.length - 1];
+    }
+    function placePed(p, near, opts) {
+      opts = opts || {}; leave(p);
+      // новые появляются не у тебя на глазах: либо за спиной, либо подальше
+      var R, b, Lr;
+      for (var tr = 0; tr < 10; tr++) {
+        R = opts.route || pickRoute(near); b = R.b || null; Lr = R.L || null; p.b = b; p.L = Lr;
+        if (b) { p.t = R.t != null ? R.t : Math.random() * b.a * 8; p.lane0 = b.lmin + 0.3 + Math.random() * (b.lmax - b.lmin - 0.6); }
+        else { p.t = R.t; p.lane0 = Lr.lmin + Math.random() * (Lr.lmax - Lr.lmin); }
+        p.lane = p.laneT = p.lane0;
+        if (opts.route || opts.show) break;
+        var q0 = pedAt(p), d0 = Math.hypot(q0[0] - near[0], q0[1] - near[1]);
+        if (d0 > 12 && d0 < 58 && (d0 > 42 || !inView(q0[0], q0[1]))) break;
+      }
+      p.dir = Math.random() < 0.5 ? 1 : -1; p.sp = 1.05 + Math.random() * 0.45;
+      var kf = kindFor(b ? b.k : Lr.k); pedLook(p, opts.li != null ? opts.li : pickLook(kf, kf === "port" || kf === "ind"));
+      pedReset(p); p.st = "walk"; p.umbOK = Math.random() < 0.55; if (LOOKS[p.li].kind !== "biz" && Math.random() < 0.12) p.A.phone = true;
+      var q = pedAt(p); p.x = q[0]; p.z = q[1]; p.qs = q; p.y = H(p.x, p.z) + (b ? b.y : Lr.y); p.px = p.x; p.pz = p.z;
+      p.yaw = b ? Math.atan2([1, 0, -1, 0][q[2]] * p.dir, [0, 1, 0, -1][q[2]] * p.dir) : (p.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+      // иногда сразу компания: двое-трое стоят у края тротуара и болтают
+      if (b && !opts.noPair && !opts.grp && Math.random() < 0.16) {
+        var mates = PEDS.filter(function (o) { return o !== p && !o.fixed && !o.pair && !o.grp && (o.st === "off" || (o.st === "walk" && o.cd > 70)); }).slice(0, Math.random() < 0.4 ? 2 : 1);
+        if (mates.length) {
+          var G0 = grpMake(b, q[2], q[3]); [p].concat(mates).forEach(function (m, mi) { if (m !== p) placePed(m, near, { route: { b: b, t: p.t }, noPair: true, grp: true }); G0.m.push(m); m.grp = G0; });
+          var pts0 = grpSpots(G0); G0.m.forEach(function (m, mi) { m.spot = pts0[mi]; m.x = pts0[mi][0]; m.z = pts0[mi][1]; m.y = H(m.x, m.z) + b.y; m.st = "chat"; m.A.phone = false; m.yaw = Math.atan2(pts0[(mi + 1) % pts0.length][0] - m.x, pts0[(mi + 1) % pts0.length][1] - m.z); });
+          return;
+        }
+      }
+      // иногда идут вдвоём: второй рядом, тем же шагом
+      if (b && !opts.noPair && !opts.grp && Math.random() < 0.18) {
+        var q2 = PEDS.filter(function (o) { return o !== p && !o.fixed && !o.pair && (o.st === "off" || (o.st === "walk" && o.cd > 70)); })[0];
+        if (q2) { placePed(q2, near, { route: { b: b, t: p.t }, noPair: true }); q2.dir = p.dir; q2.sp = p.sp; q2.lane0 = q2.lane = q2.laneT = clamp(p.lane + (p.lane < (b.lmin + b.lmax) / 2 ? 0.62 : -0.62), b.lmin, b.lmax); q2.A.phone = p.A.phone = false; p.pair = q2; q2.pair = p; q2.follow = true; q2.yaw = p.yaw; }
+      }
+    }
+    var _cf = new THREE.Vector3();
+    function inView(x, z) {
+      camera.getWorldDirection(_cf); var dx = x - camera.position.x, dz = z - camera.position.z, d = Math.hypot(dx, dz) || 1, fl = Math.hypot(_cf.x, _cf.z) || 1;
+      return (dx * _cf.x + dz * _cf.z) / (d * fl) > Math.cos(Math.min(1.5, Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect) + 0.25));
+    }
+    function pedOff(p) { leave(p); p.st = "off"; if (p.c) p.c.root.visible = false; if (p.cn) p.cn.root.visible = false; if (p.umbM) p.umbM.visible = false; }
+    // бросить занятие: место на лавочке, компанию, пару, звонок
+    function leave(p) {
+      if (p.seat) { p.seat.e.seat[p.seat.i] = null; p.seat = null; }
+      if (p.grp) { var G = p.grp; G.m = G.m.filter(function (q) { return q !== p; }); p.grp = null; }
+      if (p.pair) { p.pair.pair = null; p.pair.follow = false; p.pair = null; p.follow = false; }
+      if (p.custOf) { p.custOf.cust = null; p.custOf = null; }
+      if (p.A) { var A = p.A; A.gest = A.nod = A.cross = A.pocket = A.chin = A.lean = A.read = A.film = A.shock = false; A.lookUp = 0; A.look = 0; if (A.m === "bench") A.m = "idle"; }
+      if (p.icon) { p.icon.visible = false; p.icon = null; }
+    }
+    function pedGo(p, x, z, next, sp, noPath) { p.st = "go"; p.gx = x; p.gz = z; p.next = next || null; p.goSp = sp || p.sp; p.goT = 0; p.path = noPath ? null : gridPath(p.x, p.z, x, z); }
+    function pedReturn(p) {   // назад на свой маршрут
+      leave(p);
+      if (p.b) { p.t = nearestT(p.b, p.x, p.z); var q = pedAt(p); pedGo(p, q[0], q[1], function (o) { o.st = "walk"; }); }
+      else if (p.L) { p.t = clamp(p.x, p.L.x0, p.L.x1); var q2 = pedAt(p); pedGo(p, q2[0], q2[1], function (o) { o.st = "walk"; }); }
+      else p.st = "walk";
+    }
+    // продавцы на рынке: стоят за прилавками
+    if (HERO && STALLS.length) {
+      var sts = STALLS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, NV);
+      sts.forEach(function (stl) { var v = { fixed: true, home: stl, cd: 999 }; pedLook(v, pickLook("vend", true)); pedReset(v); v.st = "vend"; v.x = stl.x + (Math.random() - 0.5) * 0.8; v.z = stl.z - 1.55; v.y = H(v.x, v.z) + 0.2; v.yaw = 0; v.A.lean = Math.random() < 0.5; VENDORS.push(v); PEDS.push(v); });
+    }
+    for (var pi = 0; pi < PN; pi++) { var pp = { cd: 999 }; PEDS.push(pp); if (pp.st !== "walk") placePed(pp, [0, 20]); }
+
+    // ---------- занятия ----------
+    function seatPos(e, sx, fwd) { var c = Math.cos(e.ry), s = Math.sin(e.ry); return [e.x + sx * c + fwd * s, e.z - sx * s + fwd * c]; }
+    function goSit(p, e, stop) {
+      var offs = stop ? [-0.75, 0, 0.75] : [-0.45, 0.45], i = -1; for (var k = 0; k < offs.length; k++) if (!e.seat[k]) { i = k; if (Math.random() < 0.5) break; }
+      if (i < 0) return false;
+      e.seat[i] = p; p.seat = { e: e, i: i }; var ap = seatPos(e, offs[i], 0.8), sp = seatPos(e, offs[i], 0.14);
+      pedGo(p, ap[0], ap[1], function (q) {
+        pedGo(q, sp[0], sp[1], function (r) { r.st = "sit"; r.yaw = e.ry; r.sitT = stop ? 18 + Math.random() * 35 : 14 + Math.random() * 40; r.A.m = "bench"; r.A.sitK = 0; r.A.read = Math.random() < 0.4; r.seatStop = !!stop; r.y = H(r.x, r.z) + e.y - 0.8; }, 0.6, true);
+      });
+      return true;
+    }
+    function goStand(p, x, z, yaw, T, set) { pedGo(p, x, z, function (q) { q.st = "stand"; q.yaw = yaw; q.standT = T; if (set) set(q); }); }
+    function goWindow(p, b, s, u, w) {
+      var uu = clamp(u + p.dir * 1.2, w.u0, w.u1), B0 = sideBase(b, s, uu), n = SN[s];
+      goStand(p, B0[0] + n[0] * w.off, B0[1] + n[1] * w.off, Math.atan2(-n[0], -n[1]), 4 + Math.random() * 7, function (q) { q.A.lookUp = Math.random() * 0.14 - 0.03; q.A.chin = Math.random() < 0.25; q.A.pocket = !q.A.chin && Math.random() < 0.4; });
+    }
+    function goStall(p, v) {
+      v.cust = p; p.custOf = v;
+      goStand(p, v.home.x + (Math.random() - 0.5) * 1.2, v.home.z + 1.8, Math.PI, 5 + Math.random() * 7, function (q) { q.A.lookUp = 0.12; q.A.gest = Math.random() < 0.5; });
+    }
+    function pedThink(p, wet, night) {
+      if (p.pair || p.st !== "walk") return;
+      var act = night ? 0.4 : 1;
+      if (p.L) { if (p.L.k === "quay" && Math.random() < 0.05 * act) goStand(p, p.x, p.L.z + 1.2, 0, 5 + Math.random() * 8, function (q) { q.A.pocket = true; }); else if (Math.random() < 0.02) p.dir = -p.dir; return; }
+      var b = p.b, q = p.qs, s = q[2], u = q[3], dir = p.dir;
+      var ahead = function (eu) { var du = (eu - u) * dir; return du > 0.6 && du < 4.5; };
+      if (!wet && Math.random() < 0.2 * act) { var bl = b.ben[s].filter(function (e) { return ahead(e.u) && (!e.e.seat[0] || !e.e.seat[1]); })[0]; if (bl && goSit(p, bl.e, false)) return; }
+      if (Math.random() < 0.3 * act) { var st = b.stop[s].filter(function (e) { return ahead(e.u); })[0]; if (st) { if (Math.random() < 0.6 && goSit(p, st.e, true)) return; var sp = seatPos(st.e, (Math.random() < 0.5 ? -1 : 1) * (1.9 + Math.random() * 0.4), 0.7); goStand(p, sp[0], sp[1], st.e.ry, 14 + Math.random() * 30, function (q2) { q2.A.pocket = !q2.A.phone; }); return; } }
+      if (!wet && Math.random() < 0.06) { var w = b.shop[s].filter(function (f) { return u > f.u0 - 1 && u < f.u1 + 1; })[0]; if (w) { goWindow(p, b, s, u, w); return; } }
+      if (b.market && Math.random() < 0.3) { var vs = VENDORS.filter(function (v) { return v.st === "vend" && !v.cust; }); if (vs.length) { goStall(p, vs[Math.floor(Math.random() * vs.length)]); return; } }
+      if (!wet && Math.random() < 0.06 * act) {
+        var o = PEDS.filter(function (o2) { return o2 !== p && o2.st === "walk" && o2.b === b && !o2.pair && o2.qs && o2.qs[2] === s && o2.dir !== dir && Math.abs(o2.qs[3] - u) < 3; })[0];
+        if (o) { var G = grpMake(b, s, (u + o.qs[3]) / 2); grpJoin(p, G); grpJoin(o, G); if (Math.random() < 0.5) { p.A.act = { k: "wave", t: 0, d: 1.1 }; } return; }
+      }
+      if (Math.random() < 0.08 * act) { var G2 = GROUPS.filter(function (G3) { return G3.b === b && G3.s === s && G3.m.length < 3 && Math.abs(G3.u - u) < 4.5; })[0]; if (G2) { grpJoin(p, G2); return; } }
+      if (Math.random() < 0.02) p.A.phone = !p.A.phone;
+    }
+    // компании: двое-трое стоят у края тротуара и болтают; говорит то один, то другой
+    function grpMake(b, s, u) { var G = { b: b, s: s, u: clamp(u, -b.a + 2, b.a - 2), off: b.lmin + 0.45, m: [], T: 14 + Math.random() * 28, swT: 0, spk: 0 }; G.T0 = G.T; GROUPS.push(G); return G; }
+    function grpSpots(G) {
+      var base = function (du, doff) { var B0 = sideBase(G.b, G.s, G.u + du), nx = SN[G.s][0], nz = SN[G.s][1]; return [B0[0] + nx * (G.off + doff), B0[1] + nz * (G.off + doff)]; };
+      return G.m.length <= 2 ? [base(-0.46, 0), base(0.46, 0)] : [base(-0.5, -0.05), base(0.5, -0.05), base(0, 0.78)];
+    }
+    function grpJoin(p, G) {
+      leave(p); G.m.push(p); p.grp = G; var pts = grpSpots(G);
+      G.m.forEach(function (q, i) { q.spot = pts[i]; if (q === p || q.st === "chat") pedGo(q, pts[i][0], pts[i][1], function (o) { o.st = "chat"; }); });
+    }
+    function grpTick(G, dt) {
+      G.T -= dt; G.swT -= dt;
+      if (G.swT <= 0) { G.swT = 1.8 + Math.random() * 2.8; G.spk = Math.floor(Math.random() * Math.max(1, G.m.length)); }
+      var alive = G.m.filter(function (q) { return q.grp === G && (q.st === "chat" || q.st === "go"); });
+      if (G.T <= 0 || (alive.length < 2 && G.T < G.T0 - 6)) {
+        alive.forEach(function (q) { q.grp = null; if (Math.random() < 0.5) q.dir = -q.dir; q.A.act = Math.random() < 0.4 ? { k: "wave", t: 0, d: 1.0 } : null; pedReturn(q); });
+        GROUPS.splice(GROUPS.indexOf(G), 1);
+      }
+    }
+    // переход: у бордюра ждём (смотрим по сторонам), потом по зебре на соседний квартал
+    function cornerK(sx, sz) { return sx < 0 && sz < 0 ? 0 : sx > 0 && sz < 0 ? 1 : sx > 0 && sz > 0 ? 2 : 3; }
+    function cornerCross(p, k) {
+      var b = p.b, sx = k === 1 || k === 2 ? 1 : -1, sz = k >= 2 ? 1 : -1, opts = [];
+      var bxn = BIDX[(b.x + sx * GRID) + "," + b.z], bzn = BIDX[b.x + "," + (b.z + sz * GRID)];
+      if (bxn) opts.push(["x", bxn]); if (bzn) opts.push(["z", bzn]);
+      if (!opts.length) return false;
+      var o = opts[Math.floor(Math.random() * opts.length)], nb = o[1], X = { nb: nb };
+      if (o[0] === "x") { X.w = [b.x + sx * 18.6, b.z + sz * b.a]; X.f = [b.x + sx * (GRID - 18.6), b.z + sz * b.a]; X.n = [nb.x - sx * nb.a, nb.z + sz * nb.a]; X.nk = cornerK(-sx, sz); X.look = Math.atan2(sx, 0); }
+      else { X.w = [b.x + sx * b.a, b.z + sz * 18.6]; X.f = [b.x + sx * b.a, b.z + sz * (GRID - 18.6)]; X.n = [nb.x + sx * nb.a, nb.z - sz * nb.a]; X.nk = cornerK(sx, -sz); X.look = Math.atan2(0, sz); }
+      p.xing = X; pedGo(p, X.w[0], X.w[1], function (q) { q.st = "wait"; q.waitT = 1.2 + Math.random() * 3.5; q.yaw = X.look; }, null, true);
+      return true;
+    }
+    function crossGo(p) {
+      var X = p.xing;
+      pedGo(p, X.f[0], X.f[1], function (q) { pedGo(q, X.n[0], X.n[1], function (r) { r.b = X.nb; r.L = null; r.t = X.nk * 2 * X.nb.a; r.lane = r.laneT = 0; r.lane0 = clamp(r.lane0, X.nb.lmin + 0.3, X.nb.lmax - 0.3); r.st = "walk"; r.xing = null; }, null, true); }, p.sp * 1.18, true);
+    }
+
+    // ---------- свидетели: кто кричит, кто звонит в полицию, кто снимает ----------
+    var ICON_T = (function () { var c = document.createElement("canvas"); c.width = c.height = 64; var g = c.getContext("2d"); g.fillStyle = "#e8251a"; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 4; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.stroke();
+      g.fillStyle = "#fff"; g.beginPath(); g.moveTo(20, 18); g.quadraticCurveTo(14, 22, 18, 32); g.quadraticCurveTo(24, 44, 36, 48); g.quadraticCurveTo(44, 50, 46, 44); g.lineTo(40, 38); g.lineTo(34, 41); g.quadraticCurveTo(26, 36, 23, 29); g.lineTo(27, 23); g.closePath(); g.fill(); var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+    var ICONS = []; for (var ii = 0; ii < 6; ii++) { var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: ICON_T, depthTest: false, transparent: true })); spr.scale.set(0.5, 0.5, 1); spr.visible = false; spr.renderOrder = 9; scene.add(spr); ICONS.push(spr); }
+    var scrT = 0;
+    function seeWall(ax, az, bx, bz) { var d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / 0.8); for (var i = 1; i < n; i++) { var t = i / n, xi = Math.floor(ax + (bx - ax) * t - GX0), zj = Math.floor(az + (bz - az) * t - GZ0); if (xi >= 0 && zj >= 0 && xi < GN && zj < GN && BGRD[zj * GN + xi] === 2) return false; } return true; }
+    function crime(x, z, sev, now) {
+      PEDS.forEach(function (q) {
+        if (q.st === "off" || q.st === "flee" || q.st === "fight" || q.st === "fly" || q.st === "down" || q.st === "call" || q.st === "film" || q.st === "shock") return;
+        var d = Math.hypot(q.x - x, q.z - z); if (d > (sev > 1 ? 30 : 22) || d < 0.6) return;
+        if (d > 7 && !seeWall(q.x, q.z, x, z)) return;
+        pedReact(q, x, z, d, sev);
+      });
+    }
+    function pedReact(q, x, z, d, sev) {
+      leave(q); q.path = null;
+      var r = Math.random(), face = Math.atan2(x - q.x, z - q.z);
+      if (q.fixed && r < 0.6) { pedFlee(q, 8); return; }
+      if (q.tough && d < 12 && r < 0.25 && me && me.mode === "foot") { q.st = "fight"; q.atkT = 1.2; q.A.m = "guard"; q.A.phone = false; return; }
+      if (r < 0.38) { q.st = "shock"; q.shT = 0; q.yaw = face; q.A.shock = true; q.A.shT = 0; q.A.phone = false; scream(q); }
+      else if (r < 0.62) { q.st = "call"; q.callT = 4 + Math.random() * 2.5; q.yaw = face + Math.PI + (Math.random() - 0.5); q.A.phone = true; q.icon = ICONS.filter(function (s) { return !s.visible; })[0] || null; if (q.icon) q.icon.visible = true; }
+      else if (r < 0.8 && d > 5) { q.st = "film"; q.filmT = 7 + Math.random() * 7; q.A.film = true; q.A.phone = false; q.yaw = face; }
+      else { pedFlee(q, 6 + Math.random() * 6); if (Math.random() < 0.5) scream(q); }
+    }
+    function scream(q) { if (!AU || scrT > 0) return; scrT = 0.35; var s = srcPan(q.x, q.z); if (s[1] > 0.02) AU.scream(s[0], s[1] * 0.45, q.A.fem); }
+    // звук из точки: панорама и громкость по расстоянию до камеры
+    function srcPan(x, z) {
+      var e = camera.matrixWorld.elements, dx = x - camera.position.x, dz = z - camera.position.z, d = Math.hypot(dx, dz) || 1;
+      return [clamp((dx * e[0] + dz * e[2]) / d, -1, 1), 1 / (1 + d * d / 60)];
+    }
+    // общий гул и разговоры рядом
+    var ambT = 0;
+    function ambience(dt) {
+      ambT -= dt; if (!AU || ambT > 0) return; ambT = 0.3 + Math.random() * 0.45;
+      var talk = PEDS.filter(function (p) { return p.st !== "off" && p.cd < 26 && ((p.st === "chat" && p.A.gest) || (p.A.phone && p.st !== "off") || (p.st === "vend" && (p.A.gest || p.A.act)) || (p.pair && p.A.gest) || p.st === "call" || (p.st === "stand" && p.A.gest)); });
+      if (talk.length) { var p = talk[Math.floor(Math.random() * talk.length)], s = srcPan(p.x, p.z); AU.babble(s[0], s[1] * (p.st === "call" ? 0.5 : 0.32), p.A.fem); }
+      var crowd = PEDS.filter(function (p) { return p.st !== "off" && p.cd < 22; }).length;
+      if (crowd > 4 && Math.random() < 0.35) { var r = PEDS[Math.floor(Math.random() * PEDS.length)]; if (r.st !== "off") { var s2 = srcPan(r.x, r.z); AU.babble(s2[0], s2[1] * 0.12, r.A.fem); } }
+    }
+
+    // ---------- зонты в дождь ----------
+    var UMB_G = (function () { var g = new THREE.ConeGeometry(0.55, 0.2, 10, 1, true); g.translate(0, -0.1, 0); return g; })(), UMB_S = new THREE.CylinderGeometry(0.01, 0.01, 0.85, 5);
+    var UMB_M = [0x16171b, 0x15306a, 0x8a1a24, 0x2e4a2a, 0x5a3a5a, 0x3a3e46].map(function (c) { return new THREE.MeshStandardMaterial({ color: col(c), roughness: 0.45, side: THREE.DoubleSide }); }), UMB_SM = new THREE.MeshStandardMaterial({ color: col(0x2a2a2e), roughness: 0.4, metalness: 0.6 });
+    function umbFor(p) { if (!p.umbM) { var g = new THREE.Group(), cn = new THREE.Mesh(UMB_G, pk(UMB_M)), sh = new THREE.Mesh(UMB_S, UMB_SM); sh.position.y = -0.42; cn.castShadow = GFX_HI; g.add(cn); g.add(sh); scene.add(g); p.umbM = g; } return p.umbM; }
+
     var _m = new THREE.Matrix4();
     // близкие — подробные, дальние — лёгкие; совсем далёкие не рисуем
     function drawPeds(dt) {
-      var cx = camera.position.x, cz = camera.position.z, order = PEDS.map(function (p) { p.cd = Math.hypot(p.x - cx, p.z - cz); return p; }).sort(function (a, b) { return a.cd - b.cd; }), nn = 0;
+      var cx = camera.position.x, cz = camera.position.z, wet = state.rain > 0.35;
+      var order = PEDS.map(function (p) { p.cd = p.st === "off" ? 999 : Math.hypot(p.x - cx, p.z - cz); return p; }).sort(function (a, b) { return a.cd - b.cd; }), nn = 0;
       order.forEach(function (p) {
+        if (p.st === "off") return;
         var vis = p.cd < PVIS, wantN = vis && p.cd < (p.lod === "n" ? NEAR_D + 3 : NEAR_D) && nn < NEAR_MAX && LOOKS[p.li].nearOk;
         if (wantN) nn++;
         if (wantN && !p.cn) p.cn = mkChar(LOOKS[p.li].near, true);
         p.lod = wantN ? "n" : "f";
         var on = p.lod === "n" ? p.cn : p.c, off = p.lod === "n" ? p.c : p.cn;
         if (off) off.root.visible = false;
-        on.root.visible = vis; if (!vis) return;
+        on.root.visible = vis;
+        var umb = wet && p.umbOK && vis && /walk|go|wait|stand|call|film|chat/.test(p.st);
+        p.A.umb = umb; if (umb || p.umbM) { var U = umbFor(p); U.visible = umb; if (umb) { var sy = Math.sin(p.yaw), cyw = Math.cos(p.yaw); U.position.set(p.x + cyw * 0.1 + sy * 0.12, p.y + 2.02 + (p.A.m === "bench" ? -0.45 : 0), p.z - sy * 0.1 + cyw * 0.12); U.rotation.set(0.08, p.yaw, 0.05); } }
+        if (p.icon) { p.icon.position.set(p.x, p.y + 2.15, p.z); var k = 0.42 + Math.sin(performance.now() / 160) * 0.06; p.icon.scale.set(k, k, 1); }
+        if (!vis) return;
         on.root.position.set(p.x, p.y, p.z); on.root.rotation.set(0, p.yaw, 0);
         on.root.scale.setScalar(HS * (p.st === "down" && p.downT < 1 && p.gone ? Math.max(0.01, p.downT) : 1));
         animMan(on, p.A, dt);
       });
     }
-
     // ---------- ты: аватар из аватарни ----------
     function myLook() {
       var a = null; try { var sv = JSON.parse(localStorage.getItem("claudix-avatar-v1") || "null"); if (sv && sv.a) a = sv.a; } catch (e) { a = null; }
@@ -2166,6 +2507,27 @@ body.incar #fBtns { display: none; }
           punch: function (k) { noise(0.5 * k, 900, 0.8, 0.12); var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(140, ac.currentTime); o.frequency.exponentialRampToValueAtTime(55, ac.currentTime + 0.12); g.gain.setValueAtTime(0.7 * k, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.16); o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime + 0.18); },
           swoosh: function () { noise(0.18, 1800, 0.6, 0.18); },
           step: function (k) { noise(0.05 + 0.08 * k, 420 + Math.random() * 160, 1.4, 0.07); },
+          // «речь» без слов: слоги — пила через два форманта, как приглушённый разговор
+          babble: function (pan, vol, fem) {
+            if (vol < 0.01) return; var t0 = ac.currentTime + 0.02, n = 3 + (Math.random() * 5 | 0), f0 = fem ? 195 + Math.random() * 55 : 100 + Math.random() * 45;
+            var out = ac.createGain(); out.gain.value = vol; var pn = ac.createStereoPanner ? ac.createStereoPanner() : null; if (pn) { pn.pan.value = pan; out.connect(pn); pn.connect(master); } else out.connect(master);
+            for (var i = 0; i < n; i++) {
+              var o = ac.createOscillator(), f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(), g = ac.createGain(), d = 0.07 + Math.random() * 0.13;
+              o.type = "sawtooth"; o.frequency.setValueAtTime(f0 * (0.9 + Math.random() * 0.25), t0); o.frequency.linearRampToValueAtTime(f0 * (0.85 + Math.random() * 0.3), t0 + d);
+              f1.type = "bandpass"; f1.frequency.value = 350 + Math.random() * 450; f1.Q.value = 4; f2.type = "bandpass"; f2.frequency.value = 1000 + Math.random() * 1300; f2.Q.value = 6;
+              g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+              o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(out); o.start(t0); o.stop(t0 + d + 0.03);
+              t0 += d + (Math.random() < 0.2 ? 0.12 + Math.random() * 0.2 : 0.015);
+            }
+          },
+          scream: function (pan, vol, fem) {
+            var t0 = ac.currentTime, d = 0.55 + Math.random() * 0.35, f = fem ? 780 + Math.random() * 200 : 470 + Math.random() * 140;
+            var o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), bp = ac.createBiquadFilter(), g = ac.createGain(), pn = ac.createStereoPanner ? ac.createStereoPanner() : null;
+            o.type = "sawtooth"; o.frequency.setValueAtTime(f * 0.8, t0); o.frequency.linearRampToValueAtTime(f * 1.15, t0 + d * 0.3); o.frequency.linearRampToValueAtTime(f * 0.7, t0 + d);
+            lfo.frequency.value = 7; lg.gain.value = f * 0.04; lfo.connect(lg); lg.connect(o.frequency); bp.type = "bandpass"; bp.frequency.value = f * 1.6; bp.Q.value = 1.6;
+            g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(Math.max(0.002, vol), t0 + 0.05); g.gain.setValueAtTime(Math.max(0.002, vol), t0 + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+            o.connect(bp); bp.connect(g); if (pn) { pn.pan.value = pan; g.connect(pn); pn.connect(master); } else g.connect(master); o.start(t0); lfo.start(t0); o.stop(t0 + d + 0.05); lfo.stop(t0 + d + 0.05);
+          },
           hit: function (k) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = 70; g.gain.setValueAtTime(Math.min(0.5, k), ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.25); o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime + 0.3); } };
       } catch (e) { AU = null; }
     }
@@ -2306,7 +2668,7 @@ body.incar #fBtns { display: none; }
     }
     function meTarget(r) {
       var best = null, bd = r, fx = Math.sin(me.h), fz = Math.cos(me.h);
-      PEDS.forEach(function (p) { if (p.st === "down" || p.st === "fly") return; var dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz); if (d < bd && (dx * fx + dz * fz) / (d || 1) > -0.2) { bd = d; best = p; } });
+      PEDS.forEach(function (p) { if (p.st === "down" || p.st === "fly" || p.st === "off") return; var dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz); if (d < bd && (dx * fx + dz * fz) / (d || 1) > -0.2) { bd = d; best = p; } });
       return best;
     }
     function meAttack() {
@@ -2321,28 +2683,29 @@ body.incar #fBtns { display: none; }
       var a = me.A.act; if (!a || a.done || !ACTS[a.k] || !ACTS[a.k].hit || a.t < ACTS[a.k].hit) return;
       a.done = true; var D = ACTS[a.k], fx = Math.sin(me.h), fz = Math.cos(me.h), n = 0;
       PEDS.forEach(function (p) {
-        if (p.st === "down" || p.st === "fly") return;
+        if (p.st === "down" || p.st === "fly" || p.st === "off") return;
         var dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz); if (d > D.reach + 0.3 || d < 0.01 || (dx * fx + dz * fz) / d < 0.3) return;
         n++; pedHit(p, D.dmg * (0.85 + Math.random() * 0.3), dx / d, dz / d, D, a.k, now);
       });
       if (n) { shake = Math.max(shake, a.k === "upper" ? 0.2 : 0.11); if (AU) AU.punch(a.k === "upper" || a.k === "hook" ? 1 : 0.6); } else if (AU) AU.swoosh();
     }
     function pedHit(p, dmg, nx, nz, D, k, now) {
-      p.hp -= dmg; p.stun = 0.35; p.pvx = nx * D.push; p.pvz = nz * D.push; p.yaw = Math.atan2(-nx, -nz);
+      leave(p); p.path = null; p.next = null;
+      p.hp -= dmg; p.stun = 0.35; p.pvx = nx * D.push; p.pvz = nz * D.push; p.yaw = Math.atan2(-nx, -nz); p.A.m = "idle"; p.A.phone = false;
       if (k === "hook" || k === "upper") splash(p.x, p.y + 0.4, p.z, nx * 3, nz * 3, 5);
+      if (!p.hitOnce || now - (W.crT || -9) > 2.5) { p.hitOnce = true; W.crT = now; crime(p.x, p.z, 1, now); }
       if (p.hp <= 0 || (D.knock && p.hp < 18)) { pedKnock(p, nx, nz, D.push * 1.3, now); return; }
       p.A.act = { k: dmg > 14 ? "hitH" : "hit", t: 0, d: dmg > 14 ? 0.62 : 0.36, side: Math.random() < 0.5 ? -1 : 1 };
       if (p.tough && p.hp > 12) { p.st = "fight"; p.atkT = 0.7 + Math.random() * 0.5; } else pedFlee(p, 9 + Math.random() * 5);
-      panicAround(p.x, p.z, 13, p);
     }
     function pedKnock(p, nx, nz, push, now) {
-      p.st = "down"; p.A.m = "fall"; p.A.ft = 0; p.A.front = false; p.A.act = null; p.A.phone = false; p.downT = 7 + Math.random() * 4; p.gone = false; p.pvx = nx * push; p.pvz = nz * push;
+      leave(p); p.st = "down"; p.A.m = "fall"; p.A.ft = 0; p.A.front = false; p.A.act = null; p.A.phone = false; p.downT = 7 + Math.random() * 4; p.gone = false; p.pvx = nx * push; p.pvz = nz * push;
       p.yaw = Math.atan2(-nx, -nz); splash(p.x, p.y + 0.3, p.z, nx * 2, nz * 2, 8);
       if (now - (W.koT || -9) > 3) { W.koT = now; addStar(1, TR("Нокаут прохожего")); }
-      panicAround(p.x, p.z, 18, p);
+      crime(p.x, p.z, 2, now);
     }
-    function pedFlee(p, t) { p.st = "flee"; p.fleeT = t; p.A.phone = false; p.A.m = "walk"; }
-    function panicAround(x, z, r, skip) { PEDS.forEach(function (q) { if (q === skip || q.st !== "walk") return; if (Math.hypot(q.x - x, q.z - z) < r && Math.random() < 0.8) pedFlee(q, 6 + Math.random() * 6); }); }
+    function pedFlee(p, t) { leave(p); p.st = "flee"; p.fleeT = t; p.path = null; p.next = null; p.A.phone = false; p.A.film = false; p.A.m = "walk"; }
+    function panicAround(x, z, r, skip) { PEDS.forEach(function (q) { if (q === skip || !/walk|wait|stand|chat|sit|go/.test(q.st)) return; if (Math.hypot(q.x - x, q.z - z) < r && Math.random() < 0.8) pedFlee(q, 6 + Math.random() * 6); }); }
     function meDamage(dmg, nx, nz, heavy) {
       if (!me || me.mode !== "foot" || me.ifr > 0) return false;
       var blk = ctl.block || keys.KeyK || me.blockGp;
@@ -2453,62 +2816,181 @@ body.incar #fBtns { display: none; }
       if (g) { placeAt(car, g); car.y = H(car.x, car.z) + 0.1; } meToDoor(); CF.init = false;
     }
 
-    // ---------- прохожие: ходят, болтают, пугаются, дерутся ----------
+    // ---------- прохожие: ходят, обходят, переходят, садятся, болтают, пугаются, дерутся ----------
+    var densT = 0;
+    function density() { var t = state.t, d = t < 5 ? 0.3 : t < 7 ? 0.3 + (t - 5) * 0.35 : t < 20 ? 1 : t < 23 ? 1 - (t - 20) * 0.2 : 0.4 - (t - 23) * 0.1; return d * (state.rain > 0.5 ? 0.7 : 1); }
+    function densityTick() {
+      var want = Math.round(PN * density()), act = PEDS.filter(function (p) { return !p.fixed && p.st !== "off"; });
+      if (act.length > want) { var c = act.filter(function (p) { return p.st === "walk" && p.cd > 45 && !p.pair; }).sort(function (a, b) { return b.cd - a.cd; })[0]; if (c) pedOff(c); }
+      else if (act.length < want) { var o = PEDS.filter(function (p) { return !p.fixed && p.st === "off"; })[0]; if (o) placePed(o, [player.x, player.z]); }
+    }
+    // обход на тротуаре: препятствия впереди, встречные (держимся правее), медленные впереди, ты на пути
+    function laneAvoid(p, dt) {
+      var b = p.b, q = p.qs, s = q[2], u = q[3], dir = p.dir, best = 9, tgt = null, slow = 1, obs = b.so[s];
+      for (var i = 0; i < obs.length; i++) { var o = obs[i], du = (o.u - u) * dir; if (du < 0.1 || du > 3.2) continue; if (Math.abs(o.off - p.lane) < o.r + 0.34 && du < best) { best = du; tgt = o; } }
+      for (var j = 0; j < PEDS.length; j++) {
+        var o2 = PEDS[j]; if (o2 === p || o2.b !== b || !o2.qs || o2.qs[2] !== s || o2 === p.pair) continue;
+        var du2 = (o2.qs[3] - u) * dir, still = o2.st !== "walk"; if (du2 < 0.1 || du2 > 2.8) continue;
+        var lat = (still ? toSide(b, o2.x, o2.z)[2] : o2.lane) - p.lane; if (Math.abs(lat) > 0.62) continue;
+        if (still) { if (du2 < best) { best = du2; tgt = { off: p.lane + lat, r: 0.3 }; } }
+        else if (o2.dir !== dir) { p.laneT = clamp(p.lane + (dir > 0 ? -0.75 : 0.75), b.lmin, b.lmax); p.avT = 1.4; }
+        else if (o2.sp * o2.slow < p.sp && du2 < 1.5) slow = Math.min(slow, 0.75);
+      }
+      if (me && me.mode === "foot") {
+        var mq = toSide(b, me.x, me.z), du3 = (mq[1] - u) * dir;
+        if (mq[0] === s && du3 > 0 && du3 < 2.6 && Math.abs(mq[2] - p.lane) < 0.8) { if (!tgt || du3 < best) { best = du3; tgt = { off: mq[2], r: 0.45 }; } p.A.look = clamp(angD(Math.atan2(me.x - p.x, me.z - p.z), p.yaw), -1, 1); }
+      }
+      if (tgt) {
+        var lo = tgt.off - tgt.r - 0.36, hi = tgt.off + tgt.r + 0.36, cand = [];
+        if (lo >= b.lmin) cand.push(lo); if (hi <= b.lmax) cand.push(hi);
+        if (cand.length) { cand.sort(function (x, y) { return Math.abs(x - p.lane) - Math.abs(y - p.lane); }); p.laneT = cand[0]; p.avT = 1.2; }
+        else slow = Math.min(slow, best < 0.9 ? 0 : 0.5);
+      } else { p.avT -= dt; if (p.avT <= 0) p.laneT += (p.lane0 - p.laneT) * Math.min(1, dt * 0.8); }
+      if (slow === 0) { p.blockT += dt; if (p.blockT > 2) slow = 0.6; } else p.blockT = 0;
+      p.lane += clamp(p.laneT - p.lane, -1.4 * dt, 1.4 * dt); p.slow = slow;
+    }
+    function goStep(p, dt) {
+      var tx, tz; if (p.path && p.path.length) { tx = p.path[0][0]; tz = p.path[0][1]; } else { tx = p.gx; tz = p.gz; }
+      var dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz), last = !p.path || p.path.length <= 1;
+      if (d < (last ? 0.1 : 0.45)) {
+        if (p.path && p.path.length > 1) { p.path.shift(); return; }
+        p.x = p.gx; p.z = p.gz; p.path = null; p.A.spd = 0; var nx = p.next; p.next = null; p.st = "walk"; if (nx) nx(p); return;
+      }
+      var v = Math.min(p.goSp, d * 2.5 + 0.35), mx = dx / d * v * dt, mz = dz / d * v * dt;
+      if (Math.hypot(p.gx - p.x, p.gz - p.z) > 1.3 && meBlocked(p.x + mx, p.z + mz)) {
+        var a = Math.atan2(dx, dz), ok = false;
+        [0.6, -0.6, 1.2, -1.2].some(function (o) { var ax = Math.sin(a + o) * v * dt, az = Math.cos(a + o) * v * dt; if (!meBlocked(p.x + ax, p.z + az)) { mx = ax; mz = az; ok = true; } return ok; });
+        if (!ok) { mx = mz = 0; }
+      }
+      p.x += mx; p.z += mz; p.A.spd = Math.hypot(mx, mz) / Math.max(dt, 1e-4); p.A.m = "walk";
+      if (p.A.spd > 0.1) p.yaw += angD(Math.atan2(mx, mz), p.yaw) * Math.min(1, dt * 8);
+      p.y = gY(p.x, p.z, p.y);
+      p.goT += dt; if (p.goT > 25) { p.x = p.gx; p.z = p.gz; p.path = null; }
+    }
+    function faceTo(p, x, z, dt, k) { p.yaw += angD(Math.atan2(x - p.x, z - p.z), p.yaw) * Math.min(1, dt * (k || 6)); }
     function pedsStep(dt, now) {
-      var csp = car ? Math.hypot(car.vx, car.vz) : 0, inCar = me && me.mode === "car";
+      var csp = car ? Math.hypot(car.vx, car.vz) : 0, inCar = me && me.mode === "car", wet = state.rain > 0.35, night = NIGHT > 0.5;
+      var tx0 = me ? (inCar ? car.x : me.x) : player.x, tz0 = me ? (inCar ? car.z : me.z) : player.z, msp = me && me.mode === "foot" ? Math.hypot(me.vx, me.vz) : 0;
+      scrT -= dt; densT -= dt; if (densT <= 0) { densT = 1.5; densityTick(); }
+      GROUPS.slice().forEach(function (G) { grpTick(G, dt); });
       PEDS.forEach(function (p) {
-        p.A.spd = 0;
+        if (p.st === "off") return;
+        var A = p.A; A.spd = 0; A.hunch = wet && !p.umbOK && (p.st === "walk" || p.st === "go" || p.st === "wait");
         if (p.pvx || p.pvz) { p.x += p.pvx * dt; p.z += p.pvz * dt; p.pvx *= Math.exp(-dt * 6); p.pvz *= Math.exp(-dt * 6); if (Math.abs(p.pvx) + Math.abs(p.pvz) < 0.05) p.pvx = p.pvz = 0; if (meBlocked(p.x, p.z)) { p.x -= p.pvx * dt * 1.5; p.z -= p.pvz * dt * 1.5; p.pvx = p.pvz = 0; } }
-        if (p.st === "walk") {
-          // ты стоишь на пути — прохожий останавливается и смотрит на тебя
-          var mdx = me ? me.x - p.x : 99, mdz = me ? me.z - p.z : 99, md = Math.hypot(mdx, mdz), blocked = me && me.mode === "foot" && md < 1.1 && (mdx * Math.sin(p.yaw) + mdz * Math.cos(p.yaw)) > 0;
-          if (!blocked && p.stun <= 0) { p.t += p.sp * p.dir * dt; var q = pedAt(p); p.x = q[0]; p.z = q[1]; p.yaw += angD(q[2], p.yaw) * Math.min(1, dt * 6); p.A.spd = p.sp; }
-          p.y = H(p.x, p.z) + 0.18; p.A.m = "walk"; p.A.look = blocked ? clamp(angD(Math.atan2(mdx, mdz), p.yaw), -1, 1) : 0;
-          if (me && Math.hypot(p.x - (inCar ? car.x : me.x), p.z - (inCar ? car.z : me.z)) > 115) placePed(p, [player.x, player.z]);
-        } else if (p.st === "flee" || p.st === "fight") {
-          var tx = me ? (inCar ? car.x : me.x) : 0, tz = me ? (inCar ? car.z : me.z) : 0, dx = p.x - tx, dz = p.z - tz, d = Math.hypot(dx, dz) || 1, v, wx, wz;
-          if (p.st === "flee") { v = 4.6; wx = dx / d; wz = dz / d; p.fleeT -= dt; p.A.m = "walk"; if (p.fleeT <= 0 && d > 35) { placePed(p, [tx, tz]); return; } }
-          else {
-            if (me.mode !== "foot" || p.hp < 12) { pedFlee(p, 10); return; }
-            v = d > 1.0 ? 2.2 : 0; wx = -dx / d; wz = -dz / d; p.A.m = "guard"; p.atkT -= dt;
-            if (p.atkT <= 0 && d < 1.25 && !p.A.act) { var k = Math.random() < 0.6 ? "jab" : "cross"; p.A.act = { k: k, t: 0, d: ACTS[k].d, done: false }; p.atkT = 1.0 + Math.random() * 0.8; }
-            if (p.A.act && !p.A.act.done && ACTS[p.A.act.k] && ACTS[p.A.act.k].hit && p.A.act.t >= ACTS[p.A.act.k].hit) { p.A.act.done = true; if (d < 1.35) meDamage(p.A.act.k === "cross" ? 9 : 6, -dx / d * -1, -dz / d * -1, false); }
+        var st = p.st;
+        if (st === "walk") {
+          var v = p.sp * (wet ? 1.3 : 1);
+          if (p.b) {
+            laneAvoid(p, dt); v *= p.slow;
+            if (p.follow && p.pair) { var pt = p.pair; v = pt.sp * (wet ? 1.3 : 1) * pt.slow + clamp((pt.t - p.t) * p.dir * 1.5, -0.4, 0.4); }
+            if (p.stun > 0) v = 0;
+            var L2 = p.b.a * 2, k0 = Math.floor(p.t / L2); p.t += v * p.dir * dt; var k1 = Math.floor(p.t / L2);
+            if (k0 !== k1 && !p.pair && Math.random() < (night ? 0.15 : 0.32)) { if (cornerCross(p, (((p.dir > 0 ? k1 : k0) % 4) + 4) % 4)) return; }
+          } else { if (p.stun <= 0) p.t += v * p.dir * dt; if (p.t > p.L.x1 || p.t < p.L.x0) { p.dir = -p.dir; p.t = clamp(p.t, p.L.x0, p.L.x1); } }
+          var q = pedAt(p); p.qs = q; var mdx = q[0] - p.x, mdz = q[1] - p.z;
+          p.x = q[0]; p.z = q[1]; if (Math.hypot(mdx, mdz) > 0.002) p.yaw += angD(Math.atan2(mdx, mdz), p.yaw) * Math.min(1, dt * 7);
+          p.y = H(p.x, p.z) + (p.b ? p.b.y : p.L.y); A.m = "walk"; A.spd = v;
+          if (p.pair) { if ((A.t | 0) % 7 < 3 !== (p.follow ? true : false)) { A.gest = true; A.look = 0; } else { A.gest = false; A.look = clamp(angD(Math.atan2(p.pair.x - p.x, p.pair.z - p.z), p.yaw), -0.9, 0.9); } }
+          else if (!A.look) A.look = 0;
+          p.think -= dt; if (p.think <= 0) { p.think = 0.5 + Math.random() * 0.3; pedThink(p, wet, night); }
+          // ты бежишь прямо на прохожего — отскакивает
+          if (msp > 3 && p.st === "walk") { var ex = p.x - me.x, ez = p.z - me.z, ed = Math.hypot(ex, ez); if (ed < 1.8 && (ex * me.vx + ez * me.vz) > 0.6 * msp * ed && !A.act) { A.act = { k: "flinch", t: 0, d: 0.4, side: Math.random() < 0.5 ? -1 : 1 }; if (p.b) { p.laneT = clamp(p.lane + (toSide(p.b, me.x, me.z)[2] > p.lane ? -1.1 : 1.1), p.b.lmin, p.b.lmax); p.avT = 1.5; } A.look = clamp(angD(Math.atan2(-ex, -ez), p.yaw), -1, 1); if (AU && Math.random() < 0.4) { var sp2 = srcPan(p.x, p.z); AU.babble(sp2[0], sp2[1] * 0.4, A.fem); } } }
+          if (p.st === "walk" && !p.fixed) { var fd0 = Math.hypot(p.x - tx0, p.z - tz0); if (fd0 > 105 || (fd0 > 64 && !inView(p.x, p.z))) { placePed(p, [player.x, player.z]); return; } }
+        } else if (st === "go") { goStep(p, dt); }
+        else if (st === "wait") {
+          A.m = "idle"; A.look = 0.75 * Math.sin(A.t * 1.25 + (A.seed || 0)); p.waitT -= dt;
+          if (inCar && csp > 3) { var X = p.xing, cdx = (X.w[0] + X.f[0]) / 2 - car.x, cdz = (X.w[1] + X.f[1]) / 2 - car.z; if (Math.hypot(cdx, cdz) < 24) p.waitT = Math.max(p.waitT, 0.6); }
+          if (p.waitT <= 0) crossGo(p);
+        } else if (st === "sit") {
+          A.m = "bench"; p.sitT -= dt; if (p.sitT > 0 && !(wet && !p.seatStop)) A.sitK = Math.min(1, (A.sitK || 0) + dt * 1.8);
+          else { A.sitK -= dt * 2; if (A.sitK <= 0) { A.sitK = 1; A.m = "idle"; A.read = false; var e = p.seat ? p.seat.e : null; if (e) { var ap = seatPos(e, 0, 0.75); p.x = ap[0] * 0.3 + p.x * 0.7; p.z = ap[1] * 0.3 + p.z * 0.7; } p.y = gY(p.x, p.z); pedReturn(p); } }
+          if (p.seat) p.y = H(p.x, p.z) + p.seat.e.y - 0.8 - (1 - ease(A.sitK)) * 0.15;
+        } else if (st === "stand") {
+          A.m = "idle"; p.standT -= dt; if (p.custOf) { A.look = 0; }
+          if (p.standT <= 0 || (wet && !p.umbOK && Math.random() < dt * 0.3)) { if (p.custOf) { p.custOf.cust = null; p.custOf.A.gest = false; p.custOf = null; } pedReturn(p); }
+        } else if (st === "chat") {
+          A.m = "idle"; var G = p.grp;
+          if (!G) { pedReturn(p); return; }
+          var cxg = 0, czg = 0; G.m.forEach(function (q2) { cxg += q2.spot ? q2.spot[0] : q2.x; czg += q2.spot ? q2.spot[1] : q2.z; }); cxg /= G.m.length; czg /= G.m.length;
+          faceTo(p, cxg, czg, dt, 4); var ix = G.m.indexOf(p), spk = G.m[G.spk];
+          A.gest = ix === G.spk; A.nod = !A.gest && (A.seed % 3 < 2); A.cross = !A.gest && p.crossPref; A.pocket = !A.gest && !A.cross && p.pocketPref;
+          A.look = spk && spk !== p ? clamp(angD(Math.atan2(spk.x - p.x, spk.z - p.z), p.yaw), -1, 1) : 0;
+          if (wet && !p.umbOK && Math.random() < dt * 0.2) { pedReturn(p); }
+        } else if (st === "vend") {
+          A.m = "idle"; A.lean = !p.cust && (A.seed % 2 < 1); A.gest = !!p.cust; p.yaw += angD(p.cust ? Math.atan2(p.cust.x - p.x, p.cust.z - p.z) : 0, p.yaw) * Math.min(1, dt * 3);
+          if (!p.cust && !A.act && Math.random() < dt * 0.04) A.act = { k: "wave", t: 0, d: 1.2 };
+          p.y = H(p.x, p.z) + 0.2;
+        } else if (st === "call") {
+          A.m = "idle"; A.phone = true; p.callT -= dt; A.gest = true;
+          if (p.callT <= 0) {
+            leave(p); A.phone = false;
+            if (W.arrested <= 0) { if (W.stars === 0) addStar(1, TR("Свидетель вызвал полицию")); else { W.lx = player.x; W.lz = player.z; W.seenAgo = 0; toast(TR("Свидетель сдал тебя полиции"), "bad"); } }
+            pedFlee(p, 8);
           }
-          if (p.stun > 0) v = 0;
-          // обход стен: если впереди стена — сворачиваем
-          var nx = p.x + wx * v * dt, nz = p.z + wz * v * dt;
-          if (meBlocked(nx, nz)) { var a2 = Math.atan2(wx, wz) + (p.turn || 1.2); wx = Math.sin(a2); wz = Math.cos(a2); nx = p.x + wx * v * dt; nz = p.z + wz * v * dt; if (meBlocked(nx, nz)) { p.turn = -(p.turn || 1.2); nx = p.x; nz = p.z; } }
-          p.x = nx; p.z = nz; if (v > 0.1) p.yaw += angD(p.st === "fight" ? Math.atan2(-dx, -dz) : Math.atan2(wx, wz), p.yaw) * Math.min(1, dt * 8); else if (p.st === "fight") p.yaw += angD(Math.atan2(-dx, -dz), p.yaw) * Math.min(1, dt * 8);
-          p.A.spd = v; p.y += (H(p.x, p.z) + (cell(p.x, p.z) === 1 ? 0.18 : 0) - p.y) * Math.min(1, dt * 12);
-        } else if (p.st === "fly") {
-          p.vy -= 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.A.tilt = (p.A.tilt || 0) + p.spin * dt; p.A.roll = (p.A.roll || 0) + p.spin * 0.4 * dt;
+        } else if (st === "film") {
+          A.m = "idle"; A.film = true; p.filmT -= dt; var fdx = tx0 - p.x, fdz = tz0 - p.z, fd = Math.hypot(fdx, fdz);
+          faceTo(p, tx0, tz0, dt, 5);
+          if (fd < 2.5 && !inCar) { leave(p); pedFlee(p, 8); scream(p); }
+          else if (fd < 5 && !inCar) { var bx2 = p.x - fdx / fd * 0.9 * dt, bz2 = p.z - fdz / fd * 0.9 * dt; if (!meBlocked(bx2, bz2)) { p.x = bx2; p.z = bz2; A.spd = 0.9; A.m = "walk"; } }
+          if (p.filmT <= 0) { leave(p); pedReturn(p); }
+        } else if (st === "shock") {
+          A.m = "idle"; p.shT += dt; if (p.shT > 1.4) { leave(p); pedFlee(p, 8 + Math.random() * 5); if (Math.random() < 0.6) scream(p); }
+        } else if (st === "flee" || st === "fight") {
+          var dx = p.x - tx0, dz = p.z - tz0, d = Math.hypot(dx, dz) || 1, vf, wx, wz;
+          if (st === "flee") {
+            vf = 4.6; wx = dx / d; wz = dz / d; p.fleeT -= dt; A.m = "walk";
+            if (p.fleeT <= 0) { if (p.fixed) { if (d > 35) { p.st = "vend"; p.x = p.home.x; p.z = p.home.z - 1.55; p.yaw = 0; pedResetLite(p); } } else if ((d > 35 && !inView(p.x, p.z)) || d > 70) { placePed(p, [tx0, tz0]); return; } else { p.fleeT = 2; } }
+          } else {
+            if (!me || me.mode !== "foot" || p.hp < 12) { pedFlee(p, 10); return; }
+            vf = d > 1.0 ? 2.2 : 0; wx = -dx / d; wz = -dz / d; A.m = "guard"; p.atkT -= dt;
+            if (p.atkT <= 0 && d < 1.25 && !A.act) { var kk = Math.random() < 0.6 ? "jab" : "cross"; A.act = { k: kk, t: 0, d: ACTS[kk].d, done: false }; p.atkT = 1.0 + Math.random() * 0.8; }
+            if (A.act && !A.act.done && ACTS[A.act.k] && ACTS[A.act.k].hit && A.act.t >= ACTS[A.act.k].hit) { A.act.done = true; if (d < 1.35) meDamage(A.act.k === "cross" ? 9 : 6, -dx / d, -dz / d, false); }
+          }
+          if (p.stun > 0) vf = 0;
+          var nx2 = p.x + wx * vf * dt, nz2 = p.z + wz * vf * dt;
+          if (meBlocked(nx2, nz2)) { var a2 = Math.atan2(wx, wz) + (p.turn || 1.2); wx = Math.sin(a2); wz = Math.cos(a2); nx2 = p.x + wx * vf * dt; nz2 = p.z + wz * vf * dt; if (meBlocked(nx2, nz2)) { p.turn = -(p.turn || 1.2); nx2 = p.x; nz2 = p.z; } }
+          p.x = nx2; p.z = nz2;
+          if (vf > 0.1) p.yaw += angD(st === "fight" ? Math.atan2(-dx, -dz) : Math.atan2(wx, wz), p.yaw) * Math.min(1, dt * 8); else if (st === "fight") p.yaw += angD(Math.atan2(-dx, -dz), p.yaw) * Math.min(1, dt * 8);
+          A.spd = vf; p.y = gY(p.x, p.z, p.y);
+        } else if (st === "fly") {
+          p.vy -= 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; A.tilt = (A.tilt || 0) + p.spin * dt; A.roll = (A.roll || 0) + p.spin * 0.4 * dt;
           if (cell(p.x, p.z) === 2) { p.vx *= -0.3; p.vz *= -0.3; }
           var g = H(p.x, p.z) + (cell(p.x, p.z) === 1 ? 0.2 : 0.06);
-          if (p.y < g && p.vy < 0) { p.y = g; p.st = "down"; p.A.m = "down"; p.A.ft = 0; p.A.tilt = p.A.roll = 0; p.A.front = Math.random() < 0.5; p.downT = 6; p.gone = true; }
-        } else if (p.st === "down") {
-          p.A.ft = (p.A.ft || 0) + dt; if (p.A.m === "fall" && p.A.ft > 0.5) { p.A.m = "down"; p.A.ft = 0; }
+          if (p.y < g && p.vy < 0) { p.y = g; p.st = "down"; A.m = "down"; A.ft = 0; A.tilt = A.roll = 0; A.front = Math.random() < 0.5; p.downT = 6; p.gone = !p.fixed; }
+        } else if (st === "down") {
+          A.ft = (A.ft || 0) + dt; if (A.m === "fall" && A.ft > 0.5) { A.m = "down"; A.ft = 0; }
           p.downT -= dt;
-          if (p.downT <= 0) { if (p.gone) { placePed(p, [player.x, player.z]); return; } if (p.A.m !== "getup") { p.A.m = "getup"; p.A.ft = 0; } }
-          if (p.A.m === "getup" && p.A.ft > 0.9) { p.hp = 25; pedFlee(p, 14); }
-          p.y += (H(p.x, p.z) + (cell(p.x, p.z) === 1 ? 0.18 : 0) - p.y) * Math.min(1, dt * 12);
+          if (p.downT <= 0) { if (p.gone && (!inView(p.x, p.z) || Math.hypot(p.x - tx0, p.z - tz0) > 45)) { placePed(p, [player.x, player.z]); return; } if (A.m !== "getup") { A.m = "getup"; A.ft = 0; } }
+          if (A.m === "getup" && A.ft > 0.9) { p.hp = 25; pedFlee(p, 14); }
+          p.y += (gY(p.x, p.z, p.y) - p.y) * Math.min(1, dt * 12);
         }
         p.stun -= dt;
+        // твоя машина едет по тротуару прямо на прохожего — отпрыгивает
+        if (inCar && csp > 6 && (p.st === "walk" || p.st === "wait" || p.st === "stand" || p.st === "chat" || p.st === "go")) {
+          var hx = p.x - car.x, hz = p.z - car.z, hd = Math.hypot(hx, hz), fwd = (hx * Math.sin(car.h) + hz * Math.cos(car.h)) / (hd || 1);
+          if (hd < 13 && hd > 2.5 && fwd > 0.85 && (cell(car.x, car.z) === 1 || hd < 6)) { leave(p); pedFlee(p, 3 + Math.random() * 3); var side = (hx * Math.cos(car.h) - hz * Math.sin(car.h)) > 0 ? 1 : -1; p.pvx = Math.cos(car.h) * side * 3.5; p.pvz = -Math.sin(car.h) * side * 3.5; if (Math.random() < 0.6) scream(p); }
+        }
         // наезд твоей машины
         if (inCar && csp > 2.5 && p.st !== "fly" && p.st !== "down") {
-          var cx = p.x - car.x, cz = p.z - car.z, fx = Math.sin(car.h), fz = Math.cos(car.h), a = cx * fx + cz * fz, b = cx * fz - cz * fx;
-          if (Math.abs(a) < car.len / 2 + 0.3 && Math.abs(b) < car.wid / 2 + 0.3) carHitsPed(p, car, csp, now, true);
+          var cx = p.x - car.x, cz = p.z - car.z, fx = Math.sin(car.h), fz = Math.cos(car.h), a = cx * fx + cz * fz, bb = cx * fz - cz * fx;
+          if (Math.abs(a) < car.len / 2 + 0.3 && Math.abs(bb) < car.wid / 2 + 0.3) carHitsPed(p, car, csp, now, true);
         }
         COPS.forEach(function (C) { if (p.st === "fly" || p.st === "down") return; var cx2 = p.x - C.x, cz2 = p.z - C.z; if (cx2 * cx2 + cz2 * cz2 < 2.2 && Math.hypot(C.vx, C.vz) > 3) carHitsPed(p, C, Math.hypot(C.vx, C.vz), now, false); });
       });
+      // свободно идущие не проходят друг сквозь друга
+      for (var i = 0; i < PEDS.length; i++) {
+        var a1 = PEDS[i]; if (!/go|flee|fight|film/.test(a1.st)) continue;
+        for (var j = 0; j < PEDS.length; j++) { var b1 = PEDS[j]; if (b1 === a1 || b1.st === "off" || b1.st === "fly" || b1.st === "down") continue; var ddx = a1.x - b1.x, ddz = a1.z - b1.z, dd = ddx * ddx + ddz * ddz; if (dd < 0.36 && dd > 1e-6) { var dl = Math.sqrt(dd), push = (0.6 - dl) * 0.5; a1.x += ddx / dl * push; a1.z += ddz / dl * push; } }
+      }
     }
+    function pedResetLite(p) { var A = p.A; A.act = null; A.m = "idle"; A.phone = A.film = A.shock = false; p.hp = 40; }
     function carHitsPed(p, P, sp, now, mine) {
       var fx = Math.sin(P.h), fz = Math.cos(P.h);
-      p.st = "fly"; p.A.m = "fly"; p.A.act = null; p.A.phone = false; p.vx = P.vx * 0.8 + fx * 2; p.vz = P.vz * 0.8 + fz * 2; p.vy = 3 + sp * 0.18; p.spin = (Math.random() < 0.5 ? -1 : 1) * (4 + sp * 0.2); p.A.tilt = 0; p.A.roll = 0;
+      leave(p); p.st = "fly"; p.A.m = "fly"; p.A.act = null; p.A.phone = false; p.vx = P.vx * 0.8 + fx * 2; p.vz = P.vz * 0.8 + fz * 2; p.vy = 3 + sp * 0.18; p.spin = (Math.random() < 0.5 ? -1 : 1) * (4 + sp * 0.2); p.A.tilt = 0; p.A.roll = 0;
       P.vx *= 0.92; P.vz *= 0.92; splash(p.x, p.y, p.z, P.vx, P.vz); if (AU) AU.hit(0.25);
-      if (mine) { if (now - W.lastHit > 2) addStar(1, TR("Сбил прохожего")); W.lastHit = now; }
-      panicAround(p.x, p.z, 20, p);
+      if (mine) { if (now - W.lastHit > 2) addStar(1, TR("Сбил прохожего")); W.lastHit = now; crime(p.x, p.z, 2, now); }
+      else panicAround(p.x, p.z, 20, p);
     }
-
     // ---------- шаг демо ----------
     var hidden = false, siren = 0;
     function step(dt, now) {
@@ -2530,7 +3012,7 @@ body.incar #fBtns { display: none; }
       var sp = Math.hypot(player.vx, player.vz), kmh = Math.hypot(car.vx, car.vz) * 3.6;
       $("dSpeed").textContent = Math.round(kmh);
       pedsStep(dt, now);
-      drawPeds(dt); updateDrops(dt);
+      drawPeds(dt); updateDrops(dt); ambience(dt);
       // розыск: скорость
       if (W.arrested <= 0) {
         if (W.stars === 0 && inCar) { if (kmh > 115) { W.speedT += dt; if (W.speedT > 2.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
@@ -2637,7 +3119,8 @@ body.incar #fBtns { display: none; }
     setTimeout(function () { var n = $("note"); if (n) n.style.display = "none"; }, 20000);
     drawHp();
     return { step: step, teleport: teleport, mapDots: mapDots, get player() { return player; }, get car() { return car; }, me: me, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, LOOKS: LOOKS, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH, CF: CF, taps: taps, ctl: ctl,
-      warmAll: function () { LOOKS.forEach(function (L) { if (!L.nearOk) { HERO.dispose(HERO.make(L.near)); L.nearOk = true; } }); }, pedHit: pedHit, meDamage: meDamage, ACTS: ACTS };
+      warmAll: function () { LOOKS.forEach(function (L) { if (!L.farOk) { HERO.dispose(HERO.make(L.far)); L.farOk = true; } if (!L.nearOk) { HERO.dispose(HERO.make(L.near)); L.nearOk = true; } }); }, pedHit: pedHit, meDamage: meDamage, ACTS: ACTS,
+      GROUPS: GROUPS, VENDORS: VENDORS, WALKB: WALKB, crime: crime, placePed: placePed, goSit: goSit, BENCHES: BENCHES, STOPS: STOPS, grpMake: grpMake, grpJoin: grpJoin, cornerCross: cornerCross, goStand: goStand, goStall: goStall, pedReact: pedReact, density: density };
   })();
 
   // ---------- цикл ----------

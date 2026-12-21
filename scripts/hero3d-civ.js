@@ -20,13 +20,16 @@
     hoodie: { loose: 0.02, hem: -0.03, sleeve: "long", cuff: 1, fab: "fleece" }, sweater: { loose: 0.014, hem: -0.01, sleeve: "long", cuff: 1, fab: "knit" },
     shirt: { loose: 0.01, hem: -0.04, sleeve: "long", fab: "cotton" }, bomber: { loose: 0.024, hem: 0.03, sleeve: "long", cuff: 1, fab: "nylon" },
     leather: { loose: 0.02, hem: 0.0, sleeve: "long", fab: "leather" }, coat: { loose: 0.028, hem: -0.165, sleeve: "long", fab: "wool", coat: 1 },
-    race: { loose: 0.012, hem: -0.165, sleeve: "long", cuff: 1, fab: "nylon", suit: 1 }
+    race: { loose: 0.012, hem: -0.165, sleeve: "long", cuff: 1, fab: "nylon", suit: 1 },
+    suit: { loose: 0.012, hem: -0.07, sleeve: "long", fab: "wool", jacket: 1 },           // деловой костюм: пиджак, рубашка, галстук
+    vest: { loose: 0.022, hem: -0.02, sleeve: "long", cuff: 1, fab: "nylon", vest: 1 },   // рабочая куртка и светоотражающий жилет
+    overalls: { loose: 0.014, hem: -0.165, sleeve: "long", cuff: 1, fab: "cotton", suit: 1, work: 1 }   // рабочий комбинезон
   };
 
   function civSpec(o, spec) {
     var C = Object.assign({ sex: "m", build: "avg", top: "tee", topC: 0x2b3440, topC2: 0xd8d8d8, print: 0, pants: "jeans", pantsC: 0x2a3a5a, belt: 0,
       shoes: "sneak", shoeC: 0xf2f2f0, shoeC2: 0x2a2a2e, sole: 0xf4f4f2, glasses: "none", phones: 0, phonesC: 0x16171b, neck: "none", neckC: 0xd8c070, bag: "none", bagC: 0x2a2c30,
-      near: true, hairK: null, hairW: null, texW: null, seed: 1, legs: null, skirtC: 0x2a2a30, fists: 0 }, spec || {});
+      near: true, hairK: null, hairW: null, texW: null, seed: 1, legs: null, skirtC: 0x2a2a30, fists: 0, shirtC: 0xf2f2f0, tieC: null, apron: null, helmet: null, refl: 0 }, spec || {});
     if (!CIV_TOP[C.top]) C.top = "tee";
     return C;
   }
@@ -40,6 +43,7 @@
     if (C.sex === "f") { K.face.stubble = 0; K.beard = null; }
     // капюшон худи лежит на спине, если не надет
     K.hoodDown = null; C.hoodBack = C.top === "hoodie" && !K.hood;
+    if (C.helmet != null) { K.cap = null; K.hood = null; K.bandana = null; K.avaCover = function (lo, la) { return la > 0.02 ? 0.055 : -1; }; }
     K.implant = null; K.chain = null;
     return K;
   }
@@ -123,7 +127,7 @@
       }
     }
     // верх
-    if (T0.suit) { civRacePaint(g, W, H, C, sc, Y, Xc, PX); return civFinish(c, null); }
+    if (T0.suit) { if (T0.work) civWorkPaint(g, W, H, C, sc, Y, Xc, PX); else civRacePaint(g, W, H, C, sc, Y, Xc, PX); if (C.apron != null) civApronPaint(g, W, H, C, sc, Y, Xc, PX); return civFinish(c, null); }
     civFabric(g, 0, 0, W, yH, C.topC, T0.fab, sc, rnd);
     // складки и объём: подмышки, бока, под грудью, у низа
     [0.25, 0.75].forEach(function (u) { civBlob(g, u * W, Y(0.62), 0.05 * PX, 0.12 * H, 0.22); civBlob(g, u * W, Y(0.3), 0.04 * PX, 0.2 * H, 0.1); });
@@ -195,7 +199,51 @@
       if (C.belt) { g.fillStyle = rgbStr(dark); g.fillRect(0, Y(0.27), W, Y(0.22) - Y(0.27)); g.strokeStyle = "#a89070"; g.lineWidth = 2.5 * sc; g.strokeRect(Xc(0.03), Y(0.275), 0.06 * PX, Y(0.215) - Y(0.275)); }
       [-1, 1].forEach(function (s) { g.fillStyle = "rgba(0,0,0,0.22)"; g.fillRect(Xc(s * 0.15) - 0.05 * PX, Y(0.12), 0.1 * PX, 4 * sc); });
     }
+    else if (top === "suit") {
+      // пиджак: вырез с рубашкой и галстуком, лацканы, две пуговицы, карманы
+      g.fillStyle = rgbStr(C.shirtC); g.beginPath(); g.moveTo(Xc(-0.075), Y(0.83)); g.lineTo(Xc(0.075), Y(0.83)); g.lineTo(Xc(0), Y(0.44)); g.closePath(); g.fill();
+      civBlob(g, Xc(0), Y(0.7), 0.04 * PX, 0.06 * H, 0.12);
+      if (C.tieC != null) { g.fillStyle = rgbStr(C.tieC); g.beginPath(); g.moveTo(Xc(-0.014), Y(0.79)); g.lineTo(Xc(0.014), Y(0.79)); g.lineTo(Xc(0.024), Y(0.5)); g.lineTo(Xc(0), Y(0.465)); g.lineTo(Xc(-0.024), Y(0.5)); g.closePath(); g.fill(); g.fillStyle = rgbStr(new THREE.Color(C.tieC).multiplyScalar(0.75).getHex()); g.fillRect(Xc(-0.017), Y(0.81), 0.034 * PX, Y(0.785) - Y(0.81)); }
+      [-1, 1].forEach(function (s) {
+        g.fillStyle = rgbStr(new THREE.Color(C.topC).multiplyScalar(0.82).getHex()); g.beginPath(); g.moveTo(Xc(s * 0.075), Y(0.83)); g.lineTo(Xc(s * 0.16), Y(0.74)); g.lineTo(Xc(s * 0.11), Y(0.62)); g.lineTo(Xc(s * 0.02), Y(0.45)); g.lineTo(Xc(s * 0.03), Y(0.6)); g.closePath(); g.fill();
+        g.strokeStyle = "rgba(0,0,0,0.35)"; g.lineWidth = 1.5 * sc; g.stroke();
+        g.fillStyle = "rgba(0,0,0,0.3)"; g.fillRect(Xc(s * 0.15) - 0.045 * PX, Y(0.14), 0.09 * PX, 3 * sc);
+      });
+      g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(Xc(0.1) - 0.035 * PX, Y(0.6), 0.07 * PX, 2 * sc);
+      [0.36, 0.26].forEach(function (by) { g.fillStyle = "#16161a"; g.beginPath(); g.arc(Xc(0.006), Y(by), 3.4 * sc, 0, 7); g.fill(); });
+      g.strokeStyle = "rgba(0,0,0,0.25)"; g.lineWidth = 1.5 * sc; g.beginPath(); g.moveTo(Xc(0.004), Y(0.44)); g.lineTo(Xc(0.012), yH); g.stroke();
+      g.fillStyle = "rgba(0,0,0,0.12)"; g.fillRect(W / 2 + 0.5 * W - 1 * sc, 0, 2 * sc, yH); g.fillRect(0, 0, 2 * sc, yH);
+    } else if (top === "vest") {
+      // рабочая куртка под ярким жилетом: жилет почти весь торс, две светоотражающие полосы вокруг и две через плечи
+      var vc = C.topC, refl = "#cfd3d8";
+      g.fillStyle = rgbStr(C.topC2); g.fillRect(0, 0, W, Y(0.79));
+      [0.12, 0.3].forEach(function (by) { g.fillStyle = refl; g.fillRect(0, Y(by + 0.035), W, Y(by) - Y(by + 0.035)); g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(0, Y(by + 0.035), W, 1.5 * sc); });
+      [-1, 1].forEach(function (s) { [Xc(s * 0.09), Xc(s * 0.09) + W / 2].forEach(function (vx) { var xx = ((vx % W) + W) % W; g.fillStyle = refl; g.fillRect(xx - 0.017 * PX, Y(0.79), 0.034 * PX, Y(0.335) - Y(0.79)); }); });
+      g.fillStyle = "rgba(0,0,0,0.3)"; g.fillRect(Xc(0) - 2 * sc, Y(0.79), 4 * sc, yH - Y(0.79));
+      [-1, 1].forEach(function (s) { g.strokeStyle = "rgba(0,0,0,0.25)"; g.lineWidth = 2 * sc; g.strokeRect(Xc(s * 0.14) - 0.04 * PX, Y(0.11), 0.08 * PX, Y(-0.0) - Y(0.11)); });
+      void vc;
+    }
+    if (C.apron != null) civApronPaint(g, W, H, C, sc, Y, Xc, PX);
     return civFinish(c, null);
+  }
+  // рабочий комбинезон: нагрудные карманы с клапанами, молния, резинка на поясе, светоотражающая полоса
+  function civWorkPaint(g, W, H, C, sc, Y, Xc, PX) {
+    civFabric(g, 0, 0, W, H, C.topC, "cotton", sc, civRng(C.seed));
+    var dk = rgbStr(new THREE.Color(C.topC).multiplyScalar(0.72).getHex());
+    [-1, 1].forEach(function (s) { g.fillStyle = dk; g.fillRect(Xc(s * 0.1) - 0.05 * PX, Y(0.64), 0.1 * PX, Y(0.5) - Y(0.64)); g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(Xc(s * 0.1) - 0.052 * PX, Y(0.64), 0.104 * PX, 4 * sc); civStitch(g, Xc(s * 0.1) - 0.05 * PX, Y(0.505), Xc(s * 0.1) + 0.05 * PX, Y(0.505), "rgba(255,255,255,0.25)", sc); });
+    g.fillStyle = "rgba(0,0,0,0.35)"; g.fillRect(Xc(0) - 2.5 * sc, Y(0.8), 5 * sc, Y(0.0) - Y(0.8)); g.fillStyle = "#9a9ea4"; g.fillRect(Xc(0) - 1 * sc, Y(0.8), 2 * sc, Y(0.0) - Y(0.8));
+    g.fillStyle = dk; g.fillRect(0, Y(0.07), W, Y(0.03) - Y(0.07)); g.fillRect(0, 0, W, Y(0.8));
+    if (C.refl) { g.fillStyle = "#cfd3d8"; g.fillRect(0, Y(0.33), W, Y(0.3) - Y(0.33)); }
+    g.fillStyle = "rgba(255,255,255,0.85)"; g.fillRect(Xc(-0.12) - 0.035 * PX, Y(0.6), 0.07 * PX, 0.035 * H * 2);
+  }
+  // фартук продавца: нагрудник, лямка на шее, завязки на поясе
+  function civApronPaint(g, W, H, C, sc, Y, Xc, PX) {
+    var ac = rgbStr(C.apron), dk = rgbStr(new THREE.Color(C.apron).multiplyScalar(0.75).getHex());
+    g.fillStyle = ac; g.beginPath(); g.moveTo(Xc(-0.1), Y(0.66)); g.lineTo(Xc(0.1), Y(0.66)); g.lineTo(Xc(0.12), Y(0.42)); g.lineTo(Xc(0.19), Y(0.12)); g.lineTo(Xc(0.19), Y(-0.165)); g.lineTo(Xc(-0.19), Y(-0.165)); g.lineTo(Xc(-0.19), Y(0.12)); g.lineTo(Xc(-0.12), Y(0.42)); g.closePath(); g.fill();
+    g.strokeStyle = dk; g.lineWidth = 2 * sc; g.stroke();
+    g.lineWidth = 4 * sc; g.strokeStyle = ac; [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(Xc(s * 0.09), Y(0.66)); g.lineTo(Xc(s * 0.07), Y(0.83)); g.stroke(); });
+    g.fillStyle = ac; g.fillRect(0, Y(0.14), W, Y(0.11) - Y(0.14));
+    g.strokeStyle = dk; g.lineWidth = 2 * sc; g.strokeRect(Xc(-0.07), Y(0.3), 0.14 * PX, Y(0.18) - Y(0.3));
   }
   function civFinish(c, cn) { var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = MAX_ANI; t.wrapS = THREE.RepeatWrapping; return { map: t, em: null }; }
   function civRib(g, x, y, w, h, color, sc) {
@@ -253,7 +301,11 @@
         for (var wk = 0; wk < 5; wk++) { g.save(); g.translate(W * (0.42 + rnd() * 0.16), V(0.9 - wk * 0.025)); g.rotate((rnd() - 0.5) * 0.5); g.fillStyle = "rgba(255,255,255,0.09)"; g.fillRect(-W * 0.08, -sc, W * 0.16, 2 * sc); g.restore(); }
       }
       if (p === "chinos") { g.fillStyle = "rgba(255,255,255,0.08)"; g.fillRect(W / 2 - sc, 0, 2 * sc, H); }
-      if (p === "track" || suit) {
+      if (suit && CIV_TOP[C.top].work) {
+        var kd = rgbStr(new THREE.Color(C.topC).multiplyScalar(0.7).getHex()); g.fillStyle = kd; g.fillRect(0.38 * W, V(0.5), 0.24 * W, V(0.38) - V(0.5));
+        g.fillStyle = kd; g.fillRect(0.2 * W, V(0.78), 0.1 * W, V(0.62) - V(0.78));
+        if (C.refl) { g.fillStyle = "#cfd3d8"; g.fillRect(0, V(0.26), W, V(0.22) - V(0.26)); }
+      } else if (p === "track" || suit) {
         // лампасы по внешнему боку (у правой ноги развёрнуты uv, поэтому одна сторона на холсте)
         var sc2 = suit ? C.topC2 : (C.pantsC2 != null ? C.pantsC2 : 0xf2f2f0); g.fillStyle = rgbStr(sc2);
         if (suit) g.fillRect(0.25 * W - 0.06 * W, 0, 0.12 * W, H); else [-0.045, 0, 0.045].forEach(function (d) { g.fillRect((0.25 + d) * W - 1.5 * sc, 0, 4 * sc, H); });
@@ -295,6 +347,8 @@
     // воротники
     var nr = (C.sex === "f" ? 0.058 : 0.07) * (B.tk > 1.05 ? 1.1 : 1);
     tb.add("torso", "skinB", new THREE.CylinderGeometry(nr * 0.92, nr * 1.08, 0.2, near ? 24 : 10, 1, true), M4(0, 0.885, -0.005, -0.08, 0, 0, 1, 1, 0.95), new THREE.Color(K.face.skin).multiplyScalar(0.93).getHex());
+    if (C.top === "suit") tb.add("torso", "clothDS", new THREE.CylinderGeometry(nr + 0.006, nr + 0.028, 0.06, near ? 28 : 12, 1, true, Math.PI * 0.62, Math.PI * 1.76), M4(0, 0.85, -0.01, -0.06, 0, 0, 1, 1, B.tz / 0.7), C.shirtC);
+    if (C.top === "vest") tb.add("torso", "cloth", new THREE.TorusGeometry(nr + 0.03, 0.018, 8, near ? 28 : 12), M4(0, 0.815, -0.012, Math.PI / 2 - 0.12, 0, 0, 1, B.tz / 0.62, 1), C.topC2);
     if (C.top === "shirt" || C.top === "coat" || C.top === "leather") {
       // отложной воротник: лежит на плечах, спереди расходится
       var cr = new THREE.CylinderGeometry(nr + 0.018, nr + 0.075, C.top === "coat" ? 0.085 : 0.06, near ? 28 : 12, 1, true, Math.PI * 0.6, Math.PI * 1.8);
@@ -311,6 +365,7 @@
     // пальто: полы до колен, свободно качаются вслед за ногами
     if (T0.coat) civSkirt(tb, B, -0.12, -0.72, 0.245 * B.tk + 0.03, 0.31 * B.tk + 0.05, topC, near, 0.5);
     if (C.pants === "skirt" && !T0.coat) civSkirt(tb, B, -0.08, -0.5, 0.235 * B.tk + 0.012, 0.29 * B.tk + 0.03, C.skirtC, near, 0);
+    if (C.apron != null) civSkirt(tb, B, -0.1, -0.62, 0.25 * B.tk + 0.02, 0.27 * B.tk + 0.035, C.apron, near, 0, 1.05);
     // шея: аксессуары
     if (C.neck === "chain") tb.add("torso", "hard", new THREE.TorusGeometry(0.1, 0.0045, 6, 40), M4(0, 0.79, 0.02, Math.PI / 2 - 0.5, 0, 0, 1, 1.1, 1), C.neckC);
     if (C.neck === "scarf") {
@@ -340,9 +395,9 @@
     g.computeVertexNormals();
   }
   // юбка или полы пальто: конус от бёдер вниз; верх держится за таз, низ — за ноги (каждая сторона за свою)
-  function civSkirt(tb, B, y0, y1, r0, r1, color, near, frontGap) {
+  function civSkirt(tb, B, y0, y1, r0, r1, color, near, frontGap, front) {
     var N = near ? 40 : 18, M = near ? 8 : 4, pos = [], cols = [], cc = col(color), idx = [];
-    var gap = frontGap ? 0.22 : 0;
+    var gap = front ? Math.PI - front : frontGap ? 0.22 : 0;
     for (var j = 0; j <= M; j++) {
       var t = j / M, y = y0 + (y1 - y0) * t, r = r0 + (r1 - r0) * Math.pow(t, 0.9);
       for (var i = 0; i <= N; i++) {
@@ -392,7 +447,7 @@
   }
   function civArm(tb, K, B, P, side) {
     var C = K.civ, T0 = CIV_TOP[C.top], ak = B.ak, s = side === "L" ? -1 : 1, AG = "arm" + side, FG = "fore" + side, near = C.near, skin = K.face.skin;
-    var segs = near ? 28 : 12, topC = T0.suit ? C.topC : C.topC;
+    var segs = near ? 28 : 12, topC = T0.vest ? C.topC2 : C.topC;
     if (T0.sleeve === "short") {
       // голая рука и рукав футболки поверх плеча
       var ch = civChain("arm", ak, segs, 0, skin, skin); tb.blend("skinB", AG, FG, ch.geo, ch.w);
@@ -403,6 +458,7 @@
       var cl = C.top === "leather" ? 0.012 : T0.loose * 0.7 + 0.006;
       var ch2 = civChain("arm", ak, segs, cl, topC, topC); tb.blend("cloth", AG, FG, ch2.geo, ch2.w);
       if (T0.cuff) tb.add(FG, "cloth", lathe([[0.0, -0.27 * ak], [0.058 * ak + cl + 0.004, -0.27 * ak], [0.056 * ak + cl + 0.002, -0.33 * ak], [0.0, -0.33 * ak]], segs), null, new THREE.Color(topC).multiplyScalar(C.top === "race" ? 1 : 0.8).getHex());
+      if (T0.jacket) tb.add(FG, "cloth", lathe([[0.0, -0.3 * ak], [0.054 * ak + 0.006, -0.3 * ak], [0.052 * ak + 0.005, -0.345 * ak], [0.0, -0.345 * ak]], segs), null, C.shirtC);
     }
     // кисть: у прохожих расслаблена; игроку — ещё и кулак (переключается в драке)
     var hand = near ? handGeoReal(s, false) : fistGeo(true), hm = M4(0, -0.375 * ak, 0.005, 0, 0, 0, ak * 1.05, ak * 1.05, ak * 1.05);
@@ -467,6 +523,13 @@
         var dv = ear.clone().sub(from), L = dv.length(); tb.add("head", "hard", new THREE.BoxGeometry(0.006, 0.006, L), new THREE.Matrix4().lookAt(from, ear, new THREE.Vector3(0, 1, 0)).setPosition(from.clone().add(ear).multiplyScalar(0.5)), fc);
       });
       var br = pts[0].clone().add(pts[1]).multiplyScalar(0.5); tb.add("head", "hard", new THREE.BoxGeometry(Math.abs(pts[1].x - pts[0].x) - 0.07, 0.006, 0.006), M4(br.x, br.y + 0.012, br.z + 0.004), fc);
+    }
+    if (C.helmet != null) {
+      // строительная каска: купол над головой, гребень, козырёк спереди
+      tb.add("head", "shoe", shell(P, function (lon, la) { return sstep(0.0, 0.08, la); }, function (lon, la) { return 0.05 + 0.012 * Math.max(0, Math.sin(la)); }, near ? 56 : 24, near ? 42 : 18), null, C.helmet);
+      var vz = headPt(0, 0.1, P, q).clone(); headNormal(0, 0.1, P, n);
+      tb.add("head", "shoe", new THREE.CylinderGeometry(0.16, 0.17, 0.012, near ? 28 : 12, 1, false, -Math.PI * 0.42, Math.PI * 0.84), M4(vz.x, vz.y + 0.01, vz.z - 0.05, 0.12, 0, 0, 1, 1, 1.15), C.helmet);
+      var tp = headPt(0, 1.2, P, q).clone(); tb.add("head", "shoe", new THREE.BoxGeometry(0.02, 0.02, 0.26), M4(tp.x, tp.y + 0.055, tp.z - 0.02, 0.35, 0, 0), new THREE.Color(C.helmet).multiplyScalar(0.85).getHex());
     }
     if (C.phones) {
       // дуга через макушку и чашки на ушах
