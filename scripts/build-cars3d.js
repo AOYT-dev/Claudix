@@ -31,6 +31,7 @@ cpatch("  var COCK = {\n", `  var _fm = new THREE.Matrix4(), _up = new THREE.Vec
 `);
 cpatch("function buildCockpit(r) {", "function buildCockpit(r) {\n    if (COCK.cvanp == null) COCK.cvanp = COCK.cvan;");
 cpatch('"КРУГ " + I.lap', "String(I.lap)"); cpatch('g.fillText("КРУГ", w * 0.83, h * 0.7);', "");
+cpatch("add(new THREE.BoxGeometry(0.05, 0.03, zB - zA), std(C.dash, 0.7, 0.05), x, y - 0.03, zm);", "if (!(m.doors && m.doors.length)) add(new THREE.BoxGeometry(0.05, 0.03, zB - zA), std(C.dash, 0.7, 0.05), x, y - 0.03, zm);"); cpatch("add(new THREE.BoxGeometry(0.006, 0.006, (zB - zA) * 0.92),", "if (!(m.doors && m.doors.length)) add(new THREE.BoxGeometry(0.006, 0.006, (zB - zA) * 0.92),");
 cpatch("K.spin = wheelMesh(C.wheel, R,", "K.R = R; K.spin = wheelMesh(C.wheel, R,"); cpatch("var spin = K.spin = new THREE.Group();", "var spin = K.spin = new THREE.Group(); K.R = 0.14;");
 // ---------- городские машины Гавани: свои кузова и раскраска, код в scripts/cars3d-city.js ----------
 const city = fs.readFileSync(path.join(__dirname, "cars3d-city.js"), "utf8");
@@ -49,6 +50,14 @@ patch("    if (S.scoop) {", "    if (S.city) cityParts(S, F, model, part, mats);
 patch("var seatZ = S.cab[2] + 0.42 * (S.cab[1] - S.cab[2]), fl = F.bot(seatZ) + 0.12,", "var seatZ = S.seatZ != null ? S.seatZ : S.cab[2] + 0.42 * (S.cab[1] - S.cab[2]), fl = S.floor != null ? S.floor : F.bot(seatZ) + 0.12,");
 patch("xOut = S.xw(ax) + S.wW / 2 + 0.05;", "xOut = S.xw(ax) + S.wW / 2 + (S.city ? -0.05 : 0.05), a0 = S.city ? 0.02 : -0.35;");
 patch("22, 1, true, -0.35, Math.PI + 0.7)", "22, 1, true, a0, Math.PI - 2 * a0)"); patch("CircleGeometry(rA, 22, -0.35, Math.PI + 0.7)", "CircleGeometry(rA, 22, a0, Math.PI - 2 * a0)");
+// ---------- открывающиеся двери, код в scripts/cars3d-doors.js ----------
+const doors = fs.readFileSync(path.join(__dirname, "cars3d-doors.js"), "utf8");
+patch("  var CAR_GEO = {}, SHARED = null;", doors + "  var CAR_GEO = {}, SHARED = null;");
+patch("    CAR_GEO[id] = geo; return geo;", "    splitDoors(geo, S, F);\n    CAR_GEO[id] = geo; return geo;");
+patch("part(geo.s, decM(geo.tex.s, null, 0.45), 0, 0, 0, false);", "var sideM = decM(geo.tex.s, null, 0.45); part(geo.s, sideM, 0, 0, 0, false); var doorL = hangDoors(geo, S, F, body, mats, paint, sideM);");
+patch("part(new THREE.BoxGeometry(0.09, 0.018, 0.04), mats.black, sd * (xm - 0.05), ym - 0.03, zm + 0.02, false); });", "var ms = part(new THREE.BoxGeometry(0.09, 0.018, 0.04), mats.black, sd * (xm - 0.05), ym - 0.03, zm + 0.02, false), dm = doorL.filter(function (d) { return d.side === sd && !d.rear; })[0]; if (dm) { dm.inn.add(mr); dm.inn.add(ms); } });");
+patch("while (q && q !== body) { if (flames.indexOf(q) >= 0) skip = true;", "while (q && q !== body) { if (flames.indexOf(q) >= 0 || q.userData.door) skip = true;");
+patch("glows: glows, S: S, roll: 0, pitch: 0, paint: paint, helmet: helmetP };", "glows: glows, S: S, roll: 0, pitch: 0, paint: paint, helmet: helmetP, doors: doorL };");
 parts[4] = cars;
 const out = `// СОБРАНО АВТОМАТИЧЕСКИ из viraj.html скриптом scripts/build-cars3d.js — не правь руками.
 // window.CXCars.init(renderer, { hi }) → { MODELS, make(model), dispose(m), effModel(model, ups) } — машины Виража в любой three.js-сцене.

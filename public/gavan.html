@@ -1887,7 +1887,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       var src = COP_SRC, root = src.root.clone(true), A = [], B = [];
       src.root.traverse(function (o) { A.push(o); }); root.traverse(function (o) { B.push(o); });
       function map(o) { var i = A.indexOf(o); return i >= 0 ? B[i] : o; }
-      var c = { root: root, body: map(src.body), wheels: src.wheels.map(map), steerP: src.steerP.map(map), S: src.S, glows: (src.glows || []).map(map), flames: [], headM: null, tailM: null };
+      var c = { root: root, body: map(src.body), wheels: src.wheels.map(map), steerP: src.steerP.map(map), S: src.S, glows: (src.glows || []).map(map), flames: [], headM: null, tailM: null, doors: (src.doors || []).map(function (d) { return { piv: map(d.piv), side: d.side, rear: d.rear, a: 0, to: 0 }; }) };
       root.traverse(function (o) { if (o.name === "copR") c.r = o; if (o.name === "copB") c.b = o; if (o.name === "copGR") c.gr = o; if (o.name === "copGB") c.gb = o; });
       return c;
     }
@@ -2671,6 +2671,16 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       me = { x: 0, z: 0, y: 0, h: 0, vx: 0, vz: 0, len: 0.6, wid: 0.6, hp: 100, hpT: 9, mode: "car", A: { m: "sit", seed: 1 }, c: mkChar("gavanMe", true), combo: 0, comboT: 0, dodgeT: 0, ifr: 0, isMe: true };
       me.c.root.traverse(function (o) { if (o.isMesh) o.castShadow = GFX_HI; });
     }
+    // ---------- двери машин: 1 — открыта, 0 — закрыта ----------
+    function doorOf(D, side, rear) { var L = D && D.m && D.m.doors; if (!L) return null; return L.filter(function (d) { return d.side === side && d.rear === !!rear; })[0] || (rear ? doorOf(D, side, false) : null); }
+    function doorSet(D, side, rear, to, hold) { var d = doorOf(D, side, rear); if (!d) return; if (to && !d.to && d.a < 0.1 && AU) { var s = srcPan(D.x, D.z); if (s[1] > 0.02) AU.latch(s[1]); } if (!to && d.to && d.a > 0.5) d.slam = true; d.to = to; d.hold = hold || 0; }
+    // открыть на hold секунд и захлопнуть
+    function doorPulse(D, side, rear, hold) { doorSet(D, side, rear, 1, hold || 0.9); }
+    function doorA(D, side, rear) { var d = doorOf(D, side, rear); return d ? d.a : 1; }
+    function doorsStep(dt) {
+      [car].concat(LEFT, SCARS || [], COPS).forEach(function (D) { var L = D && D.m && D.m.doors; if (!L) return; for (var i = 0; i < L.length; i++) { var d = L[i]; if (d.hold > 0) { d.hold -= dt; if (d.hold <= 0) { d.to = 0; d.slam = true; } } if (d.a === d.to) continue; var sp = d.to ? 3.4 : 4.4; d.a = d.to > d.a ? Math.min(d.to, d.a + dt * sp) : Math.max(d.to, d.a - dt * sp); if (d.a === 0 && d.slam) { d.slam = false; if (AU) { var s = srcPan(D.x, D.z); if (s[1] > 0.02) AU.slam(s[1]); } } var e = d.to ? 1 - (1 - d.a) * (1 - d.a) : d.a * d.a; d.piv.rotation.y = -d.side * (d.rear ? 0.95 : 1.05) * e; } });
+    }
+    function doorsShut(D) { var L = D && D.m && D.m.doors; if (L) L.forEach(function (d) { d.a = d.to = d.hold = 0; d.piv.rotation.y = 0; }); }
     // ---------- брызги: мультяшные капли и пятно, без жести ----------
     var DROPS = [], DN = 60, dropIM = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), new THREE.MeshBasicMaterial({ color: col(0xd81830) }), DN);
     dropIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); dropIM.count = 0; scene.add(dropIM);
@@ -2689,6 +2699,26 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       for (var i = DROPS.length - 1; i >= 0; i--) { var d = DROPS[i]; d.t -= dt; d.vy -= 14 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; var g = H(d.x, d.z) + 0.1; if (d.y < g) { d.y = g; d.vx *= 0.3; d.vz *= 0.3; d.vy = 0; } if (d.t <= 0) { DROPS.splice(i, 1); continue; } }
       DROPS.forEach(function (d) { dropIM.setMatrixAt(n++, _m.makeTranslation(d.x, d.y, d.z)); }); dropIM.count = n; dropIM.instanceMatrix.needsUpdate = true;
       SPLATS.forEach(function (S) { if (S.t > 0) { S.t -= dt; S.m.material.opacity = Math.min(0.85, S.t / 4); if (S.t <= 0) S.m.visible = false; } });
+    }
+
+    // ---------- мультяшные лужи и следы ботинок ----------
+    var PUD = [], FPR = [], fprI = 0, pudI = 0; (function () {
+      function T(w, h, f) { var c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d")); var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; }
+      var pt = T(256, 256, function (g) { function blob(k, cl) { g.fillStyle = cl; g.beginPath(); for (var i = 0; i <= 40; i++) { var a = i / 40 * 6.283, r = (84 + Math.sin(a * 3 + 1) * 13 + Math.sin(a * 5 + 2.2) * 8 + Math.sin(a * 2) * 9) * k; g.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.fill(); } blob(1.12, "#4a0410"); blob(1, "#a30d20"); [[214, 66, 9], [40, 190, 11], [206, 204, 7], [58, 48, 7]].forEach(function (q) { g.fillStyle = "#4a0410"; g.beginPath(); g.arc(q[0], q[1], q[2] + 3, 0, 7); g.fill(); g.fillStyle = "#a30d20"; g.beginPath(); g.arc(q[0], q[1], q[2], 0, 7); g.fill(); }); g.fillStyle = "rgba(255,150,160,.5)"; g.beginPath(); g.ellipse(98, 92, 24, 9, -0.6, 0, 7); g.fill(); });
+      var ft = T(64, 128, function (g) { g.fillStyle = "#9a0c1e"; function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); } rr(10, 6, 44, 74, 21); rr(15, 88, 34, 34, 13); g.globalCompositeOperation = "destination-out"; for (var i = 0; i < 5; i++) g.fillRect(8, 20 + i * 12, 48, 3.5); g.fillRect(12, 103, 40, 3.5); });
+      function M(t, w, h) { var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -9 })); m.rotation.x = -Math.PI / 2; m.visible = false; m.renderOrder = 3; scene.add(m); return m; }
+      for (var i = 0; i < 10; i++) PUD.push({ m: M(pt, 1.5, 1.5), t: 0, x: 0, z: 0, k: 0 }); for (i = 0; i < 36; i++) FPR.push({ m: M(ft, 0.13, 0.29), t: 0, o: 0 });
+    })();
+    function groundStep(dt) {
+      // под убитым медленно растёт лужа
+      PEDS.concat(OFF).forEach(function (p) { if (p.st !== "down") { if (p.pud && p.st !== "fly") p.pud = false; return; } if (p.pud || !(p.dead || p.ko)) return; p.pud = true; var P = PUD[pudI++ % PUD.length]; P.t = 48; P.k = 0; var bk = (p.A.front ? 1 : -1) * 0.7; P.x = p.x + Math.sin(p.yaw) * bk; P.z = p.z + Math.cos(p.yaw) * bk; if (cell(P.x, P.z) === 2) { P.x = p.x; P.z = p.z; } P.m.position.set(P.x, gY(P.x, P.z, H(P.x, P.z)) + 0.012, P.z); P.m.rotation.z = Math.random() * 6.28; P.m.visible = true; P.s = 0.85 + Math.random() * 0.4; });
+      var sun = 0.5 + 0.5 * (1 - NIGHT); PUD.forEach(function (P) { if (P.t <= 0) return; P.t -= dt; P.k = Math.min(1, P.k + dt / 5); P.m.scale.setScalar(P.s * (0.25 + 0.75 * ease(P.k))); P.m.material.opacity = clamp(P.t / 6, 0, 0.94); P.m.material.color.setScalar(0.35 + 0.65 * sun); if (P.t <= 0) P.m.visible = false; });
+      FPR.forEach(function (F) { if (F.t <= 0) return; F.t -= dt; F.m.material.opacity = F.o * clamp(F.t / 4, 0, 1); F.m.material.color.setScalar(0.35 + 0.65 * sun); if (F.t <= 0) F.m.visible = false; });
+    }
+    // шаг: наступил в лужу — подошвы мокрые, дальше полтора десятка отпечатков
+    function printStep(left) {
+      var on = PUD.some(function (P) { return P.t > 3 && Math.hypot(P.x - me.x, P.z - me.z) < 0.62 * P.s * (0.25 + 0.75 * P.k) + 0.12; }) || SPLATS.some(function (S) { return S.t > 3 && Math.hypot(S.m.position.x - me.x, S.m.position.z - me.z) < 0.45 * S.m.scale.x; }); if (on) { me.wet = 15; return; }
+      if (!(me.wet > 0)) return; me.wet--; var a = Math.hypot(me.vx, me.vz) > 0.3 ? Math.atan2(me.vx, me.vz) : me.h, s = left ? 1 : -1, x = me.x + Math.cos(a) * 0.1 * s, z = me.z - Math.sin(a) * 0.1 * s, F = FPR[fprI++ % FPR.length]; F.t = 26; F.o = 0.25 + me.wet / 15 * 0.65; F.m.position.set(x, gY(x, z, H(x, z)) + 0.014, z); F.m.rotation.z = a + Math.PI + s * 0.12; F.m.scale.x = s; F.m.visible = true;
     }
 
     // ---------- розыск ----------
@@ -2951,6 +2981,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
           note: function (f) { var t = ac.currentTime; [1, 2, 3].forEach(function (k) { var q = ac.createOscillator(), g = ac.createGain(); q.type = "sine"; q.frequency.value = f * k; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4 / k / k, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + 1.1 / k); q.connect(g); g.connect(master); q.start(t); q.stop(t + 1.2); }); },
           beep: function () { var t = ac.currentTime, q = ac.createOscillator(), g = ac.createGain(); q.type = "square"; q.frequency.value = 1560; g.gain.setValueAtTime(0.09, t); g.gain.setValueAtTime(0.09, t + 0.07); g.gain.linearRampToValueAtTime(0.0001, t + 0.09); q.connect(g); g.connect(master); q.start(t); q.stop(t + 0.1); },
           cash: function () { var t = ac.currentTime; [1320, 1760, 2640].forEach(function (f, i) { var q = ac.createOscillator(), g = ac.createGain(), t1 = t + i * 0.07; q.type = "triangle"; q.frequency.value = f; g.gain.setValueAtTime(0.0001, t1); g.gain.exponentialRampToValueAtTime(0.22, t1 + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t1 + 0.35); q.connect(g); g.connect(master); q.start(t1); q.stop(t1 + 0.37); }); noise(0.12, 5200, 3, 0.12); },
+          latch: function (k) { noise(0.16 * Math.min(1, k * 2), 2100, 3, 0.05); }, slam: function (k) { k = Math.min(1, k * 1.6); noise(0.55 * k, 190, 0.8, 0.13); noise(0.18 * k, 1300, 1.4, 0.05); },
           door: function () { noise(0.5, 260, 0.9, 0.12); noise(0.16, 1500, 1.5, 0.05); },
           traffic: function (pan, vol, f) { var t = ac.currentTime; tro.frequency.setTargetAtTime(f, t, 0.15); trg.gain.setTargetAtTime(vol * 0.16, t, 0.12); if (trp) trp.pan.setTargetAtTime(pan, t, 0.12); },
           hit: function (k) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = 70; g.gain.setValueAtTime(Math.min(0.5, k), ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.25); o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime + 0.3); } };
@@ -3379,6 +3410,9 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
           me.h += angD(Math.atan2(car.x - me.x, car.z - me.z) + (me.jk.drv ? 0 : 0.35), me.h) * Math.min(1, dt * 14); me.A.m = "idle"; me.A.spd = 0; me.jack -= dt; me.from = [me.x, me.z, me.h]; me.enterT = 0;
           if (!me.jk.done && me.jack < 0.55) jackHit(now);
         }
+        // дверь: открываем, когда подошёл, и ждём, пока распахнётся
+        var smash = me.mode === "enter" && me.jk && !me.jk.done && me.jk.drv == null && me.jack > 0; if (me.mode === "exit" || (!smash && (!(me.way && me.way.length) || Math.hypot(d[0] - me.x, d[1] - me.z) < 1.5))) doorSet(car, 1, false, 1);
+        if (!go && me.enterT <= 0 && doorA(car, 1, false) < 0.62) { go = true; me.A.m = me.mode === "exit" ? "sit" : "idle"; me.A.spd = 0; if (me.mode === "enter") me.h += angD(car.h + 0.5, me.h) * Math.min(1, dt * 9); else { var sq = seatTransform(); me.x = sq[0]; me.z = sq[2]; me.y = car.y + mySit().y; me.h = car.h; } }
         if (!go) {
         me.enterT += dt; var T = me.mode === "enter" ? 0.55 : 0.7, u = clamp(me.enterT / T, 0, 1), sp2 = seatTransform();
         var a = me.mode === "enter" ? u : 1 - u, w1 = ease(clamp(a * 1.6, 0, 1)), w2 = ease(clamp((a - 0.2) / 0.8, 0, 1));
@@ -3387,7 +3421,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
         me.x = dx + (sp2[0] - dx) * w2; me.z = dz + (sp2[2] - dz) * w2; me.h = car.h + angD(me.mode === "enter" ? me.from[2] : car.h, car.h) * (1 - w1);
         var gy = H(me.x, me.z) + (cell(me.x, me.z) === 1 ? 0.18 : 0), seatY = car.y + mySit().y;
         me.y = gy + (seatY - gy) * w2; me.A.m = w2 > 0.35 ? "sit" : "idle"; me.A.spd = 0; me.A.steer = 0;
-        if (u >= 1) { if (AU) AU.door(); if (me.mode === "enter") { me.mode = "car"; CH.init = false; CH.yawOff = angD(CF.yaw, car.h); CH.yawT = 1; } else { meToDoor(); } }
+        if (u >= 1) { if (AU && !doorOf(car, 1, false)) AU.door(); doorSet(car, 1, false, 1, me.mode === "enter" ? 0.12 : 0.4); if (me.mode === "enter") { me.mode = "car"; CH.init = false; CH.yawOff = angD(CF.yaw, car.h); CH.yawT = 1; } else { meToDoor(); } }
         }
       } else if (me.mode === "car") {
         var sp3 = seatTransform(); me.x = sp3[0]; me.z = sp3[2]; me.y = car.y + mySit().y; me.h = car.h; me.A.m = "sit"; me.A.steer = car.steer; me.vx = car.vx; me.vz = car.vz;
@@ -3403,7 +3437,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       } else { R.position.set(me.x, me.y, me.z); R.rotation.set(0, me.h, 0); }
       var inS = me.A.m === "sit"; me.A.low = inS ? mySit().low : 0; R.scale.setScalar(HS * (inS ? mySit().k : 1));
       me.A.ride = !!car.moped; var ph0 = me.stepPh || 0; animMan(me.c, me.A, dt); if (car.moped && me.mode === "car" && !me.A.slump) rideHands(); if (me.carry || me.boxM) carryPose();
-      if (AU && me.mode === "foot" && me.A.spd > 0.4 && Math.floor((me.A.ph || 0) / Math.PI) !== Math.floor(ph0 / Math.PI)) AU.step(Math.min(1, me.A.spd / 5));
+      if (me.mode === "foot" && me.A.spd > 0.4 && Math.floor((me.A.ph || 0) / Math.PI) !== Math.floor(ph0 / Math.PI)) { if (AU) AU.step(Math.min(1, me.A.spd / 5)); printStep(Math.floor((me.A.ph || 0) / Math.PI) % 2 === 0); }
       me.stepPh = me.A.ph || 0;
     }
     function meRespawn() {
@@ -3961,7 +3995,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
         var w = k === "copS" ? pk(["rifle", "rifle", "smg", "shotgun"]) : W.stars >= 3 ? pk(["pistol", "shotgun", "smg"]) : W.stars === 2 ? pk(["pistol", "pistol", "shotgun"]) : "pistol";
         var o = { x: d[0], z: d[1], y: gY(d[0], d[1], C.y), yaw: C.h + s * Math.PI / 2, vx: 0, vz: 0, C: C, side: s, k: k, fem: k === "copF", w: w, hp: k === "copS" ? 78 : 46, st: "exit", t: 0, th: 0.3, aimT: 0, burst: 0, bT: 0.4 + Math.random() * 0.5, see: 0, c: mkChar(k, true), A: { m: "idle", seed: Math.random() * 10, fem: k === "copF", gun: { id: w, aim: 0 } } }; if (HERO) o.c.root.visible = true; OFF.push(o); C.out++;
       });
-      if (C.out) { C.drv = null; C.nobust = true; if (AU) { AU.door(); if (now - (W.yellT || -9) > 4) { W.yellT = now; var s2 = srcPan(C.x, C.z); AU.scream(s2[0], s2[1] * 0.35, false, 3); } } if (now - (W.exT || -9) > 25) { W.exT = now; toast(TR("Копы вышли из машин!"), "bad"); } }
+      if (C.out) { C.drv = null; C.nobust = true; doorSet(C, 1, false, 1); doorSet(C, -1, false, 1); if (AU) { if (now - (W.yellT || -9) > 4) { W.yellT = now; var s2 = srcPan(C.x, C.z); AU.scream(s2[0], s2[1] * 0.35, false, 3); } } if (now - (W.exT || -9) > 25) { W.exT = now; toast(TR("Копы вышли из машин!"), "bad"); } }
     }
     function offGone(o) { var i = OFF.indexOf(o); if (i >= 0) OFF.splice(i, 1); scene.remove(o.c.root); try { HERO.dispose(o.c); } catch (e) { /* ничего */ } if (o.kos) o.kos.visible = false; }
     function offHurt(o, dmg, nx, nz, who, now, h) {
@@ -4336,6 +4370,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
         if (EX && (EX.st === "fire" || EX.st === "die")) taps.use = 0; meEnterExit(now);
         if (STO && STO.hold && inCar) { car.th = 0; car.hand = true; car.vx = car.vz = 0; } else if (EX && inCar) { car.th = 0; car.steer *= Math.exp(-dt * 4); car.hand = true; car.vx *= Math.exp(-dt * 9); car.vz *= Math.exp(-dt * 9); if (EX.st !== "walk" && EX.st !== "aim") taps.use = 0; } else if (inCar) carInput(dt, gp); else { car.th = 0; car.steer *= Math.exp(-dt * 4); car.hand = true; }
       }
+      doorsStep(dt); COPS.forEach(function (C) { if (!(C.out > 0) && !C.empty) { doorSet(C, 1, false, 0); doorSet(C, -1, false, 0); } });
       drive(car, dt, car.e); pose(car, dt, night && inCar); if (car.moped) mopedLean(car, dt);
       if (me && W.arrested <= 0 && !menuOpen) meTick(dt, gp, now); else if (me) { me.A.spd = 0; if (me.mode === "car") { var sp0 = seatTransform(); me.x = sp0[0]; me.z = sp0[2]; me.y = car.y + mySit().y; me.c.root.position.set(me.x, me.y, me.z); } animMan(me.c, me.A, dt); }
       // фара
@@ -4344,7 +4379,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       $("dSpeed").textContent = Math.round(kmh);
       trafStep(dt, now); alarmTick(dt); vehSound(dt);
       pedsStep(dt, now);
-      drawPeds(dt); updateDrops(dt); ambience(dt); armsStep(dt, now); execStep(dt); jobsStep(dt, now); ordStep(dt, now); storyStep(dt, now); vintHome();
+      drawPeds(dt); updateDrops(dt); groundStep(dt); ambience(dt); armsStep(dt, now); execStep(dt); jobsStep(dt, now); ordStep(dt, now); storyStep(dt, now); vintHome();
       // розыск: скорость
       if (W.arrested <= 0) {
         if (W.stars === 0 && inCar) { if (kmh > 115 && policeSee(car.x, car.z)) { W.speedT += dt; if (W.speedT > 2.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
@@ -4683,12 +4718,12 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       if (J.st === "go") { jobHud(TR("Такси") + " · " + fmt(J.sum), TR("Забери пассажира, остановись в круге")); if (Math.hypot(car.x - J.S.x, car.z - J.S.z) < 5 && sp < 1.3) { J.st = "board"; o.hail = false; J.bt = 0; } }
       else if (J.st === "board") {
         jobHud(TR("Такси") + " · " + fmt(J.sum), TR("Пассажир садится…")); J.bt += dt; if (sp > 2.5) { J.st = "go"; o.hail = true; return; } var d = sideAt(car, o);
-        if (manWalk(o, d[0], d[1], 1.9, dt) || J.bt > 8) { o.car = car; if (AU) AU.door(); var T = curbSpot(car.x, car.z, 170, 430) || curbSpot(car.x, car.z, 80, 600); J.T = T; J.st = "ride"; J.t = 0; J.com = 100; J.par = T.d * 1.3 / 10.5 + 14; J.fare = 20 + T.d * 0.17; navSet(T.x, T.z, 3, 0x39ff88); say(pick1(TSAY.go).replace("{d}", DTO[district(T.x, T.z)]), o.fem); }
+        var sdT = ((o.x - car.x) * Math.cos(car.h) - (o.z - car.z) * Math.sin(car.h)) >= 0 ? 1 : -1; if (Math.hypot(d[0] - o.x, d[1] - o.z) < 1.3) doorSet(car, sdT, true, 1); if ((manWalk(o, d[0], d[1], 1.9, dt) && doorA(car, sdT, true) > 0.8) || J.bt > 8) { o.car = car; doorPulse(car, sdT, true, 0.35); var T = curbSpot(car.x, car.z, 170, 430) || curbSpot(car.x, car.z, 80, 600); J.T = T; J.st = "ride"; J.t = 0; J.com = 100; J.par = T.d * 1.3 / 10.5 + 14; J.fare = 20 + T.d * 0.17; navSet(T.x, T.z, 3, 0x39ff88); say(pick1(TSAY.go).replace("{d}", DTO[district(T.x, T.z)]), o.fem); }
       } else if (J.st === "ride") {
         J.t += dt; J.hs = (J.hs || 0) - dt; if (b) { J.com = Math.max(0, J.com - b * 2.4); if (J.hs <= 0) { J.hs = 3; say(pick1(TSAY.hit), o.fem); } }
         if (W.stars > 0) { J.com = Math.max(0, J.com - dt * 5); if (J.hs <= 0) { J.hs = 6; say(pick1(TSAY.cop), o.fem); } }
         var q = J.t <= J.par ? 1 : clamp(1 - (J.t - J.par) / (J.par * 0.8), 0, 1), tip = J.fare * 0.8 * q * J.com / 100; jobHud(TR("Поездка") + " " + fmt(J.fare) + " + " + TR("чаевые") + " " + fmt(tip), (J.t <= J.par ? TR("Успеваешь") + ": " + Math.ceil(J.par - J.t) + " " + TR("с") : TR("Опаздываешь")) + " · " + TR("Доволен") + " " + Math.round(J.com) + "%", J.com / 100);
-        if (Math.hypot(car.x - J.T.x, car.z - J.T.z) < 5 && sp < 1.3) { var dr = [0, 0]; o.car = null; o.sit = 0; o.x = J.T.sx; o.z = J.T.sz; dr = sideAt(car, o); manAt(o, dr[0], dr[1], car.h); o.sc = 1; o.A.m = "idle"; if (AU) AU.door(); say(pick1(J.com > 55 && q > 0.3 ? TSAY.good : TSAY.bad), o.fem); var g = earn(J.fare + tip); J.n++; toast(TR("Поездка") + " " + J.n + ": +" + fmt(g), "good"); J.st = "leave"; J.lt = 0; }
+        if (Math.hypot(car.x - J.T.x, car.z - J.T.z) < 5 && sp < 1.3) { var dr = [0, 0]; o.car = null; o.sit = 0; o.x = J.T.sx; o.z = J.T.sz; dr = sideAt(car, o); manAt(o, dr[0], dr[1], car.h); doorPulse(car, ((o.x - car.x) * Math.cos(car.h) - (o.z - car.z) * Math.sin(car.h)) >= 0 ? 1 : -1, true, 0.9); o.sc = 1; o.A.m = "idle"; say(pick1(J.com > 55 && q > 0.3 ? TSAY.good : TSAY.bad), o.fem); var g = earn(J.fare + tip); J.n++; toast(TR("Поездка") + " " + J.n + ": +" + fmt(g), "good"); J.st = "leave"; J.lt = 0; }
       } else if (J.st === "leave") { J.lt += dt; jobHud(TR("Такси") + " · " + fmt(J.sum), TR("Пассажир выходит…")); if (manWalk(o, J.T.sx, J.T.sz, 1.8, dt) || J.lt > 4) { byeMan(o, J.T); taxiNext(); } }
     }
 
@@ -5254,10 +5289,11 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       if (s.each) s.each(dt, now); if (s.heli) { var h = s.heli; h.g.children[6].rotation.y += dt * 38; h.g.children[7].rotation.x += dt * 50; if (h.fn) h.fn(h, dt); }
       for (var k = 0; k < 6 && STO === s && s.cur; k++) { var c = s.cur; if (!c.tick(dt, now)) break; s.cur = null; stNext(c.val ? c.val() : undefined); dt = 0; }
     }
+    function vehDoorR(D) { var s = D.seat, c = Math.cos(D.h), n = Math.sin(D.h); return [D.x - c * s.door + n * s.z, D.z + n * s.door + c * s.z]; }
     // спутник: идёт за тобой, садится рядом в машину
     function follow(o, dt) {
-      if (me.mode === "car") { if (o.car !== car) { var d = Math.hypot(o.x - car.x, o.z - car.z); if (d < 4 || d > 25) { o.car = car; o.front = true; o.sit = 0; if (AU) AU.door(); } else { var s = sideAt(car, o); offMove(o, s[0], s[1], 4.4, dt); o.y = gY(o.x, o.z, o.y); if (o.mh != null) o.h += angD(o.mh, o.h) * Math.min(1, dt * 10); o.A.m = "walk"; o.A.spd = 4.2; } } return; }
-      if (o.car) { var w = sideAt(o.car, o); o.car = null; o.front = false; var f = spotBy(w[0], w[1], 0.1, 1.6); manAt(o, f[0], f[1], me.h); }
+      if (me.mode === "car") { if (o.car !== car) { var d = Math.hypot(o.x - car.x, o.z - car.z); var pd = vehDoorR(car), pp = Math.hypot(pd[0] - o.x, pd[1] - o.z); if (pp < 1.4) doorSet(car, -1, false, 1); if ((pp < 0.75 && doorA(car, -1, false) > 0.75) || d > 25 || (o.bT = (o.bT || 0) + dt) > 9) { o.bT = 0; o.car = car; o.front = true; o.sit = 0; doorPulse(car, -1, false, 0.3); } else { offMove(o, pd[0], pd[1], 4.4, dt); o.y = gY(o.x, o.z, o.y); if (o.mh != null) o.h += angD(o.mh, o.h) * Math.min(1, dt * 10); o.A.m = "walk"; o.A.spd = 4.2; } } return; }
+      if (o.car) { var w = vehDoorR(o.car); doorPulse(o.car, -1, false, 0.7); o.car = null; o.front = false; var f = spotBy(w[0], w[1], 0.1, 1.6); manAt(o, f[0], f[1], me.h); }
       var D = Math.hypot(me.x - o.x, me.z - o.z); if (D > 30) { var b = spotBy(me.x, me.z, 2, 4, me.h + Math.PI); manAt(o, b[0], b[1]); } if (D > 2.6) { var v = D > 7 ? 5 : 2.4, r = offMove(o, me.x, me.z, v, dt); o.y = gY(o.x, o.z, o.y); if (o.mh != null) o.h += angD(o.mh, o.h) * Math.min(1, dt * 9); o.A.m = r ? "walk" : "idle"; o.A.spd = r ? v : 0; } else { o.A.m = "idle"; o.A.spd = 0; o.h += angD(Math.atan2(me.x - o.x, me.z - o.z), o.h) * Math.min(1, dt * 5); }
     }
     // Винт живёт у мастерской между квестами
@@ -5355,9 +5391,10 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
         S.each = null; manAt(kl, vs[0] - 2.5, vs[1] - 2.8, 0); yield talk([["klyk", "Чисто. Я думал, ты сбежишь после первого ящика."], ["me", "Я считал. Мы квиты?"], ["klyk", "Мы теперь партнёры. Это хуже. Держи: «Грохот» и «Шершень», из того самого груза."], ["klyk", "Барон про это узнает. Но не от меня. Честное ржавое."]]); gift("smg", 128); gift("shotgun", 24);
       } },
       { n: "Гонка", s: "Акт 2. Свой человек", d: "Гонщик Барона по кличке Комета хочет забрать мастерскую Винта. Ставка: один заезд через весь город.", m: 800, at: function () { return SPT.vint; }, run: function* (S) {
-        var V = SPT.vint, v = sideOf(V, 1.2, 1.7), w = npc("vint", v[0], v[1], v[2]), e = spotBy(v[0] + V.n0[0] * 1.5, v[1] + V.n0[1] * 1.5, 1.6, 2.6), kt = npc("kometa", e[0], e[1], 0); S.noStar = true; face2(kt, w);
-        yield talk([["kometa", "Хорошая мастерская. Жалко, что завтра тут будет моя парковка."], ["vint", "Барон прислал своего гонщика. Говорит, я ему задолжал. Ставка: мастерская против его тачки."], ["me", "Винт, ты же не гоняешь."], ["vint", "Я нет. А ты да. Я тут перебрал одну «Осу». Она кусается."], ["kometa", "Курьер против меня? Ладно. Я подожду тебя на финише. С кофе."]]);
-        var R = [[-50, -100], [50, -100], [50, 0], [200, 0], [200, 100], [100, 100], [100, 150], [-100, 150], [-100, 50], [-50, 50], [-50, 0]], D, C, ck = 0; yield dark(function () { manGone(kt); delete S.npc.kometa; manGone(w); delete S.npc.vint; var md = Object.assign({}, MBY.wasp, { color: 0xf2c230 }); D = makeDriver(md, false); D.e = Object.assign({}, CC.effModel(md, {})); D.e.maxV *= 1.08; D.e.grip *= 1.15; D.sid = "wasp"; D.mass = 1; dressCar(D); takeCar(D); TRAF.slice().forEach(function (q) { if (Math.abs(q.x + 50) < 12 && q.z > 0 && q.z < 110) trafGone(q); }); D.x = -47.4; D.z = 74; D.h = Math.PI; D.y = H(D.x, D.z) + 0.05; me.mode = "car"; me.A.m = "sit"; CH.init = false; C = sCar(MBY.arrow, 0xb01c1c, -52.6, 74, Math.PI); C.path = R.map(function (p) { return p.slice(); }); C.vmax = 24; S.hold = true; raceRoad([-50, 74], R); });
+        var V = SPT.vint, v = sideOf(V, 1.2, 1.7), w = null, e = spotBy(v[0] + V.n0[0] * 1.5, v[1] + V.n0[1] * 1.5, 1.6, 2.6), kt = null; S.noStar = true;
+        if (!S.cp) { w = npc("vint", v[0], v[1], v[2]); kt = npc("kometa", e[0], e[1], 0); face2(kt, w);
+        yield talk([["kometa", "Хорошая мастерская. Жалко, что завтра тут будет моя парковка."], ["vint", "Барон прислал своего гонщика. Говорит, я ему задолжал. Ставка: мастерская против его тачки."], ["me", "Винт, ты же не гоняешь."], ["vint", "Я нет. А ты да. Я тут перебрал одну «Осу». Она кусается."], ["kometa", "Курьер против меня? Ладно. Я подожду тебя на финише. С кофе."]]); S.cp = 1; }
+        var R = [[-50, -100], [50, -100], [50, 0], [200, 0], [200, 100], [100, 100], [100, 150], [-100, 150], [-100, 50], [-50, 50], [-50, 0]], D, C, ck = 0; yield dark(function () { if (kt) { manGone(kt); delete S.npc.kometa; manGone(w); delete S.npc.vint; } var md = Object.assign({}, MBY.wasp, { color: 0xf2c230 }); D = makeDriver(md, false); D.e = Object.assign({}, CC.effModel(md, {})); D.e.maxV *= 1.08; D.e.grip *= 1.15; D.sid = "wasp"; D.mass = 1; dressCar(D); takeCar(D); TRAF.slice().forEach(function (q) { if (Math.abs(q.x + 50) < 12 && q.z > 0 && q.z < 110) trafGone(q); }); D.x = -47.4; D.z = 74; D.h = Math.PI; D.y = H(D.x, D.z) + 0.05; me.mode = "car"; me.A.m = "sit"; CH.init = false; C = sCar(MBY.arrow, 0xb01c1c, -52.6, 74, Math.PI); C.path = R.map(function (p) { return p.slice(); }); C.vmax = 24; S.hold = true; raceRoad([-50, 74], R); });
         for (var i = 3; i > 0; i--) { card(String(i), "", 0.8); if (AU) AU.beep(); yield wait(0.95); } card("Погнали!", "", 1); if (AU) AU.horn(0, 0.4, 1); S.hold = false; C.go = true;
         function rem(k, x, z) { var s = 0, a = [x, z]; for (var j = k; j < R.length; j++) { s += Math.hypot(R[j][0] - a[0], R[j][1] - a[1]); a = R[j]; } return s; }
         yield until(function () { if (Math.hypot(R[ck][0] - player.x, R[ck][1] - player.z) < 14) { ck++; if (AU) AU.beep(); if (ck >= R.length) { navSet(null); return true; } } if (!NAV.t || NAV.t.x !== R[ck][0] || NAV.t.z !== R[ck][1]) navSet(R[ck][0], R[ck][1], 7, 0xffd23f); var a = rem(ck, player.x, player.z), b = C.pi < R.length ? rem(C.pi, C.x, C.z) : 0, df = a - b; C.vmax = clamp(25 - df * 0.09, 15, 34); S.ck = ck; S.fin.visible = ck >= R.length - 2; var tn = R[ck + 1] ? raceTurn(ck ? R[ck - 1] : [-50, 74], R[ck], R[ck + 1]) : 9, dn = Math.round(Math.hypot(R[ck][0] - player.x, R[ck][1] - player.z) / 10) * 10; hud((a <= b ? "Ты первый" : "Ты второй") + ", " + Math.round(Math.abs(df)) + " " + TR("м") + " · " + TR(tn === 9 ? "финиш" : tn > 0 ? "направо" : tn < 0 ? "налево" : "прямо") + (dn > 20 ? " " + TR("через") + " " + dn + " " + TR("м") : "!"), ck / R.length, a <= b ? "#39ff88" : "#ff8a5a"); if (C.pi >= R.length) { storyFail("Комета пришёл первым"); return false; } return false; });
@@ -5413,7 +5450,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
     setTimeout(function () { var n = $("note"); if (n) n.style.display = "none"; }, 20000);
     drawHp();
     if (!TEST && !STORY.n && !STORY.seen) setTimeout(function () { if (menuOpen || STO || JOB) return; STORY.seen = 1; saveSave(); dlgOpen("dStory"); $("stH").textContent = TR("Хозяин Гавани"); $("stT").textContent = TR("Сюжет на 12 квестов. Ты приезжаешь в Гавань с пустым карманом, а городом тайно правит Барон. Начать?"); }, 1600);
-    return { obsAt: obsAt, get STO() { return STO; }, storyStart: storyStart, QST: QST, STORY: STORY, SPT: SPT, SCARS: SCARS, SC: SCN, get ARENA() { return ARENA; }, get DLG() { return DLG; }, stClean: stClean, foeUp: foeUp, meBlocked: meBlocked, seeWall: seeWall, get ORD() { return ORD; }, ordStart: ordStart, mkOffer: mkOffer, kioskOpen: kioskOpen, get EX() { return EX; }, execStart: execStart, addStar: addStar, SPL: SPL, SAVE: SAVE, openArms: openArms, roomIn: roomIn, roomOut: roomOut, roomSleep: roomSleep, get ROOM() { return ROOM; }, redress: redress, addCar: addCar, giveMine: giveMine, slots: slots, openGarage: openGarage, JPL: JPL, get JOB() { return JOB; }, jobStart: jobStart, jobEnd: jobEnd, openWork: openWork, closeWork: closeWork, goPlace: goPlace, NAV: NAV, navSet: navSet, WAL: WAL, money: money, MEN: MEN, mkMan: mkMan, manAt: manAt, manGone: manGone, makeMoped: makeMoped, giveCar: giveCar, washRub: washRub, washTool: washTool, curbSpot: curbSpot, FP: FP, toggleView: toggleView, OFF: OFF, INV: INV, WEAP: WEAP, ARMS: ARMS, LOCK: LOCK, PROJ: PROJ, SMOKES: SMOKES, PICK: PICK, BURN: BURN, giveW: giveW, pickW: pickW, takeAll: takeAll, openArms: openArms, closeArms: closeArms, fireShot: fireShot, rayHit: rayHit, explode: explode, vehDmg: vehDmg, deploy: deploy, offHurt: offHurt, meShot: meShot, icon: icon, curW: curW, gunMuzzle: gunMuzzle, get AU() { return AU; }, MBY: MBY, makeDriver: makeDriver, dressCar: dressCar, takeCar: takeCar, dropCar: dropCar, animMan: animMan, mkChar: mkChar, cry: cry, CRIES: CRIES, TRAF: TRAF, PK: PK, LEFT: LEFT, FREE: FREE, SIGNALS: SIGNALS, BK: VBK, sigState: sigState, spawnTraf: spawnTraf, nearVeh: nearVeh, vehDoor: vehDoor, bump: bump, footBlocked: footBlocked, obsHit: obsHit, meBlocked: meBlocked, hitVeh: hitVeh, eachVeh: eachVeh, inVeh: inVeh, HERO: HERO, CM: CM, spawnCop: spawnCop, step: step, teleport: teleport, mapDots: mapDots, get player() { return player; }, get car() { return car; }, me: me, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, LOOKS: LOOKS, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH, CF: CF, taps: taps, ctl: ctl,
+    return { PUD: PUD, FPR: FPR, doorOf: doorOf, doorSet: doorSet, doorA: doorA, obsAt: obsAt, get STO() { return STO; }, storyStart: storyStart, QST: QST, STORY: STORY, SPT: SPT, SCARS: SCARS, SC: SCN, get ARENA() { return ARENA; }, get DLG() { return DLG; }, stClean: stClean, foeUp: foeUp, meBlocked: meBlocked, seeWall: seeWall, get ORD() { return ORD; }, ordStart: ordStart, mkOffer: mkOffer, kioskOpen: kioskOpen, get EX() { return EX; }, execStart: execStart, addStar: addStar, SPL: SPL, SAVE: SAVE, openArms: openArms, roomIn: roomIn, roomOut: roomOut, roomSleep: roomSleep, get ROOM() { return ROOM; }, redress: redress, addCar: addCar, giveMine: giveMine, slots: slots, openGarage: openGarage, JPL: JPL, get JOB() { return JOB; }, jobStart: jobStart, jobEnd: jobEnd, openWork: openWork, closeWork: closeWork, goPlace: goPlace, NAV: NAV, navSet: navSet, WAL: WAL, money: money, MEN: MEN, mkMan: mkMan, manAt: manAt, manGone: manGone, makeMoped: makeMoped, giveCar: giveCar, washRub: washRub, washTool: washTool, curbSpot: curbSpot, FP: FP, toggleView: toggleView, OFF: OFF, INV: INV, WEAP: WEAP, ARMS: ARMS, LOCK: LOCK, PROJ: PROJ, SMOKES: SMOKES, PICK: PICK, BURN: BURN, giveW: giveW, pickW: pickW, takeAll: takeAll, openArms: openArms, closeArms: closeArms, fireShot: fireShot, rayHit: rayHit, explode: explode, vehDmg: vehDmg, deploy: deploy, offHurt: offHurt, meShot: meShot, icon: icon, curW: curW, gunMuzzle: gunMuzzle, get AU() { return AU; }, MBY: MBY, makeDriver: makeDriver, dressCar: dressCar, takeCar: takeCar, dropCar: dropCar, animMan: animMan, mkChar: mkChar, cry: cry, CRIES: CRIES, TRAF: TRAF, PK: PK, LEFT: LEFT, FREE: FREE, SIGNALS: SIGNALS, BK: VBK, sigState: sigState, spawnTraf: spawnTraf, nearVeh: nearVeh, vehDoor: vehDoor, bump: bump, footBlocked: footBlocked, obsHit: obsHit, meBlocked: meBlocked, hitVeh: hitVeh, eachVeh: eachVeh, inVeh: inVeh, HERO: HERO, CM: CM, spawnCop: spawnCop, step: step, teleport: teleport, mapDots: mapDots, get player() { return player; }, get car() { return car; }, me: me, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, LOOKS: LOOKS, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH, CF: CF, taps: taps, ctl: ctl,
       warmAll: function () { LOOKS.forEach(function (L) { if (!L.farOk) { HERO.dispose(HERO.make(L.far)); L.farOk = true; } if (!L.nearOk) { HERO.dispose(HERO.make(L.near)); L.nearOk = true; } }); }, pedHit: pedHit, meDamage: meDamage, ACTS: ACTS,
       GROUPS: GROUPS, VENDORS: VENDORS, WALKB: WALKB, crime: crime, placePed: placePed, goSit: goSit, BENCHES: BENCHES, STOPS: STOPS, grpMake: grpMake, grpJoin: grpJoin, cornerCross: cornerCross, goStand: goStand, goStall: goStall, pedReact: pedReact, density: density };
   })();
