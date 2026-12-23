@@ -2689,7 +2689,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
 
     // ---------- розыск ----------
     var W = { lx: 0, lz: 0, lvx: 0, lvz: 0, seenAgo: 99, stars: 0, maxStars: 0, seenT: 0, loseT: 0, dropT: 0, speedT: 0, chaseT: 0, arrestT: 0, lastHit: -9, arrested: 0, msgT: 0 };
-    var COPS = [], COP_MAX = GFX_HI ? [0, 2, 4, 6, 8, 10] : [0, 2, 3, 4, 5, 6], REW = [0, 40, 100, 200, 350, 600], blockT = 8;
+    var COPS = [], COP_MAX = GFX_HI ? [0, 1, 2, 3, 5, 7] : [0, 1, 2, 3, 4, 5], REW = [0, 40, 100, 200, 350, 600], blockT = 8;
     function toast(t, cls) { var el = $("dToast"); el.textContent = t; el.className = "show " + (cls || ""); clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = ""; }, 2600); }
     function addStar(n, why) {
       if (STO && STO.noStar) return;
@@ -2751,7 +2751,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       return [nx, nz];
     }
     function copAI(C, dt, role, nRole) {
-      var s = W.stars, e = { maxV: 50 + s * 9, accel: 30 + s * 6, turn: 2.6, grip: 8 };
+      var s = W.stars, ez = STO && STO.ease, e = { maxV: 33 + s * 4.5, accel: 19 + s * 3, turn: 2.4, grip: 8 }; if (car && car.e && me && me.mode === "car") { e.maxV = Math.min(e.maxV, car.e.maxV * (ez ? 0.6 : 0.69 + s * 0.05)); e.accel = Math.min(e.accel, car.e.accel * (ez ? 0.7 : 0.8 + s * 0.04)); }
       var d = Math.hypot(player.x - C.x, player.z - C.z), tx, tz, sp = Math.hypot(C.vx, C.vz), afoot = me && me.mode !== "car" && me.mode !== "enter";
       if (C.out > 0 || C.empty) { C.th = 0; C.hand = true; C.steer = 0; C.farT = 0; if (sp > 0.05 || Math.abs(C.w || 0) > 0.05) freeStep(C, dt); return; }
       if (afoot && s > 0 && !C.block && d < 30 && (d < 11 || (d < 26 && seeWall(C.x, C.z, player.x, player.z)))) { // дистанция есть — тормозим и выскакиваем
@@ -2780,7 +2780,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
         var side = role === 2 ? 1 : -1, px = Math.cos(player.h) * side, pz = -Math.sin(player.h) * side, off = d < 12 ? 1.6 : 4.5, lead = 0.5;
         tx = player.x + player.vx * lead + px * off; tz = player.z + player.vz * lead + pz * off;
         if (!freeAt(tx, tz)) { tx = player.x + player.vx * lead; tz = player.z + player.vz * lead; }
-        e.maxV *= 1.15; e.accel *= 1.3;
+        e.maxV *= 1.05; e.accel *= 1.12;
       } else if (known && role >= 4) {
         // оцепление: перекрываем улицы на два перекрёстка впереди и сбоку
         var B = aheadNode(2), k = role - 4, oi = B.ax ? 0 : (k % 2 ? 1 : -1), oj = B.ax ? (k % 2 ? 1 : -1) : 0;
@@ -2792,7 +2792,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
         // давит сзади: перехват с упреждением, вплотную — таран
         var close = Math.max(12, sp - ((player.vx * (player.x - C.x) + player.vz * (player.z - C.z)) / Math.max(1, d))), lead2 = d < 14 ? 0.15 : clamp(d / close, 0, 1.6);
         tx = player.x + player.vx * lead2; tz = player.z + player.vz * lead2;
-        if (d < 16) e.maxV *= 1.18, e.accel *= 1.5;
+        if (d < 16) e.maxV *= 1.06, e.accel *= 1.15;
         C.search = null;
       } else {
         // не видит: оцепляем квартал вокруг места, где тебя видели — каждый к своему углу, потом прочёсываем
@@ -2855,12 +2855,12 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       return { g: g, rotor: rotor, tr: tr, lr: lr, lb: lb, spot: spot, cone: cone, x: 0, z: 0, y: 80, on: false, h: 0 };
     })();
     function heliStep(dt, now, night) {
-      var Hh = HELI, want = W.stars >= 3 && W.arrested <= 0;
+      var Hh = HELI, want = W.stars >= 4 && W.arrested <= 0;
       if (want && !Hh.on) { Hh.on = true; Hh.g.visible = true; var a = Math.random() * 6.28; Hh.x = player.x + Math.cos(a) * 160; Hh.z = player.z + Math.sin(a) * 160; Hh.y = H(Hh.x, Hh.z) + 70; toast(TR("Полицейский вертолёт!"), "bad"); }
       if (!Hh.on) return false;
       var tx = player.x + player.vx * 0.6, tz = player.z + player.vz * 0.6, ty = Math.max(H(tx, tz), 0) + 40;
       if (!want) { ty += 120; tx = Hh.x + 40; }
-      var dx = tx - Hh.x, dz = tz - Hh.z, dd = Math.hypot(dx, dz), vmax = 60 * dt;
+      var dx = tx - Hh.x, dz = tz - Hh.z, dd = Math.hypot(dx, dz), vmax = 26 * dt;
       if (dd > 0.01) { var k = Math.min(1, vmax / dd); Hh.x += dx * k; Hh.z += dz * k; Hh.h = Math.atan2(dx, dz); }
       Hh.y += (ty - Hh.y) * Math.min(1, dt * 1.5);
       Hh.g.position.set(Hh.x, Hh.y, Hh.z); Hh.g.rotation.set(Math.min(0.3, dd * 0.004), Hh.h, 0, "YXZ");
@@ -2871,7 +2871,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       Hh.spot.intensity = lit && night ? 1.3 : 0; Hh.spot.target.position.set(player.x, player.y, player.z);
       Hh.cone.visible = lit && night; if (Hh.cone.visible) { var mx2 = (Hh.x + player.x) / 2, my = (Hh.y + player.y) / 2, mz2 = (Hh.z + player.z) / 2; Hh.cone.position.set(mx2, my, mz2); Hh.cone.lookAt(Hh.x, Hh.y, Hh.z); Hh.cone.rotateX(Math.PI / 2); Hh.cone.scale.y = Math.hypot(Hh.x - player.x, Hh.y - player.y, Hh.z - player.z) / 44; }
       if (!want && Hh.y > ty - 10 && hor > 250) { Hh.on = false; Hh.g.visible = false; Hh.spot.intensity = 0; Hh.cone.visible = false; }
-      return want && hor < 140 && !hidden;
+      return want && hor < 55 && !hidden;
     }
     // ---------- крики: голосовые связки (пила с хрипотцой) через форманты гласных. Мужские и женские — разные голоса, а не один с другой высотой ----------
     // f — высота голоса по времени, v — форманты [частота, ширина, сила] в начале и в конце, rough — хрип (дрожание громкости), air — придыхание
@@ -3311,7 +3311,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       if (FP.on) me.h += angD(CF.yaw, me.h) * Math.min(1, dt * 24); else if (!armed) me.h += angD(wantH, me.h) * Math.min(1, dt * (tg ? 12 : 9));
       footMove(me, dt);
       me.A.m = fight ? "guard" : "walk"; me.A.spd = sp; me.A.look = 0;
-      if (me.hpT > 6 && me.hp < 100) { me.hp = Math.min(100, me.hp + dt * 6); drawHp(); } me.hpT += dt;
+      if (me.hpT > 4 && me.hp < 100) { me.hp = Math.min(100, me.hp + dt * 9); drawHp(); } me.hpT += dt;
     }
     function CF2x(mx, mz) { var fx = Math.sin(CF.yaw), fz = Math.cos(CF.yaw); return fx * -mz + -fz * mx; }
     function CF2z(mx, mz) { var fx = Math.sin(CF.yaw), fz = Math.cos(CF.yaw); return fz * -mz + fx * mx; }
@@ -3942,7 +3942,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
     }
 
     // ================= ПОЛИЦЕЙСКИЕ ПЕШКОМ =================
-    var OMAX = GFX_HI ? 8 : 5, OFK = ["copM", "copF", "copS"], OFOK = {};
+    var OMAX = GFX_HI ? 5 : 4, OFK = ["copM", "copF", "copS"], OFOK = {};
     if (HERO) (function () {
       var lk = function (h, sk, f) { return { face: { skin: sk, shape: f ? "oval" : "square", jaw: f ? -0.3 : 0.2, brow: 0x1c1410 }, hair: { style: h, c1: 0x1c1410, c2: 0x1c1410, mode: "one" }, acc: { head: "none", eyes: "none", ears: "none", neck: "none", face: "none" } }; }, b = { top: "cop", topC: 0x14161c, topC2: 0x22345e, pants: "chinos", pantsC: 0x181d2c, shoes: "boots", shoeC: 0x101114, sole: 0x101010, near: true, texW: GFX_HI ? 512 : 256, hairK: 0.12, hairW: 2, headRes: 56, seed: 3 };
       HERO.civ("copM", lk("crop", 0xe6bb98), Object.assign({}, b, { sex: "m", build: "athl", copcap: 0x1c2a4e })); HERO.civ("copF", lk("bun", 0xc68a5e, true), Object.assign({}, b, { sex: "f", build: "avg", copcap: 0x1c2a4e })); HERO.civ("copS", lk("buzz", 0xeccab0), Object.assign({}, b, { sex: "m", build: "heavy", topC2: 0x1a1c22, pantsC: 0x15171c, helmet: 0x15171c, glasses: "shades" }));
@@ -3954,7 +3954,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
         if (C.out >= C.crew || OFF.filter(function (o) { return o.st !== "down"; }).length >= OMAX) return; var d = sideDoor(C, s), k = W.stars >= 4 && Math.random() < 0.75 ? "copS" : Math.random() < 0.3 ? "copF" : "copM";
         if (meBlocked(d[0], d[1])) { d = sideDoor(C, -s); d[0] -= Math.sin(C.h) * 1.2; d[1] -= Math.cos(C.h) * 1.2; if (meBlocked(d[0], d[1])) return; }
         var w = k === "copS" ? pk(["rifle", "rifle", "smg", "shotgun"]) : W.stars >= 3 ? pk(["pistol", "shotgun", "smg"]) : W.stars === 2 ? pk(["pistol", "pistol", "shotgun"]) : "pistol";
-        var o = { x: d[0], z: d[1], y: gY(d[0], d[1], C.y), yaw: C.h + s * Math.PI / 2, vx: 0, vz: 0, C: C, side: s, k: k, fem: k === "copF", w: w, hp: k === "copS" ? 105 : 62, st: "exit", t: 0, th: 0.3, aimT: 0, burst: 0, bT: 0.4 + Math.random() * 0.5, see: 0, c: mkChar(k, true), A: { m: "idle", seed: Math.random() * 10, fem: k === "copF", gun: { id: w, aim: 0 } } }; if (HERO) o.c.root.visible = true; OFF.push(o); C.out++;
+        var o = { x: d[0], z: d[1], y: gY(d[0], d[1], C.y), yaw: C.h + s * Math.PI / 2, vx: 0, vz: 0, C: C, side: s, k: k, fem: k === "copF", w: w, hp: k === "copS" ? 78 : 46, st: "exit", t: 0, th: 0.3, aimT: 0, burst: 0, bT: 0.4 + Math.random() * 0.5, see: 0, c: mkChar(k, true), A: { m: "idle", seed: Math.random() * 10, fem: k === "copF", gun: { id: w, aim: 0 } } }; if (HERO) o.c.root.visible = true; OFF.push(o); C.out++;
       });
       if (C.out) { C.drv = null; C.nobust = true; if (AU) { AU.door(); if (now - (W.yellT || -9) > 4) { W.yellT = now; var s2 = srcPan(C.x, C.z); AU.scream(s2[0], s2[1] * 0.35, false, 3); } } if (now - (W.exT || -9) > 25) { W.exT = now; toast(TR("Копы вышли из машин!"), "bad"); } }
     }
@@ -4004,9 +4004,9 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
             var cover = gd <= 0.7 && o.cov; if (cover && !(o.burst > 0)) A.crouch = Math.min(1, (A.crouch || 0) + dt * 7);
             var face = Math.atan2(tx - o.x, tz - o.z), aimNow = see && d < W1.rng * 1.2 && sp < 3; o.yaw += angD(aimNow || sp < 0.3 ? face : o.mh != null ? o.mh : face, o.yaw) * Math.min(1, dt * 10); A.gun.aim = clamp(A.gun.aim + (aimNow ? dt * 5 : -dt * 4), 0, 1); A.gun.pitch = Math.atan2((T.y + (foot ? 1.15 : 0.9)) - o.y - 1.36, d);
             if (aimNow && me.mode !== "down" && W.arrested <= 0) {
-              o.aimT += dt; o.bT -= dt; if (o.aimT > 0.75 && o.bT <= 0) { if (!(o.burst > 0)) o.burst = o.w === "shotgun" ? 1 : o.w === "pistol" ? 2 + (Math.random() * 2 | 0) : 4 + (Math.random() * 4 | 0);
-                var m = gunMuzzle(o), ax = tx - m[0], ay = T.y + (foot ? 1.05 : 0.8) - m[1], az = tz - m[2], L = Math.hypot(ax, ay, az) || 1, sg = [0.1, 0.095, 0.08, 0.068, 0.058, 0.05][W.stars] + Math.min(0.05, tsp * 0.011), Wc = o.wc || (o.wc = Object.assign({}, W1, { dmg: W1.pel ? 3 : o.w === "rifle" ? 5.5 : o.w === "smg" ? 3.2 : 6 }));
-                fireShot(Wc, m, [ax / L, ay / L, az / L], o, W1.pel ? 0.09 : sg, now); A.gun.kick = Math.min(1.5, (A.gun.kick || 0) + W1.rec); o.burst--; o.bT = o.burst > 0 ? W1.rate * (W1.auto ? 1.5 : 1.7) : 1.1 + Math.random() * 1.3; }
+              o.aimT += dt; o.bT -= dt; if (o.aimT > 1.15 && o.bT <= 0) { if (!(o.burst > 0)) o.burst = o.w === "shotgun" ? 1 : o.w === "pistol" ? 2 + (Math.random() * 2 | 0) : 4 + (Math.random() * 4 | 0);
+                var m = gunMuzzle(o), ax = tx - m[0], ay = T.y + (foot ? 1.05 : 0.8) - m[1], az = tz - m[2], L = Math.hypot(ax, ay, az) || 1, sg = [0.14, 0.135, 0.12, 0.105, 0.09, 0.08][W.stars] + Math.min(0.07, tsp * 0.016), Wc = o.wc || (o.wc = Object.assign({}, W1, { dmg: W1.pel ? 1.8 : o.w === "rifle" ? 3.6 : o.w === "smg" ? 2.2 : 4 }));
+                fireShot(Wc, m, [ax / L, ay / L, az / L], o, W1.pel ? 0.09 : sg, now); A.gun.kick = Math.min(1.5, (A.gun.kick || 0) + W1.rec); o.burst--; o.bT = o.burst > 0 ? W1.rate * (W1.auto ? 1.6 : 2) : 1.8 + Math.random() * 1.7; }
             } else o.aimT = Math.max(0, o.aimT - dt);
           } else { // потерял — идёт туда, где видел в последний раз, потом прочёсывает
             A.gun.aim = clamp(A.gun.aim + (A.gun.aim < 0.3 ? dt : -dt), 0, 1); if (o.th <= 0 || o.gx == null) { o.th = 4 + Math.random() * 3; var qx = o.lost > 7 || o.lx == null ? W.lx + (Math.random() - 0.5) * 34 : o.lx, qz = o.lost > 7 || o.lz == null ? W.lz + (Math.random() - 0.5) * 34 : o.lz; if (meBlocked(qx, qz)) { qx = o.x + (Math.random() - 0.5) * 10; qz = o.z + (Math.random() - 0.5) * 10; } o.gx = qx; o.gz = qz; o.path = null; }
@@ -4336,11 +4336,11 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       drawPeds(dt); updateDrops(dt); ambience(dt); armsStep(dt, now); execStep(dt); jobsStep(dt, now); ordStep(dt, now); storyStep(dt, now); vintHome();
       // розыск: скорость
       if (W.arrested <= 0) {
-        if (W.stars === 0 && inCar) { if (kmh > 115) { W.speedT += dt; if (W.speedT > 2.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
+        if (W.stars === 0 && inCar) { if (kmh > 115 && policeSee(car.x, car.z)) { W.speedT += dt; if (W.speedT > 2.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
         // полиция
-        var want = COP_MAX[W.stars];
+        var want = STO && STO.ease ? Math.min(1, W.stars) : COP_MAX[W.stars];
         var act = COPS.filter(function (C) { return !C.empty; }).length; if (act < want && COPS.length < want + 4 && Math.random() < dt * 2.5) spawnCop();
-        if (W.stars >= 3) { blockT -= dt; if (blockT <= 0 && COPS.length < want + 2) { blockT = 26 - W.stars * 2; roadBlock(); } } else blockT = 8;
+        if (W.stars >= 4) { blockT -= dt; if (blockT <= 0 && COPS.length < want + 1) { blockT = 40 - W.stars * 2; roadBlock(); } } else blockT = 8;
         var seen = false, near = 0;
         // роли раздаём по расстоянию: ближний давит, следующий обгоняет, потом бока и оцепление
         var roles = COPS.filter(function (C) { return !C.block; }).sort(function (A, B) { return (A.rk || 0) - (B.rk || 0); });
@@ -4365,33 +4365,33 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
             // пешком: коп на скорости сбивает, медленно — толкает
             var csp2 = Math.hypot(C.vx, C.vz), fx2 = Math.sin(C.h), fz2 = Math.cos(C.h), ddx = me.x - C.x, ddz = me.z - C.z, aa = ddx * fx2 + ddz * fz2, bb = ddx * fz2 - ddz * fx2;
             if (me.mode === "foot" && Math.abs(aa) < C.len / 2 + 0.35 && Math.abs(bb) < C.wid / 2 + 0.35) {
-              if (csp2 > 4 && me.ifr <= 0) { if (meDamage(10 + csp2 * 1.6, ddx / (Math.hypot(ddx, ddz) || 1), ddz / (Math.hypot(ddx, ddz) || 1), true) && me.mode === "foot") { me.vx += C.vx * 0.5; me.vz += C.vz * 0.5; } C.vx *= 0.7; C.vz *= 0.7; }
+              if (csp2 > 4 && me.ifr <= 0) { if (meDamage(5 + csp2 * 1, ddx / (Math.hypot(ddx, ddz) || 1), ddz / (Math.hypot(ddx, ddz) || 1), true) && me.mode === "foot") { me.vx += C.vx * 0.5; me.vz += C.vz * 0.5; } C.vx *= 0.7; C.vz *= 0.7; }
               pushOutCar(me, C, 0.35);
             }
           }
-          if (d < 110 && !C.empty && !hidden && !smokeBetween(C.x, C.z, player.x, player.z) && los(C.x, C.z, player.x, player.z)) seen = true;
-          if (inCar && !C.empty && (d < 10 || (d < 16 && Math.hypot(C.vx, C.vz) < 3 && !C.block && los(C.x, C.z, player.x, player.z)))) near++;
+          if (d < 68 && !C.empty && !hidden && !smokeBetween(C.x, C.z, player.x, player.z) && los(C.x, C.z, player.x, player.z)) seen = true;
+          if (inCar && !C.empty && (d < 8 || (d < 12 && Math.hypot(C.vx, C.vz) < 3 && !C.block && los(C.x, C.z, player.x, player.z)))) near++;
         });
         // пешком: арест — когда коп подошёл вплотную, а ты стоишь и не стреляешь
-        var cuff = 0; OFF.forEach(function (o) { if (o.st !== "act") return; var d = Math.hypot(o.x - player.x, o.z - player.z); if (d < 90 && offSee(o, player.x, player.z)) seen = true; if (d < 2.3) cuff++; }); if (!inCar && cuff && me.quiet > 2 && sp < 0.8) near = Math.max(near, 2);
+        var cuff = 0; OFF.forEach(function (o) { if (o.st !== "act") return; var d = Math.hypot(o.x - player.x, o.z - player.z); if (d < 55 && offSee(o, player.x, player.z)) seen = true; if (d < 2.3) cuff++; }); if (!inCar && cuff && me.quiet > 2 && sp < 0.8) near = Math.max(near, 2);
         for (var i = 0; i < COPS.length; i++) for (var j = i + 1; j < COPS.length; j++) bump(COPS[i], COPS[j]);
         if (heliStep(dt, now, night) && !SMOKES.some(function (S) { return Math.hypot(S.x - player.x, S.z - player.z) < S.r; })) seen = true;
         if (seen) { W.lx = player.x; W.lz = player.z; W.lvx = player.vx * 1.2; W.lvz = player.vz * 1.2; W.seenAgo = 0; } else W.seenAgo += dt;
         if (W.stars > 0) {
           if (seen) {
             W.loseT = 0; W.dropT = 0; W.chaseT += dt;
-            if (W.chaseT > 20 && W.stars < 5) { W.chaseT = 0; addStar(1, TR("Погоня продолжается")); }
+            if (W.chaseT > 50 && W.stars < 3 && !(STO && STO.ease)) { W.chaseT = 0; addStar(1, TR("Погоня продолжается")); }
           } else {
-            W.loseT += dt * (hidden ? 2 : 1);
-            if (W.loseT > 8 + W.stars * 2.5) { W.dropT += dt * (hidden ? 2 : 1); if (W.dropT > 6) { W.dropT = 0; W.stars--; if (W.stars === 0) escaped(); } }
+            W.loseT += dt * (hidden ? 2 : 1) * (STO && STO.ease ? 1.3 : 1);
+            if (W.loseT > 3.5 + W.stars * 1.4) { W.dropT += dt * (hidden ? 2 : 1); if (W.dropT > 3) { W.dropT = 0; W.stars--; if (W.stars === 0) escaped(); } }
           }
           // арест: окружили и ты стоишь (или лежишь)
-          var need = W.stars >= 3 ? Math.min(2, COPS.length) : 1;
-          if (near >= Math.max(1, need) && sp < 6 && !hidden) { W.arrestT += dt * (0.8 + near * 0.4); } else W.arrestT = Math.max(0, W.arrestT - dt * 1.2);
-          if (EX) { W.arrestT = 0; W.chaseT = 0; } else if (W.arrestT > 2) { if (me && me.mode === "car") execStart(now); else arrest(); }
+          var need = Math.min(2, COPS.length);
+          if (near >= Math.max(1, need) && sp < 3 && !hidden) { W.arrestT += dt * (0.55 + near * 0.15); } else W.arrestT = Math.max(0, W.arrestT - dt * 2);
+          if (EX) { W.arrestT = 0; W.chaseT = 0; } else if (W.arrestT > 3.5) { if (me && me.mode === "car") execStart(now); else arrest(); }
         } else { W.arrestT = 0; W.chaseT = 0; }
         drawStars();
-        $("dArrest").style.opacity = W.arrestT > 0.2 ? 1 : 0; $("dArrestBar").style.width = Math.min(100, W.arrestT / 2 * 100) + "%";
+        $("dArrest").style.opacity = W.arrestT > 0.2 ? 1 : 0; $("dArrestBar").style.width = Math.min(100, W.arrestT / 3.5 * 100) + "%";
         var nearest = 1e9; COPS.forEach(function (C) { nearest = Math.min(nearest, Math.hypot(C.x - player.x, C.z - player.z)); });
         siren = W.stars > 0 && nearest < 140 ? Math.min(1, 1.6 - nearest / 100) : 0;
       }
@@ -4473,10 +4473,10 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       var E = EX, o = E.o, A = o.A, p = winPt(E.s); A.gun.id = o.w; A.look = 0; A.spd = 0; A.m = "idle"; o.t += dt; o.y += (gY(o.x, o.z, o.y) - o.y) * Math.min(1, dt * 14);
       if (E.st === "walk") {
         var c = Math.cos(car.h), n = Math.sin(car.h), rx = o.x - car.x, rz = o.z - car.z, u = (rx * c - rz * n) * E.s, v = rx * n + rz * c, tx = p[0], tz = p[1]; if (u < car.wid / 2 + 0.45) { var e = (v >= 0 ? 1 : -1) * (car.len / 2 + 0.7), au = Math.abs(v) < car.len / 2 + 0.35 ? u : car.wid / 2 + 0.85; if (Math.abs(v) < car.len / 2 + 0.35) au = u < 0 ? Math.min(u, -car.wid / 2 - 0.5) : u; au *= E.s; tx = car.x + c * au + n * e; tz = car.z - n * au + c * e; }
-        var dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz), D = Math.hypot(p[0] - o.x, p[1] - o.z), sp = 3.4; if (d > 0.05) { var k = Math.min(d, sp * dt); o.x += dx / d * k; o.z += dz / d * k; o.yaw += angD(Math.atan2(dx, dz), o.yaw) * Math.min(1, dt * 10); A.m = "walk"; A.spd = sp; } A.gun.aim = Math.max(0, A.gun.aim - dt * 3); if (D < 0.3 || (E.t > 6 && D < 9)) { E.st = "aim"; E.t = 0; }
+        var dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz), D = Math.hypot(p[0] - o.x, p[1] - o.z), sp = 2.4; if (d > 0.05) { var k = Math.min(d, sp * dt); o.x += dx / d * k; o.z += dz / d * k; o.yaw += angD(Math.atan2(dx, dz), o.yaw) * Math.min(1, dt * 10); A.m = "walk"; A.spd = sp; } A.gun.aim = Math.max(0, A.gun.aim - dt * 3); if (D < 0.3 || (E.t > 6 && D < 9)) { E.st = "aim"; E.t = 0; }
       } else {
         o.x += (p[0] - o.x) * Math.min(1, dt * 7); o.z += (p[1] - o.z) * Math.min(1, dt * 7); var hx = me.x, hz = me.z, hy = me.y + 1.02, ry = Math.atan2(hx - o.x, hz - o.z), hd = Math.hypot(hx - o.x, hz - o.z); o.yaw += angD(ry, o.yaw) * Math.min(1, dt * 12); A.gun.aim = Math.min(1, A.gun.aim + dt * 3.5); A.gun.pitch = clamp(Math.atan2(hy - o.y - 1.36, hd), -0.9, 0.5);
-        if (E.st === "aim" && E.t > 0.75) { E.st = "fire"; E.sh = 0; }
+        if (E.st === "aim" && E.t > 1.3) { E.st = "fire"; E.sh = 0; }
         if (E.st === "fire") { E.sh -= dt; if (E.sh <= 0) {
           E.n++; E.sh = 0.27; var m = gunMuzzle(o), qx = hx - m[0], qy = hy - m[1], qz = hz - m[2], ql = Math.hypot(qx, qy, qz) || 1, hp = car.hp; me.ifr = 1; fireShot(WEAP[o.w], m, [qx / ql, qy / ql, qz / ql], o, 0.01, now); car.hp = hp; A.gun.kick = 1.4; if (AU) { if (E.n === 1 && !car.moped) AU.glass(); AU.punch(0.6); }
           me.hp = Math.max(0, 100 - E.n * 25); drawHp(); shake = 0.7; hurtT = 0.9; bloodAdd(E.n); splash(me.x, me.y + 0.1, me.z, 0, 0, 6); if (!car.moped) for (var g = 0; g < 5; g++) puff(p[0] + (me.x - p[0]) * 0.55, hy, p[1] + (me.z - p[1]) * 0.55, (Math.random() - 0.5) * 2, 1 + Math.random(), (Math.random() - 0.5) * 2, [0.75, 0.88, 0.95], 0.7, 0.05, 0.02, 0.5, -3);
@@ -5303,8 +5303,8 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
         yield talk([["vint", "О, живой! Слушай, мопед это несерьёзно. Пошли, покажу, как берут тачку."], ["me", "Берут? В смысле покупают?"], ["vint", "В смысле берут. Не бойся, у этого типа их четыре, и все куплены на деньги Барона."]]);
         var T = PK.filter(function (q) { var d = Math.hypot(q.x - V.x, q.z - V.z); return q.st === "park" && !q.gone && q.id !== "cpolice" && d > 32 && d < 130; }).sort(function () { return Math.random() - 0.5; })[0]; S.each = function (dt) { follow(w, dt); };
         yield goTo(function () { return me.mode === "car" || !T || T.gone ? [player.x, player.z] : [T.x, T.z]; }, 500, "Угони тачку: подойди и жми «Угнать»", { car: true, tick: function () { if (me.mode === "car" && (car.mine || car.moped)) hud("Своя не считается. Найди чужую"); }, foot: false }); while (car.mine || car.moped) { yield until(function () { hud("Нужна чужая тачка: вылезай и жми «Угнать» у любой"); return me.mode === "car" && !car.mine && !car.moped; }); }
-        yield until(function () { hud("Подожди Винта"); return w.car === car || me.mode !== "car"; }); S.noStar = false; addStar(2, TR("Хозяин вызвал полицию")); radio("vint", "Упс. Хозяин в окне. Жми! Петляй по дворам, они тупят на поворотах!");
-        yield until(function () { hud("Оторвись от полиции: петляй или спрячься в гараже"); return W.stars === 0; }); S.noStar = true; radio("vint", "Ушли! Видел их лица? Я видел. Вези домой, механик угощает."); yield goTo(V.out[0], V.out[1], 8, "Отвези Винта в мастерскую", { car: true, stop: true });
+        yield until(function () { hud("Подожди Винта"); return w.car === car || me.mode !== "car"; }); S.noStar = false; S.ease = true; addStar(1, TR("Хозяин вызвал полицию")); S.noStar = true; radio("vint", "Упс. Хозяин в окне. Жми! Петляй по дворам, они тупят на поворотах!");
+        var ct = 0; yield until(function (dt) { ct += dt; hud("Оторвись от полиции: просто жми газ"); if (ct > 45 && W.stars) { W.stars = 0; drawStars(); radio("vint", "Они заглохли! Бензин у них тоже ворованный."); } return W.stars === 0; }); S.ease = false; S.noStar = true; radio("vint", "Ушли! Видел их лица? Я видел. Вези домой, механик угощает."); yield goTo(V.out[0], V.out[1], 8, "Отвези Винта в мастерскую", { car: true, stop: true });
         S.each = null; if (w.car) { var o = sideAt(car, w); w.car = null; w.front = false; manAt(w, o[0], o[1], car.h); } yield until(function () { hud("Вылезай из машины"); return me.mode === "foot"; }); yield talk([["vint", "Вот это езда! У меня очки вспотели, а я их не ношу."], ["me", "И что теперь с тачкой?"], ["vint", "Номера перебью, и она твоя. Держи ещё дымовухи. Кинул под ноги, и копы ищут прошлогодний снег."], ["me", "Спасибо, Винт. Почему ты мне помогаешь?"], ["vint", "Потому что ты не спросил, сколько это стоит."]]); gift("smoke", 5); var kp = car && !car.mine && keepCar(null); if (kp && SAVE.cars.length < slots()) kp();
       } },
       { n: "Тёмное окошко", s: "Акт 1. Никто", d: "В Старом городе есть ларёк «Газеты», где газет нет с девяностых. Зато дед знает всех.", m: 300, at: function () { return kiosk0(); }, run: function* (S) {
