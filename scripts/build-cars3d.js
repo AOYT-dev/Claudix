@@ -17,6 +17,21 @@ const parts = [
   cut("  var MODELS = [", "  var ups = {};"),
   cut("  // ---------- машины: процедурные модели ----------", "  function mkRacer(")
 ];
+// ---------- салоны для вида от 1 лица ----------
+let cock = cut("  var COCK = {", "  // данные для приборов: скорость") + cut("  var DFONT = ", "  function setCockVis(");
+function cpatch(a, b) { if (!cock.includes(a)) throw new Error("патч салона не лёг: " + a.slice(0, 70)); cock = cock.replace(a, () => b); }
+cpatch("  var COCK = {\n", `  var _fm = new THREE.Matrix4(), _up = new THREE.Vector3(0, 1, 0), TR = [], radioLabel = opts.radio || function () { return ["Радио Гавань", "101.7 FM"]; };
+  var COCK = {
+    csedan: { dash: 0x2b2d31, top: 0x1c1d20, liner: 0x6d6a63, acc: 0xffffff, rim: 0x1b1c1e, hub: 0x2b2d31, wheel: "sport", gauge: "sport" },
+    chatch: { dash: 0x33363c, top: 0x1f2125, liner: 0x7a7d82, acc: 0x5fc6ff, rim: 0x1b1c1e, hub: 0x33363c, wheel: "sport", gauge: "sport" },
+    csuv: { dash: 0x2a2622, top: 0x1b1916, liner: 0x4d4943, acc: 0xffb35c, rim: 0x1c1a18, hub: 0x302b26, wheel: "big", gauge: "suv", grab: true },
+    cvan: { dash: 0x3a3c40, top: 0x26282b, liner: 0x6e7074, acc: 0xffd23f, rim: 0x1c1d1f, hub: 0x33353a, wheel: "big", gauge: "suv", grab: true },
+    ctaxi: { dash: 0x2b2a26, top: 0x1b1a18, liner: 0x6a6455, acc: 0xffc400, rim: 0x1b1a18, hub: 0x2b2a26, wheel: "old", gauge: "sport", dice: true },
+    cpolice: { dash: 0x1a1c22, top: 0x101216, liner: 0x3a3e47, acc: 0x3f7dff, rim: 0x141518, hub: 0x23262d, wheel: "sport", gauge: "sport" },
+`);
+cpatch("function buildCockpit(r) {", "function buildCockpit(r) {\n    if (COCK.cvanp == null) COCK.cvanp = COCK.cvan;");
+cpatch('"КРУГ " + I.lap', "String(I.lap)"); cpatch('g.fillText("КРУГ", w * 0.83, h * 0.7);', "");
+cpatch("K.spin = wheelMesh(C.wheel, R,", "K.R = R; K.spin = wheelMesh(C.wheel, R,"); cpatch("var spin = K.spin = new THREE.Group();", "var spin = K.spin = new THREE.Group(); K.R = 0.14;");
 // ---------- городские машины Гавани: свои кузова и раскраска, код в scripts/cars3d-city.js ----------
 const city = fs.readFileSync(path.join(__dirname, "cars3d-city.js"), "utf8");
 let cars = parts[4];
@@ -51,6 +66,8 @@ const out = `// СОБРАНО АВТОМАТИЧЕСКИ из viraj.html скр
   function basic(h, extra) { return new THREE.MeshBasicMaterial(Object.assign({ color: col(h) }, extra || {})); }
   function nyOn() { return false; }
 ${parts.join("\n")}
+${cock}
+  function cockpit(m, model) { var K = buildCockpit({ m: m, model: model }); K.C = Object.assign({ cluster: drawCluster, radio: drawRadio }, K.C); return K; }
   // параметры с тюнингом: ups — сохранение Виража ({ id машины: { деталь: уровень } })
   function effModel(m, ups) {
     var L = function (u) { return Math.min(UPMAX, (ups && ups[m.id] && ups[m.id][u]) | 0); };
@@ -59,7 +76,7 @@ ${parts.join("\n")}
       grip: m.grip * (1 + 0.1 * L("tire")), turn: m.turn * (1 + 0.06 * L("steer")), mass: (m.mass0 || 1) * (1 + 0.12 * L("body"))
     });
   }
-  return { MODELS: MODELS, CITY: CITY, bodyShader: bodyShader, make: makeCar, dispose: disposeCar, effModel: effModel, riderHome: riderHome };
+  return { MODELS: MODELS, CITY: CITY, bodyShader: bodyShader, make: makeCar, dispose: disposeCar, effModel: effModel, cockpit: cockpit, riderHome: riderHome };
   } };
 })();
 `;

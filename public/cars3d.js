@@ -1320,6 +1320,325 @@
     });
   }
 
+  var _fm = new THREE.Matrix4(), _up = new THREE.Vector3(0, 1, 0), TR = [], radioLabel = opts.radio || function () { return ["Радио Гавань", "101.7 FM"]; };
+  var COCK = {
+    csedan: { dash: 0x2b2d31, top: 0x1c1d20, liner: 0x6d6a63, acc: 0xffffff, rim: 0x1b1c1e, hub: 0x2b2d31, wheel: "sport", gauge: "sport" },
+    chatch: { dash: 0x33363c, top: 0x1f2125, liner: 0x7a7d82, acc: 0x5fc6ff, rim: 0x1b1c1e, hub: 0x33363c, wheel: "sport", gauge: "sport" },
+    csuv: { dash: 0x2a2622, top: 0x1b1916, liner: 0x4d4943, acc: 0xffb35c, rim: 0x1c1a18, hub: 0x302b26, wheel: "big", gauge: "suv", grab: true },
+    cvan: { dash: 0x3a3c40, top: 0x26282b, liner: 0x6e7074, acc: 0xffd23f, rim: 0x1c1d1f, hub: 0x33353a, wheel: "big", gauge: "suv", grab: true },
+    ctaxi: { dash: 0x2b2a26, top: 0x1b1a18, liner: 0x6a6455, acc: 0xffc400, rim: 0x1b1a18, hub: 0x2b2a26, wheel: "old", gauge: "sport", dice: true },
+    cpolice: { dash: 0x1a1c22, top: 0x101216, liner: 0x3a3e47, acc: 0x3f7dff, rim: 0x141518, hub: 0x23262d, wheel: "sport", gauge: "sport" },
+    junk: { dash: 0x5b4634, top: 0x3f3024, liner: 0x6f6252, acc: 0xd9c9a3, rim: 0x2a2018, hub: 0x3a2c20, wheel: "old", gauge: "old", wood: 0x7a4a26, dice: true },
+    wasp: { dash: 0x1d1e22, top: 0x141518, liner: 0x2a2b2f, acc: 0xe8302a, rim: 0x18181a, hub: 0x26272b, wheel: "sport", gauge: "sport" },
+    bull: { dash: 0x17181b, top: 0x0f1012, liner: 0x232427, acc: 0xf2c230, rim: 0x6b3a1c, hub: 0xb8bec6, wheel: "muscle", gauge: "muscle", chrome: true },
+    arrow: { dash: 0x141518, top: 0x0c0d0f, liner: 0x1a1b1e, acc: 0xff7a2f, rim: 0x151517, hub: 0x1c1d20, wheel: "flat", gauge: "race", carbon: true, amb: true, paddles: true },
+    mammoth: { dash: 0x2e2f2a, top: 0x232420, liner: 0x4a4b44, acc: 0x9bd04a, rim: 0x1e1f1c, hub: 0x2e2f2a, wheel: "big", gauge: "suv", grab: true },
+    ghost: { dash: 0xdfe2e6, top: 0x2b2e34, liner: 0x3c4048, acc: 0x39d3ff, rim: 0x1d1f23, hub: 0xd8dce1, wheel: "ev", gauge: "ev", screen: true, slimVent: true },
+    ghostx: { dash: 0xf1f3f6, top: 0x1b1d22, liner: 0xc9ced5, acc: 0x39d3ff, rim: 0xeef0f3, hub: 0x1b1d22, wheel: "yoke", gauge: "hud", screen: true, slimVent: true, amb: true, eye: [0.16, 0.85, -0.13] },
+    comet: { acc: 0xff6a1a, wheel: "f1", gauge: "f1", open: true },
+    estriper: { acc: 0xa45cff, gauge: "bike", bike: true }
+  };
+  function hexCss(h) { return "#" + ("000000" + h.toString(16)).slice(-6); }
+  function faceTo(o, t) { _fm.lookAt(t, o.position, _up); o.quaternion.setFromRotationMatrix(_fm); }
+  function ownTex(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = MAX_ANI; t.userData.own = true; return t; }
+  // изнанка кузова (стойки, крыша, двери изнутри): на «быстрой» графике её нет — строим для салона
+  function innerShell(geo) {
+    if (geo.inner) return geo.inner;
+    var P = [], I = [], base = 0;
+    [geo.paint, geo.trim].forEach(function (g) {
+      var p = g.attributes.position, n = g.attributes.normal, ix = g.index.array;
+      for (var v = 0; v < p.count; v++) P.push(p.getX(v) - n.getX(v) * 0.014, p.getY(v) - n.getY(v) * 0.014, p.getZ(v) - n.getZ(v) * 0.014);
+      for (var k = 0; k < ix.length; k++) I.push(ix[k] + base);
+      base += p.count;
+    });
+    var out = new THREE.BufferGeometry(); out.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); out.setIndex(I); out.computeVertexNormals(); out.userData.keep = true;
+    geo.inner = out; return out;
+  }
+  // руль: обод (круглый, плоский снизу, штурвал-«ярмо»), спицы, подушка с меткой
+  function wheelMesh(type, R, rimM, hubM, accM, chromeM) {
+    var g = new THREE.Group(), tube = type === "old" ? 0.011 : type === "big" ? 0.021 : 0.017;
+    var addG = function (geo, mat, x, y, z) { var o = new THREE.Mesh(geo, mat); o.position.set(x || 0, y || 0, z || 0); g.add(o); return o; };
+    if (type === "flat") {
+      var gap = 0.62, tg = new THREE.TorusGeometry(R, tube, 8, 40, Math.PI * 2 - gap * 2); tg.rotateZ(-Math.PI / 2 + gap); addG(tg, rimM);
+      var fl = new THREE.CylinderGeometry(tube, tube, 2 * R * Math.sin(gap), 8); fl.rotateZ(Math.PI / 2); addG(fl, rimM, 0, -R * Math.cos(gap));
+    } else if (type === "yoke") {
+      var pts = [[-R * 0.9, 0.085], [-R, 0.02], [-R * 0.97, -0.055], [-R * 0.72, -0.1], [0, -0.11], [R * 0.72, -0.1], [R * 0.97, -0.055], [R, 0.02], [R * 0.9, 0.085]].map(function (p) { return new THREE.Vector3(p[0], p[1], 0); });
+      addG(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.02, 8), rimM);
+      [-1, 1].forEach(function (sd) { var sp = addG(new THREE.BoxGeometry(R * 0.78, 0.03, 0.02), hubM, sd * R * 0.5, 0.045, -0.004); sp.rotation.z = -sd * 0.18; });
+    } else addG(new THREE.TorusGeometry(R, tube, 8, 44), rimM);
+    var spoke = function (a, w) { var s = addG(new THREE.BoxGeometry(R * 0.95, w || 0.026, 0.012), hubM, Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5, -0.004); s.rotation.z = a; return s; };
+    if (type === "old" || type === "ev") { spoke(-0.12); spoke(Math.PI + 0.12); }
+    else if (type === "big") { spoke(0.3, 0.032); spoke(Math.PI - 0.3, 0.032); spoke(-1.0, 0.032); spoke(-Math.PI + 1.0, 0.032); }
+    else if (type === "muscle") { [-0.06, 0.06].forEach(function (d) { spoke(d); spoke(Math.PI + d); spoke(-Math.PI / 2 + d * 1.4, 0.014); }); }
+    else if (type !== "yoke") { spoke(0); spoke(Math.PI); spoke(-Math.PI / 2, 0.04); }
+    var hub = addG(new THREE.CylinderGeometry(R * (type === "yoke" ? 0.42 : 0.34), R * 0.36, 0.045, 24), hubM, 0, type === "yoke" ? 0.01 : 0, -0.016); hub.rotation.x = Math.PI / 2;
+    var logo = addG(new THREE.CircleGeometry(R * 0.09, 18), accM, 0, type === "yoke" ? 0.01 : 0, -0.04); logo.rotation.y = Math.PI;
+    if (type === "sport" || type === "flat" || type === "muscle") addG(new THREE.BoxGeometry(0.014, tube * 2.3, tube * 2.3), accM, 0, R, 0);
+    if (type === "old") addG(new THREE.TorusGeometry(R * 0.56, 0.0045, 6, 36), chromeM, 0, 0, -0.012);
+    return g;
+  }
+  function buildCockpit(r) {
+    if (COCK.cvanp == null) COCK.cvanp = COCK.cvan;
+    var m = r.m, md = r.model, C = COCK[md.id] || COCK.wasp, S = m.S, mats = sharedCarMats();
+    var K = { g: new THREE.Group(), eye: new THREE.Object3D(), hide: [], C: C, lat: 0, lon: 0, t: 1, spin: null, leds: [], dice: null, da: 0, dv: 0, db: 0, dbv: 0, ph: null, pv: null, radio: "" };
+    var accM = new THREE.MeshBasicMaterial({ color: col(C.acc).multiplyScalar(1.5) }), G = K.g;
+    var add = function (geo, mat, x, y, z, parent) { var o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); (parent || G).add(o); return o; };
+    if (m.bike) {
+      m.piv.children[0].add(G);
+      K.e0 = new THREE.Vector3(0, 1.2, 0.36); K.pitch = -0.12;
+      // цветной экран над рулём
+      K.cv = ownTex(512, 256);
+      var dp = add(new THREE.PlaneGeometry(0.17, 0.085), new THREE.MeshBasicMaterial({ map: K.cv }), 0, 1.0, 0.68); faceTo(dp, K.e0);
+      var nrm = K.e0.clone().sub(dp.position).normalize();
+      var bk = add(new THREE.BoxGeometry(0.19, 0.105, 0.03), std(0x141519, 0.5, 0.3), 0, 0, 0); bk.position.copy(dp.position).addScaledVector(nrm, -0.017); bk.quaternion.copy(dp.quaternion);
+      if (m.rider) K.hide.push(m.rider);
+      m.glows.forEach(function (gl) { K.hide.push(gl); });
+    } else {
+      var F = S.F, cab = S.cab;
+      m.body.add(G);
+      var ez = C.open ? (cab[1] + cab[2]) / 2 + 0.01 : Math.min(cab[1] - 0.3, cab[0] - 0.75), xd = C.open ? 0 : F.half(ez) * 0.42;
+      if (C.eye) { ez += C.eye[0]; xd *= C.eye[1]; }
+      var ey = C.open ? F.top(ez) + 0.2 : Math.min(F.top(ez) - 0.085, Math.max(F.belt(ez) + 0.2, F.top(ez) - 0.1));
+      K.e0 = new THREE.Vector3(xd, ey, ez); K.pitch = C.eye ? C.eye[2] : C.open ? -0.1 : -0.05;
+      // простой салон из makeCar (кресла, коробка торпедо, бублик руля) и шлем пилота прячем — их заменяет настоящий
+      m.body.children.forEach(function (o) { if (o.isMesh && (o.material === mats.seat || o.material === mats.cabin)) K.hide.push(o); });
+      if (m.helmet) m.helmet.forEach(function (o) { K.hide.push(o); });
+      if (C.open) buildF1(K, m, C, ey, ez, accM);
+      else buildCabin(K, m, md, C, xd, ey, ez, add, accM);
+    }
+    G.add(K.eye); K.eye.position.copy(K.e0); K.eye.rotation.set(K.pitch, Math.PI, 0, "YXZ");
+    G.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = !!o.userData.rs; } });
+    return K;
+  }
+  function buildCabin(K, m, md, C, xd, ey, ez, add, accM) {
+    var S = m.S, F = S.F, cab = S.cab, G = K.g, mats = sharedCarMats();
+    var geo = carBody(CAR_STYLE[md.id] ? md.id : "x");
+    var linerM = std(C.liner, 0.92, 0, { side: THREE.BackSide });
+    add(innerShell(geo), linerM, 0, 0, 0);
+    var dashM = std(C.dash, C.carbon ? 0.4 : 0.72, C.carbon ? 0.45 : 0.04), topM = std(C.top, 0.88, 0), darkM = std(0x111214, 0.6, 0.2), chromeM = std(0xe8ebef, 0.08, 1);
+    var zW = cab[0], yW = F.top(zW), zD = Math.min(ez + 0.6, zW - 0.28), yD = Math.min(yW - 0.025, ey - 0.235), zF = zW + 0.05, hw = F.half(zD) * 0.93;
+    // торпедо: профиль сбоку, вытянутый на всю ширину салона
+    var sh = new THREE.Shape();
+    sh.moveTo(zF, yD - 0.012); sh.lineTo(zD + 0.07, yD); sh.quadraticCurveTo(zD - 0.006, yD + 0.002, zD - 0.012, yD - 0.05);
+    sh.lineTo(zD + 0.015, yD - 0.2); sh.quadraticCurveTo(zD + 0.045, yD - 0.33, zD + 0.16, yD - 0.4); sh.lineTo(zF, yD - 0.43); sh.closePath();
+    var dg = new THREE.ExtrudeGeometry(sh, { depth: hw * 2, bevelEnabled: false, curveSegments: 8 }); dg.rotateY(-Math.PI / 2); dg.translate(hw, 0, 0);
+    var dash = add(dg, dashM, 0, 0, 0); dash.userData.rs = true;
+    // антибликовая верхняя панель
+    var tp = add(new THREE.BoxGeometry(hw * 2 * 0.985, 0.006, zF - zD - 0.07), topM, 0, yD + 0.001, (zF + zD + 0.07) / 2); tp.userData.rs = true;
+    // строчка по краю
+    add(new THREE.BoxGeometry(hw * 2 * 0.97, 0.003, 0.004), std(C.acc, 0.6, 0), 0, yD - 0.006, zD - 0.004);
+    // руль и колонка
+    var wz = Math.min(ez + 0.4, zD - 0.14), wy = ey - 0.33, R = { old: 0.2, sport: 0.175, muscle: 0.19, flat: 0.17, big: 0.2, ev: 0.18, yoke: 0.17 }[C.wheel] || 0.18;
+    var rimM = std(C.rim, C.wheel === "muscle" ? 0.42 : C.wheel === "old" ? 0.35 : 0.8, 0), hubM = std(C.hub, 0.45, C.wheel === "muscle" ? 0.9 : 0.25);
+    var wg = new THREE.Group(); wg.position.set(xd, wy, wz); wg.rotation.x = 0.4; G.add(wg);
+    K.R = R; K.spin = wheelMesh(C.wheel, R, rimM, hubM, accM, chromeM); wg.add(K.spin);
+    var colG = new THREE.CylinderGeometry(0.038, 0.05, 0.32, 12); colG.rotateX(Math.PI / 2); var cl = new THREE.Mesh(colG, darkM); cl.position.z = 0.18; wg.add(cl);
+    if (C.paddles) [-1, 1].forEach(function (sd) { var p = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.008), std(0x1a1b1e, 0.35, 0.55)); p.position.set(sd * 0.135, 0.03, 0.04); p.rotation.z = sd * 0.25; wg.add(p); });
+    // щиток приборов под козырьком
+    var cw = C.gauge === "ev" ? 0.24 : C.gauge === "hud" ? 0.27 : 0.34, ch = C.gauge === "ev" ? 0.1 : C.gauge === "hud" ? 0.085 : 0.17;
+    K.cv = ownTex(512, Math.round(512 * ch / cw));
+    var cy = C.gauge === "hud" ? yD + 0.05 : C.gauge === "ev" ? yD - 0.03 : yD - 0.05, cz = C.gauge === "hud" ? zD + 0.03 : zD - 0.035;
+    var clu = add(new THREE.PlaneGeometry(cw, ch), new THREE.MeshBasicMaterial({ map: K.cv }), xd, cy, cz); faceTo(clu, K.e0);
+    var nrm = K.e0.clone().sub(clu.position).normalize();
+    var back = add(new THREE.BoxGeometry(cw + 0.025, ch + 0.02, 0.035), C.gauge === "hud" ? topM : darkM, 0, 0, 0); back.position.copy(clu.position).addScaledVector(nrm, -0.019); back.quaternion.copy(clu.quaternion);
+    if (C.gauge !== "hud" && C.gauge !== "ev") add(new THREE.BoxGeometry(cw + 0.1, 0.035, 0.17), topM, xd, yD + 0.05, zD + 0.02);
+    if (C.chrome) [-1, 1].forEach(function (sd) { var rg = add(new THREE.TorusGeometry(ch * 0.47, 0.006, 6, 32), chromeM, 0, 0, 0); rg.position.copy(clu.position).addScaledVector(nrm, 0.002); rg.position.x += sd * cw * 0.25; rg.quaternion.copy(clu.quaternion); });
+    // проекция на лобовом у Призрака-X
+    if (C.gauge === "hud") {
+      K.hcv = ownTex(512, 192);
+      var hud = add(new THREE.PlaneGeometry(0.2, 0.075), new THREE.MeshBasicMaterial({ map: K.hcv, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), xd, ey - 0.05, ez + 0.36);
+      faceTo(hud, K.e0); hud.renderOrder = 5;
+    }
+    // центральная консоль: экран у электрокаров, у остальных — магнитола с названием станции
+    K.rcv = ownTex(512, 160);
+    if (C.screen) {
+      var sw = C.gauge === "hud" ? 0.34 : 0.3, shh = 0.19;
+      var scr = add(new THREE.PlaneGeometry(sw, shh), new THREE.MeshBasicMaterial({ map: K.rcv }), 0.02, yD + 0.1, zD + 0.06); faceTo(scr, K.e0);
+      var n2 = K.e0.clone().sub(scr.position).normalize(), sb = add(new THREE.BoxGeometry(sw + 0.016, shh + 0.016, 0.014), darkM, 0, 0, 0);
+      sb.position.copy(scr.position).addScaledVector(n2, -0.009); sb.quaternion.copy(scr.quaternion);
+      add(new THREE.CylinderGeometry(0.012, 0.016, 0.07, 8), darkM, 0.02, yD + 0.025, zD + 0.08);
+    } else {
+      var rad = add(new THREE.PlaneGeometry(0.17, 0.053), new THREE.MeshBasicMaterial({ map: K.rcv }), 0, yD - 0.13, zD + 0.005); faceTo(rad, K.e0);
+      var n3 = K.e0.clone().sub(rad.position).normalize(), pan = add(new THREE.BoxGeometry(0.27, 0.15, 0.02), C.wood ? std(C.wood, 0.45, 0) : darkM, 0, 0, 0);
+      pan.position.copy(rad.position).addScaledVector(n3, -0.011); pan.position.y -= 0.035; pan.quaternion.copy(rad.quaternion);
+      [-1, 1].forEach(function (sd) { var kn = add(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 16), C.chrome || C.wood ? chromeM : std(0x2a2b2f, 0.4, 0.6), 0, 0, 0); kn.position.copy(pan.position).addScaledVector(n3, 0.014); kn.position.x += sd * 0.085; kn.position.y -= 0.035; kn.quaternion.copy(rad.quaternion); kn.rotateX(Math.PI / 2); });
+    }
+    // воздуховоды: круглые с хромом или узкая щель во всю ширину
+    if (C.slimVent) add(new THREE.BoxGeometry(hw * 2 * 0.9, 0.011, 0.012), darkM, 0, yD - 0.035, zD - 0.014);
+    else [xd + 0.27, 0.11, -0.11, -xd - 0.27].forEach(function (x) {
+      var v = add(new THREE.CylinderGeometry(0.036, 0.036, 0.02, 18), darkM, x, yD - 0.065, zD - 0.006); v.rotation.x = Math.PI / 2 - 0.15;
+      var vr = add(new THREE.TorusGeometry(0.037, 0.0055, 6, 24), C.chrome || C.wood ? chromeM : std(C.acc, 0.5, 0.3), x, yD - 0.065, zD - 0.017); vr.rotation.x = -0.15;
+      for (var k = -1; k <= 1; k++) add(new THREE.BoxGeometry(0.066, 0.004, 0.004), std(0x2a2b2f, 0.5, 0.4), x, yD - 0.065 + k * 0.017, zD - 0.018);
+    });
+    // деревянная вставка (Развалюха), ручка над бардачком (Мамонт)
+    if (C.wood) add(new THREE.BoxGeometry(hw * 2 * 0.95, 0.04, 0.012), std(C.wood, 0.42, 0), 0, yD - 0.165, zD + 0.006);
+    if (C.grab) { var gb = add(new THREE.TorusGeometry(0.09, 0.013, 6, 18, Math.PI), std(0x1a1b18, 0.7, 0), -xd, yD + 0.002, zD + 0.04); gb.scale.set(1.3, 0.55, 1); }
+    // светящиеся полосы по торпедо и дверям
+    var ambM = C.amb ? new THREE.MeshBasicMaterial({ color: col(C.acc).multiplyScalar(1.8) }) : std(C.dash, 0.6, 0.1);
+    if (C.amb) add(new THREE.BoxGeometry(hw * 2 * 0.94, 0.005, 0.005), ambM, 0, yD - 0.095, zD - 0.006);
+    [-1, 1].forEach(function (sd) {
+      var zA = ez - 0.35, zB = zD, zm = (zA + zB) / 2, x = sd * (F.half(zm) + F.bulge(zm) * 0.55) * 0.9, y = F.belt(zm) - 0.035;
+      add(new THREE.BoxGeometry(0.05, 0.03, zB - zA), std(C.dash, 0.7, 0.05), x, y - 0.03, zm);
+      add(new THREE.BoxGeometry(0.006, 0.006, (zB - zA) * 0.92), C.amb ? ambM : std(C.acc, 0.55, 0.2), x - sd * 0.026, y - 0.02, zm);
+    });
+    // зеркало заднего вида и кубики на нём
+    var mz = cab[1] - 0.05, my = F.top(mz) - 0.1;
+    add(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 6), darkM, 0, my + 0.05, mz + 0.01);
+    var mb = add(new THREE.BoxGeometry(0.25, 0.066, 0.03), darkM, 0, my, mz); mb.rotation.x = 0.08; mb.rotation.y = 0.12;
+    var mg = add(new THREE.PlaneGeometry(0.236, 0.054), std(0xb4bcc6, 0.04, 1, { envMapIntensity: 1.4 }), 0, my, mz - 0.016); mg.rotation.set(0.08, Math.PI + 0.12, 0);
+    if (C.dice) {
+      var piv = new THREE.Group(); piv.position.set(0.05, my - 0.034, mz - 0.005); G.add(piv); K.dice = piv;
+      var str = new THREE.Mesh(new THREE.CylinderGeometry(0.0015, 0.0015, 0.11, 4), std(0x222222, 0.8, 0)); str.position.y = -0.055; piv.add(str);
+      var pip = canvasTex(64, 64, function (g2, w2) { g2.fillStyle = "#f4f1ea"; g2.fillRect(0, 0, w2, w2); g2.fillStyle = "#1b1b1d"; [[16, 16], [48, 48], [32, 32], [48, 16], [16, 48]].forEach(function (p) { g2.beginPath(); g2.arc(p[0], p[1], 6, 0, 7); g2.fill(); }); });
+      pip.userData.own = true;
+      [-1, 1].forEach(function (sd) { var d = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.036, 0.036), new THREE.MeshStandardMaterial({ map: pip, roughness: 0.95 })); d.position.set(sd * 0.022, -0.125 - (sd > 0 ? 0.012 : 0), 0); d.rotation.set(0.3 * sd, 0.6, 0.2); piv.add(d); });
+    }
+  }
+  function buildF1(K, m, C, ey, ez, accM) {
+    var S = m.S, F = S.F, G = K.g;
+    var wz = ez + 0.3, wy = F.top(wz) + 0.06, wg = new THREE.Group(); wg.position.set(0, wy, wz); wg.rotation.x = 0.55; G.add(wg);
+    var spin = K.spin = new THREE.Group(); K.R = 0.14; wg.add(spin);
+    var cf = std(0x16171a, 0.35, 0.5), grip = std(0x1a1a1c, 0.88, 0);
+    var plate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.03), cf); spin.add(plate);
+    [-1, 1].forEach(function (sd) { var gr = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.027, 0.135, 10), grip); gr.position.set(sd * 0.14, -0.006, 0.004); gr.rotation.z = sd * 0.14; spin.add(gr); });
+    K.cv = ownTex(256, 128);
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.045), new THREE.MeshBasicMaterial({ map: K.cv })); scr.position.set(0, 0.008, -0.0157); scr.rotation.y = Math.PI; spin.add(scr);
+    [[0xe8302a, -0.075, 0.03], [0x2f6fd6, 0.075, 0.03], [0xf2c230, -0.075, -0.025], [0x3fbf5f, 0.075, -0.025], [0xffffff, -0.055, -0.04], [0xff7a2f, 0.055, -0.04]].forEach(function (b) {
+      var bt = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.008, 12), std(b[0], 0.4, 0.1)); bt.rotation.x = Math.PI / 2; bt.position.set(b[1], b[2], -0.018); spin.add(bt); });
+    for (var i = 0; i < 10; i++) { var lm = new THREE.MeshBasicMaterial({ color: 0x1a1a1a }), led = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.007, 0.006), lm); led.position.set(-0.063 + i * 0.014, 0.047, -0.016); spin.add(led); K.leds.push(lm); }
+    // зеркала на боковых понтонах
+    [-1, 1].forEach(function (sd) {
+      var mz2 = ez + 0.42, mx = F.half(mz2) + 0.16, my2 = F.top(mz2) + 0.1;
+      var arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.012, 0.03), cf); arm.position.set(sd * (mx - 0.08), my2 - 0.03, mz2); arm.rotation.z = sd * 0.25; G.add(arm);
+      var mh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 0.03), m.paint); mh.position.set(sd * mx, my2, mz2); G.add(mh);
+      var mgl = new THREE.Mesh(new THREE.PlaneGeometry(0.105, 0.038), std(0xb4bcc6, 0.04, 1)); mgl.position.set(sd * mx, my2, mz2 - 0.016); mgl.rotation.y = Math.PI - sd * 0.12; G.add(mgl);
+    });
+  }
+  var DFONT = "'Barlow Condensed', 'Arial Narrow', sans-serif";
+  function dialFace(g, cx, cy, R, o) {
+    g.save();
+    if (o.bezel) { var bg = g.createLinearGradient(cx, cy - R - 9, cx, cy + R + 9); bg.addColorStop(0, "#f6f8fa"); bg.addColorStop(0.5, "#7f868f"); bg.addColorStop(1, "#e2e6ea"); g.fillStyle = bg; g.beginPath(); g.arc(cx, cy, R + 9, 0, 7); g.fill(); }
+    var fg = g.createRadialGradient(cx, cy - R * 0.3, R * 0.1, cx, cy, R); fg.addColorStop(0, o.face[0]); fg.addColorStop(1, o.face[1]); g.fillStyle = fg; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+    var a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;
+    if (o.red != null) { g.strokeStyle = "#e3261c"; g.lineWidth = R * 0.07; g.beginPath(); g.arc(cx, cy, R * 0.9, a0 + (a1 - a0) * o.red, a1); g.stroke(); }
+    g.textAlign = "center"; g.textBaseline = "middle";
+    for (var i = 0; i <= o.n * 2; i++) {
+      var a = a0 + (a1 - a0) * i / (o.n * 2), big = i % 2 === 0, r0 = R * 0.95, r1 = R * (big ? 0.79 : 0.87);
+      g.strokeStyle = o.ink; g.lineWidth = big ? 3.2 : 1.6; g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke();
+      if (big) { g.fillStyle = o.ink; g.font = "600 " + Math.round(R * 0.2) + "px " + DFONT; g.fillText(o.lab(i / 2), cx + Math.cos(a) * R * 0.63, cy + Math.sin(a) * R * 0.63); }
+    }
+    g.fillStyle = o.ink; g.globalAlpha = 0.8; g.font = "500 " + Math.round(R * 0.14) + "px " + DFONT; g.fillText(o.title, cx, cy + R * 0.42);
+    g.restore();
+  }
+  function dialNeedle(g, cx, cy, R, f, c) {
+    var a = Math.PI * 0.75 + Math.PI * 1.5 * clamp(f, 0, 1.02);
+    g.save(); g.strokeStyle = c; g.lineWidth = R * 0.05; g.lineCap = "round"; g.shadowColor = c; g.shadowBlur = 10;
+    g.beginPath(); g.moveTo(cx - Math.cos(a) * R * 0.14, cy - Math.sin(a) * R * 0.14); g.lineTo(cx + Math.cos(a) * R * 0.86, cy + Math.sin(a) * R * 0.86); g.stroke();
+    g.shadowBlur = 0; g.fillStyle = "#0b0b0c"; g.beginPath(); g.arc(cx, cy, R * 0.1, 0, 7); g.fill(); g.restore();
+  }
+  var DIAL = {
+    old: { bg: "#2a2018", face: ["#f3ead2", "#d6c8a4"], ink: "#2a2116", ned: "#d2461e", bezel: true },
+    sport: { bg: "#0b0c0e", face: ["#1d1e22", "#08090b"], ink: "#f2f2f2", ned: "#ff3b2f" },
+    muscle: { bg: "#08090a", face: ["#17181b", "#050506"], ink: "#f4efe2", ned: "#ff8a1f", bezel: true },
+    suv: { bg: "#0b0d0b", face: ["#141814", "#050605"], ink: "#c9f59a", ned: "#ff6a3a" }
+  };
+  // приборы рисуются в холст 20 раз в секунду; статичные циферблаты — один раз
+  function drawCluster(K, I) {
+    var c = K.cv.image, g = c.getContext("2d"), w = c.width, h = c.height, st = K.C.gauge, acc = hexCss(K.C.acc), D = DIAL[st];
+    if (D) {
+      var R = h * 0.42, lx = w * 0.27, rx = w * 0.73, cyy = h * 0.52;
+      if (!K.face || K.faceV !== I.vmax) {
+        K.face = document.createElement("canvas"); K.face.width = w; K.face.height = h; K.faceV = I.vmax;
+        var f = K.face.getContext("2d"); f.fillStyle = D.bg; f.fillRect(0, 0, w, h);
+        var redF = I.red / (Math.ceil(I.red / 1000 + 1) * 1000);
+        if (st === "old") dialFace(f, lx, cyy, R * 0.78, { face: D.face, ink: D.ink, bezel: D.bezel, n: 4, lab: function (i) { return ["0", "¼", "½", "¾", "1"][i]; }, title: "БЕНЗИН" });
+        else dialFace(f, lx, cyy, R, { face: D.face, ink: D.ink, bezel: D.bezel, n: Math.ceil(I.red / 1000 + 1), lab: function (i) { return String(i); }, red: redF, title: "×1000 ОБ/МИН" });
+        var vm = I.vmax, stp = vm > 280 ? 40 : 20;
+        dialFace(f, rx, cyy, R, { face: D.face, ink: D.ink, bezel: D.bezel, n: vm / stp, lab: function (i) { return String(i * stp); }, title: "КМ/Ч" });
+      }
+      g.drawImage(K.face, 0, 0);
+      dialNeedle(g, lx, cyy, st === "old" ? R * 0.78 : R, st === "old" ? 0.62 + Math.sin(K.t * 0.7) * 0.01 : I.rf, D.ned);
+      dialNeedle(g, rx, cyy, R, I.kmh / I.vmax, D.ned);
+      // посередине: передача и нитро
+      g.fillStyle = D.ink; g.font = "700 " + Math.round(h * 0.2) + "px " + DFONT; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(I.gear, w / 2, h * 0.38);
+      g.fillStyle = "rgba(255,255,255,0.12)"; g.fillRect(w / 2 - 22, h * 0.56, 44, h * 0.3);
+      g.fillStyle = I.b ? "#7fe6ff" : acc; var nh = h * 0.3 * I.n; g.fillRect(w / 2 - 22, h * 0.86 - nh, 44, nh);
+      g.fillStyle = D.ink; g.font = "600 " + Math.round(h * 0.07) + "px " + DFONT; g.fillText("N₂O", w / 2, h * 0.93);
+    } else if (st === "race") {
+      // гоночный цифровой щиток: дуга оборотов сегментами, большая передача, скорость
+      g.fillStyle = "#050607"; g.fillRect(0, 0, w, h);
+      var segs = 30, cx = w / 2, cy2 = h * 0.95, RR = h * 0.85;
+      for (var s = 0; s < segs; s++) {
+        var a0 = Math.PI * (1.08 + 0.84 * s / segs), a1 = Math.PI * (1.08 + 0.84 * (s + 0.78) / segs), on = s / segs < I.rf / 0.98;
+        var cc = s / segs > 0.86 ? "#ff3020" : s / segs > 0.7 ? "#ffc23a" : acc;
+        g.strokeStyle = on ? cc : "rgba(255,255,255,0.07)"; g.lineWidth = h * 0.11; g.beginPath(); g.arc(cx, cy2, RR, a0, a1); g.stroke();
+      }
+      if (I.shift > 0.92 && (K.t * 12 | 0) % 2) { g.fillStyle = "rgba(60,140,255,0.35)"; g.fillRect(0, 0, w, h); }
+      g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.font = "700 " + Math.round(h * 0.42) + "px " + DFONT; g.fillText(I.gear, cx, h * 0.55);
+      g.font = "600 " + Math.round(h * 0.2) + "px " + DFONT; g.textAlign = "left"; g.fillText(I.kmh, w * 0.07, h * 0.82); g.font = "500 " + Math.round(h * 0.08) + "px " + DFONT; g.fillStyle = "#9aa0a8"; g.fillText("КМ/Ч", w * 0.07, h * 0.94);
+      g.textAlign = "right"; g.fillStyle = I.b ? "#7fe6ff" : acc; g.fillRect(w * 0.93 - 100 * I.n, h * 0.8, 100 * I.n, h * 0.07); g.strokeStyle = "#444"; g.lineWidth = 2; g.strokeRect(w * 0.93 - 100, h * 0.8, 100, h * 0.07);
+      g.fillStyle = "#9aa0a8"; g.fillText("НИТРО", w * 0.93, h * 0.94);
+    } else if (st === "ev" || st === "hud") {
+      var bgG = g.createLinearGradient(0, 0, 0, h); bgG.addColorStop(0, "#07131c"); bgG.addColorStop(1, "#02060a"); g.fillStyle = bgG; g.fillRect(0, 0, w, h);
+      g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#eaf8ff"; g.font = "600 " + Math.round(h * 0.55) + "px " + DFONT; g.fillText(I.kmh, w * 0.5, h * 0.48);
+      g.font = "500 " + Math.round(h * 0.15) + "px " + DFONT; g.fillStyle = "#7fbad6"; g.fillText("КМ/Ч", w * 0.5, h * 0.86);
+      // мощность слева, батарея справа
+      g.fillStyle = "rgba(57,211,255,0.15)"; g.fillRect(w * 0.06, h * 0.42, w * 0.26, h * 0.1); g.fillStyle = acc; g.fillRect(w * 0.06, h * 0.42, w * 0.26 * clamp(I.kmh / I.top, 0, 1), h * 0.1);
+      g.fillStyle = "#7fbad6"; g.textAlign = "left"; g.fillText("D", w * 0.06, h * 0.22);
+      g.strokeStyle = "#7fbad6"; g.lineWidth = 3; g.strokeRect(w * 0.7, h * 0.4, w * 0.22, h * 0.14); g.fillStyle = I.b ? "#ffffff" : acc; g.fillRect(w * 0.705, h * 0.415, w * 0.21 * I.n, h * 0.11);
+      g.textAlign = "right"; g.fillStyle = "#7fbad6"; g.fillText(Math.round(I.n * 100) + "%", w * 0.92, h * 0.22);
+      if (K.hcv) {
+        var hc = K.hcv.image, hg = hc.getContext("2d"), W2 = hc.width, H2 = hc.height; hg.clearRect(0, 0, W2, H2);
+        hg.textAlign = "center"; hg.textBaseline = "middle"; hg.fillStyle = "rgba(90,225,255,0.95)"; hg.shadowColor = "#39d3ff"; hg.shadowBlur = 14;
+        hg.font = "600 " + Math.round(H2 * 0.62) + "px " + DFONT; hg.fillText(I.kmh, W2 * 0.36, H2 * 0.45);
+        hg.font = "500 " + Math.round(H2 * 0.18) + "px " + DFONT; hg.fillText("КМ/Ч", W2 * 0.36, H2 * 0.88);
+        hg.textAlign = "left"; hg.fillText(String(I.lap), W2 * 0.62, H2 * 0.25);
+        hg.fillStyle = "rgba(90,225,255,0.25)"; hg.fillRect(W2 * 0.62, H2 * 0.45, W2 * 0.33, H2 * 0.12); hg.fillStyle = I.b ? "rgba(255,255,255,0.95)" : "rgba(90,225,255,0.95)"; hg.fillRect(W2 * 0.62, H2 * 0.45, W2 * 0.33 * I.n, H2 * 0.12);
+        hg.fillText("НИТРО", W2 * 0.62, H2 * 0.8); hg.shadowBlur = 0; K.hcv.needsUpdate = true;
+      }
+    } else if (st === "f1") {
+      g.fillStyle = "#030405"; g.fillRect(0, 0, w, h); g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = "#fff"; g.font = "700 " + Math.round(h * 0.72) + "px " + DFONT; g.fillText(I.gear, w * 0.5, h * 0.52);
+      g.font = "600 " + Math.round(h * 0.26) + "px " + DFONT; g.fillStyle = "#7fe6ff"; g.fillText(I.kmh, w * 0.17, h * 0.4); g.fillStyle = "#9aa0a8"; g.font = "500 " + Math.round(h * 0.14) + "px " + DFONT; g.fillText("КМ/Ч", w * 0.17, h * 0.7);
+      g.fillStyle = "#ffd23f"; g.font = "600 " + Math.round(h * 0.24) + "px " + DFONT; g.fillText(I.lap, w * 0.83, h * 0.4); g.fillStyle = "#9aa0a8"; g.font = "500 " + Math.round(h * 0.14) + "px " + DFONT; 
+      g.fillStyle = I.b ? "#7fe6ff" : acc; g.fillRect(w * 0.06, h * 0.86, w * 0.88 * I.n, h * 0.08);
+      K.leds.forEach(function (lm, i) { var on = I.shift * 10 > i + 0.5, c2 = i < 4 ? 0x2bd35a : i < 7 ? 0xff3020 : 0x3d7bff; lm.color.copy(col(on ? ((I.shift > 0.95 && (K.t * 12 | 0) % 2) ? 0x3d7bff : c2) : 0x1a1a1a)).multiplyScalar(on ? 2.2 : 1); });
+    } else if (st === "bike") {
+      g.fillStyle = "#06050a"; g.fillRect(0, 0, w, h);
+      var bars = 24; for (var b = 0; b < bars; b++) { var onB = b / bars < I.rf / 0.98; g.fillStyle = onB ? (b > bars * 0.82 ? "#ff3020" : acc) : "rgba(255,255,255,0.07)"; g.fillRect(w * 0.05 + b * (w * 0.9 / bars), h * (0.3 - b * 0.006), w * 0.9 / bars - 4, h * (0.08 + b * 0.006)); }
+      g.textAlign = "right"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.font = "600 " + Math.round(h * 0.42) + "px " + DFONT; g.fillText(I.kmh, w * 0.62, h * 0.66);
+      g.font = "500 " + Math.round(h * 0.12) + "px " + DFONT; g.fillStyle = "#b9a8d8"; g.textAlign = "left"; g.fillText("КМ/Ч", w * 0.64, h * 0.78);
+      g.textAlign = "center"; g.fillStyle = acc; g.font = "700 " + Math.round(h * 0.4) + "px " + DFONT; g.fillText(I.gear, w * 0.85, h * 0.62);
+      g.fillStyle = I.b ? "#7fe6ff" : acc; g.fillRect(w * 0.06, h * 0.88, w * 0.4 * I.n, h * 0.05);
+    }
+    K.cv.needsUpdate = true;
+  }
+  // магнитола и центральный экран: станция и что играет
+  function drawRadio(K) {
+    if (!K.rcv) return;
+    var lab = typeof radioLabel === "function" ? radioLabel() : ["Радио выкл.", ""], key = lab.join("|");
+    if (key === K.radio) return; K.radio = key;
+    var c = K.rcv.image, g = c.getContext("2d"), w = c.width, h = c.height, acc = hexCss(K.C.acc);
+    if (K.C.screen) {
+      // экран: карта трассы, внизу — радио
+      var bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#0b1a26"); bg.addColorStop(1, "#050b11"); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      if (TR.length) { var mnx = 1e9, mxx = -1e9, mnz = 1e9, mxz = -1e9; TR.forEach(function (p) { mnx = Math.min(mnx, p.x); mxx = Math.max(mxx, p.x); mnz = Math.min(mnz, p.z); mxz = Math.max(mxz, p.z); });
+        var sc2 = Math.min(w * 0.9 / (mxx - mnx), h * 0.62 / (mxz - mnz)); g.strokeStyle = "rgba(57,211,255,0.85)"; g.lineWidth = 4; g.beginPath();
+        TR.forEach(function (p, i) { var x = w / 2 + (p.x - (mnx + mxx) / 2) * sc2, y = h * 0.36 + (p.z - (mnz + mxz) / 2) * sc2; if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); g.stroke(); }
+      g.fillStyle = "rgba(255,255,255,0.06)"; g.fillRect(0, h * 0.72, w, h * 0.28);
+      g.fillStyle = acc; g.font = "600 " + Math.round(h * 0.13) + "px " + DFONT; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText("♪ " + lab[0], w * 0.05, h * 0.8);
+      g.fillStyle = "#cfe9f5"; g.font = "500 " + Math.round(h * 0.1) + "px " + DFONT; g.fillText(lab[1], w * 0.05, h * 0.93);
+    } else {
+      // магнитола: светящийся экранчик
+      var retro = !!K.C.wood;
+      g.fillStyle = retro ? "#1a1208" : "#05070a"; g.fillRect(0, 0, w, h);
+      g.fillStyle = retro ? "#ffb347" : acc; g.font = "600 " + Math.round(h * 0.36) + "px " + DFONT; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lab[0], w / 2, h * 0.38);
+      g.globalAlpha = 0.75; g.font = "500 " + Math.round(h * 0.22) + "px " + DFONT; g.fillText(lab[1], w / 2, h * 0.76); g.globalAlpha = 1;
+    }
+    K.rcv.needsUpdate = true;
+  }
+
+  function cockpit(m, model) { var K = buildCockpit({ m: m, model: model }); K.C = Object.assign({ cluster: drawCluster, radio: drawRadio }, K.C); return K; }
   // параметры с тюнингом: ups — сохранение Виража ({ id машины: { деталь: уровень } })
   function effModel(m, ups) {
     var L = function (u) { return Math.min(UPMAX, (ups && ups[m.id] && ups[m.id][u]) | 0); };
@@ -1328,6 +1647,6 @@
       grip: m.grip * (1 + 0.1 * L("tire")), turn: m.turn * (1 + 0.06 * L("steer")), mass: (m.mass0 || 1) * (1 + 0.12 * L("body"))
     });
   }
-  return { MODELS: MODELS, CITY: CITY, bodyShader: bodyShader, make: makeCar, dispose: disposeCar, effModel: effModel, riderHome: riderHome };
+  return { MODELS: MODELS, CITY: CITY, bodyShader: bodyShader, make: makeCar, dispose: disposeCar, effModel: effModel, cockpit: cockpit, riderHome: riderHome };
   } };
 })();
