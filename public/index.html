@@ -489,6 +489,36 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
         </div>
       </article>
 
+      <article class="game">
+        <a class="cover" href="nitro.html" tabindex="-1" aria-hidden="true">
+          <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="nkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0b2e"/><stop offset="0.55" stop-color="#8a2448"/><stop offset="1" stop-color="#ff9a52"/></linearGradient>
+              <linearGradient id="nkCola" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a140c"/><stop offset="1" stop-color="#1e0603"/></linearGradient>
+            </defs>
+            <rect width="320" height="180" fill="url(#nkSky)"/>
+            <g fill="#2a1424"><rect x="0" y="70" width="40" height="110"/><rect x="44" y="96" width="34" height="84"/><rect x="250" y="80" width="30" height="100"/><rect x="284" y="60" width="36" height="120"/></g>
+            <g fill="#ffd27a" opacity=".7"><rect x="8" y="82" width="6" height="6"/><rect x="22" y="100" width="6" height="6"/><rect x="292" y="74" width="6" height="6"/><rect x="306" y="98" width="6" height="6"/><rect x="258" y="94" width="6" height="6"/></g>
+            <g fill="#fff1dc"><circle cx="70" cy="118" r="10" opacity=".9"/><circle cx="52" cy="128" r="13" opacity=".8"/><circle cx="32" cy="140" r="16" opacity=".6"/><circle cx="12" cy="150" r="18" opacity=".4"/><circle cx="84" cy="112" r="7"/><circle cx="60" cy="108" r="6" opacity=".7"/></g>
+            <g transform="translate(176 92) rotate(-22)">
+              <rect x="-62" y="-24" width="104" height="48" rx="20" fill="url(#nkCola)"/>
+              <path d="M42 -20 C58 -18 66 -10 72 -9 L86 -9 L86 9 L72 9 C66 10 58 18 42 20 Z" fill="#3a0c08"/>
+              <rect x="-34" y="-25" width="50" height="50" fill="#d6152b"/>
+              <text x="-9" y="5" font-family="Unbounded, Arial Black, sans-serif" font-size="13" font-weight="800" fill="#fff4e6" text-anchor="middle">NITRO</text>
+              <rect x="-60" y="-18" width="98" height="6" rx="3" fill="#fff" opacity=".25"/>
+            </g>
+            <text x="300" y="166" font-family="Unbounded, Arial Black, sans-serif" font-size="16" font-weight="800" fill="#22e3d4" text-anchor="end">FIZZ!</text>
+          </svg>
+        </a>
+        <div class="gbody">
+          <div class="tags"><span class="tag">Аркада</span><span class="tag">3D</span><span class="tag">Геймпад</span></div>
+          <h3>Нитро-Кола: Взлёт</h3>
+          <p>Пацан кинул мятный ментос в Нитро-Колу, и бутылка улетела на собственной пене. Пролетай сквозь стены из ящиков, копи крышки на новые вкусы и прокачку.</p>
+          <div class="stat" id="statNitro">Ты ещё не летал. Ментос уже в руке.</div>
+          <a class="play" href="nitro.html">Играть</a>
+        </div>
+      </article>
+
       <article class="game soon">
         <h3>Следующая игра</h3>
         <p>Здесь будет новая игра. Какая, решим вместе.</p>
@@ -669,6 +699,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     $("statLemon").textContent = TR("Ты ещё не играл. Начни с первого лимона.");
     $("statLiga").textContent = TR("Ты ещё не играл. Первый герой уже ждёт.");
     $("statViraj").textContent = TR("Ты ещё не гонял. Развалюха уже прогрета.");
+    try { var nb = +localStorage.getItem("nitrocola_best") || 0, ns = JSON.parse(localStorage.getItem("nitrocola_save") || "null"); $("statNitro").textContent = nb ? TR("Рекорд: ") + nb + TR(" м · крышек в копилке: ") + ((ns && ns.caps) || 0) : TR("Ты ещё не летал. Ментос уже в руке."); } catch (e) { /* ничего */ }
     var V = read(saveKey(VIRAJ, u));
     if (!V && !u) { // старые гостевые ключи до облака
       try { var oc = JSON.parse(localStorage.getItem("viraj-camp") || "null"), ocn = parseInt(localStorage.getItem("viraj-coins") || "0", 10) || 0; if (oc || ocn) V = { camp: oc || [], coins: ocn }; } catch (e) { /* ничего */ }
