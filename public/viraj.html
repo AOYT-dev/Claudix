@@ -3382,6 +3382,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     try {
       var C = window.AudioContext || window.webkitAudioContext; var ctx = new C();
       SND = buildSound(ctx, ctx.destination); SND.ctx = ctx; SND.carId = null;
+      if (window.Claudix && Claudix.sound) Claudix.sound(ctx, { on: function () { return state !== "menu"; }, tap: SND.master, broken: function () { SND = { ctx: null }; audioStart(); } });
     } catch (e) { SND = { ctx: null }; }
   }
   // кадр звука: realtime берёт время контекста, тест — своё
@@ -3443,11 +3444,6 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     if (state === "count") { var n = Math.ceil(countdown - 0.6); if (n !== sndPrevN && on) beepSound(S, S.ctx.currentTime, n > 0 ? 660 : 1320, n > 0 ? 0.16 : 0.45); sndPrevN = n; } else sndPrevN = null;
   }
   function sndHit(k, metal) { if (SND.ctx && !muted && state !== "menu") hitSound(SND, SND.ctx.currentTime, clamp(k, 0.15, 1), metal); }
-  document.addEventListener("visibilitychange", function () { if (!SND.ctx) return; if (document.hidden) SND.ctx.suspend(); else if (state === "race" || state === "count") SND.ctx.resume(); });
-  // iOS может «прервать» звук (звонок, другое приложение): любое касание его оживляет
-  ["touchend", "pointerup", "click", "keydown"].forEach(function (ev) {
-    document.addEventListener(ev, function () { var c = SND.ctx; if (c && c.state !== "running" && c.state !== "closed" && !document.hidden && state !== "menu") c.resume(); }, { capture: true, passive: true });
-  });
 
 
   // ---------- онлайн-гонки: 1v1, 1v1v1, 1v1v1v1 ----------

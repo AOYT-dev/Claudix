@@ -227,8 +227,43 @@
     } catch (e) { /* без вибрации */ }
   }
 
+  // ---------- сторож звука ----------
+  // Телефон глушит звук после звонка, блокировки экрана, сворачивания и не возвращает его сам; айфон ещё и не даёт включить звук, пока палец не отпущен.
+  // ctx — AudioContext; o.on() — нужен ли сейчас звук; o.tap — узел, где слушать поломку; o.broken() — собрать звук заново
+  var quiet = null;
+  function sound(ctx, o) {
+    o = o || {}; var want = o.on || function () { return true; }, off = false, last = -1, stuck = 0, bad = 0, an = null, buf = null, evs = ["touchstart", "touchend", "pointerdown", "pointerup", "click", "keydown"];
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* старый браузер */ }
+    function wake() {
+      if (off || document.hidden || ctx.state === "closed" || !want()) return;
+      if (ctx.state !== "running") { try { var p = ctx.resume(); if (p && p.catch) p.catch(function () { /* ждём касания */ }); } catch (e) { /* ждём касания */ } }
+    }
+    function touch(e) {
+      wake();
+      // айфоны до iOS 17: тихий ролик держит звук игры включённым даже при выключенном звонке
+      if (!quiet && !navigator.audioSession && /iP(hone|ad|od)|Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1 && e.type !== "touchstart" && e.type !== "pointerdown") {
+        try { quiet = document.createElement("audio"); quiet.loop = true; quiet.setAttribute("playsinline", ""); quiet.src = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA=="; var p = quiet.play(); if (p && p.catch) p.catch(function () { quiet = null; }); } catch (x) { quiet = null; }
+      }
+    }
+    function vis() { if (off || ctx.state === "closed") return; if (document.hidden) { try { ctx.suspend(); } catch (e) { /* ничего */ } if (quiet) quiet.pause(); } else { if (quiet) { var p = quiet.play(); if (p && p.catch) p.catch(function () { /* до касания */ }); } wake(); setTimeout(wake, 350); setTimeout(wake, 1500); } }
+    evs.forEach(function (n) { window.addEventListener(n, touch, { capture: true, passive: true }); });
+    document.addEventListener("visibilitychange", vis); window.addEventListener("pageshow", vis); window.addEventListener("focus", vis);
+    ctx.onstatechange = function () { if (ctx.state === "interrupted" || ctx.state === "suspended") setTimeout(wake, 400); };
+    if (o.tap && ctx.createAnalyser) { try { an = ctx.createAnalyser(); an.fftSize = 256; o.tap.connect(an); buf = an.getFloatTimeDomainData ? new Float32Array(256) : null; } catch (e) { an = null; } }
+    // раз в секунду смотрим: часы звука идут? в звуке нет «мусора», от которого он молчит навсегда?
+    var timer = setInterval(function () {
+      if (off || document.hidden || ctx.state === "closed" || !want()) { stuck = 0; last = -1; return; }
+      if (ctx.state !== "running") { wake(); return; }
+      if (ctx.currentTime === last) { stuck++; if (stuck === 2) { try { ctx.suspend().then(wake, wake); } catch (e) { /* ничего */ } } else if (stuck > 5) return dead(); } else stuck = 0; last = ctx.currentTime;
+      if (an && buf) { an.getFloatTimeDomainData(buf); if (buf[0] !== buf[0] || Math.abs(buf[0]) > 1e6) { if (++bad > 1) dead(); } else bad = 0; }
+    }, 1000);
+    function stop() { off = true; clearInterval(timer); evs.forEach(function (n) { window.removeEventListener(n, touch, { capture: true }); }); document.removeEventListener("visibilitychange", vis); window.removeEventListener("pageshow", vis); window.removeEventListener("focus", vis); ctx.onstatechange = null; }
+    function dead() { if (off) return; stop(); try { ctx.close(); } catch (e) { /* уже закрыт */ } if (o.broken) o.broken(); }
+    wake(); return { wake: wake, stop: stop, dead: dead };
+  }
+
   window.Claudix = {
-    buzz: buzz, api: api,
+    buzz: buzz, sound: sound, api: api,
     session: session, saveKey: saveKey, GAMES: GAMES,
     ready: ready, pullAll: pullAll, push: push, flushAll: flushAll,
     register: function (name, pw, withGuest, email) { var x = withGuest ? { saves: guestSaves() } : {}; if (email) x.email = email; return authCall("/api/register", name, pw, x); },

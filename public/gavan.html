@@ -3112,10 +3112,11 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
           door: function () { noise(0.5, 260, 0.9, 0.12); noise(0.16, 1500, 1.5, 0.05); },
           traffic: function (pan, vol, f) { var t = ac.currentTime; tro.frequency.setTargetAtTime(f, t, 0.15); trg.gain.setTargetAtTime(vol * 0.16, t, 0.12); if (trp) trp.pan.setTargetAtTime(pan, t, 0.12); },
           hit: function (k) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = 70; g.gain.setValueAtTime(Math.min(0.5, k), ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.25); o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime + 0.3); } };
+        if (window.Claudix && Claudix.sound) Claudix.sound(ac, { tap: master, broken: function () { AU = null; audioOn(); } });
       } catch (e) { AU = null; }
     }
     window.addEventListener("pointerdown", audioOn, true); window.addEventListener("keydown", audioOn, true);
-    document.addEventListener("visibilitychange", function () { if (AU) { if (document.hidden) AU.ac.suspend(); else AU.ac.resume(); } });
+    
     hitFx = function (P, imp) { if (P === car && (!me || me.mode === "car")) { shake = Math.min(0.6, imp * 0.025); if (AU) AU.hit(imp * 0.02); } };
 
     // ---------- управление ----------
