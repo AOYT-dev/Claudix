@@ -1,5 +1,9 @@
 /* Английский для Виража-9: словарь подмешивается в lang.js */
 window.CX_EN = {
+"Газ на телефоне": "Gas on the phone",
+"Автогаз": "Auto gas",
+"Педаль": "Pedal",
+"С автогазом машина едет сама, а ты рулишь, тормозишь, дрифтуешь и жмёшь нитро.": "With auto gas the car drives itself while you steer, brake, drift and hit nitro.",
 "Дельта": "Delta",
 "Каньон": "Canyon",
 "Ночной круг": "Night Ring",

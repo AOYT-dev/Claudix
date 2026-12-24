@@ -124,10 +124,14 @@ canvas, .hud { touch-action: none; }
 #touch.on { display: block; }
 .tb { position: absolute; border: 0; padding: 0; background: none; color: var(--fg); font: 700 .8rem var(--font); letter-spacing: .1em; text-transform: uppercase; pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .tb svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.steer { width: 76px; height: 76px; border-radius: 50%; border: 2px solid var(--line); background: var(--panel); font-size: 1.6rem; transition: transform .06s, background .06s; }
-.steer.on { transform: scale(.92); background: rgba(255, 255, 255, .18); }
-#tL { left: max(20px, env(safe-area-inset-left, 0px)); bottom: calc(180px + env(safe-area-inset-bottom, 0px)); }
-#tR { left: calc(max(20px, env(safe-area-inset-left, 0px)) + 88px); bottom: calc(180px + env(safe-area-inset-bottom, 0px)); }
+/* руль: ползунок, который появляется под пальцем в любом месте слева */
+#tZ { position: absolute; left: 0; bottom: 0; width: 46%; height: 66%; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#tS { position: absolute; left: max(18px, env(safe-area-inset-left, 0px)); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); width: 218px; height: 84px; border-radius: 42px; border: 2px solid var(--line); background: var(--panel); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; pointer-events: none; }
+#tS b { font: 700 1.5rem var(--font); opacity: .75; transition: opacity .08s; } #tS b.on { opacity: 1; color: var(--nitro); }
+#tSk { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(255, 255, 255, .22); border: 2px solid rgba(255, 255, 255, .55); }
+#tS.on #tSk { background: rgba(255, 255, 255, .4); }
+/* автогаз: педали газа нет, тормоз и дрифт крупнее */
+body.agas #tG { display: none; } body.agas #tB { right: max(18px, env(safe-area-inset-right, 0px)) !important; width: 112px !important; height: 118px !important; } body.agas #tH { right: calc(max(18px, env(safe-area-inset-right, 0px)) + 128px) !important; bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important; width: 86px; height: 86px; } body.agas #tN { right: calc(max(18px, env(safe-area-inset-right, 0px)) + 28px) !important; bottom: calc(158px + env(safe-area-inset-bottom, 0px)) !important; width: 56px !important; height: 116px !important; }
 /* педали: наклоняются от нижнего края, как настоящие */
 .pedal { transform-origin: 50% 100%; transition: transform .07s ease-out, filter .07s; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .55)); }
 .pedal.on { transform: perspective(260px) rotateX(24deg) scaleY(.94); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)) brightness(.86); }
@@ -168,9 +172,6 @@ body:has(#menu:not([hidden])) #touch, body:has(#result:not([hidden])) #touch, bo
   #toast { font-size: 1.25rem; top: 24%; }
   body.touchy #speed { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); } body.touchy #speed b { font-size: 2.2rem; } #speed span { font-size: .7rem; }
   /* руль: большие кнопки в левом нижнем углу */
-  .steer { width: 88px; height: 88px; font-size: 1.9rem; }
-  #tL { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
-  #tR { left: calc(max(20px, env(safe-area-inset-left, 0px)) + 102px); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
   /* справа: газ у края, тормоз рядом, баллон нитро прямо над тормозом, дрифт левее */
   #tN { right: calc(max(18px, env(safe-area-inset-right, 0px)) + 98px); bottom: calc(134px + env(safe-area-inset-bottom, 0px)); width: 48px; height: 100px; }
   #tH { right: calc(max(18px, env(safe-area-inset-right, 0px)) + 182px); bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
@@ -375,8 +376,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
 <div class="hud" id="toast"></div>
 
 <div id="touch">
-  <button class="tb steer" id="tL" type="button" aria-label="Влево">◀</button>
-  <button class="tb steer" id="tR" type="button" aria-label="Вправо">▶</button>
+  <div id="tZ" aria-label="Руль"><div id="tS"><b>◀</b><i id="tSk"></i><b>▶</b></div></div>
   <button class="tb pedal" id="tG" type="button" aria-label="Газ"><svg viewBox="0 0 64 132" aria-hidden="true"><defs><linearGradient id="pgG" x1="0" x2="1"><stop offset="0" stop-color="#8d939e"/><stop offset=".5" stop-color="#e4e8ee"/><stop offset="1" stop-color="#8d939e"/></linearGradient></defs><rect x="1" y="1" width="62" height="130" rx="10" fill="url(#pgG)" stroke="rgba(0,0,0,.6)" stroke-width="2"/><rect x="5" y="5" width="54" height="122" rx="7" fill="#1a1c22"/><rect x="10" y="16" width="44" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="26" width="44" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="36" width="44" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="46" width="44" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="56" width="44" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="66" width="44" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="76" width="44" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="86" width="44" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="96" width="44" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="106" width="44" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="116" width="44" height="4" rx="2" fill="#3a3e48"/><rect x="5" y="5" width="54" height="6" rx="3" fill="rgba(255,255,255,.14)"/></svg><span>Газ</span></button>
   <button class="tb pedal" id="tB" type="button" aria-label="Тормоз"><svg viewBox="0 0 86 92" aria-hidden="true"><defs><linearGradient id="pgB" x1="0" x2="1"><stop offset="0" stop-color="#7a808a"/><stop offset=".5" stop-color="#d4d8de"/><stop offset="1" stop-color="#7a808a"/></linearGradient></defs><rect x="1" y="1" width="84" height="90" rx="10" fill="url(#pgB)" stroke="rgba(0,0,0,.6)" stroke-width="2"/><rect x="5" y="5" width="76" height="82" rx="7" fill="#1a1c22"/><rect x="10" y="16" width="66" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="26" width="66" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="36" width="66" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="46" width="66" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="56" width="66" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="66" width="66" height="4" rx="2" fill="#3a3e48"/><rect x="10" y="76" width="66" height="4" rx="2" fill="#3a3e48"/><rect x="5" y="5" width="76" height="6" rx="3" fill="rgba(255,255,255,.14)"/></svg><span>Тормоз</span></button>
   <button class="tb" id="tN" type="button" aria-label="Нитро"><svg viewBox="0 0 52 108" aria-hidden="true"><defs><clipPath id="nClip"><rect x="5" y="22" width="42" height="84" rx="15"/></clipPath><linearGradient id="nGl" x1="0" x2="1"><stop offset="0" stop-color="#0b6f8f"/><stop offset=".35" stop-color="#5fe3ff"/><stop offset="1" stop-color="#0a5873"/></linearGradient></defs>
@@ -471,6 +471,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     <div class="sbody sets">
       <div class="set"><h3>Графика</h3><div class="seg" id="optGfx"><button type="button" data-v="hi">Высокая</button><button type="button" data-v="lo">Быстрая</button></div><small>Быстрая — для слабых телефонов и планшетов. После смены игра перезапустится.</small></div>
       <div class="set"><h3>Камера в гонке</h3><div class="seg" id="optCam"><button type="button" data-v="chase">Сзади</button><button type="button" data-v="cockpit">Из салона</button></div><small>В гонке вид меняется клавишей C, кнопкой с камерой или правым стиком (R3).</small></div>
+      <div class="set" id="setGas"><h3>Газ на телефоне</h3><div class="seg" id="optGas"><button type="button" data-v="on">Автогаз</button><button type="button" data-v="off">Педаль</button></div><small>С автогазом машина едет сама, а ты рулишь, тормозишь, дрифтуешь и жмёшь нитро.</small></div>
       <div class="set"><h3>Звук и радио</h3>
         <div class="seg" id="optSnd"><button type="button" data-v="on">Звук включён</button><button type="button" data-v="off">Выключен</button></div>
         <label class="rng" for="optRvol">Громкость радио <input type="range" id="optRvol" min="0" max="100" step="5"></label>
@@ -3012,8 +3013,8 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
       if (r.crash) { crashTick(r, dt); return; }
       if (r === player && state === "race" && window.__AUTOPILOT__) ai(r, dt); // для автотестов
       else if (r === player && state === "race") {
-        var th = (keys.KeyW || keys.ArrowUp || touch.g || touch.n ? 1 : 0) - (keys.KeyS || keys.ArrowDown || touch.b ? 1 : 0); // кнопка нитро на экране сама жмёт газ
-        var st = (keys.KeyA || keys.ArrowLeft || touch.l ? 1 : 0) - (keys.KeyD || keys.ArrowRight || touch.r ? 1 : 0);
+        var th = (keys.KeyW || keys.ArrowUp || touch.g || touch.n || autoGas() ? 1 : 0) - (keys.KeyS || keys.ArrowDown || touch.b ? 1 : 0); // кнопка нитро на экране сама жмёт газ
+        var st = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0) + (touch.st || 0);
         th = clamp(th + padIn.th, -1, 1); st = clamp(st + padIn.st, -1, 1);
         drive(r, th, st, keys.Space || touch.h || padIn.h, keys.ShiftLeft || keys.ShiftRight || touch.n || padIn.n, dt);
       } else if (r === player) drive(r, 0, 0, true, false, dt);
@@ -3197,7 +3198,22 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     window.addEventListener("gamepaddisconnected", function () { padIn = { th: 0, st: 0, h: false, n: false }; });
   }
   function hold(id, k) { var el = $(id); el.addEventListener("pointerdown", function (e) { e.preventDefault(); touch[k] = true; el.classList.add("on"); try { el.setPointerCapture(e.pointerId); } catch (er) { /* ничего */ } }); ["pointerup", "pointercancel"].forEach(function (n) { el.addEventListener(n, function () { touch[k] = false; el.classList.remove("on"); }); }); }
-  hold("tL", "l"); hold("tR", "r"); hold("tG", "g"); hold("tB", "b"); hold("tN", "n"); hold("tH", "h");
+  // руль пальцем: чем дальше увёл, тем сильнее поворот; касаться можно в любом месте слева
+  (function () {
+    var z = $("tZ"), s = $("tS"), k = $("tSk"), id = null, x0 = 0, R = 72, A = s.querySelectorAll("b");
+    function home() { s.style.left = s.style.bottom = s.style.top = ""; k.style.transform = ""; s.classList.remove("on"); A[0].classList.remove("on"); A[1].classList.remove("on"); touch.st = 0; id = null; }
+    function mv(e) { var d = e.clientX - x0; if (Math.abs(d) > R + 26) { x0 = e.clientX - (d > 0 ? R + 26 : -R - 26); d = e.clientX - x0; place(); } d = clamp(d, -R, R); var v = d / R, a = Math.abs(v); a = a < 0.06 ? 0 : (a - 0.06) / 0.94; touch.st = -(v < 0 ? -1 : 1) * Math.pow(a, 1.25); k.style.transform = "translateX(" + d + "px)"; A[0].classList.toggle("on", v < -0.25); A[1].classList.toggle("on", v > 0.25); }
+    var y0 = 0; function place() { var r = z.getBoundingClientRect(), w = s.offsetWidth, h = s.offsetHeight; s.style.left = clamp(x0 - r.left - w / 2, 4, Math.max(4, r.width - w + 40)) + "px"; s.style.top = clamp(y0 - r.top - h / 2, 0, r.height - h - 6) + "px"; s.style.bottom = "auto"; }
+    z.addEventListener("pointerdown", function (e) { if (id !== null) return; e.preventDefault(); id = e.pointerId; try { z.setPointerCapture(id); } catch (er) { /* ничего */ } var q = s.getBoundingClientRect(), cx = q.left + q.width / 2; y0 = e.clientY;
+      // попал по самому ползунку сбоку — сразу поворачиваем, иначе центр руля там, где палец
+      if (e.clientX > q.left - 8 && e.clientX < q.right + 8 && e.clientY > q.top - 14 && e.clientY < q.bottom + 14) x0 = cx; else { x0 = e.clientX; place(); }
+      s.classList.add("on"); mv(e); });
+    z.addEventListener("pointermove", function (e) { if (e.pointerId === id) mv(e); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { z.addEventListener(n, function (e) { if (e.pointerId === id) home(); }); });
+  })();
+  // автогаз работает, пока играют пальцами: клавиатура и геймпад его выключают
+  var lastTouch = false; window.addEventListener("pointerdown", function (e) { lastTouch = e.pointerType === "touch"; }, true); window.addEventListener("keydown", function () { lastTouch = false; }, true);
+  function autoGas() { return OPT.agas !== false && lastTouch && !touch.b && !(Math.abs(padIn.th) > 0.05); }
+  hold("tG", "g"); hold("tB", "b"); hold("tN", "n"); hold("tH", "h");
   if (window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0) { $("touch").classList.add("on"); document.body.classList.add("touchy"); }
   // пауза и выход посреди гонки
   var paused = false;
@@ -3655,9 +3671,10 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   }
 
   // ---------- настройки этого устройства: камера, звук, радио, геймпад ----------
-  var OPT = { cam: "chase", st: 0, rvol: 70, snd: true, vib: true, vibK: 70, pad: null };
+  var OPT = { cam: "chase", st: 0, rvol: 70, snd: true, vib: true, vibK: 70, pad: null, agas: true };
   try { var opt0 = JSON.parse(localStorage.getItem("viraj-opts") || "null"); if (opt0 && typeof opt0 === "object") Object.keys(OPT).forEach(function (k) { if (opt0[k] !== undefined && opt0[k] !== null) OPT[k] = opt0[k]; }); } catch (e) { /* по умолчанию */ }
   if (opt0 && opt0.pad) OPT.pad = opt0.pad;
+  document.body.classList.toggle("agas", OPT.agas !== false); if (!(window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0)) $("setGas").hidden = true;
   function saveOpt() { try { localStorage.setItem("viraj-opts", JSON.stringify(OPT)); } catch (e) { /* ничего */ } }
   muted = !OPT.snd;
   var PREVIEW = !window.Claudix; // тестовая сборка без аккаунта Claudix: нет токенов, облака и онлайна
@@ -3886,7 +3903,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   // ---------- настройки ----------
   function segSet(id, v) { $(id).querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === String(v)); }); }
   function renderSettings() {
-    segSet("optGfx", GFX.hi ? "hi" : "lo"); segSet("optCam", OPT.cam); segSet("optSnd", OPT.snd ? "on" : "off"); segSet("optSt", OPT.st); segSet("optVib", OPT.vib ? "on" : "off");
+    segSet("optGfx", GFX.hi ? "hi" : "lo"); segSet("optCam", OPT.cam); segSet("optGas", OPT.agas === false ? "off" : "on"); segSet("optSnd", OPT.snd ? "on" : "off"); segSet("optSt", OPT.st); segSet("optVib", OPT.vib ? "on" : "off");
     $("optRvol").value = OPT.rvol; $("optVibK").value = OPT.vibK;
     renderPad();
   }
@@ -3901,6 +3918,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   }
   function segClick(id, fn) { $(id).addEventListener("click", function (e) { var b = e.target.closest("button[data-v]"); if (b) { fn(b.getAttribute("data-v")); renderSettings(); } }); }
   segClick("optGfx", function (v) { var hi = v === "hi"; if (hi === GFX.hi) return; try { localStorage.setItem("viraj-gfx", hi ? "hi" : "lo"); } catch (e) { /* ничего */ } location.reload(); });
+  segClick("optGas", function (v) { OPT.agas = v === "on"; saveOpt(); document.body.classList.toggle("agas", OPT.agas); });
   segClick("optCam", function (v) { OPT.cam = v === "cockpit" ? "cockpit" : "chase"; CAM = OPT.cam; saveOpt(); });
   segClick("optSnd", function (v) { OPT.snd = v === "on"; muted = !OPT.snd; saveOpt(); });
   segClick("optSt", function (v) { OPT.st = clamp(parseInt(v, 10), -1, 2); saveOpt(); });
