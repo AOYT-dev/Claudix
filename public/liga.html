@@ -4600,7 +4600,7 @@ function growHair(P, F, H, cover) {
       g.fillStyle = "rgba(255,201,51,0.92)"; g.beginPath(); for (var k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? w * 0.12 : w * 0.3; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill();
       g.strokeStyle = "rgba(30,30,40,0.6)"; g.lineWidth = 8; g.stroke();
       g.fillStyle = "rgba(240,236,228,0.92)"; g.font = "bold 64px 'Russo One', Arial Black, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-      var txt = "ЛИГА УЛИЦ · ЛИГА УЛИЦ · "; for (var i = 0; i < txt.length; i++) { var an = -Math.PI / 2 + (i / txt.length) * Math.PI * 2; g.save(); g.rotate(an + Math.PI / 2); g.fillText(txt[i], 0, -w * 0.43 + 0); g.restore(); }
+      var txt = TR("ЛИГА УЛИЦ · ЛИГА УЛИЦ · "); for (var i = 0; i < txt.length; i++) { var an = -Math.PI / 2 + (i / txt.length) * Math.PI * 2; g.save(); g.rotate(an + Math.PI / 2); g.fillText(txt[i], 0, -w * 0.43 + 0); g.restore(); }
       for (var n = 0; n < 4000; n++) { g.fillStyle = "rgba(0,0,0," + Math.random() * 0.35 + ")"; g.fillRect((Math.random() - 0.5) * w, (Math.random() - 0.5) * h, 3, 3); }
     });
   }

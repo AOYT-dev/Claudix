@@ -40,10 +40,15 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
 a { color: var(--accent); }
 .mail{display:inline-block;padding:12px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:700;color:var(--accent);text-decoration:none;word-break:break-all}
 </style>
+<script>
+  // язык как на всём Claudix: выбранный на главной или язык устройства
+  (function () { var l; try { l = localStorage.getItem("claudix-lang"); } catch (e) { /* без памяти */ } if (l !== "ru" && l !== "en") l = /^(ru|uk|be|kk)/.test((navigator.language || "ru").toLowerCase()) ? "ru" : "en"; document.documentElement.lang = l; document.documentElement.className += " l-" + l; if (l === "en") document.title = "Support · Claudix"; })();
+</script>
+<style>html.l-en .wrap > :not(header):not([lang=en]),html.l-ru .wrap > hr,html.l-ru .wrap > section[lang=en]{display:none}html.l-en .r{display:none}html:not(.l-en) .e{display:none}</style>
 </head>
 <body>
 <div class="wrap">
-  <header><a class="wm" href="./">Claudi<b>X</b></a><a class="back" href="./">← На главную</a></header>
+  <header><a class="wm" href="./">Claudi<b>X</b></a><a class="back" href="./"><span class="r">← На главную</span><span class="e">← Home</span></a></header>
 
   <section>
     <h1>Поддержка</h1>
@@ -64,12 +69,12 @@ a { color: var(--accent); }
   <hr>
 
   <section lang="en">
-    <h1 style="font-size:clamp(1.3rem,4vw,1.7rem)">Support (English)</h1>
+    <h1 style="font-size:clamp(1.3rem,4vw,1.7rem)">Support</h1>
     <p>Need help with Claudix? Email <a href="mailto:Claudix.studio@icloud.com">Claudix.studio@icloud.com</a> with your nickname, device and what happened.</p>
-    <p><b>Forgot password:</b> tap “Забыли пароль?” (Forgot password) under the sign-in button. If your account has an email, you'll get a reset link; otherwise email us and we'll set a new password.</p>
+    <p><b>Forgot password:</b> tap “Forgot password?” under the sign-in button. If your account has an email, you'll get a reset link; otherwise email us and we'll set a new password.</p>
     <p><b>Progress sync:</b> sign in to the same account on each device. Progress made offline uploads automatically once you're back online.</p>
     <p><b>Offline:</b> all games in the Claudix app work without internet, except sign-in, leaderboards and online modes.</p>
-    <p><b>Delete account:</b> sign in on the home screen, tap “Удалить аккаунт” (Delete account) and enter your password. See the <a href="privacy.html">privacy policy</a>.</p>
+    <p><b>Delete account:</b> sign in on the home screen, tap “Delete account” and enter your password. See the <a href="privacy.html">privacy policy</a>.</p>
   </section>
 </div>
 </body>

@@ -750,7 +750,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   function paintView() {
     var s = session();
     $("viewGuest").hidden = !!s; $("viewIn").hidden = !s;
-    if (s) { $("inName").textContent = s.name; $("delBox").hidden = true; $("delStart").hidden = false; $("emBox").hidden = true; paintEmail(); }
+    if (s) { $("inName").setAttribute("translate", "no"); $("inName").textContent = s.name; $("delBox").hidden = true; $("delStart").hidden = false; $("emBox").hidden = true; paintEmail(); }
     else setMode(mode);
     paintChip(); paintStats();
     if (window.__boardReady) paintBoard();
@@ -902,7 +902,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
         var li = document.createElement("li");
         if (row.uid === myUid) li.className = "me";
         var a = document.createElement("span"); a.className = "pos"; a.textContent = i + 1;
-        var b = document.createElement("span"); b.className = "nm"; b.textContent = row.name;
+        var b = document.createElement("span"); b.className = "nm"; b.setAttribute("translate", "no"); b.textContent = row.name;
         var c = document.createElement("span"); c.className = "sc"; c.textContent = fmtScore(game, row.score);
         li.appendChild(a); li.appendChild(b); li.appendChild(c); list.appendChild(li);
       });

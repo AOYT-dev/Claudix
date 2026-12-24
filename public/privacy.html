@@ -39,10 +39,15 @@ section { display: grid; gap: 10px; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
 a { color: var(--accent); }
 </style>
+<script>
+  // язык как на всём Claudix: выбранный на главной или язык устройства
+  (function () { var l; try { l = localStorage.getItem("claudix-lang"); } catch (e) { /* без памяти */ } if (l !== "ru" && l !== "en") l = /^(ru|uk|be|kk)/.test((navigator.language || "ru").toLowerCase()) ? "ru" : "en"; document.documentElement.lang = l; document.documentElement.className += " l-" + l; if (l === "en") document.title = "Privacy Policy · Claudix"; })();
+</script>
+<style>html.l-en .wrap > :not(header):not([lang=en]),html.l-ru .wrap > hr,html.l-ru .wrap > section[lang=en]{display:none}html.l-en .r{display:none}html:not(.l-en) .e{display:none}</style>
 </head>
 <body>
 <div class="wrap">
-  <header><a class="wm" href="./">Claudi<b>X</b></a><a class="back" href="./">← На главную</a></header>
+  <header><a class="wm" href="./">Claudi<b>X</b></a><a class="back" href="./"><span class="r">← На главную</span><span class="e">← Home</span></a></header>
 
   <section>
     <h1>Политика конфиденциальности</h1>
@@ -96,12 +101,12 @@ a { color: var(--accent); }
   <hr>
 
   <section lang="en">
-    <h1 style="font-size:clamp(1.3rem,4vw,1.7rem)">Privacy Policy (English)</h1>
+    <h1 style="font-size:clamp(1.3rem,4vw,1.7rem)">Privacy Policy</h1>
     <p class="meta">Effective November 21, 2026. Applies to claudix.aoyt.workers.dev and the Claudix app for iOS and Android.</p>
     <p><b>What we store:</b> the nickname you choose (shown to other players on leaderboards and in the online lobby); your password only as a salted PBKDF2 hash; your game progress; a random sign-in session key (60 days or until you sign out); your email only if you add it, used solely to send a password reset link; and your IP address for up to an hour to protect sign-in and registration from abuse.</p>
     <p><b>What we don't collect:</b> phone number, real name, age or location. There are no ads, no third-party analytics and no in-app purchases. Guest progress stays on your device.</p>
     <p><b>Where data lives:</b> Cloudflare hosts the site and database. Fonts load from Google Fonts. We don't sell or share data with anyone else.</p>
-    <p><b>Deleting your account:</b> open the home screen, sign in, tap <b>“Удалить аккаунт”</b> (Delete account) and enter your password. Your nickname, password hash, progress and sessions are removed from the server immediately and permanently.</p>
+    <p><b>Deleting your account:</b> open the home screen, sign in, tap <b>“Delete account”</b> and enter your password. Your nickname, password hash, progress and sessions are removed from the server immediately and permanently.</p>
     <p><b>Children:</b> Claudix may be used by children. We don't collect personally identifying information; please don't use your real name as a nickname.</p>
     <p><b>Contact:</b> <a href="mailto:Claudix.studio@icloud.com">Claudix.studio@icloud.com</a> · <a href="support.html">Support page</a></p>
   </section>

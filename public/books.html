@@ -7679,6 +7679,8 @@ function PK(id) { return LANG === "en" ? id + "@en" : id; }
 function Q(t) { return L("q1") + t + L("q2"); }
 function applyLang() {
   document.documentElement.lang = LANG; document.title = L("title");
+  var A = { "Продолжить чтение": "Continue reading", "В библиотеку": "To the library", "Язык книги": "Book language", "Поделиться": "Share", "Оглавление": "Contents", "Отметить как прочитанное": "Mark as read", "Шрифт и тема": "Font and theme", "Страница": "Page", "Мельче": "Smaller", "Крупнее": "Larger", "Как в системе": "System", "Белая": "White", "Бумага": "Paper", "Тихая": "Quiet", "Ночь": "Night", "Закрыть": "Close", "Все книги текстом": "All books as text", "Книга": "Book", "Настройки чтения": "Reading settings" }, B = {}; for (var k in A) B[A[k]] = k;
+  Array.prototype.forEach.call(document.querySelectorAll("[aria-label],[title]"), function (el) { ["aria-label", "title"].forEach(function (a) { var v = el.getAttribute(a), t = v && (LANG === "en" ? A[v] : B[v]); if (t) el.setAttribute(a, t); }); }); if ($("tocTitle")) $("tocTitle").textContent = L("toc");
   Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) { el.textContent = L(el.getAttribute("data-i18n")); });
   var tl = $("txtLink"); if (tl) { tl.hidden = !!window.CLAUDIX_APP; tl.firstChild.href = LANG === "en" ? "/books/en/" : "/books/"; }
   Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"), function (el) { el.classList.toggle("on", el.getAttribute("data-lang") === LANG); });
