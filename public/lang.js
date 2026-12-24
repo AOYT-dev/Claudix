@@ -847,6 +847,8 @@ window.CX_TV_PR = function (w, h) { return Math.max(0.5, Math.min(window.deviceP
 "Связь потеряна": "Connection lost",
 "Ты снова в своём лобби": "You're back in your own lobby"
 };
+  // словарь отдельной игры (например, lang-gavan.js)
+  if (window.CX_EN) for (var more in window.CX_EN) if (!Object.prototype.hasOwnProperty.call(EN, more)) EN[more] = window.CX_EN[more];
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function detect() {
     var l = (navigator.language || "ru").toLowerCase();
