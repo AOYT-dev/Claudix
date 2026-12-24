@@ -5,7 +5,7 @@ window.CX_EN = {
 "НИТРО-КОЛА": "NITRO COLA", "ВЗЛЁТ": "LIFTOFF",
 "Один мятный ментос в бутылку Нитро-Колы, и она улетает на собственной пене. Пролетай сквозь дыры в стенах, лови крышки и мятные конфеты.": "One mint mentos in a bottle of Nitro Cola, and it blasts off on its own foam. Fly through the holes in the walls, grab caps and mints.",
 "ИГРАТЬ": "PLAY", "ЕЩЁ РАЗ": "AGAIN", "МАГАЗИН": "SHOP", "Магазин": "Shop", "Задания дня": "Daily tasks", "Посмотреть предысторию": "Watch the story",
-"Держи палец, чтобы лететь вверх. Веди влево и вправо, тяни вниз, чтобы нырнуть.": "Hold to fly up. Drag left and right to steer, pull down to dive.",
+"Веди пальцем в любую сторону, бутылка летит за ним. НИТРО: кнопка или второй палец.": "Drag your finger any way and the bottle follows. NITRO: the button or a second finger.", "Коснись и веди пальцем": "Touch and drag", "Бутылка летит за ним. Отпустишь — падает.": "The bottle follows. Let go and it falls.", "НИТРО: кнопка или второй палец": "NITRO: the button or a second finger",
 "Клавиатура: пробел вверх, S вниз, A и D в стороны, Shift нитро, P пауза. Геймпад тоже работает.": "Keyboard: Space up, S down, A and D to steer, Shift for nitro, P to pause. A gamepad works too.",
 "Закрыть": "Close", "Бутылки": "Bottles", "Прокачка": "Upgrades", "Задания": "Tasks", "Лететь дальше": "Keep flying", "Закончить забег": "End run",
 "Звук: вкл": "Sound: on", "Звук: выкл": "Sound: off", "Музыка: вкл": "Music: on", "Музыка: выкл": "Music: off",

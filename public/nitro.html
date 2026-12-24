@@ -14,7 +14,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overscroll-behavior:none}
-body{background:var(--deep);color:var(--cream);font:500 16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:var(--deep);color:var(--cream);font:500 16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
@@ -29,6 +29,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
 #nbtn{position:fixed;right:calc(18px + var(--sr));bottom:calc(30px + var(--sb));width:92px;height:92px;border-radius:50%;border:3px solid #ffffff40;background:#0008;color:#ffffff80;font:400 15px var(--mono);cursor:pointer;touch-action:none}
 #nbtn.ready{background:radial-gradient(circle at 40% 32%,#c8fffa,#22e3d4 55%,#0b8f86);color:#0a2826;border-color:#fff;box-shadow:0 0 30px #22e3d4;animation:pulse .7s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.07)}}
+#tip{position:fixed;left:50%;bottom:calc(9% + var(--sb));transform:translateX(-50%);width:min(340px,88vw);display:grid;justify-items:center;gap:4px;text-align:center;pointer-events:none;text-shadow:0 2px 10px #000,0 1px 0 #000;font-weight:700;font-size:15px}#tip b{font:400 19px/1.2 var(--mono);margin-top:4px}#tip svg{filter:drop-shadow(0 2px 8px #000a)}#tip .fing{animation:fing 3.2s ease-in-out infinite}@keyframes fing{0%,50%,100%{transform:none}12%{transform:translateY(-14px)}25%{transform:none}37%{transform:translateY(14px)}62%{transform:translateX(-14px)}75%{transform:none}87%{transform:translateX(14px)}}
 #pop{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);text-align:center;opacity:0;pointer-events:none;text-shadow:0 3px 14px #000c}
 #pop b{display:block;font:400 clamp(24px,5.4vw,44px)/1.1 var(--mono);color:var(--fizz)}#pop small{font:800 18px Rubik,sans-serif;color:var(--gold)}
 #pop.bad b{color:#ff8a7a;font-size:clamp(18px,3.6vw,28px)}#pop.calm b{color:#dcecff}
@@ -54,13 +55,12 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
 #dayBox>b{display:block;margin-bottom:6px;font-weight:800}
 .task{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:14px;padding:4px 0}.task b{font-weight:700;color:var(--gold);white-space:nowrap}
 .task i{grid-column:1/3;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--fizz) var(--p),#ffffff24 var(--p))}.task.ok span{opacity:.65}.task.ok b{color:var(--fizz)}
-.small{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}.lnk{background:none;border:0;padding:8px 0;min-height:40px;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.9}
+.small{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}.lnk{background:none;border:0;padding:10px 0;min-height:44px;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.9}
 .keys{font-size:13px;opacity:.75;margin:8px 0 0}
 .cxback{position:absolute;top:calc(10px + var(--st));left:calc(16px + var(--sl));color:var(--cream);text-decoration:none;font:700 15px Rubik,sans-serif;background:#0007;padding:10px 14px;border-radius:20px;z-index:2}
 .cx-lang-slot{position:absolute;top:calc(14px + var(--st));right:calc(16px + var(--sr))}
 @media(hover:none){.keys .kb{display:none}}
 @media(orientation:portrait){#menu{background:linear-gradient(0deg,#14060cfa 0,#14060ce0 48%,#14060c20 78%)}.mIn{margin:auto 0 0}}
-@media(max-height:480px){.mIn{padding-top:0;width:min(620px,72%);margin-left:auto;margin-right:auto}#menu h1{font-size:30px;margin-bottom:6px}#menu h1 br{display:none}#lead{font-size:14px;margin-bottom:8px;max-width:none}.btn{min-height:46px;font-size:16px;border-radius:14px}.meta{margin:8px 0}.keys{display:none}.small{margin-top:4px}#dayBox{padding:8px 12px}.task{padding:2px 0;font-size:13px}#menu{background:#14060cb8}}
 #shop,#pause{z-index:5;background:#0e0408e8;display:grid;place-items:center}
 .shopIn{width:min(600px,100%);max-height:100%;display:flex;flex-direction:column;background:#24101a;border-radius:22px;padding:16px;overflow:hidden}
 .shopTop{display:flex;align-items:center;gap:12px;font:400 20px var(--mono)}.shopTop b{font-weight:400}.shopTop span{margin-left:auto;color:var(--gold);font:700 17px Rubik,sans-serif}
@@ -78,7 +78,21 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
 #skip{position:fixed;right:calc(16px + var(--sr));bottom:calc(1vh + 6px + var(--sb));background:#0009;border:0;border-radius:24px;padding:10px 18px;font-weight:700;cursor:pointer;min-height:44px;z-index:2}
 .bars::before,.bars::after{content:"";position:fixed;left:0;right:0;height:9vh;background:#000;pointer-events:none}.bars::before{top:0}.bars::after{bottom:0}
 #load{position:fixed;inset:0;z-index:8;background:var(--deep);display:grid;place-content:center;gap:18px;text-align:center;font:400 clamp(26px,6vw,48px)/1 var(--mono)}#load b{color:var(--fizz);font-weight:400}#load div{height:8px;border-radius:8px;background:#ffffff20;overflow:hidden}#load i{display:block;height:100%;width:3%;background:var(--fizz);transition:width .2s}
-@media(prefers-reduced-motion:reduce){#nbtn.ready,#zone.on{animation-duration:.01s}#zone.on{opacity:1}}
+/* телефон: крупные кнопки, стоя подсказка над кнопкой НИТРО, боком меню в две колонки */
+@media(hover:none){.cxback{padding:13px 16px;border-radius:24px;top:calc(6px + var(--st))}.cx-lang-slot{top:calc(6px + var(--st))}.cx-lang-slot .cx-lang button{padding:16px 15px;font-size:13px}}
+@media(max-width:480px){.row{flex-wrap:nowrap}.row .btn{flex:1 1 auto;padding:0 14px;font-size:clamp(14px,4.4vw,18px)}}
+@media(orientation:portrait){#tip{bottom:calc(136px + var(--sb))}#tip svg{width:84px;height:84px}}
+@media(orientation:portrait) and (max-height:620px){#tip svg{display:none}}
+@media(max-height:480px) and (orientation:landscape){
+#menu{background:#14060cc4;padding-top:calc(58px + var(--st))}#menu .mIn{padding:0;margin:auto;width:min(860px,100%);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:22px;align-content:center}.mIn>*{grid-column:1}
+#menu h1{font-size:clamp(20px,3.5vw,30px);margin-bottom:8px}#menu h1 br{display:none}#lead{font-size:14px;line-height:1.35;margin-bottom:10px;max-width:none}#res{font-size:18px;margin-bottom:8px}.row{flex-wrap:nowrap}.row .btn{flex:1 1 auto;min-height:54px;font-size:16px;padding:0 14px}.meta{margin:8px 0 0}.keys{display:none}.small{margin-top:2px;gap:0 18px}
+#dayBox{grid-column:2;grid-row:1/9;align-self:center;padding:12px 14px}
+#skip{top:calc(6px + var(--st));bottom:auto}
+#tip{left:calc(50% - 60px);bottom:calc(30px + var(--sb));width:min(470px,62vw);grid-template-columns:auto 1fr;column-gap:16px;justify-items:start;text-align:left}#tip svg{grid-row:1/4;width:84px;height:84px}#tip b{align-self:end;font-size:16px}
+.pIn{width:min(560px,100%);grid-template-columns:1fr 1fr}.pIn h2,#pGo,#pMenu{grid-column:1/3}.pIn h2{font-size:26px;margin:0}
+.shopTop{margin-top:-4px}.tabs{margin:8px 0}}
+@media(max-height:345px) and (orientation:landscape){#lead{display:none}}
+@media(prefers-reduced-motion:reduce){#tip .fing{animation:none}#nbtn.ready,#zone.on{animation-duration:.01s}#zone.on{opacity:1}}
 </style>
 </head>
 <body>
@@ -86,6 +100,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
 <button id="pbtn" type="button" hidden aria-label="Пауза"></button>
 <div id="nitro" hidden><i id="nb"></i></div>
 <button id="nbtn" type="button" hidden aria-label="Нитро-рывок">НИТРО</button>
+<div id="tip" hidden><svg viewBox="0 0 120 120" width="104" height="104" aria-hidden="true"><g fill="none" stroke="#22e3d4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M60 8v18M51 17l9-9 9 9M60 112V94M51 103l9 9 9-9M8 60h18M17 51l-9 9 9 9M112 60H94M103 51l9 9-9 9"/></g><g class="fing"><circle cx="60" cy="60" r="17" fill="#fff4e6"/><circle cx="60" cy="60" r="24" fill="none" stroke="#fff4e6" stroke-opacity=".5" stroke-width="3"/></g></svg><b>Коснись и веди пальцем</b><span>Бутылка летит за ним. Отпустишь — падает.</span><span>НИТРО: кнопка или второй палец</span></div>
 <div id="pop" aria-live="polite"></div><div id="zone"></div>
 <div id="cine"></div><div id="sub" hidden></div>
 <button id="skip" type="button" hidden>Пропустить ›</button>
@@ -99,7 +114,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
     <div class="meta"><span id="rec"></span><span id="wallet"></span></div>
     <button id="dayBox" type="button"><b>Задания дня</b><div id="dayList"></div></button>
     <div class="small"><button id="story" class="lnk" type="button" hidden>Посмотреть предысторию</button><button id="mSnd" class="lnk" type="button"></button><button id="mMus" class="lnk" type="button"></button></div>
-    <p class="keys">Держи палец, чтобы лететь вверх. Веди влево и вправо, тяни вниз, чтобы нырнуть.<span class="kb"><br>Клавиатура: пробел вверх, S вниз, A и D в стороны, Shift нитро, P пауза. Геймпад тоже работает.</span></p>
+    <p class="keys">Веди пальцем в любую сторону, бутылка летит за ним. НИТРО: кнопка или второй палец.<span class="kb"><br>Клавиатура: пробел вверх, S вниз, A и D в стороны, Shift нитро, P пауза. Геймпад тоже работает.</span></p>
   </div>
 </div>
 <div id="shop" class="full" hidden role="dialog" aria-label="Магазин">
