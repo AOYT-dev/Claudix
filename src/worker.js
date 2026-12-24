@@ -2,7 +2,7 @@
 // Пароли хранятся только как PBKDF2-хеш с солью. Сессия живёт 60 дней.
 
 const NAME_RE = /^[A-Za-zА-Яа-яЁё0-9_-]{3,16}$/;
-const GAMES = ["lemon", "liga", "viraj", "books"]; // books — прогресс чтения и отметки «прочитано», в таблицу лидеров не идёт
+const GAMES = ["lemon", "liga", "viraj", "books", "nitro"]; // books — прогресс чтения и отметки «прочитано», в таблицу лидеров не идёт
 const MAX_SAVE = 200000;
 const SESSION_MS = 60 * 24 * 3600 * 1000;
 const PBKDF2_ITER = 100000; // максимум, который разрешает Workers
@@ -143,6 +143,7 @@ function scoreOf(game, str) {
       return m <= 1 ? 0 : (Number.isFinite(m) ? m : 1e300); // без иксов в таблицу не попадаешь
     }
     if (game === "liga") return Math.min(Math.max(0, Math.floor(+o.best || 0)), 1e6);
+    if (game === "nitro") return Math.min(Math.max(0, Math.floor(+o.best || 0)), 1e6); // Нитро-Кола: лучший забег в метрах
     if (game === "viraj") {
       // Вираж-9: лучший круг на трассе «Закат». Таблица сортирует по убыванию, поэтому храним 100000 / секунды.
       const t = o.bests && typeof o.bests === "object" ? +o.bests["0"] : 0;

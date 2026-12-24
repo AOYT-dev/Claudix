@@ -1,0 +1,25 @@
+// Нитро-Кола: английский словарь. Подключается перед lang.js.
+window.CX_EN = {
+"Кинь ментос в бутылку Нитро-Колы и лети на пене: город, завод, море, облака и космос.": "Drop a mentos into a Nitro Cola bottle and fly on the foam: city, factory, sea, clouds and space.",
+"Метры": "Metres", "Крышки": "Caps", "Рекорд": "Best", "Пауза": "Pause", "Нитро-рывок": "Nitro boost", "НИТРО": "NITRO", "Пропустить ›": "Skip ›",
+"НИТРО-КОЛА": "NITRO COLA", "ВЗЛЁТ": "LIFTOFF",
+"Один мятный ментос в бутылку Нитро-Колы, и она улетает на собственной пене. Пролетай сквозь дыры в стенах, лови крышки и мятные конфеты.": "One mint mentos in a bottle of Nitro Cola, and it blasts off on its own foam. Fly through the holes in the walls, grab caps and mints.",
+"ИГРАТЬ": "PLAY", "ЕЩЁ РАЗ": "AGAIN", "МАГАЗИН": "SHOP", "Магазин": "Shop", "Задания дня": "Daily tasks", "Посмотреть предысторию": "Watch the story",
+"Держи палец, чтобы лететь вверх. Веди влево и вправо, тяни вниз, чтобы нырнуть.": "Hold to fly up. Drag left and right to steer, pull down to dive.",
+"Клавиатура: пробел вверх, S вниз, A и D в стороны, Shift нитро, P пауза. Геймпад тоже работает.": "Keyboard: Space up, S down, A and D to steer, Shift for nitro, P to pause. A gamepad works too.",
+"Закрыть": "Close", "Бутылки": "Bottles", "Прокачка": "Upgrades", "Задания": "Tasks", "Дальше": "Resume", "Закончить забег": "End run",
+"Звук: вкл": "Sound: on", "Звук: выкл": "Sound: off", "Музыка: вкл": "Music: on", "Музыка: выкл": "Music: off",
+"Вечерний город": "Evening City", "Завод Нитро-Колы": "Nitro Cola Factory", "Море на закате": "Sunset Sea", "Над облаками": "Above the Clouds", "Космос": "Space",
+"КОФЕ": "COFFEE", "ПИЦЦА": "PIZZA", "ИГРЫ": "GAMES", "КНИГИ": "BOOKS", "ЦВЕТЫ": "FLOWERS",
+"Классика": "Classic", "Обычная Нитро-Кола, с неё всё началось": "Regular Nitro Cola, the one that started it all",
+"Лимонная": "Lemon", "Лёгкая: падает на 20% медленнее": "Light: falls 20% slower", "Ледяная": "Ice", "Пена бьёт на 20% мощнее": "Foam pushes 20% harder",
+"Вишнёвая Турбо": "Cherry Turbo", "Мятные конфеты заряжают нитро вдвое быстрее": "Mints charge nitro twice as fast", "Арбузная": "Watermelon", "Крышки сами летят к бутылке издалека": "Caps fly to the bottle from far away",
+"Золотая": "Gold", "Каждая крышка считается за две": "Every cap counts as two", "Новогодняя": "New Year", "Начинает забег с лишним щитом": "Starts the run with an extra shield",
+"Неоновая": "Neon", "Взлетает сразу с полным нитро": "Takes off with full nitro", "Космическая": "Cosmic", "После нитро парит вдвое дольше": "Floats twice as long after nitro",
+"Сила пены": "Foam power", "+8% к подъёму за уровень": "+8% lift per level", "Бак нитро": "Nitro tank", "Рывок длится на 0,4 с дольше за уровень": "Boost lasts 0.4 s longer per level",
+"Магнит": "Magnet", "Крышки и конфеты собираются с большего расстояния": "Collect caps and mints from further away", "Щит": "Shield", "Переживёшь удар о стену или асфальт, +1 удар за уровень": "Survive a hit on a wall or the ground, +1 hit per level",
+"Выбрана": "Selected", "Выбрать": "Select", "Максимум": "Max", "Копилка: ": "Stash: ", "Рекорд: ": "Best: ", " м": " m", "Новый рекорд! ": "New record! ", "Новые задания появятся завтра.": "New tasks arrive tomorrow.",
+"Собери крышек: {n}": "Collect caps: {n}", "Пролети «Идеально» раз: {n}": "Fly “Perfect”: {n} times", "Пробей стен на нитро: {n}": "Smash walls with nitro: {n}", "Поймай мятных конфет: {n}": "Catch mints: {n}", "Пролети за один забег метров: {n}": "Fly {n} metres in one run", "Взлети раз: {n}": "Take off {n} times", "«Идеально» подряд: {n}": "“Perfect” in a row: {n}", "Задание выполнено! +": "Task complete! +",
+"Идеально!": "Perfect!", "Задел край": "Scraped the edge", "комбо сброшено": "combo lost", "Целься!": "Take aim!",
+"Обычный летний вечер. Обычная бутылка Нитро-Колы.": "An ordinary summer evening. An ordinary bottle of Nitro Cola.", "«А что будет, если кинуть туда мятный ментос?»": "“What happens if I drop a mint mentos in there?”", "ПШШШ… ОГО!!!": "PSHHH… WOW!!!", "Пена вырывается из горлышка, и бутылка взлетает!": "Foam bursts from the neck, and the bottle takes off!", "Держи её в воздухе!": "Keep it in the air!"
+};
