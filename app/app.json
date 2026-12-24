@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Claudix",
+    "slug": "claudix",
+    "version": "0.7.0",
+    "orientation": "default",
+    "icon": "./icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#11141b",
+    "ios": {
+      "bundleIdentifier": "com.aoyt.claudix",
+      "supportsTablet": true,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    }
+  }
+}

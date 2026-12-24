@@ -3764,7 +3764,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     document.querySelectorAll("[data-coins]").forEach(function (el) { el.textContent = money(coins); });
     var m = MODELS[selected], top = topKmh(effModel(m));
     document.querySelectorAll("[data-carline]").forEach(function (el) { el.innerHTML = "Едешь на <b>" + esc(m.name) + "</b> · до " + top + " км/ч"; });
-    $("mGarageS").textContent = "Машин " + owned.length + " из " + MODELS.length + " · сейчас " + m.name;
+    $("mGarageS").textContent = "Машин " + owned.length + " из " + MODELS.filter(function (x) { return !tokHide(x); }).length + " · сейчас " + m.name;
     $("pCampS").textContent = "Звёзды: сезон 1 — " + campStars(camp) + " из " + EVENTS.length * 3 + (s2open() ? ", сезон 2 — " + campStars(camp2) + " из " + EVENTS2.length * 3 : " · сезон 2 откроется после финала");
     $("pQuickS").textContent = TRACKS.length + " трасс · уровень соперников " + (qlvl + 1);
     $("pOnlineS").textContent = PREVIEW ? "Работает на сайте Claudix с аккаунтом" : SESSION && SESSION.token ? "Живые соперники, до четырёх игроков" : "Нужен аккаунт Claudix";
@@ -3845,13 +3845,14 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     else if (st === "tok") msg = PREVIEW ? "Токены работают в Claudix. Здесь можно прокатиться на тест-драйве." : "Эксклюзив за Claudix Токены, соперникам не достаётся.";
     var skm = skinUI(m, mine); if (!msg && skm) msg = skm;
     $("gMsg").textContent = msg;
-    $("gDots").innerHTML = MODELS.map(function (x, i) { return '<i class="' + (i === gIdx ? "on" : owned.indexOf(x.id) >= 0 ? "mine" : "") + '"></i>'; }).join("");
+    $("gDots").innerHTML = MODELS.map(function (x, i) { return tokHide(x) ? "" : '<i class="' + (i === gIdx ? "on" : owned.indexOf(x.id) >= 0 ? "mine" : "") + '"></i>'; }).join("");
     $("gtCar").classList.toggle("on", gTab === "car"); $("gtTune").classList.toggle("on", gTab === "tune");
     $("gCarPane").hidden = gTab !== "car"; $("gTunePane").hidden = gTab !== "tune";
     if (gTab === "tune") renderTune();
   }
   function garageOpen() { if (gIdx < 0 || gIdx >= MODELS.length) gIdx = selected; buyArmId = null; garageUI(); if (GAR) { garageCar(gIdx); GAR.idle = 0; } }
-  function garageGo(d) { gIdx = (gIdx + d + MODELS.length) % MODELS.length; buyArmId = null; gTry = false; skinArmT = 0; garageUI(); garageCar(gIdx); if (GAR) { GAR.idle = 0; GAR.ang = 0.75; } }
+  function tokHide(m) { return !!window.CLAUDIX_APP && m.tok && owned.indexOf(m.id) < 0; }
+  function garageGo(d) { do gIdx = (gIdx + d + MODELS.length) % MODELS.length; while (tokHide(MODELS[gIdx])); buyArmId = null; gTry = false; skinArmT = 0; garageUI(); garageCar(gIdx); if (GAR) { GAR.idle = 0; GAR.ang = 0.75; } }
   $("gPrev").addEventListener("click", function () { garageGo(-1); });
   $("gNext").addEventListener("click", function () { garageGo(1); });
   $("gtCar").addEventListener("click", function () { gTab = "car"; garageUI(); });

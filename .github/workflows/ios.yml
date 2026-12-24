@@ -1,0 +1,94 @@
+name: Сборка iOS
+run-name: iOS · ${{ inputs.mode }}
+
+# Запускается только руками: Actions → «Сборка iOS» → Run workflow
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Что сделать
+        type: choice
+        default: отправить в App Store Connect
+        options:
+          - отправить в App Store Connect
+          - только проверить сборку
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Проверить ключ Apple
+        if: startsWith(inputs.mode, 'отправить')
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_FILE: ${{ runner.temp }}/asc.p8
+        run: node asc.js
+
+      - name: Поставить всё нужное и вшить игры
+        run: |
+          xcodebuild -version
+          npm ci --no-audit --no-fund
+          node update-games.js
+
+      - name: Создать проект Xcode
+        env:
+          CI: "1"
+        run: |
+          npx expo prebuild -p ios --no-install
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $(date -u +%Y%m%d%H%M)" ios/Claudix/Info.plist
+          cd ios && pod install
+
+      - name: Собрать
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Claudix.xcworkspace -scheme Claudix -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/Claudix.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO archive > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { grep -E "error:|ERROR|\*\* ARCHIVE" "$RUNNER_TEMP/build.log" | head -40; tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
+          plutil -p "$RUNNER_TEMP/Claudix.xcarchive/Info.plist"
+
+      - name: Подписать и отправить в App Store Connect
+        if: startsWith(inputs.mode, 'отправить')
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Claudix.xcarchive" -exportPath "$RUNNER_TEMP/out" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Сборка 0.7.0 ушла в App Store Connect. В TestFlight появится, когда Apple её обработает." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Стереть ключ
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8"

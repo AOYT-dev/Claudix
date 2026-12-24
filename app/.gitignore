@@ -1,0 +1,6 @@
+node_modules/
+games/
+ios/
+android/
+dist/
+.expo/

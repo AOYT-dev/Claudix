@@ -1,0 +1,19 @@
+{
+  "name": "claudix",
+  "version": "0.7.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "games": "node update-games.js",
+    "start": "expo start",
+    "check": "node update-games.js && expo export -p ios --output-dir dist"
+  },
+  "dependencies": {
+    "expo": "~58.1.5",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-webview": "14.0.1",
+    "expo-haptics": "~58.0.8",
+    "expo-system-ui": "~58.0.7"
+  }
+}

@@ -128,6 +128,7 @@
     // кнопка с балансом внутри игры
     mount: function (btn, o) {
       if (!btn) return;
+      if (window.CLAUDIX_APP) { btn.hidden = true; btn.style.display = "none"; return; } // в приложении токенов нет совсем
       game = o.game; saveFn = o.save || null;
       btn.classList.add("cxtok-btn");
       btn.innerHTML = '<span class="cxtok-coin" aria-hidden="true"></span><span class="cxtok-n">' + (SOON ? T("Скоро") : "0") + "</span>";

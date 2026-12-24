@@ -6525,9 +6525,9 @@ function growHair(P, F, H, cover) {
     var pool = STAR_POOL.filter(function (s) { return save.owned.indexOf(s.id) < 0; });
     if (pool.length) html += '<article class="card gacha" data-id="__roll" style="--hc:#ffc23a"><div class="chead"><div><h3>' + TR("Звёздная крутка") + "</h3><p>" + TR("Выпадает одна из звёзд: Сол — 10%, Сириус — 45%, Бет — 45%. Выпадает только та, которой у тебя ещё нет.") + '</p></div></div><button class="act" data-do="roll" type="button"' + (save.money < ROLL_PRICE ? " disabled" : "") + ">" + (save.money < ROLL_PRICE ? TR("Нужно ") + fmt(ROLL_PRICE) : TR("Крутить за ") + fmt(ROLL_PRICE)) + "</button></article>";
     HEROES.forEach(function (d) {
-      var owned = save.owned.indexOf(d.id) >= 0, sel = save.sel === d.id, btn;
+      var owned = save.owned.indexOf(d.id) >= 0, sel = save.sel === d.id, btn; if (window.CLAUDIX_APP && d.tok && !owned) return;
       if (owned) btn = '<button class="act' + (sel ? " sec" : "") + '" data-do="pick" type="button"' + (sel ? " disabled" : "") + ">" + (sel ? TR("Выбран") : TR("Выбрать")) + "</button>" +
-        (d.mine ? '<button class="act tok reroll" data-do="tok" type="button">' + TR("Новая способность · ") + '<span class="cxtok-coin" aria-hidden="true"></span>' + TR("Скоро") + '</button>' : "");
+        (d.mine && !window.CLAUDIX_APP ? '<button class="act tok reroll" data-do="tok" type="button">' + TR("Новая способность · ") + '<span class="cxtok-coin" aria-hidden="true"></span>' + TR("Скоро") + '</button>' : "");
       else if (d.roll) btn = '<button class="act" type="button" disabled>' + TR("Только из звёздной крутки") + "</button>";
       else if (d.tok) btn = '<button class="act tok" data-do="tok" type="button"><span class="cxtok-coin" aria-hidden="true"></span>' + TR("Скоро") + "</button>";
       else btn = '<button class="act" data-do="buy" type="button"' + (save.money < d.price ? " disabled" : "") + ">" + (save.money < d.price ? TR("Нужно ") + fmt(d.price) : TR("Купить за ") + fmt(d.price)) + "</button>";
