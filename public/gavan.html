@@ -119,7 +119,7 @@ body.incar #fBtns { display: none; }
 #dCross i:nth-child(3) { height: 2px; width: 9px; top: -1px; right: var(--g); } #dCross i:nth-child(4) { height: 2px; width: 9px; top: -1px; left: var(--g); }
 #dCross b { position: absolute; width: 3px; height: 3px; left: -1.5px; top: -1.5px; border-radius: 50%; background: #fff; }
 #dCross.hot i, #dCross.hot b { background: #ff4a3a; }
-#dCross.far::before { content: ""; position: fixed; left: 50%; top: 50%; width: 200vmax; height: 200vmax; transform: translate(-50%, -50%); background: radial-gradient(circle, transparent 0 min(38vh, 38vw), rgba(0,0,0,.96) calc(min(38vh, 38vw) + 3px)); }
+#dCross.dot:not(.hot) { opacity: 0; } #dCross.far::before { content: ""; position: fixed; left: 50%; top: 50%; width: 200vmax; height: 200vmax; transform: translate(-50%, -50%); background: radial-gradient(circle, transparent 0 min(38vh, 38vw), rgba(0,0,0,.96) calc(min(38vh, 38vw) + 3px)); }
 #dCross.far i { height: 1px; width: min(36vh, 36vw); } #dCross.far i:nth-child(-n+2) { width: 1px; height: min(36vh, 36vw); }
 #aBox { left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 body.incar #aBox { display: none; }
@@ -2320,7 +2320,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
     function sitBox(c, lo) {
       var key = "sb" + lo; if (c[key]) return c[key];
       var R = c.root, p0 = R.position.clone(), r0 = R.rotation.clone(), s0 = R.scale.x, v = new THREE.Vector3(), a = 9, b = -9; R.position.set(0, 0, 0); R.rotation.set(0, 0, 0); R.scale.setScalar(HS); poseReset(c); poseSit(c, { low: lo }); R.updateMatrixWorld(true);
-      R.traverse(function (o) { if (!o.isMesh || !o.visible || !o.geometry.attributes.position || o === c.shadow || o === c.gunM) return; var P = o.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 500)); for (var i = 0; i < P.count; i += st) { v.fromBufferAttribute(P, i); if (o.isSkinnedMesh) o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld); if (v.y < a) a = v.y; if (v.y > b) b = v.y; } });
+      R.traverse(function (o) { if (!o.isMesh || !o.visible || !o.geometry.attributes.position || o === c.shadow || o === c.gunM || (c.gunM && o.parent === c.gunM)) return; var P = o.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 500)); for (var i = 0; i < P.count; i += st) { v.fromBufferAttribute(P, i); if (o.isSkinnedMesh) o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld); if (v.y < a) a = v.y; if (v.y > b) b = v.y; } });
       R.position.copy(p0); R.rotation.copy(r0); R.scale.setScalar(s0); return (c[key] = [a, b]);
     }
     // как сесть именно в эту машину: наклон спины, высота и (в совсем низкой) чуть меньший размер
@@ -3032,6 +3032,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
           note: function (f) { var t = ac.currentTime; [1, 2, 3].forEach(function (k) { var q = ac.createOscillator(), g = ac.createGain(); q.type = "sine"; q.frequency.value = f * k; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4 / k / k, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + 1.1 / k); q.connect(g); g.connect(master); q.start(t); q.stop(t + 1.2); }); },
           beep: function () { var t = ac.currentTime, q = ac.createOscillator(), g = ac.createGain(); q.type = "square"; q.frequency.value = 1560; g.gain.setValueAtTime(0.09, t); g.gain.setValueAtTime(0.09, t + 0.07); g.gain.linearRampToValueAtTime(0.0001, t + 0.09); q.connect(g); g.connect(master); q.start(t); q.stop(t + 0.1); },
           cash: function () { var t = ac.currentTime; [1320, 1760, 2640].forEach(function (f, i) { var q = ac.createOscillator(), g = ac.createGain(), t1 = t + i * 0.07; q.type = "triangle"; q.frequency.value = f; g.gain.setValueAtTime(0.0001, t1); g.gain.exponentialRampToValueAtTime(0.22, t1 + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t1 + 0.35); q.connect(g); g.connect(master); q.start(t1); q.stop(t1 + 0.37); }); noise(0.12, 5200, 3, 0.12); },
+          tink: function (k) { noise(0.05 * Math.min(1, k * 1.5), 4200 + Math.random() * 1800, 9, 0.05); },
           latch: function (k) { noise(0.16 * Math.min(1, k * 2), 2100, 3, 0.05); }, slam: function (k) { k = Math.min(1, k * 1.6); noise(0.55 * k, 190, 0.8, 0.13); noise(0.18 * k, 1300, 1.4, 0.05); },
           door: function () { noise(0.5, 260, 0.9, 0.12); noise(0.16, 1500, 1.5, 0.05); },
           traffic: function (pan, vol, f) { var t = ac.currentTime; tro.frequency.setTargetAtTime(f, t, 0.15); trg.gain.setTargetAtTime(vol * 0.16, t, 0.12); if (trp) trp.pan.setTargetAtTime(pan, t, 0.12); },
@@ -3219,15 +3220,17 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       if (!gun) { M3.visible = !(W0.kind === "throw" && G && G.empty); camPt(_f1, 0.25 + bx - FP.lagX, -0.21 + by + FP.lagY, 0.36); handTo("L", _f1, -0.7, -1, -0.2); return; }
       if (W0.zoom && ads > 0.7) return;
       var rl = G && G.rl > 0 ? Math.sin(clamp(G.rl, 0, 1) * Math.PI) : 0, kick = (G && G.kick) || 0, one = W0.hold === "one", hip = W0.hold === "hip", run = sp > 4 && !(me.aimT > 0) ? 1 : 0; FP.k += (run - FP.k) * Math.min(1, dt * 8);
-      var h0 = one ? [0.14, -0.165, 0.4] : hip ? [0.17, -0.24, 0.26] : [0.13, -0.175, 0.27], a0 = hip ? [0.1, -0.2, 0.26] : [0, -gunTop(id) - 0.012, one ? 0.42 : 0.25];
+      var h0 = one ? [0.14, -0.165, 0.4] : hip ? [0.17, -0.24, 0.26] : [0.13, -0.175, 0.27], a0 = hip ? [0.1, -0.2, 0.26] : [0, -(WSM.sight[id] || gunTop(id) + 0.012), one ? 0.42 : 0.25];
       camPt(_f1, h0[0] + (a0[0] - h0[0]) * ads + bx - FP.lagX, h0[1] + (a0[1] - h0[1]) * ads + by + FP.lagY - rl * 0.07 - FP.k * 0.05, h0[2] + (a0[2] - h0[2]) * ads - kick * 0.035);
-      _fq.copy(camera.quaternion).multiply(_fq2.setFromEuler(_fe.set(-kick * 0.055 + rl * -0.45 + FP.k * 0.45, Math.PI + (1 - ads) * 0.03 + rl * 0.35 + FP.k * 0.5, rl * 0.45, "YXZ")));
+      var mgr = rl && WSM.mag[id] ? rl : 0; if (mgr) { camPt(_f2, -0.07 * mgr, 0.13 * mgr, 0.07 * mgr); _f1.add(_f2).sub(camera.position); }   // смена магазина: поднимаем ствол, чтобы её было видно
+      _fq.copy(camera.quaternion).multiply(_fq2.setFromEuler(_fe.set(-kick * 0.055 + (rl - mgr * 0.45) * -0.45 + FP.k * 0.45, Math.PI + (1 - ads) * 0.03 + rl * 0.35 + FP.k * 0.5, rl * 0.45, "YXZ")));
       if (M3.parent !== c.torso) c.torso.add(M3); M3.visible = true;
       _f2.copy(_f1); c.torso.worldToLocal(_f2); M3.position.copy(_f2); _fm.copy(c.torso.matrixWorld).invert(); _fq2.setFromRotationMatrix(_f4.extractRotation(_fm)); M3.quaternion.copy(_fq2).multiply(_fq);
       _f3.set(0, 0.004, -0.01).applyQuaternion(_fq).add(_f1); handTo("L", _f3, -0.7, -1, -0.25);
-      if (rl > 0.05) { _f3.set(0, -0.1 - rl * 0.1, 0.05).applyQuaternion(_fq).add(_f1); handTo("R", _f3, 0.7, -1, -0.2); }
+      var mgp = WSM.mag[id]; if (rl > 0 && mgp) { var hm = handMix(G.rl), mo = magOff(G.rl), f0 = one ? 0 : FORE[id]; _f3.set((one ? 0.028 : 0.01) * (1 - hm), (mgp[1] - 0.02 - mo * 0.3) * hm, f0 * (1 - hm) + (mgp[2] - mo * 0.05) * hm).applyQuaternion(_fq).add(_f1); handTo("R", _f3, 0.7, -1, -0.2); }
+      else if (rl > 0.05) { _f3.set(0, -0.1 - rl * 0.1, 0.05).applyQuaternion(_fq).add(_f1); handTo("R", _f3, 0.7, -1, -0.2); }
       else if (one) { camPt(_f3, 0, 0, 0); _f3.set(0.028, -0.012, 0).applyQuaternion(_fq).add(_f1); handTo("R", _f3, 0.7, -1, -0.2); }
-      else { _f3.set(0.01, 0, FORE[id]).applyQuaternion(_fq).add(_f1); handTo("R", _f3, 0.6, -1, -0.1); }
+      else { _f3.set(0.01, 0, FORE[id] - (G && G.pump || 0)).applyQuaternion(_fq).add(_f1); handTo("R", _f3, 0.6, -1, -0.1); }
     }
     var _f4 = new THREE.Matrix4();
     function fpDrive(dt, jx, jy) {
@@ -3703,39 +3706,132 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
     };
     Object.keys(WEAP).forEach(function (k) { WEAP[k].id = k; });
     var ARMS = Object.keys(WEAP);
-    // модели: b — брусок [x, y, z, ширина, высота, длина, цвет, наклон], c — труба вдоль ствола [x, y, z, радиус, длина, цвет], v — труба поперёк вверх. Рукоять в нуле, ствол вперёд (+z), метры
+    // ---------- оружейная мастерская: скруглённые детали, материалы и подвижные части ----------
+    // Рукоять в нуле, ствол вперёд (+z), метры. Правая сторона — минус x (туда летят гильзы).
+    // Материал детали: m — металл, s — хром, p — пластик, w — дерево, r — резина, g — стекло, l — светится
     var MT = 0x3a3f47, DK = 0x17181b, WD = 0x7e4c28, ST = 0x9aa0a8, OR = 0xe0702a;
-    var WMOD = {
-      bat: [["c", 0, 0, 0.0, 0.017, 0.22, 0x26262a], ["c", 0, 0, 0.24, 0.021, 0.3, 0xc08a4c], ["c", 0, 0, 0.5, 0.031, 0.3, 0xc8955a], ["c", 0, 0, 0.66, 0.027, 0.05, 0xb88048], ["c", 0, 0, -0.115, 0.025, 0.02, 0xa87038]],
-      wrench: [["b", 0, 0, 0.12, 0.018, 0.034, 0.34, 0xb03028], ["b", 0, 0.012, 0.31, 0.026, 0.07, 0.07, ST], ["b", 0, 0.044, 0.365, 0.026, 0.02, 0.06, ST], ["b", 0, -0.018, 0.35, 0.026, 0.022, 0.04, ST], ["c", 0, -0.02, 0.3, 0.013, 0.03, DK]],
-      pan: [["b", 0, 0, 0.06, 0.02, 0.022, 0.26, DK], ["d", 0, 0, 0.32, 0.13, 0.03, 0x2a2c30], ["d", 0, 0.009, 0.32, 0.112, 0.024, 0x4a4e54]],
-      pistol: [["b", 0, 0.062, 0.055, 0.027, 0.032, 0.185, MT], ["b", 0, 0.037, 0.05, 0.025, 0.02, 0.165, DK], ["b", 0, -0.018, -0.012, 0.027, 0.105, 0.044, 0x222429, 0.22], ["c", 0, 0.062, 0.152, 0.008, 0.012, DK], ["b", 0, 0.012, 0.052, 0.008, 0.006, 0.05, DK], ["b", 0, 0.025, 0.076, 0.008, 0.024, 0.006, DK], ["b", 0, 0.081, 0.138, 0.005, 0.007, 0.008, 0xf2f2f0], ["b", 0, 0.081, -0.03, 0.018, 0.007, 0.008, DK], ["b", 0.0142, 0.064, 0.08, 0.002, 0.012, 0.05, 0x6a7078]],
-      revolver: [["c", 0, 0.068, 0.15, 0.013, 0.17, 0xc4c9d0], ["b", 0, 0.086, 0.15, 0.008, 0.014, 0.17, 0xb4b9c0], ["c", 0, 0.05, 0.14, 0.008, 0.13, 0xb4b9c0], ["c", 0, 0.058, 0.035, 0.025, 0.055, 0xa4a9b0], ["b", 0, 0.058, 0.02, 0.02, 0.06, 0.1, 0xb4b9c0], ["b", 0, -0.018, -0.03, 0.03, 0.11, 0.042, WD, 0.4], ["b", 0, 0.092, -0.035, 0.01, 0.024, 0.014, DK, 0.5], ["b", 0, 0.008, 0.045, 0.008, 0.006, 0.05, 0xb4b9c0]],
-      smg: [["b", 0, 0.06, 0.07, 0.038, 0.058, 0.26, 0x2c3a34], ["c", 0, 0.062, 0.23, 0.012, 0.09, DK], ["b", 0, -0.055, 0.0, 0.026, 0.17, 0.036, DK, 0.08], ["b", 0, -0.165, 0.008, 0.024, 0.06, 0.03, 0xd8a020, 0.08], ["b", 0, 0.095, 0.05, 0.012, 0.012, 0.18, DK], ["b", 0.0, 0.075, -0.13, 0.012, 0.012, 0.16, MT], ["b", 0, 0.05, -0.205, 0.014, 0.07, 0.012, MT], ["b", 0.021, 0.07, 0.04, 0.006, 0.014, 0.05, ST]],
-      shotgun: [["c", 0, 0.075, 0.42, 0.014, 0.52, MT], ["c", 0, 0.045, 0.38, 0.013, 0.42, DK], ["b", 0, 0.045, 0.36, 0.044, 0.042, 0.17, WD], ["b", 0, 0.058, 0.06, 0.036, 0.065, 0.22, MT], ["b", 0, -0.012, -0.05, 0.032, 0.06, 0.12, WD, 0.5], ["b", 0, 0.0, -0.21, 0.034, 0.085, 0.26, WD, 0.12], ["b", 0, -0.008, -0.345, 0.036, 0.12, 0.016, DK], ["b", 0, 0.094, 0.67, 0.006, 0.01, 0.01, OR], ["b", 0, 0.012, 0.045, 0.008, 0.006, 0.07, DK]],
-      rifle: [["b", 0, 0.062, 0.1, 0.04, 0.07, 0.34, 0x2a2d32], ["b", 0, 0.062, 0.36, 0.044, 0.05, 0.22, 0x34506a], ["c", 0, 0.066, 0.54, 0.01, 0.2, DK], ["c", 0, 0.066, 0.655, 0.015, 0.05, DK], ["b", 0, -0.03, -0.01, 0.028, 0.1, 0.04, DK, 0.3], ["b", 0, -0.055, 0.13, 0.026, 0.15, 0.05, 0x34506a, -0.22], ["b", 0, 0.05, -0.16, 0.028, 0.035, 0.2, DK], ["b", 0, 0.02, -0.28, 0.034, 0.12, 0.09, 0x34506a], ["b", 0, 0.115, 0.1, 0.026, 0.034, 0.1, DK], ["c", 0, 0.12, 0.155, 0.012, 0.012, 0x5ad0ff], ["b", 0, 0.103, 0.45, 0.006, 0.026, 0.008, DK]],
-      sniper: [["c", 0, 0.07, 0.56, 0.0115, 0.62, MT], ["b", 0, 0.072, 0.9, 0.034, 0.03, 0.07, DK], ["b", 0, 0.05, 0.14, 0.038, 0.06, 0.38, 0x4a5a34], ["b", 0, 0.042, 0.4, 0.04, 0.035, 0.2, 0x4a5a34], ["b", 0, -0.03, -0.03, 0.03, 0.1, 0.045, 0x4a5a34, 0.4], ["b", 0, 0.012, -0.22, 0.036, 0.1, 0.28, 0x4a5a34], ["b", 0, 0.072, -0.22, 0.03, 0.026, 0.13, DK], ["c", 0, 0.142, 0.1, 0.02, 0.28, DK], ["c", 0, 0.142, 0.25, 0.028, 0.06, DK], ["c", 0, 0.142, -0.04, 0.025, 0.05, DK], ["c", 0, 0.142, 0.282, 0.024, 0.004, 0x5ad0ff], ["b", 0, 0.108, 0.1, 0.014, 0.04, 0.12, DK], ["b", 0, -0.01, 0.13, 0.026, 0.07, 0.07, DK], ["b", 0.03, 0.02, 0.45, 0.008, 0.008, 0.2, MT], ["b", -0.03, 0.02, 0.45, 0.008, 0.008, 0.2, MT]],
-      mg: [["b", 0, 0.05, 0.1, 0.06, 0.09, 0.4, 0x3a4048], ["c", 0, 0.06, 0.5, 0.016, 0.46, DK], ["c", 0, 0.06, 0.45, 0.026, 0.3, MT], ["b", 0, -0.09, 0.14, 0.11, 0.12, 0.13, 0x5a6a2a], ["b", 0, -0.045, -0.04, 0.03, 0.1, 0.045, DK, 0.3], ["b", 0, 0.03, -0.24, 0.04, 0.1, 0.24, 0x2a2d32], ["b", 0, 0.13, 0.16, 0.014, 0.014, 0.16, DK], ["b", 0, 0.11, 0.09, 0.012, 0.04, 0.014, DK], ["b", 0, 0.11, 0.23, 0.012, 0.04, 0.014, DK], ["c", 0, 0.06, 0.74, 0.022, 0.05, DK], ["b", 0.045, 0.02, 0.62, 0.01, 0.01, 0.22, MT], ["b", -0.045, 0.02, 0.62, 0.01, 0.01, 0.22, MT]],
-      launcher: [["c", 0, 0.075, 0.36, 0.036, 0.3, 0x44604a], ["c", 0, 0.075, 0.52, 0.04, 0.03, DK], ["c", 0, 0.06, 0.12, 0.066, 0.13, 0x35383e], ["c", 0, 0.06, 0.192, 0.068, 0.016, OR], ["b", 0, 0.05, 0.02, 0.05, 0.07, 0.12, MT], ["b", 0, -0.035, -0.02, 0.03, 0.1, 0.042, DK, 0.3], ["b", 0, 0.02, -0.2, 0.036, 0.09, 0.26, 0x44604a], ["b", 0, 0.02, 0.36, 0.03, 0.09, 0.04, DK], ["b", 0, 0.13, 0.2, 0.01, 0.03, 0.05, DK]],
-      taser: [["b", 0, 0.05, 0.045, 0.034, 0.05, 0.15, 0xf2c21a], ["b", 0, 0.05, 0.13, 0.036, 0.04, 0.03, DK], ["b", 0, -0.02, -0.012, 0.03, 0.105, 0.042, DK, 0.2], ["b", 0.008, 0.058, 0.148, 0.006, 0.006, 0.01, 0x5ad0ff], ["b", -0.008, 0.042, 0.148, 0.006, 0.006, 0.01, 0x5ad0ff], ["b", 0, 0.012, 0.05, 0.008, 0.006, 0.05, DK]],
-      grenade: [["s", 0, 0.0, 0.03, 0.036, 0.046, 0x5a7a2a], ["c", 0, 0.0, 0.08, 0.013, 0.03, ST], ["b", 0.014, 0.0, 0.06, 0.006, 0.014, 0.07, ST]],
-      smoke: [["c", 0, 0, 0.02, 0.027, 0.11, 0xb8bec6], ["c", 0, 0, 0.0, 0.0278, 0.03, 0x3a8ad8], ["c", 0, 0, 0.085, 0.012, 0.025, DK]]
-    };
-    var WGEO = {}, WMAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.45 }), WGLOW = {};
-    function weapGeo(id) {
-      if (WGEO[id]) return WGEO[id];
-      var P = [], N = [], C = [], m = new THREE.Matrix4(), v = new THREE.Vector3(), nm = new THREE.Matrix3(), hi = GFX_HI ? 14 : 8;
-      WMOD[id].forEach(function (a) {
-        var g, c = col(a[0] === "b" ? a[7] : a[6]);
-        if (a[0] === "b") { g = new THREE.BoxGeometry(a[4], a[5], a[6]); m.makeRotationX(a[8] || 0); m.setPosition(a[1], a[2], a[3]); }
-        else if (a[0] === "c") { g = new THREE.CylinderGeometry(a[4], a[4], a[5], hi); m.makeRotationX(Math.PI / 2); m.setPosition(a[1], a[2], a[3]); }
-        else if (a[0] === "d") { g = new THREE.CylinderGeometry(a[4], a[4] * 0.86, a[5], hi * 2); m.identity(); m.setPosition(a[1], a[2], a[3]); }
-        else { g = new THREE.SphereGeometry(a[4], hi, hi); g.scale(1, 1, a[5] / a[4]); m.identity(); m.setPosition(a[1], a[2], a[3]); }
-        g = g.toNonIndexed(); nm.getNormalMatrix(m); var p = g.attributes.position, n = g.attributes.normal;
-        for (var i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); C.push(c.r, c.g, c.b); }
-      });
-      var o = new THREE.BufferGeometry(); o.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); o.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); o.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); o.computeBoundingBox(); return (WGEO[id] = o);
-    }
+    var WSM = (function () {
+      var MATS = { m: [0.36, 0.72, 0], s: [0.2, 0.92, 0], p: [0.62, 0.04, 0], w: [0.5, 0, 1], r: [0.88, 0, 0], g: [0.06, 0.55, 0], l: [0.5, 0, 2] }, SEG = GFX_HI ? 16 : 8, cache = {}, D = {}, BLK = 0x050506;
+      var X = new THREE.Matrix4(), v = new THREE.Vector3(), nm = new THREE.Matrix3(), a = new THREE.Vector3(), b = new THREE.Vector3();
+      // сетка из треугольников: E — кромка (потёртая, светлее)
+      function mk() { return { p: [], n: [], e: [] }; }
+      function tri(g, A, B, C, e) { a.set(B[0] - A[0], B[1] - A[1], B[2] - A[2]); b.set(C[0] - A[0], C[1] - A[1], C[2] - A[2]); a.cross(b).normalize(); [A, B, C].forEach(function (q) { g.p.push(q[0], q[1], q[2]); g.n.push(a.x, a.y, a.z); g.e.push(e); }); }
+      function face(g, L, c, e) { // многоугольник, лицом от точки c
+        a.set(L[1][0] - L[0][0], L[1][1] - L[0][1], L[1][2] - L[0][2]); b.set(L[2][0] - L[0][0], L[2][1] - L[0][1], L[2][2] - L[0][2]); a.cross(b); var out = a.x * (L[0][0] - c[0]) + a.y * (L[0][1] - c[1]) + a.z * (L[0][2] - c[2]); if (out < 0) L.reverse(); for (var i = 1; i < L.length - 1; i++) tri(g, L[0], L[i], L[i + 1], e);
+      }
+      function cbox(w, h, l, c) {
+        var g = mk(), H = [w / 2, h / 2, l / 2], O = [0, 0, 0]; c = Math.min(c == null ? 0.0035 : c, w * 0.3, h * 0.3, l * 0.3);
+        function pt(s, ax) { return [0, 1, 2].map(function (k) { return s[k] * (H[k] - (k === ax ? 0 : c)); }); }
+        for (var ax = 0; ax < 3; ax++) for (var s = -1; s <= 1; s += 2) { var u = (ax + 1) % 3, t = (ax + 2) % 3; face(g, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (q) { var z = [0, 0, 0]; z[ax] = s; z[u] = q[0]; z[t] = q[1]; return pt(z, ax); }), O, 0); }
+        for (ax = 0; ax < 3; ax++) for (var s1 = -1; s1 <= 1; s1 += 2) for (var s2 = -1; s2 <= 1; s2 += 2) { u = (ax + 1) % 3; t = (ax + 2) % 3; var z = [0, 0, 0], y = [0, 0, 0]; z[ax] = -1; y[ax] = 1; z[u] = y[u] = s1; z[t] = y[t] = s2; face(g, [pt(z, u), pt(y, u), pt(y, t), pt(z, t)], O, 1); }
+        for (var i = 0; i < 8; i++) { var q = [i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1]; face(g, [pt(q, 0), pt(q, 1), pt(q, 2)], O, 1); } return g;
+      }
+      // труба вдоль z: r0 сзади, r1 спереди, hole — радиус дырки в стволе
+      function tube(r0, r1, l, hole, seg) {
+        var g = mk(), n = seg || SEG, c = Math.min(0.003, r0 * 0.25, r1 * 0.25, l * 0.25), R = [[r0 - c, -l / 2, 0], [r0, -l / 2 + c, 0], [r1, l / 2 - c, 0], [r1 - c, l / 2, 0]];
+        for (var i = 0; i < n; i++) { var t0 = i / n * 6.28318, t1 = (i + 1) / n * 6.28318, C0 = Math.cos(t0), S0 = Math.sin(t0), C1 = Math.cos(t1), S1 = Math.sin(t1);
+          for (var k = 0; k < 3; k++) { var P = R[k], Q = R[k + 1], sl = P[0] - Q[0], dl = Q[1] - P[1], q = Math.hypot(sl, dl) || 1, nr = dl / q, nz = sl / q; [[P, C0, S0], [P, C1, S1], [Q, C1, S1], [P, C0, S0], [Q, C1, S1], [Q, C0, S0]].forEach(function (w) { g.p.push(w[1] * w[0][0], w[2] * w[0][0], w[0][1]); g.n.push(w[1] * nr, w[2] * nr, nz); g.e.push(k === 1 ? 0 : 1); }); }
+          tri(g, [0, 0, -l / 2], [C1 * R[0][0], S1 * R[0][0], -l / 2], [C0 * R[0][0], S0 * R[0][0], -l / 2], 0); var z = l / 2, h = hole || 0; if (!h) tri(g, [0, 0, z], [C0 * R[3][0], S0 * R[3][0], z], [C1 * R[3][0], S1 * R[3][0], z], 0);
+          else { tri(g, [C0 * h, S0 * h, z], [C0 * R[3][0], S0 * R[3][0], z], [C1 * R[3][0], S1 * R[3][0], z], 0); tri(g, [C0 * h, S0 * h, z], [C1 * R[3][0], S1 * R[3][0], z], [C1 * h, S1 * h, z], 0); tri(g, [0, 0, z - 0.0008], [C0 * h, S0 * h, z - 0.0008], [C1 * h, S1 * h, z - 0.0008], -1); } }
+        return g;
+      }
+      // боковой контур [z, y] толщиной w со снятой фаской
+      function prof(L, w, c) {
+        c = c == null ? 0.004 : c; var s = new THREE.Shape(); L.forEach(function (q, i) { if (i) s.lineTo(q[0], q[1]); else s.moveTo(q[0], q[1]); }); var G = new THREE.ExtrudeGeometry(s, { depth: w - 2 * c, bevelEnabled: true, bevelThickness: c, bevelSize: c, bevelOffset: -c, bevelSegments: 1, curveSegments: 4 }); if (G.index) G = G.toNonIndexed();
+        G.translate(0, 0, -(w - 2 * c) / 2); G.rotateY(-Math.PI / 2); var g = mk(), P = G.attributes.position, N = G.attributes.normal; for (var i = 0; i < P.count; i++) { g.p.push(P.getX(i), P.getY(i), P.getZ(i)); g.n.push(N.getX(i), N.getY(i), N.getZ(i)); var x = Math.abs(N.getX(i)); g.e.push(x > 0.2 && x < 0.95 ? 1 : 0); } return g;
+      }
+      function kit(id) {
+        var parts = [], tag = "body";
+        function put(g, c, mt, x, y, z, rx, ry, rz) { X.makeRotationFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)); X.setPosition(x || 0, y || 0, z || 0); parts.push({ t: tag, g: g, m: X.clone(), c: col(c), k: MATS[mt || "m"], w: mt === "w" || mt === "p" || mt === "r" ? 0.35 : mt === "l" || mt === "g" ? 0 : 1 }); }
+        var K = {
+          part: function (t) { tag = t; }, box: function (x, y, z, w, h, l, c, mt, rx, ch) { put(cbox(w, h, l, ch), c, mt, x, y, z, rx); },
+          tube: function (x, y, z, r, l, c, mt, hole, r1) { put(tube(r, r1 || r, l, hole), c, mt, x, y, z); }, up: function (x, y, z, r, l, c, mt, r1) { put(tube(r, r1 || r, l), c, mt, x, y, z, -Math.PI / 2); },
+          pin: function (x, y, z, r, l, c, mt) { put(tube(r, r, l, 0, 8), c, mt, x, y, z, 0, Math.PI / 2); }, prof: function (L, w, c, mt, ch, x) { put(prof(L, w, ch), c, mt, x || 0); },
+          ribs: function (n, x, y, z, dz, w, h, l, c, mt, rx) { for (var i = 0; i < n; i++) put(cbox(w, h, l, 0.0006), c, mt, x, y, z + i * dz, rx); },
+          guard: function (z0, z1, y0, y1, c) { put(cbox(0.007, 0.004, z1 - z0, 0.001), c, "m", 0, y0, (z0 + z1) / 2); put(cbox(0.007, y1 - y0, 0.004, 0.001), c, "m", 0, (y0 + y1) / 2, z1); put(cbox(0.005, 0.022, 0.005, 0.001), c, "m", 0, y1 - 0.011, z0 + (z1 - z0) * 0.45, -0.25); },
+          ball: function (x, y, z, r, rz, c, mt) { var G = new THREE.SphereGeometry(r, SEG, SEG).toNonIndexed(), g = mk(), P = G.attributes.position, N = G.attributes.normal; for (var i = 0; i < P.count; i++) { g.p.push(P.getX(i), P.getY(i), P.getZ(i) * rz / r); g.n.push(N.getX(i), N.getY(i), N.getZ(i) * r / rz); g.e.push(0); } put(g, c, mt, x, y, z); }
+        };
+        D[id](K); return parts;
+      }
+      function build(id, which) {
+        var key = id + ":" + (which || "all"); if (key in cache) return cache[key];
+        var P = [], N = [], C = [], W = []; kit(id).forEach(function (q) {
+          if (which ? q.t !== which : q.t === "lens") return; nm.getNormalMatrix(q.m); var g = q.g;
+          for (var i = 0; i < g.e.length; i++) { v.set(g.p[i * 3], g.p[i * 3 + 1], g.p[i * 3 + 2]).applyMatrix4(q.m); P.push(v.x, v.y, v.z); v.set(g.n[i * 3], g.n[i * 3 + 1], g.n[i * 3 + 2]).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z);
+            var e = g.e[i], k = e > 0 ? 1 + 0.75 * q.w : 1, pl = e > 0 ? 0.035 * q.w : 0; if (e < 0) { C.push(0.002, 0.002, 0.002); W.push(1, 0, 0); } else { C.push(q.c.r * k + pl, q.c.g * k + pl, q.c.b * k + pl); W.push(q.k[0] * (e > 0 ? 0.8 : 1), q.k[1], q.k[2]); } }
+        });
+        if (!P.length) return (cache[key] = null); var o = new THREE.BufferGeometry(); o.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); o.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); o.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); o.setAttribute("wm", new THREE.Float32BufferAttribute(W, 3)); o.computeBoundingBox(); return (cache[key] = o);
+      }
+      // --- модели ---
+      D.bat = function (K) { K.tube(0, 0, -0.118, 0.026, 0.02, 0xa87038, "w"); K.tube(0, 0, 0, 0.0165, 0.22, 0x26262a, "r"); for (var i = 0; i < 9; i++) K.tube(0, 0, -0.095 + i * 0.024, 0.0178, 0.012, i % 2 ? 0x2e2e33 : 0x1c1c20, "r"); K.tube(0, 0, 0.24, 0.018, 0.28, 0xc08a4c, "w", 0, 0.027); K.tube(0, 0, 0.5, 0.027, 0.26, 0xc8955a, "w", 0, 0.032); K.tube(0, 0, 0.655, 0.032, 0.05, 0xb88048, "w", 0, 0.022); K.tube(0, 0, 0.45, 0.0295, 0.012, 0x8a1c1c, "p"); K.tube(0, 0, 0.425, 0.0288, 0.006, 0x8a1c1c, "p"); };
+      D.wrench = function (K) { K.prof([[-0.06, -0.015], [0.27, -0.019], [0.27, 0.019], [-0.06, 0.015]], 0.018, 0xb03028, "p"); K.box(0, 0, 0.1, 0.0195, 0.014, 0.22, 0x8a2018, "p"); K.prof([[0.265, -0.022], [0.3, -0.036], [0.335, -0.026], [0.372, -0.024], [0.372, -0.008], [0.33, -0.006], [0.33, 0.036], [0.392, 0.04], [0.396, 0.056], [0.31, 0.062], [0.268, 0.034]], 0.027, ST, "s"); K.tube(0, -0.022, 0.3, 0.012, 0.03, DK, "m"); K.ribs(5, 0, -0.022, 0.289, 0.0055, 0.027, 0.026, 0.002, ST, "s"); K.ribs(6, 0, 0.036, 0.334, 0.009, 0.026, 0.006, 0.004, 0x70757c, "m"); K.pin(0, 0, -0.045, 0.006, 0.02, BLK, "m"); };
+      D.pan = function (K) { K.prof([[-0.07, -0.009], [0.13, -0.012], [0.2, 0.0], [0.2, 0.01], [0.12, 0.012], [-0.07, 0.013]], 0.022, DK, "r"); K.box(0, 0.004, 0.185, 0.016, 0.012, 0.05, ST, "s"); K.up(0, 0, 0.32, 0.112, 0.03, 0x2a2c30, "m", 0.13); K.up(0, 0.0155, 0.32, 0.121, 0.004, 0x4a4e54, "m"); K.up(0, 0.0165, 0.32, 0.108, 0.004, 0x222428, "p"); K.pin(0, 0.008, 0.192, 0.004, 0.024, ST, "s"); };
+      D.pistol = function (K) {
+        K.prof([[-0.045, 0.02], [-0.052, 0.012], [-0.05, -0.066], [-0.012, -0.074], [0.018, 0.005], [0.04, 0.02], [0.145, 0.028], [0.147, 0.046], [-0.042, 0.046]], 0.026, 0x222429, "p", 0.005); K.ribs(6, 0, -0.012, -0.046, 0.0001, 0.029, 0.003, 0.012, DK, "r"); for (var i = 0; i < 6; i++) { K.box(0.0132, -0.004 - i * 0.0092, -0.018 - i * 0.0026, 0.002, 0.0035, 0.034, DK, "r"); K.box(-0.0132, -0.004 - i * 0.0092, -0.018 - i * 0.0026, 0.002, 0.0035, 0.034, DK, "r"); }
+        K.guard(0.018, 0.076, 0.002, 0.024, 0x222429); K.box(0, 0.031, 0.118, 0.018, 0.008, 0.045, DK, "p"); K.pin(0, 0.036, 0.03, 0.003, 0.028, ST, "s"); K.box(0.0142, 0.04, -0.012, 0.003, 0.006, 0.024, ST, "m"); K.tube(0, 0.061, 0.149, 0.0078, 0.012, 0x6a7078, "s", 0.0048);
+        K.part("slide"); K.prof([[-0.045, 0.047], [0.146, 0.047], [0.149, 0.055], [0.147, 0.075], [0.14, 0.079], [-0.04, 0.079], [-0.047, 0.072]], 0.027, MT, "m", 0.0035); K.ribs(6, 0, 0.062, -0.036, 0.0062, 0.0284, 0.022, 0.003, 0x24272c, "m"); K.box(-0.0125, 0.068, 0.062, 0.004, 0.015, 0.034, 0xb0b5bc, "s"); K.box(0, 0.083, 0.137, 0.004, 0.008, 0.008, DK, "p"); K.box(0, 0.0845, 0.1325, 0.0026, 0.0035, 0.0012, 0xf2f2f0, "l"); K.box(0.0065, 0.083, -0.032, 0.006, 0.008, 0.009, DK, "p"); K.box(-0.0065, 0.083, -0.032, 0.006, 0.008, 0.009, DK, "p"); K.box(0.0065, 0.084, -0.037, 0.0026, 0.0026, 0.001, 0x7dff9a, "l"); K.box(-0.0065, 0.084, -0.037, 0.0026, 0.0026, 0.001, 0x7dff9a, "l"); K.box(0.0142, 0.064, 0.09, 0.001, 0.008, 0.045, 0x6a7078, "m");
+        K.part("mag"); K.prof([[-0.044, -0.06], [-0.05, -0.078], [-0.01, -0.084], [-0.007, -0.068], [0.012, 0.0], [-0.02, 0.0]], 0.02, 0x2c2f35, "m", 0.002); K.box(0, -0.079, -0.03, 0.027, 0.009, 0.048, DK, "p", 0.15); };
+      D.revolver = function (K) {
+        K.prof([[-0.045, 0.028], [-0.03, 0.084], [0.07, 0.092], [0.074, 0.03], [0.02, 0.018], [-0.01, 0.014]], 0.019, 0xb4b9c0, "s", 0.003); K.tube(0, 0.068, 0.15, 0.0125, 0.17, 0xc4c9d0, "s", 0.0062); K.box(0, 0.086, 0.15, 0.009, 0.012, 0.168, 0xb4b9c0, "s"); K.ribs(5, 0, 0.0865, 0.1, 0.026, 0.0098, 0.005, 0.014, 0x2a2c30, "m"); K.tube(0, 0.049, 0.14, 0.0085, 0.13, 0xa4a9b0, "s"); K.tube(0, 0.049, 0.208, 0.005, 0.012, 0x70757c, "m");
+        K.prof([[-0.04, 0.03], [-0.052, 0.0], [-0.078, -0.055], [-0.07, -0.076], [-0.03, -0.078], [-0.022, -0.05], [0.0, 0.004], [0.012, 0.02]], 0.031, WD, "w", 0.007); K.pin(0, -0.028, -0.038, 0.0045, 0.033, 0xd8b060, "s"); K.guard(0.008, 0.066, 0.0, 0.022, 0xb4b9c0); K.box(0, 0.097, 0.226, 0.004, 0.01, 0.014, OR, "l"); K.box(0.006, 0.0955, -0.012, 0.005, 0.006, 0.008, DK, "m"); K.box(-0.006, 0.0955, -0.012, 0.005, 0.006, 0.008, DK, "m");
+        K.part("slide"); K.box(0, 0.09, -0.04, 0.009, 0.028, 0.011, 0x8a8f96, "s", 0.5); K.box(0, 0.101, -0.049, 0.011, 0.005, 0.012, DK, "m", 0.5);
+        K.part("drum"); K.tube(0, 0.058, 0.035, 0.025, 0.052, 0xa4a9b0, "s"); for (var i = 0; i < 6; i++) { var q = i / 6 * 6.283; K.tube(Math.cos(q) * 0.0165, 0.058 + Math.sin(q) * 0.0165, 0.0615, 0.0058, 0.002, 0xc89a3a, "s", 0.0036); K.box(Math.cos(q + 0.52) * 0.0245, 0.058 + Math.sin(q + 0.52) * 0.0245, 0.044, 0.006, 0.006, 0.03, 0x5a5f66, "m"); } };
+      D.smg = function (K) {
+        K.prof([[-0.06, 0.036], [0.19, 0.036], [0.2, 0.046], [0.196, 0.084], [0.185, 0.09], [-0.055, 0.09], [-0.062, 0.08]], 0.038, 0x2c3a34, "p", 0.006); K.box(0, 0.094, 0.06, 0.02, 0.008, 0.21, DK, "m"); K.ribs(10, 0, 0.0995, -0.03, 0.02, 0.021, 0.004, 0.009, 0x24272c, "m"); K.tube(0, 0.062, 0.225, 0.0125, 0.075, DK, "m", 0.0062); K.tube(0, 0.062, 0.2, 0.018, 0.012, MT, "m"); for (var i = 0; i < 5; i++) K.box(0.0192, 0.062, 0.1 + i * 0.019, 0.002, 0.024, 0.008, BLK, "p"); for (i = 0; i < 5; i++) K.box(-0.0192, 0.062, 0.1 + i * 0.019, 0.002, 0.024, 0.008, BLK, "p");
+        K.prof([[-0.03, 0.036], [-0.028, -0.09], [0.012, -0.094], [0.024, 0.036]], 0.029, DK, "p", 0.005); for (i = 0; i < 7; i++) K.box(0, 0.012 - i * 0.013, -0.006, 0.0305, 0.004, 0.036, 0x26282c, "r"); K.guard(0.024, 0.078, 0.006, 0.036, DK); K.box(0.0, 0.075, -0.13, 0.011, 0.011, 0.16, MT, "m"); K.box(0, 0.03, -0.12, 0.009, 0.009, 0.15, MT, "m", 0.16); K.box(0, 0.045, -0.205, 0.02, 0.085, 0.014, DK, "r"); K.box(0, 0.107, 0.165, 0.004, 0.014, 0.006, DK, "m"); K.box(0, 0.1125, 0.1615, 0.0026, 0.0035, 0.001, 0xf2f2f0, "l"); K.box(0.008, 0.107, -0.035, 0.005, 0.014, 0.008, DK, "m"); K.box(-0.008, 0.107, -0.035, 0.005, 0.014, 0.008, DK, "m"); K.pin(0, 0.045, -0.04, 0.004, 0.04, ST, "s"); K.pin(0, 0.045, 0.085, 0.004, 0.04, ST, "s");
+        K.part("slide"); K.box(-0.0188, 0.072, 0.035, 0.004, 0.018, 0.05, ST, "s"); K.box(0.024, 0.076, 0.06, 0.014, 0.01, 0.014, DK, "m");
+        K.part("mag"); K.box(0, -0.1, -0.006, 0.022, 0.15, 0.032, 0x24262b, "m", 0.03); K.box(0, -0.166, -0.008, 0.025, 0.052, 0.036, 0xd8a020, "p", 0.03); K.box(0, -0.19, -0.009, 0.029, 0.008, 0.042, DK, "p", 0.03); };
+      D.shotgun = function (K) {
+        K.prof([[-0.05, 0.03], [0.17, 0.026], [0.176, 0.034], [0.172, 0.082], [0.16, 0.092], [-0.01, 0.092], [-0.05, 0.07]], 0.036, MT, "m", 0.006); K.tube(0, 0.075, 0.42, 0.0142, 0.52, MT, "m", 0.0098); K.tube(0, 0.045, 0.38, 0.0125, 0.42, DK, "m"); K.tube(0, 0.045, 0.595, 0.0145, 0.016, 0x24272c, "m"); K.box(0, 0.06, 0.57, 0.03, 0.05, 0.014, DK, "m"); K.box(0, 0.0915, 0.42, 0.006, 0.005, 0.48, 0x2a2d32, "m"); K.ball(0, 0.0985, 0.665, 0.0045, 0.0045, OR, "l"); K.box(-0.0172, 0.066, 0.06, 0.004, 0.024, 0.08, 0x8a8f96, "s"); K.box(0, 0.026, 0.09, 0.022, 0.004, 0.09, BLK, "m");
+        K.prof([[-0.04, 0.066], [-0.042, 0.03], [-0.015, 0.024], [-0.04, -0.045], [-0.075, -0.05], [-0.09, 0.0], [-0.12, 0.014], [-0.335, -0.05], [-0.338, 0.05], [-0.13, 0.056]], 0.036, WD, "w", 0.009); K.box(0, 0.0, -0.343, 0.037, 0.104, 0.016, DK, "r"); K.box(0, 0.0, -0.334, 0.0365, 0.102, 0.003, 0xe8e4da, "p"); K.guard(-0.005, 0.068, 0.0, 0.028, DK); K.pin(0, 0.05, 0.02, 0.004, 0.038, ST, "s"); K.pin(0, 0.045, 0.14, 0.004, 0.038, ST, "s"); for (var i = 0; i < 4; i++) { K.tube(0.0205, 0.05, -0.02 + i * 0.018, 0.0001, 0.0001, DK); K.box(0.021, 0.056, 0.02 + i * 0.024, 0.014, 0.05, 0.017, 0xc03028, "p"); K.box(0.021, 0.034, 0.02 + i * 0.024, 0.0145, 0.01, 0.0175, 0xd8b060, "s"); }
+        K.part("slide"); K.prof([[0.27, 0.026], [0.28, 0.02], [0.44, 0.02], [0.45, 0.028], [0.45, 0.058], [0.27, 0.06]], 0.044, WD, "w", 0.008); K.ribs(8, 0, 0.038, 0.29, 0.02, 0.0455, 0.024, 0.006, 0x5a3418, "w"); };
+      D.rifle = function (K) {
+        K.prof([[-0.07, 0.034], [0.1, 0.03], [0.16, 0.03], [0.268, 0.036], [0.27, 0.094], [-0.07, 0.096]], 0.038, 0x2a2d32, "m", 0.005); K.prof([[0.262, 0.036], [0.28, 0.032], [0.462, 0.04], [0.47, 0.046], [0.47, 0.082], [0.455, 0.09], [0.262, 0.092]], 0.044, 0x34506a, "p", 0.007); for (var i = 0; i < 6; i++) { K.box(0.0216, 0.064, 0.292 + i * 0.029, 0.002, 0.016, 0.018, BLK, "p"); K.box(-0.0216, 0.064, 0.292 + i * 0.029, 0.002, 0.016, 0.018, BLK, "p"); } K.box(0, 0.0975, 0.19, 0.02, 0.006, 0.5, DK, "m"); K.ribs(20, 0, 0.101, -0.04, 0.025, 0.021, 0.004, 0.012, 0x22252a, "m");
+        K.tube(0, 0.066, 0.54, 0.0098, 0.16, DK, "m"); K.tube(0, 0.066, 0.5, 0.0135, 0.02, MT, "m"); K.tube(0, 0.066, 0.65, 0.0155, 0.062, DK, "m", 0.0065); K.ribs(3, 0, 0.066, 0.635, 0.014, 0.0325, 0.012, 0.006, BLK, "m"); K.box(0, 0.108, 0.452, 0.005, 0.016, 0.007, DK, "m");
+        K.prof([[-0.034, 0.034], [-0.062, -0.058], [-0.03, -0.072], [0.0, -0.062], [0.014, 0.034]], 0.029, DK, "p", 0.006); for (i = 0; i < 5; i++) K.box(0, 0.006 - i * 0.013, -0.018 - i * 0.004, 0.0302, 0.004, 0.03, 0x26282c, "r"); K.guard(0.014, 0.072, 0.0, 0.032, DK); K.tube(0, 0.062, -0.15, 0.0125, 0.17, 0x24272c, "m"); K.prof([[-0.2, 0.078], [-0.2, 0.04], [-0.25, 0.02], [-0.29, -0.046], [-0.322, -0.046], [-0.322, 0.082]], 0.034, 0x34506a, "p", 0.006); K.box(0, 0.018, -0.328, 0.035, 0.128, 0.012, DK, "r"); K.box(-0.0186, 0.068, 0.075, 0.003, 0.02, 0.06, 0x14161a, "m"); K.pin(0, 0.045, -0.045, 0.004, 0.04, ST, "s"); K.pin(0, 0.042, 0.19, 0.004, 0.04, ST, "s"); K.box(0.02, 0.05, -0.02, 0.004, 0.006, 0.02, 0xe04030, "p");
+        // коллиматор: рамка с окном, стекло и точка — отдельно
+        K.box(0, 0.108, 0.1, 0.032, 0.012, 0.062, DK, "m"); K.box(0.0215, 0.134, 0.108, 0.005, 0.044, 0.026, DK, "m"); K.box(-0.0215, 0.134, 0.108, 0.005, 0.044, 0.026, DK, "m"); K.box(0, 0.1565, 0.108, 0.048, 0.005, 0.03, DK, "m"); K.box(0, 0.1145, 0.108, 0.044, 0.004, 0.026, 0x24272c, "m"); K.pin(-0.024, 0.112, 0.085, 0.007, 0.012, 0x24272c, "m");
+        K.part("lens"); K.box(0, 0.1355, 0.114, 0.038, 0.038, 0.0012, 0x7ab8e8, "g", 0, 0.0001);
+        K.part("slide"); K.box(-0.0192, 0.071, 0.075, 0.003, 0.015, 0.055, ST, "s"); K.box(0.026, 0.084, 0.02, 0.018, 0.008, 0.012, DK, "m");
+        K.part("mag"); K.prof([[0.098, 0.034], [0.104, -0.04], [0.124, -0.118], [0.176, -0.106], [0.158, -0.036], [0.156, 0.034]], 0.024, 0x34506a, "p", 0.004); for (i = 0; i < 3; i++) K.box(0, -0.03 - i * 0.026, 0.132 + i * 0.006, 0.0252, 0.005, 0.044, 0x263c50, "p", -0.22); K.box(0, -0.115, 0.15, 0.028, 0.009, 0.06, DK, "p", -0.23); };
+      D.sniper = function (K) {
+        K.tube(0, 0.07, 0.56, 0.0125, 0.62, MT, "m", 0, 0.0105); K.tube(0, 0.07, 0.3, 0.017, 0.12, MT, "m"); K.box(0, 0.07, 0.9, 0.034, 0.028, 0.07, DK, "m"); K.tube(0, 0.07, 0.9365, 0.011, 0.002, DK, "m", 0.0065); K.ribs(3, 0, 0.07, 0.882, 0.018, 0.0352, 0.012, 0.007, BLK, "m");
+        K.prof([[-0.06, 0.05], [-0.02, 0.022], [0.32, 0.02], [0.5, 0.028], [0.505, 0.054], [0.33, 0.066], [0.32, 0.082], [-0.05, 0.082]], 0.039, 0x4a5a34, "p", 0.007); K.box(0, 0.083, 0.12, 0.026, 0.014, 0.28, 0x2a2d32, "m"); K.prof([[-0.04, 0.07], [-0.03, 0.03], [-0.012, 0.022], [-0.045, -0.055], [-0.078, -0.06], [-0.092, -0.01], [-0.13, 0.0], [-0.2, -0.04], [-0.355, -0.05], [-0.36, 0.062], [-0.3, 0.07], [-0.12, 0.066]], 0.036, 0x4a5a34, "p", 0.008); K.box(0, 0.074, -0.22, 0.032, 0.022, 0.13, DK, "r"); K.box(0, 0.004, -0.366, 0.037, 0.116, 0.014, DK, "r"); K.guard(-0.008, 0.062, -0.006, 0.024, DK); K.pin(0, 0.04, 0.02, 0.004, 0.041, ST, "s"); K.pin(0, 0.04, 0.2, 0.004, 0.041, ST, "s");
+        K.tube(0, 0.142, 0.1, 0.0165, 0.24, DK, "m"); K.tube(0, 0.142, 0.235, 0.0175, 0.05, DK, "m", 0, 0.028); K.tube(0, 0.142, 0.275, 0.028, 0.04, DK, "m", 0.0235); K.tube(0, 0.142, 0.2945, 0.0235, 0.002, 0x3a78b8, "g"); K.tube(0, 0.142, -0.045, 0.0235, 0.055, DK, "m", 0, 0.018); K.tube(0, 0.142, -0.0735, 0.02, 0.002, 0x24486a, "g"); K.tube(0, 0.142, -0.02, 0.0215, 0.012, 0x24272c, "r"); K.up(0, 0.166, 0.1, 0.0105, 0.02, 0x24272c, "m"); K.pin(-0.022, 0.142, 0.1, 0.0105, 0.02, 0x24272c, "m"); [0.035, 0.165].forEach(function (z) { K.box(0, 0.108, z, 0.022, 0.036, 0.02, 0x24272c, "m"); K.tube(0, 0.142, z, 0.0205, 0.018, 0x2a2d32, "m"); });
+        [1, -1].forEach(function (s) { K.box(s * 0.024, 0.022, 0.45, 0.008, 0.008, 0.2, MT, "m"); K.box(s * 0.024, 0.02, 0.345, 0.012, 0.012, 0.02, DK, "r"); K.pin(s * 0.018, 0.03, 0.52, 0.006, 0.02, DK, "m"); });
+        K.part("slide"); K.tube(0, 0.082, -0.03, 0.009, 0.08, 0xb4b9c0, "s"); K.pin(-0.03, 0.074, -0.03, 0.005, 0.05, 0xb4b9c0, "s"); K.ball(-0.057, 0.068, -0.03, 0.0095, 0.0095, DK, "m");
+        K.part("mag"); K.box(0, -0.008, 0.13, 0.024, 0.068, 0.068, DK, "m"); K.box(0, -0.043, 0.13, 0.028, 0.008, 0.074, 0x24272c, "p"); };
+      D.mg = function (K) {
+        K.prof([[-0.1, 0.008], [0.28, 0.004], [0.3, 0.02], [0.3, 0.085], [0.27, 0.096], [-0.09, 0.096], [-0.1, 0.08]], 0.058, 0x3a4048, "m", 0.008); K.box(0, 0.099, 0.08, 0.05, 0.012, 0.24, 0x2a2d32, "m"); K.ribs(7, 0, 0.1055, -0.01, 0.028, 0.052, 0.003, 0.014, 0x24272c, "m"); K.tube(0, 0.06, 0.45, 0.026, 0.31, MT, "m"); for (var i = 0; i < 7; i++) for (var k = 0; k < 4; k++) { var q = k * 1.5708 + 0.785; K.box(Math.cos(q) * 0.0235, 0.06 + Math.sin(q) * 0.0235, 0.33 + i * 0.038, 0.012, 0.012, 0.022, BLK, "m"); } K.tube(0, 0.06, 0.66, 0.0155, 0.14, DK, "m"); K.tube(0, 0.06, 0.745, 0.016, 0.06, DK, "m", 0.0085, 0.024);
+        K.prof([[-0.065, 0.012], [-0.09, -0.078], [-0.058, -0.092], [-0.03, -0.082], [-0.012, 0.012]], 0.031, DK, "p", 0.006); for (i = 0; i < 5; i++) K.box(0, -0.012 - i * 0.014, -0.046 - i * 0.004, 0.0322, 0.004, 0.032, 0x26282c, "r"); K.guard(-0.012, 0.05, -0.028, 0.006, DK); K.prof([[-0.1, 0.075], [-0.1, 0.02], [-0.22, 0.006], [-0.34, -0.04], [-0.36, -0.04], [-0.36, 0.085], [-0.2, 0.082]], 0.04, 0x2a2d32, "p", 0.007); K.box(0, 0.022, -0.366, 0.041, 0.125, 0.014, DK, "r"); K.box(0, 0.137, 0.16, 0.016, 0.016, 0.15, DK, "r"); K.box(0, 0.118, 0.095, 0.012, 0.03, 0.012, DK, "m"); K.box(0, 0.118, 0.225, 0.012, 0.03, 0.012, DK, "m"); [1, -1].forEach(function (s) { K.box(s * 0.042, 0.02, 0.62, 0.01, 0.01, 0.22, MT, "m"); K.box(s * 0.042, 0.018, 0.505, 0.016, 0.014, 0.02, DK, "r"); }); K.box(0, 0.024, 0.72, 0.08, 0.014, 0.014, DK, "m"); K.box(0, 0.096, 0.7, 0.005, 0.03, 0.01, DK, "m");
+        K.part("slide"); K.box(-0.036, 0.068, 0.06, 0.018, 0.012, 0.016, ST, "s");
+        K.part("mag"); K.box(0, -0.075, 0.14, 0.108, 0.13, 0.13, 0x5a6a2a, "p", 0, 0.01); K.box(0, -0.014, 0.14, 0.112, 0.012, 0.134, 0x4a5822, "p"); K.box(0, -0.08, 0.2055, 0.05, 0.04, 0.002, 0xe8d8a0, "p"); [0.052, -0.052].forEach(function (x) { K.box(x, -0.075, 0.14, 0.008, 0.1, 0.03, 0x4a5822, "p"); }); for (i = 0; i < 6; i++) { K.pin(0.042 - i * 0.0001, 0.004 + i * 0.011, 0.128, 0.0045, 0.03, 0xd8b060, "s"); K.pin(0.056, 0.004 + i * 0.011, 0.128, 0.003, 0.012, 0xb06a3a, "m"); } };
+      D.launcher = function (K) {
+        K.tube(0, 0.075, 0.36, 0.036, 0.3, 0x44604a, "p"); K.tube(0, 0.075, 0.515, 0.041, 0.035, DK, "m", 0.031); K.ribs(5, 0, 0.075, 0.42, 0.016, 0.0745, 0.03, 0.005, 0x36503c, "p"); K.box(0, 0.06, 0.03, 0.05, 0.09, 0.13, MT, "m"); K.box(0, 0.112, 0.12, 0.03, 0.012, 0.24, MT, "m"); K.prof([[-0.04, 0.02], [-0.058, -0.066], [-0.028, -0.08], [0.0, -0.07], [0.014, 0.02]], 0.031, DK, "p", 0.006); K.guard(0.014, 0.07, -0.012, 0.018, DK); K.prof([[-0.03, 0.085], [-0.03, 0.03], [-0.16, 0.02], [-0.3, -0.03], [-0.325, -0.03], [-0.325, 0.07], [-0.15, 0.078]], 0.036, 0x44604a, "p", 0.007); K.box(0, 0.02, -0.332, 0.037, 0.106, 0.014, DK, "r"); K.prof([[0.342, 0.05], [0.348, -0.05], [0.378, -0.05], [0.386, 0.05]], 0.032, DK, "p", 0.006); for (var i = 0; i < 4; i++) K.box(0, 0.01 - i * 0.015, 0.363, 0.0335, 0.004, 0.034, 0x26282c, "r"); K.box(0.012, 0.137, 0.2, 0.004, 0.04, 0.006, DK, "m"); K.box(-0.012, 0.137, 0.2, 0.004, 0.04, 0.006, DK, "m"); K.box(0, 0.157, 0.2, 0.028, 0.004, 0.006, DK, "m"); K.box(0, 0.124, 0.5, 0.004, 0.02, 0.006, OR, "l");
+        K.part("drum"); K.tube(0, 0.06, 0.125, 0.066, 0.12, 0x35383e, "m"); K.tube(0, 0.06, 0.192, 0.0675, 0.014, OR, "p"); for (i = 0; i < 6; i++) { var q = i / 6 * 6.283; K.tube(Math.cos(q) * 0.044, 0.06 + Math.sin(q) * 0.044, 0.2, 0.0185, 0.004, 0x24272c, "m", 0.015); K.box(Math.cos(q + 0.52) * 0.064, 0.06 + Math.sin(q + 0.52) * 0.064, 0.12, 0.014, 0.014, 0.09, 0x1c1e22, "m"); } };
+      D.taser = function (K) {
+        K.prof([[-0.035, 0.03], [-0.03, 0.072], [0.1, 0.076], [0.12, 0.07], [0.122, 0.028], [0.02, 0.024]], 0.034, 0xf2c21a, "p", 0.006); K.box(0, 0.05, 0.132, 0.037, 0.042, 0.03, DK, "p"); [0.008, -0.008].forEach(function (x, i) { K.tube(x, i ? 0.041 : 0.059, 0.148, 0.0052, 0.006, 0x5ad0ff, "l"); }); for (var i = 0; i < 4; i++) { K.box(0.0172, 0.05, 0.03 + i * 0.012, 0.002, 0.026, 0.005, DK, "p"); K.box(-0.0172, 0.05, 0.03 + i * 0.012, 0.002, 0.026, 0.005, DK, "p"); }
+        K.prof([[-0.034, 0.034], [-0.054, -0.062], [-0.024, -0.074], [0.004, -0.066], [0.022, 0.03]], 0.03, DK, "p", 0.006); for (i = 0; i < 5; i++) K.box(0, 0.006 - i * 0.013, -0.014 - i * 0.003, 0.0312, 0.004, 0.032, 0x26282c, "r"); K.guard(0.02, 0.074, 0.002, 0.026, DK); K.box(0, 0.08, 0.11, 0.004, 0.008, 0.008, DK, "p"); K.box(0.0065, 0.079, -0.018, 0.005, 0.008, 0.008, DK, "p"); K.box(-0.0065, 0.079, -0.018, 0.005, 0.008, 0.008, DK, "p"); K.box(0.0178, 0.062, 0.0, 0.002, 0.008, 0.022, 0x7dff9a, "l"); };
+      D.grenade = function (K) { K.ball(0, 0, 0.03, 0.035, 0.045, 0x5a7a2a, "p"); for (var i = 0; i < 4; i++) K.tube(0, 0, 0.004 + i * 0.017, [0.031, 0.0362, 0.0362, 0.031][i], 0.006, 0x46601e, "p"); K.tube(0, 0, 0.08, 0.0135, 0.03, ST, "s"); K.box(0.017, 0, 0.055, 0.005, 0.014, 0.08, ST, "s"); K.box(0.009, 0, 0.094, 0.02, 0.013, 0.006, ST, "s"); K.pin(-0.02, 0, 0.084, 0.011, 0.003, 0xd8b060, "s"); };
+      D.smoke = function (K) { K.tube(0, 0, 0.02, 0.027, 0.11, 0xb8bec6, "m"); K.tube(0, 0, 0.0, 0.0278, 0.03, 0x3a8ad8, "p"); K.tube(0, 0, 0.055, 0.0278, 0.006, 0x3a8ad8, "p"); K.tube(0, 0, 0.085, 0.0125, 0.025, DK, "m"); K.box(0.017, 0, 0.055, 0.005, 0.012, 0.075, ST, "s"); K.pin(-0.018, 0, 0.09, 0.01, 0.003, 0xd8b060, "s"); };
+      // один материал на всё: блеск и дерево заданы в вершинах, картинок нет
+      var mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1.35 });
+      mat.onBeforeCompile = function (sh) {
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 wm; varying vec3 vWm; varying vec3 vWp;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvWm = wm; vWp = position;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWm; varying vec3 vWp;\nfloat wH(vec3 p){ p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat wN(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(wH(i), wH(i + vec3(1,0,0)), f.x), mix(wH(i + vec3(0,1,0)), wH(i + vec3(1,1,0)), f.x), f.y), mix(mix(wH(i + vec3(0,0,1)), wH(i + vec3(1,0,1)), f.x), mix(wH(i + vec3(0,1,1)), wH(i + vec3(1,1,1)), f.x), f.y), f.z); }")
+          .replace("#include <color_fragment>", "#include <color_fragment>\nfloat wA = wN(vWp * vec3(210.0, 210.0, 60.0)); float wWood = step(0.5, vWm.z) * step(vWm.z, 1.5); float wGr = wN(vec3(vWp.x * 260.0, vWp.y * 260.0 + wN(vWp * 22.0) * 5.0, vWp.z * 9.0)); diffuseColor.rgb *= mix(0.9 + 0.2 * wA, 0.62 + 0.72 * wGr, wWood); float wS = smoothstep(0.83, 0.9, wN(vec3(vWp.y * 700.0 + vWp.z * 120.0, vWp.x * 90.0, vWp.z * 38.0))) * vWm.y; diffuseColor.rgb += vec3(0.05) * wS;")
+          .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(vWm.x * (0.82 + 0.36 * wA) - 0.1 * wS, 0.04, 1.0);").replace("#include <metalnessmap_fragment>", "float metalnessFactor = vWm.y;")
+          .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * step(1.5, vWm.z) * 0.85;");
+      };
+      mat.customProgramCacheKey = function () { return "gunv2"; };
+      return { geo: build, mat: mat, has: function (id) { return !!D[id]; },
+        // линия прицела над рукоятью и где магазин
+        sight: { pistol: 0.0905, revolver: 0.105, smg: 0.1165, shotgun: 0.1045, rifle: 0.1355, sniper: 0.142, launcher: 0.14, taser: 0.0865 }, mag: { pistol: [0, -0.075, -0.028], smg: [0, -0.15, -0.006], rifle: [0, -0.08, 0.14], sniper: [0, -0.035, 0.13], mg: [0, -0.1, 0.14] },
+        // окно, откуда летит гильза, и ход затвора
+        port: { pistol: [0.07, 0.062], smg: [0.074, 0.035], rifle: [0.072, 0.075], mg: [0.03, 0.07], sniper: [0.085, 0.03], shotgun: [0.068, 0.06] }, run: { pistol: 0.034, smg: 0.045, rifle: 0.05, mg: 0.05, sniper: 0.085, shotgun: 0.1 } };
+    })();
+    var WMAT = WSM.mat;
+    function weapGeo(id) { return WSM.geo(id); }
     var FORE = { shotgun: 0.36, rifle: 0.34, sniper: 0.4, mg: 0.3, launcher: 0.36 };   // где левая рука держит цевьё
     // ---------- руки сами дотягиваются до рукояти и цевья ----------
     var _ia = new THREE.Vector3(), _ib = new THREE.Vector3(), _ic = new THREE.Vector3(), _iq = new THREE.Quaternion(), _iq2 = new THREE.Quaternion(), _ip = new THREE.Vector3();
@@ -3748,13 +3844,52 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       arm.quaternion.copy(_iq); fore.rotation.set(-ph, 0, 0);
     }
     var _gq1 = new THREE.Quaternion(), _gq2 = new THREE.Quaternion(), _ge = new THREE.Euler(0, 0, 0, "YXZ"), _gp = new THREE.Vector3(), _gv = new THREE.Vector3();
+    // ---------- живое оружие: затвор, магазин, барабан, гильзы, дымок ----------
+    var LENSM = new THREE.MeshStandardMaterial({ color: col(0x8ac4f0), transparent: true, opacity: 0.07, roughness: 0.25, metalness: 0, envMapIntensity: 0.35, depthWrite: false }), DOTM = new THREE.MeshBasicMaterial({ color: col(0xff2a1a).multiplyScalar(3), toneMapped: false });
+    function gunParts(c, id) {
+      var M = c.gunM; M.children.slice().forEach(function (o) { M.remove(o); }); M.geometry = WSM.geo(id, "body"); c.gunP = {};
+      ["slide", "mag", "drum", "lens"].forEach(function (k) { var g = WSM.geo(id, k); if (!g) return; var o = new THREE.Mesh(g, k === "lens" ? LENSM : WMAT); o.castShadow = GFX_HI && k !== "lens"; M.add(o); c.gunP[k] = o; });
+      if (c.gunP.lens) { var d = new THREE.Mesh(new THREE.CircleGeometry(0.0013, 14), DOTM); d.rotation.y = Math.PI; d.position.set(0, 0.1355, 0.1125); M.add(d); }
+    }
+    // сколько магазин вынут при перезарядке: 0 — на месте, 1 — внизу
+    function magOff(t) { return t < 0.16 ? 0 : t < 0.38 ? ease((t - 0.16) / 0.22) : t < 0.5 ? 1 : t < 0.76 ? 1 - ease((t - 0.5) / 0.26) : 0; }
+    function handMix(t) { return ease(clamp(t / 0.14, 0, 1)) * (1 - ease(clamp((t - 0.86) / 0.13, 0, 1))); }
+    function gunLive(c, G, id, dt) {
+      var P = c.gunP, W = WEAP[id], run = WSM.run[id] || 0; G.sh = (G.sh == null ? 9 : G.sh) + dt; var t = G.sh, z = 0;
+      if (id === "shotgun") z = t > 0.2 && t < 0.66 ? Math.sin((t - 0.2) / 0.46 * Math.PI) : 0; else if (id === "sniper") z = t > 0.3 && t < 1.05 ? Math.sin((t - 0.3) / 0.75 * Math.PI) : 0;
+      else if (run) { var T = Math.min(0.1, W.rate * 0.95); z = t < T ? 1 - Math.abs(t / T * 2 - 0.6) / 1.4 : 0; if (c === me.c && id === "pistol" && INV.w.pistol && INV.w.pistol[0] <= 0) z = Math.max(z, 1); }
+      var rk = G.rl > 0.8 && G.rl < 0.96 ? Math.sin((G.rl - 0.8) / 0.16 * Math.PI) : 0; if (rk && id !== "pistol") z = Math.max(z, rk); G.pump = id === "shotgun" ? z * run : 0;
+      if (P.slide) P.slide.position.z = -run * clamp(z, 0, 1);
+      if (P.mag) { var o = magOff(G.rl || 0); P.mag.position.set(0, -o * 0.3, -o * 0.05); P.mag.rotation.x = o * 0.35; }
+      if (P.drum) { G.dr = (G.dr || 0) + ((G.dt || 0) - (G.dr || 0)) * Math.min(1, dt * 16); var a = G.dr + (G.rl > 0 ? ease(G.rl) * 6.283 : 0), cy = id === "revolver" ? 0.058 : 0.06; P.drum.rotation.z = a; P.drum.position.set(cy * Math.sin(a), cy - cy * Math.cos(a), 0); }
+      // дымок из ствола, когда постреляешь
+      G.heat = Math.max(0, (G.heat || 0) - dt * 0.45); G.smT = (G.smT || 0) - dt; if (G.heat > 0.35 && t > 0.14 && G.smT <= 0 && c.gunM.visible) { G.smT = 0.07; c.gunM.updateWorldMatrix(true, false); _gv.set(0, 0.066, c.gunM.geometry.boundingBox.max.z).applyMatrix4(c.gunM.matrixWorld); puff(_gv.x, _gv.y, _gv.z, (Math.random() - 0.5) * 0.12, 0.35, (Math.random() - 0.5) * 0.12, SMC, 0.13 * Math.min(1, G.heat), 0.03, 0.17, 0.75, 0.25); }
+      if (G.ejT > 0) { G.ejT -= dt; if (G.ejT <= 0) shellOut(c, id); }
+    }
+    // выстрел: затвор, барабан, гильза
+    function gunFired(who, W) {
+      var A = who && who.A, G = A && A.gun, id = W.id, c = who && (who === me ? me.c : who.lod === "n" && who.cn ? who.cn : who.c); if (!G || !c || !c.gunM || !c.gunM.visible) return; G.sh = 0; G.dt = (G.dt || 0) + 1.0472; G.heat = Math.min(1.4, (G.heat || 0) + Math.min(0.7, 0.05 + W.dmg * 0.008 * (W.pel || 1)));
+      if (!WSM.port[id]) return; var late = id === "shotgun" ? 0.36 : id === "sniper" ? 0.6 : 0; if (late && who === me) { G.ejT = late; return; } if (Math.hypot(who.x - camera.position.x, who.z - camera.position.z) < 16) shellOut(c, id);
+    }
+    var SHL = { n: GFX_HI ? 30 : 14, i: 0, L: [], C: [col(0xd8a840), col(0xb83028)] };
+    (function () { var g = new THREE.CylinderGeometry(0.5, 0.5, 1, 8); SHL.im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.28, metalness: 0.75, envMapIntensity: 1.4 }), SHL.n); for (var i = 0; i < SHL.n; i++) { SHL.L.push({ t: 0, q: new THREE.Quaternion() }); SHL.im.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0)); SHL.im.setColorAt(i, SHL.C[0]); } SHL.im.frustumCulled = false; SHL.im.visible = false; scene.add(SHL.im); })();
+    function shellOut(c, id) {
+      var p = WSM.port[id], k = SHL.i++ % SHL.n, S = SHL.L[k], e; c.gunM.updateWorldMatrix(true, false); e = c.gunM.matrixWorld.elements; _gv.set(-0.024, p[0], p[1]).applyMatrix4(c.gunM.matrixWorld); S.x = _gv.x; S.y = _gv.y; S.z = _gv.z; var l = Math.hypot(e[0], e[1], e[2]) || 1, sp = 1.5 + Math.random() * 0.8, bk = -0.3 - Math.random() * 0.4;
+      S.vx = -e[0] / l * sp + e[8] / l * bk; S.vy = 1.5 + Math.random() * 0.8; S.vz = -e[2] / l * sp + e[10] / l * bk; if (c === me.c) { S.vx += me.vx; S.vz += me.vz; } S.t = 6; S.b = 0; S.rx = Math.random() * 6; S.rz = Math.random() * 6; S.w = 14 + Math.random() * 14; S.r = id === "shotgun" ? 0.02 : id === "sniper" ? 0.013 : id === "rifle" || id === "mg" ? 0.0105 : 0.0095; S.l = id === "shotgun" ? 0.062 : id === "sniper" ? 0.07 : id === "rifle" || id === "mg" ? 0.046 : 0.021; SHL.im.setColorAt(k, SHL.C[id === "shotgun" ? 1 : 0]); SHL.im.instanceColor.needsUpdate = true;
+    }
+    function shellStep(dt) {
+      var on = false; SHL.L.forEach(function (S, i) {
+        if (S.t <= 0) return; S.t -= dt; on = true; if (S.b < 3) { S.vy -= 9.8 * dt; S.x += S.vx * dt; S.y += S.vy * dt; S.z += S.vz * dt; S.rx += S.w * dt; var g = (me && me.mode === "room" ? me.y : gY(S.x, S.z, H(S.x, S.z))) + S.r * 0.6; if (S.y < g && S.vy < 0) { S.y = g; S.b++; S.vy *= -0.36; S.vx *= 0.5; S.vz *= 0.5; S.w *= 0.5; if (S.b === 1 && AU) { var q = srcPan(S.x, S.z); if (q[1] > 0.1) AU.tink(q[1]); } if (S.b >= 3) S.rx = Math.PI / 2; } }
+        _ge.set(S.rx, S.rz, 0); _gq1.setFromEuler(_ge); var k = S.t <= 0 ? 0 : Math.min(1, S.t * 2); _gv.set(S.r * k, S.l * k, S.r * k); _gp.set(S.x, S.y, S.z); SHL.m = SHL.m || new THREE.Matrix4(); SHL.im.setMatrixAt(i, SHL.m.compose(_gp, _gq1, _gv));
+      }); SHL.im.visible = on; if (on) SHL.im.instanceMatrix.needsUpdate = true;
+    }
     // A.gun: { id, aim 0..1, pitch, kick, rl 0..1 }. «L» у модели — правая рука
     function poseGun(c, A, dt) {
       var G = A.gun, id = G && G.id !== "fists" ? G.id : null;
       if (!id || A.m === "sit" || A.m === "down" || A.m === "fall" || A.m === "getup" || A.m === "fly") { if (c.gunM) c.gunM.visible = false; return; }
-      if (!c.gunM) { c.gunM = new THREE.Mesh(weapGeo(id), WMAT); c.gunM.castShadow = GFX_HI; c.gunM.scale.setScalar(1 / HS); c.gunId = id; }
-      if (c.gunId !== id) { c.gunM.geometry = weapGeo(id); c.gunId = id; }
-      var W = WEAP[id], M3 = c.gunM; M3.visible = true; G.kick = (G.kick || 0) * Math.exp(-dt * 13); var aim = G.aim || 0;
+      if (!c.gunM) { c.gunM = new THREE.Mesh(weapGeo(id), WMAT); c.gunM.castShadow = GFX_HI; c.gunM.scale.setScalar(1 / HS); c.gunId = null; }
+      if (c.gunId !== id) { if (me && c === me.c) gunParts(c, id); else c.gunM.geometry = weapGeo(id); c.gunId = id; }
+      if (c.gunP) gunLive(c, G, id, dt); var W = WEAP[id], M3 = c.gunM; M3.visible = true; G.kick = (G.kick || 0) * Math.exp(-dt * 13); var aim = G.aim || 0;
       if (W.kind !== "gun") { if (M3.parent !== c.foreL) c.foreL.add(M3); M3.position.set(0, -0.385, 0.012); M3.rotation.set(W.kind === "throw" ? 1.2 : -0.5, 0, 0); if (W.kind === "throw" && G.empty) M3.visible = false; return; }
       if (W.hold === "one" && aim < 0.04 && !(G.rl > 0)) { // пистолет в опущенной руке, рука качается с шагом
         if (M3.parent !== c.foreL) c.foreL.add(M3); M3.position.set(0, -0.385, 0.012); M3.rotation.set(1.42, 0, 0); return;
@@ -3770,9 +3905,10 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       _gq1.setFromEuler(_ge.set(one ? 0.9 : 0.5, one ? 0.25 : 0.95, 0)); _gq2.setFromEuler(_ge.set(-p - G.kick * 0.1 - c.torso.rotation.x * e, 0, 0)); _gq1.slerp(_gq2, e); if (rl) { _gq2.setFromEuler(_ge.set(-0.35, 0.5, 0.5)); _gq1.slerp(_gq2, rl * 0.7); }
       M3.position.copy(_gp); M3.quaternion.copy(_gq1);
       ikArm(c, "L", _gp.x, _gp.y - 0.02, _gp.z, -0.7, -1, -0.25);
-      if (rl > 0) { _gv.set(0, -0.12, 0.12).applyQuaternion(_gq1).add(_gp); var bx = 0.17, by = 0.08, bz = 0.16; ikArm(c, "R", _gv.x + (bx - _gv.x) * rl, _gv.y + (by - _gv.y) * rl, _gv.z + (bz - _gv.z) * rl, 0.7, -1, -0.2); }
+      var mgp = WSM.mag[id]; if (rl > 0 && mgp) { var hm = handMix(G.rl), mo = magOff(G.rl), f0 = one ? 0 : FORE[id]; _gv.set(0.01 * (1 - hm), (0.0 * (1 - hm) + (mgp[1] - 0.02 - mo * 0.3) * hm) / HS, (f0 * (1 - hm) + (mgp[2] - mo * 0.05) * hm) / HS).applyQuaternion(_gq1).add(_gp); ikArm(c, "R", _gv.x, _gv.y, _gv.z, 0.7, -1, -0.2); }
+      else if (rl > 0) { _gv.set(0, -0.12, 0.12).applyQuaternion(_gq1).add(_gp); var bx = 0.17, by = 0.08, bz = 0.16; ikArm(c, "R", _gv.x + (bx - _gv.x) * rl, _gv.y + (by - _gv.y) * rl, _gv.z + (bz - _gv.z) * rl, 0.7, -1, -0.2); }
       else if (one) { if (e > 0.3 || id === "smg") ikArm(c, "R", _gp.x + 0.045, _gp.y - 0.035, _gp.z - 0.005, 0.7, -1, -0.2); }
-      else { _gv.set(0, 0.012, FORE[id] / HS).applyQuaternion(_gq1).add(_gp); ikArm(c, "R", _gv.x, _gv.y, _gv.z, 0.6, -1, -0.1); }
+      else { _gv.set(0, 0.012, (FORE[id] - (G.pump || 0)) / HS).applyQuaternion(_gq1).add(_gp); ikArm(c, "R", _gv.x, _gv.y, _gv.z, 0.6, -1, -0.1); }
       if (e > 0.5) { c.head.rotation.x = -p * 0.7 + (one ? 0.02 : 0.1); c.head.rotation.z = one ? 0 : 0.1; }
     }
     function poseCrouch(c, k) { if (!k) return; c.body.position.y -= 0.42 * k; c.legL.rotation.x += (-1.25 - c.legL.rotation.x) * k; c.shinL.rotation.x += (1.75 - c.shinL.rotation.x) * k; c.legR.rotation.x += (-0.35 - c.legR.rotation.x) * k; c.shinR.rotation.x += (1.75 - c.shinR.rotation.x) * k; c.torso.rotation.x += 0.12 * k; }
@@ -3834,7 +3970,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
     // один выстрел: o — откуда, d — куда (единичный), who — кто
     function fireShot(W, o, d, who, spread, now) {
       if (who && who.x != null && wallNear(who.x, who.z, o[0], o[2])) { if (who !== me) return; o = [who.x, o[1], who.z]; }
-      shotSound(W, o[0], o[2]); if (W.snd !== "zap") muzzle(o[0], o[1], o[2], d[0], d[1], d[2], W.pel ? 1.7 : W.dmg > 30 ? 1.5 : 1);
+      gunFired(who, W); shotSound(W, o[0], o[2]); if (W.snd !== "zap") muzzle(o[0], o[1], o[2], d[0], d[1], d[2], W.pel ? 1.7 : W.dmg > 30 ? 1.5 : 1);
       if (W.proj) { PROJ.push({ k: W.proj, x: o[0], y: o[1], z: o[2], vx: d[0] * 27, vy: d[1] * 27 + 2.2, vz: d[2] * 27, t: 0, who: who, m: projMesh(W.proj) }); return; }
       for (var i = 0; i < (W.pel || 1); i++) {
         var a = (Math.random() + Math.random() - 1) * spread, b = (Math.random() + Math.random() - 1) * spread, l = Math.hypot(d[0], d[2]) || 1, dx = d[0] + d[2] / l * a, dz = d[2] - d[0] / l * a, dy = d[1] + b, n = Math.hypot(dx, dy, dz); dx /= n; dy /= n; dz /= n;
@@ -3947,13 +4083,19 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
     // ---------- шкафы с оружием у гаражей ----------
     var LOCK = []; (function () {
       var sg = (function () { var c = document.createElement("canvas"); c.width = 256; c.height = 64; var g = c.getContext("2d"); g.fillStyle = "#20140a"; g.fillRect(0, 0, 256, 64); g.strokeStyle = "#ff9a3a"; g.lineWidth = 4; g.strokeRect(3, 3, 250, 58); g.fillStyle = "#ff9a3a"; g.font = "bold 38px Arial"; g.textAlign = "center"; g.fillText(TR("АРСЕНАЛ"), 128, 46, 236); var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+      // стволы на стойке — одной сеткой на все шкафы
+      var RACKG = (function () {
+        var A = { position: [], normal: [], color: [], wm: [] }, v = new THREE.Vector3(), o = new THREE.Object3D(), nm = new THREE.Matrix3();
+        function put(id, x, y, z, rx, ry, rz) { var g = weapGeo(id); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.updateMatrix(); nm.getNormalMatrix(o.matrix); var P = g.attributes.position, N = g.attributes.normal; for (var i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrix); A.position.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); A.normal.push(v.x, v.y, v.z); } ["color", "wm"].forEach(function (k) { var a = g.attributes[k].array; for (var j = 0; j < a.length; j++) A[k].push(a[j]); }); }
+        [["rifle", 0.1, 1.82], ["shotgun", 0.1, 1.56], ["sniper", 0.05, 1.32], ["mg", 0.05, 1.05], ["bat", -0.8, 0.32], ["launcher", 0.35, 0.4]].forEach(function (q) { put(q[0], q[1] - 0.2, q[2], -0.12, 0, Math.PI / 2, 0); }); [["pistol", -0.75], ["revolver", -0.35], ["smg", 0.1], ["taser", 0.5]].forEach(function (q) { put(q[0], q[1], 0.77, 0.06, 0, Math.PI / 2, Math.PI / 2); });
+        var G = new THREE.BufferGeometry(); Object.keys(A).forEach(function (k) { G.setAttribute(k, new THREE.Float32BufferAttribute(A[k], 3)); }); return G;
+      })();
       GARAGES.forEach(function (g) {
         var n = g.n, tx = -n[1], tz = n[0], best = null; [4.6, -4.6, 5.6, -5.6, 6.8, -6.8].some(function (o) { var x = g.fx + tx * o + n[0] * 0.35, z = g.fz + tz * o + n[1] * 0.35, ok = true; for (var a = -1; a <= 1; a++) for (var b = 0.6; b <= 2.6; b += 0.5) if (cell(x + tx * a + n[0] * b, z + tz * a + n[1] * b) === 2 || obsHit(x + tx * a + n[0] * b, z + tz * a + n[1] * b, 0.2)) ok = false; if (ok && cell(x - n[0] * 0.8, z - n[1] * 0.8) === 2) best = [x, z]; return !!best; });
         if (!best) return; var gr = new THREE.Group(), y = gY(best[0] + n[0] * 0.6, best[1] + n[1] * 0.6, 0.18), st = new THREE.MeshStandardMaterial({ color: col(0x3a4038), roughness: 0.6, metalness: 0.4 }), dk = new THREE.MeshStandardMaterial({ color: col(0x14161a), roughness: 0.9 });
         gr.position.set(best[0], y, best[1]); gr.rotation.y = Math.atan2(n[0], n[1]);
         [[0, 1.05, -0.24, 2.1, 2.1, 0.06, dk], [0, 2.12, 0, 2.2, 0.08, 0.56, st], [0, 0.05, 0, 2.2, 0.1, 0.56, st], [-1.07, 1.05, 0, 0.07, 2.1, 0.54, st], [1.07, 1.05, 0, 0.07, 2.1, 0.54, st], [0, 0.72, -0.02, 2.06, 0.05, 0.46, st]].forEach(function (b) { var m = new THREE.Mesh(new THREE.BoxGeometry(b[3], b[4], b[5]), b[6]); m.position.set(b[0], b[1], b[2]); m.castShadow = m.receiveShadow = GFX_HI; gr.add(m); });
-        [["rifle", 0.1, 1.82], ["shotgun", 0.1, 1.56], ["sniper", 0.05, 1.32], ["mg", 0.05, 1.05], ["bat", -0.8, 0.32], ["launcher", 0.35, 0.4]].forEach(function (q) { var m = new THREE.Mesh(weapGeo(q[0]), WMAT); m.position.set(q[1] - 0.2, q[2], -0.12); m.rotation.y = Math.PI / 2; gr.add(m); });
-        [["pistol", -0.75], ["revolver", -0.35], ["smg", 0.1], ["taser", 0.5]].forEach(function (q) { var m = new THREE.Mesh(weapGeo(q[0]), WMAT); m.position.set(q[1], 0.77, 0.06); m.rotation.set(0, Math.PI / 2, Math.PI / 2); gr.add(m); });
+        gr.add(new THREE.Mesh(RACKG, WMAT));
         var s = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.5), new THREE.MeshBasicMaterial({ map: sg, color: col(0xffffff).multiplyScalar(1.5) })); s.position.set(0, 2.45, 0.1); gr.add(s); scene.add(gr);
         var rg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), g.ring.material.clone()); rg.material.color = col(0xff9a3a).multiplyScalar(1.5); rg.rotation.x = -Math.PI / 2; rg.position.set(best[0] + n[0] * 1.35, y + 0.07, best[1] + n[1] * 1.35); rg.renderOrder = 4; scene.add(rg);
         var hx = Math.abs(tx) * 1.1 + Math.abs(n[0]) * 0.28, hz = Math.abs(tz) * 1.1 + Math.abs(n[1]) * 0.28; sbAdd({ x: best[0], z: best[1], hl: hx, hw: hz, c: 1, s: 0, h: 2.1 }, best[0] - hx - 0.6, best[1] - hz - 0.6, best[0] + hx + 0.6, best[1] + hz + 0.6);
@@ -4000,7 +4142,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       var G = me.A.gun = me.A.gun || { aim: 0 }; G.id = INV.cur; G.rl = me.rlT > 0 ? 1 - me.rlT / W0.rl : 0;
       if (!gun && !thr) { G.aim = 0; me.aimT = 0; $("dCross").hidden = true; return false; }
       if (trig || me.adsWant) me.aimT = trig ? 2.2 : Math.max(me.aimT || 0, 0.3); else me.aimT = (me.aimT || 0) - dt; if (run && !trig) me.aimT = 0;
-      var up = me.aimT > 0; $("dCross").hidden = !gun && !up; aimAt(dt); $("dCross").classList.toggle("hot", !!aimTgt); $("dCross").classList.toggle("far", !!(W0.zoom && me.ads > 0.7));
+      var up = me.aimT > 0; $("dCross").hidden = !gun && !up; aimAt(dt); $("dCross").classList.toggle("hot", !!aimTgt); $("dCross").classList.toggle("far", !!(W0.zoom && me.ads > 0.7)); $("dCross").classList.toggle("dot", !!(FP.live && gun && INV.cur !== "mg" && me.ads > 0.7));
       var tx = AIMP.x - me.x, tz = AIMP.z - me.z, ty = AIMP.y - me.y - (W0.hold === "hip" ? 1.12 : 1.36), hd = Math.hypot(tx, tz);
       if (up) { me.h += angD(Math.atan2(tx, tz), me.h) * Math.min(1, dt * 18); G.pitch = clamp(Math.atan2(ty, hd), -1.1, 1.1); G.aim = Math.min(1, (G.aim || 0) + dt * 7); } else { G.aim = Math.max(0, (G.aim || 0) - dt * 4); G.pitch *= Math.exp(-dt * 5); }
       if (thr) {
@@ -4433,7 +4575,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
       $("dSpeed").textContent = Math.round(kmh);
       trafStep(dt, now); alarmTick(dt); vehSound(dt);
       pedsStep(dt, now);
-      drawPeds(dt); updateDrops(dt); groundStep(dt); ambience(dt); armsStep(dt, now); execStep(dt); jobsStep(dt, now); ordStep(dt, now); storyStep(dt, now); vintHome();
+      drawPeds(dt); updateDrops(dt); groundStep(dt); shellStep(dt); ambience(dt); armsStep(dt, now); execStep(dt); jobsStep(dt, now); ordStep(dt, now); storyStep(dt, now); vintHome();
       // розыск: скорость
       if (W.arrested <= 0) {
         if (W.stars === 0 && inCar) { if (kmh > 115 && policeSee(car.x, car.z)) { W.speedT += dt; if (W.speedT > 2.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
@@ -5503,7 +5645,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
     setTimeout(function () { var n = $("note"); if (n) n.style.display = "none"; }, 20000);
     drawHp();
     if (!TEST && !STORY.n && !STORY.seen) setTimeout(function () { if (menuOpen || STO || JOB) return; STORY.seen = 1; saveSave(); dlgOpen("dStory"); $("stH").textContent = TR("Хозяин Гавани"); $("stT").textContent = TR("Сюжет на 12 квестов. Ты приезжаешь в Гавань с пустым карманом, а городом тайно правит Барон. Начать?"); }, 1600);
-    return { PUD: PUD, FPR: FPR, doorOf: doorOf, doorSet: doorSet, doorA: doorA, obsAt: obsAt, get STO() { return STO; }, storyStart: storyStart, QST: QST, STORY: STORY, SPT: SPT, SCARS: SCARS, SC: SCN, get ARENA() { return ARENA; }, get DLG() { return DLG; }, stClean: stClean, foeUp: foeUp, meBlocked: meBlocked, seeWall: seeWall, get ORD() { return ORD; }, ordStart: ordStart, mkOffer: mkOffer, kioskOpen: kioskOpen, get EX() { return EX; }, execStart: execStart, addStar: addStar, SPL: SPL, SAVE: SAVE, openArms: openArms, roomIn: roomIn, roomOut: roomOut, roomSleep: roomSleep, get ROOM() { return ROOM; }, redress: redress, addCar: addCar, giveMine: giveMine, slots: slots, openGarage: openGarage, JPL: JPL, get JOB() { return JOB; }, jobStart: jobStart, jobEnd: jobEnd, openWork: openWork, closeWork: closeWork, goPlace: goPlace, NAV: NAV, navSet: navSet, WAL: WAL, money: money, MEN: MEN, mkMan: mkMan, manAt: manAt, manGone: manGone, makeMoped: makeMoped, giveCar: giveCar, washRub: washRub, washTool: washTool, curbSpot: curbSpot, FP: FP, toggleView: toggleView, OFF: OFF, INV: INV, WEAP: WEAP, ARMS: ARMS, LOCK: LOCK, PROJ: PROJ, SMOKES: SMOKES, PICK: PICK, BURN: BURN, giveW: giveW, pickW: pickW, takeAll: takeAll, openArms: openArms, closeArms: closeArms, fireShot: fireShot, rayHit: rayHit, explode: explode, vehDmg: vehDmg, deploy: deploy, offHurt: offHurt, meShot: meShot, icon: icon, curW: curW, gunMuzzle: gunMuzzle, get AU() { return AU; }, MBY: MBY, makeDriver: makeDriver, dressCar: dressCar, takeCar: takeCar, dropCar: dropCar, animMan: animMan, mkChar: mkChar, cry: cry, CRIES: CRIES, TRAF: TRAF, PK: PK, LEFT: LEFT, FREE: FREE, SIGNALS: SIGNALS, BK: VBK, sigState: sigState, spawnTraf: spawnTraf, nearVeh: nearVeh, vehDoor: vehDoor, bump: bump, footBlocked: footBlocked, obsHit: obsHit, meBlocked: meBlocked, hitVeh: hitVeh, eachVeh: eachVeh, inVeh: inVeh, HERO: HERO, CM: CM, spawnCop: spawnCop, step: step, teleport: teleport, mapDots: mapDots, get player() { return player; }, get car() { return car; }, me: me, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, LOOKS: LOOKS, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH, CF: CF, taps: taps, ctl: ctl,
+    return { WSM: WSM, SHL: SHL, WEAP: WEAP, PUD: PUD, FPR: FPR, doorOf: doorOf, doorSet: doorSet, doorA: doorA, obsAt: obsAt, get STO() { return STO; }, storyStart: storyStart, QST: QST, STORY: STORY, SPT: SPT, SCARS: SCARS, SC: SCN, get ARENA() { return ARENA; }, get DLG() { return DLG; }, stClean: stClean, foeUp: foeUp, meBlocked: meBlocked, seeWall: seeWall, get ORD() { return ORD; }, ordStart: ordStart, mkOffer: mkOffer, kioskOpen: kioskOpen, get EX() { return EX; }, execStart: execStart, addStar: addStar, SPL: SPL, SAVE: SAVE, openArms: openArms, roomIn: roomIn, roomOut: roomOut, roomSleep: roomSleep, get ROOM() { return ROOM; }, redress: redress, addCar: addCar, giveMine: giveMine, slots: slots, openGarage: openGarage, JPL: JPL, get JOB() { return JOB; }, jobStart: jobStart, jobEnd: jobEnd, openWork: openWork, closeWork: closeWork, goPlace: goPlace, NAV: NAV, navSet: navSet, WAL: WAL, money: money, MEN: MEN, mkMan: mkMan, manAt: manAt, manGone: manGone, makeMoped: makeMoped, giveCar: giveCar, washRub: washRub, washTool: washTool, curbSpot: curbSpot, FP: FP, toggleView: toggleView, OFF: OFF, INV: INV, WEAP: WEAP, ARMS: ARMS, LOCK: LOCK, PROJ: PROJ, SMOKES: SMOKES, PICK: PICK, BURN: BURN, giveW: giveW, pickW: pickW, takeAll: takeAll, openArms: openArms, closeArms: closeArms, fireShot: fireShot, rayHit: rayHit, explode: explode, vehDmg: vehDmg, deploy: deploy, offHurt: offHurt, meShot: meShot, icon: icon, curW: curW, gunMuzzle: gunMuzzle, get AU() { return AU; }, MBY: MBY, makeDriver: makeDriver, dressCar: dressCar, takeCar: takeCar, dropCar: dropCar, animMan: animMan, mkChar: mkChar, cry: cry, CRIES: CRIES, TRAF: TRAF, PK: PK, LEFT: LEFT, FREE: FREE, SIGNALS: SIGNALS, BK: VBK, sigState: sigState, spawnTraf: spawnTraf, nearVeh: nearVeh, vehDoor: vehDoor, bump: bump, footBlocked: footBlocked, obsHit: obsHit, meBlocked: meBlocked, hitVeh: hitVeh, eachVeh: eachVeh, inVeh: inVeh, HERO: HERO, CM: CM, spawnCop: spawnCop, step: step, teleport: teleport, mapDots: mapDots, get player() { return player; }, get car() { return car; }, me: me, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, LOOKS: LOOKS, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH, CF: CF, taps: taps, ctl: ctl,
       warmAll: function () { LOOKS.forEach(function (L) { if (!L.farOk) { HERO.dispose(HERO.make(L.far)); L.farOk = true; } if (!L.nearOk) { HERO.dispose(HERO.make(L.near)); L.nearOk = true; } }); }, pedHit: pedHit, meDamage: meDamage, ACTS: ACTS,
       GROUPS: GROUPS, VENDORS: VENDORS, WALKB: WALKB, crime: crime, placePed: placePed, goSit: goSit, BENCHES: BENCHES, STOPS: STOPS, grpMake: grpMake, grpJoin: grpJoin, cornerCross: cornerCross, goStand: goStand, goStall: goStall, pedReact: pedReact, density: density };
   })();
