@@ -21,7 +21,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
 #hud{position:fixed;top:calc(10px + var(--st));left:calc(16px + var(--sl));right:calc(16px + var(--sr));display:grid;grid-template-columns:1fr auto 1fr;align-items:start;pointer-events:none;font:400 22px/1.1 var(--mono);text-shadow:0 2px 10px #000c,0 2px 0 #0008}
 #hud small{display:block;font:700 12px Rubik,sans-serif;opacity:.85}
 #hud>:nth-child(2){text-align:center}#hud>:nth-child(3){text-align:right;padding-right:56px}
-#mul{color:var(--fizz);margin-left:8px}#sh{font-size:15px;margin-top:4px}
+#mul{color:var(--fizz);margin-left:8px}#sh{font-size:15px;margin-top:4px}#mt{font:700 15px Rubik,sans-serif;margin-top:3px}
 #pbtn{position:fixed;top:calc(8px + var(--st));right:calc(12px + var(--sr));width:46px;height:46px;border-radius:50%;border:0;background:#0007;cursor:pointer;display:grid;place-items:center}
 #pbtn::before{content:"";width:16px;height:18px;border:solid var(--cream);border-width:0 5px}
 #nitro{position:fixed;left:50%;bottom:calc(16px + var(--sb));width:min(260px,46vw);height:10px;transform:translateX(-50%);border-radius:8px;background:#0008;overflow:hidden;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff30}
@@ -82,7 +82,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
-<div id="hud" hidden><div><small>Метры</small><span id="sc">0</span></div><div><small>Крышки</small><span id="hc">0</span><span id="mul"></span><div id="sh"></div></div><div><small>Рекорд</small><span id="bs">0</span></div></div>
+<div id="hud" hidden><div><small>Очки</small><span id="sc">0</span><div id="mt"></div></div><div><small>Крышки</small><span id="hc">0</span><span id="mul"></span><div id="sh"></div></div><div><small>Рекорд</small><span id="bs">0</span></div></div>
 <button id="pbtn" type="button" hidden aria-label="Пауза"></button>
 <div id="nitro" hidden><i id="nb"></i></div>
 <button id="nbtn" type="button" hidden aria-label="Нитро-рывок">НИТРО</button>
@@ -109,7 +109,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
     <div id="slist"></div>
   </div>
 </div>
-<div id="pause" class="full" hidden role="dialog" aria-label="Пауза"><div class="pIn"><h2>Пауза</h2><button id="pGo" class="btn" type="button">Дальше</button><button id="pSnd" class="btn alt" type="button"></button><button id="pMus" class="btn alt" type="button"></button><button id="pMenu" class="btn alt" type="button">Закончить забег</button></div></div>
+<div id="pause" class="full" hidden role="dialog" aria-label="Пауза"><div class="pIn"><h2>Пауза</h2><button id="pGo" class="btn" type="button">Лететь дальше</button><button id="pSnd" class="btn alt" type="button"></button><button id="pMus" class="btn alt" type="button"></button><button id="pMenu" class="btn alt" type="button">Закончить забег</button></div></div>
 <div id="toast" role="status"></div>
 <div id="load"><span>НИТРО-КОЛА <b>ВЗЛЁТ</b></span><div><i id="lbar"></i></div></div>
 <script src="lang-nitro.js"></script>

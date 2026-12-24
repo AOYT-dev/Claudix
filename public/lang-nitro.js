@@ -1,13 +1,13 @@
 // Нитро-Кола: английский словарь. Подключается перед lang.js.
 window.CX_EN = {
 "Кинь ментос в бутылку Нитро-Колы и лети на пене: город, завод, море, облака и космос.": "Drop a mentos into a Nitro Cola bottle and fly on the foam: city, factory, sea, clouds and space.",
-"Метры": "Metres", "Крышки": "Caps", "Рекорд": "Best", "Пауза": "Pause", "Нитро-рывок": "Nitro boost", "НИТРО": "NITRO", "Пропустить ›": "Skip ›",
+"Очки": "Score", "Очки: ": "Score: ", "Крышки": "Caps", "Рекорд": "Best", "Пауза": "Pause", "Нитро-рывок": "Nitro boost", "НИТРО": "NITRO", "Пропустить ›": "Skip ›",
 "НИТРО-КОЛА": "NITRO COLA", "ВЗЛЁТ": "LIFTOFF",
 "Один мятный ментос в бутылку Нитро-Колы, и она улетает на собственной пене. Пролетай сквозь дыры в стенах, лови крышки и мятные конфеты.": "One mint mentos in a bottle of Nitro Cola, and it blasts off on its own foam. Fly through the holes in the walls, grab caps and mints.",
 "ИГРАТЬ": "PLAY", "ЕЩЁ РАЗ": "AGAIN", "МАГАЗИН": "SHOP", "Магазин": "Shop", "Задания дня": "Daily tasks", "Посмотреть предысторию": "Watch the story",
 "Держи палец, чтобы лететь вверх. Веди влево и вправо, тяни вниз, чтобы нырнуть.": "Hold to fly up. Drag left and right to steer, pull down to dive.",
 "Клавиатура: пробел вверх, S вниз, A и D в стороны, Shift нитро, P пауза. Геймпад тоже работает.": "Keyboard: Space up, S down, A and D to steer, Shift for nitro, P to pause. A gamepad works too.",
-"Закрыть": "Close", "Бутылки": "Bottles", "Прокачка": "Upgrades", "Задания": "Tasks", "Дальше": "Resume", "Закончить забег": "End run",
+"Закрыть": "Close", "Бутылки": "Bottles", "Прокачка": "Upgrades", "Задания": "Tasks", "Лететь дальше": "Keep flying", "Закончить забег": "End run",
 "Звук: вкл": "Sound: on", "Звук: выкл": "Sound: off", "Музыка: вкл": "Music: on", "Музыка: выкл": "Music: off",
 "Вечерний город": "Evening City", "Завод Нитро-Колы": "Nitro Cola Factory", "Море на закате": "Sunset Sea", "Над облаками": "Above the Clouds", "Космос": "Space",
 "КОФЕ": "COFFEE", "ПИЦЦА": "PIZZA", "ИГРЫ": "GAMES", "КНИГИ": "BOOKS", "ЦВЕТЫ": "FLOWERS",

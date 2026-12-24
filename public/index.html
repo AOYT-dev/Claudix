@@ -540,6 +540,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
         <button class="tab" id="tbLemon" role="tab" type="button" aria-selected="true">Лимонный Икс</button>
         <button class="tab" id="tbLiga" role="tab" type="button" aria-selected="false">Лига Улиц</button>
         <button class="tab" id="tbViraj" role="tab" type="button" aria-selected="false">Вираж-9</button>
+        <button class="tab" id="tbNitro" role="tab" type="button" aria-selected="false">Нитро-Кола</button>
       </div>
       <p class="hint" id="boardNote">Лимонный Икс: у кого больше общий икс.</p>
       <ol class="board" id="board" aria-live="polite"></ol>
@@ -691,15 +692,16 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   // ---------- статистика текущего аккаунта ----------
   function saveKey(base, user) { return user ? base + ":" + user : base; }
   function hasProgress(user) {
-    var L = read(saveKey(LEMON, user)), G = read(saveKey(LIGA, user)), V = read(saveKey(VIRAJ, user));
-    return !!((V && (V.coins > 0 || (V.camp && V.camp.some(function (x) { return x > 0; })))) || (L && (L.lemons > 0 || L.clickLvl > 0)) || (G && (G.best > 0 || G.money > 0 || (G.owned && G.owned.length > 1))));
+    var L = read(saveKey(LEMON, user)), G = read(saveKey(LIGA, user)), V = read(saveKey(VIRAJ, user)), N = read(saveKey("nitrocola-v1", user));
+    return !!((N && (N.best > 0 || N.caps > 0)) || (V && (V.coins > 0 || (V.camp && V.camp.some(function (x) { return x > 0; })))) || (L && (L.lemons > 0 || L.clickLvl > 0)) || (G && (G.best > 0 || G.money > 0 || (G.owned && G.owned.length > 1))));
   }
   function paintStats() {
     var s = session(), u = s ? s.user : "";
     $("statLemon").textContent = TR("Ты ещё не играл. Начни с первого лимона.");
     $("statLiga").textContent = TR("Ты ещё не играл. Первый герой уже ждёт.");
     $("statViraj").textContent = TR("Ты ещё не гонял. Развалюха уже прогрета.");
-    try { var nb = +localStorage.getItem("nitrocola_best") || 0, ns = JSON.parse(localStorage.getItem("nitrocola_save") || "null"); $("statNitro").textContent = nb ? TR("Рекорд: ") + nb + TR(" м · крышек в копилке: ") + ((ns && ns.caps) || 0) : TR("Ты ещё не летал. Ментос уже в руке."); } catch (e) { /* ничего */ }
+    var N = read(saveKey("nitrocola-v1", u)), nb = N ? +N.best || 0 : 0; if (!N && !u) { try { nb = +localStorage.getItem("nitrocola_best") || 0; N = JSON.parse(localStorage.getItem("nitrocola_save") || "null"); } catch (e) { /* ничего */ } }
+    $("statNitro").textContent = nb ? TR("Рекорд: ") + big(nb) + TR(" · крышек в копилке: ") + big((N && +N.caps) || 0) : TR("Ты ещё не летал. Ментос уже в руке.");
     var V = read(saveKey(VIRAJ, u));
     if (!V && !u) { // старые гостевые ключи до облака
       try { var oc = JSON.parse(localStorage.getItem("viraj-camp") || "null"), ocn = parseInt(localStorage.getItem("viraj-coins") || "0", 10) || 0; if (oc || ocn) V = { camp: oc || [], coins: ocn }; } catch (e) { /* ничего */ }
@@ -886,10 +888,10 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   // ---------- таблица лидеров ----------
   var boardGame = "lemon";
   function lapFmt(t) { var m = Math.floor(t / 60), s = t - m * 60; return m + ":" + (s < 10 ? "0" : "") + s.toFixed(2).replace(".", CLX.DEC); }
-  function fmtScore(game, v) { return game === "lemon" ? "×" + big(v) : game === "viraj" ? lapFmt(100000 / v) : TR("волна ") + Math.floor(v); }
+  function fmtScore(game, v) { return game === "lemon" ? "×" + big(v) : game === "viraj" ? lapFmt(100000 / v) : game === "nitro" ? big(Math.floor(v)) : TR("волна ") + Math.floor(v); }
   function paintBoard() {
     var game = boardGame, list = $("board"), me = $("boardMe");
-    $("boardNote").textContent = game === "lemon" ? TR("Лимонный Икс: у кого больше общий икс.") : game === "viraj" ? TR("Вираж-9: лучший круг на трассе «Закат».") : TR("Лига Улиц: у кого дальше волна.");
+    $("boardNote").textContent = game === "lemon" ? TR("Лимонный Икс: у кого больше общий икс.") : game === "viraj" ? TR("Вираж-9: лучший круг на трассе «Закат».") : game === "nitro" ? TR("Нитро-Кола: у кого больше очков за один полёт.") : TR("Лига Улиц: у кого дальше волна.");
     C.top(game).then(function (r) {
       if (game !== boardGame) return;
       list.innerHTML = ""; me.textContent = "";
@@ -914,11 +916,13 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     $("tbLemon").setAttribute("aria-selected", g === "lemon" ? "true" : "false");
     $("tbLiga").setAttribute("aria-selected", g === "liga" ? "true" : "false");
     $("tbViraj").setAttribute("aria-selected", g === "viraj" ? "true" : "false");
+    $("tbNitro").setAttribute("aria-selected", g === "nitro" ? "true" : "false");
     paintBoard();
   }
   $("tbLemon").addEventListener("click", function () { setBoard("lemon"); });
   $("tbLiga").addEventListener("click", function () { setBoard("liga"); });
   $("tbViraj").addEventListener("click", function () { setBoard("viraj"); });
+  $("tbNitro").addEventListener("click", function () { setBoard("nitro"); });
 
   if (!storageOk()) setMsg($("aerr"), TR("Браузер не даёт сохранять данные, аккаунты работать не будут."), "bad");
   window.__boardReady = true;
