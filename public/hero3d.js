@@ -3155,7 +3155,7 @@ function growHair(P, F, H, cover) {
   function civKind(o, spec) {
     var C = civSpec(o, spec), K = avatarKind(o), BD = CIV_BODY[C.sex === "f" ? "f" : "m"], b = BD[C.build] || BD.avg;
     K.civ = C; K.civB = Object.assign({}, b); K.style = "civ"; K.body = "civ";
-    K.face = Object.assign({}, K.face, { texW: C.texW || (C.near ? 1024 : 256), blush: C.sex === "f" ? 1.15 : 0.85 });
+    K.face = Object.assign({}, K.face, { texW: C.texW || (C.near ? 1024 : 256), blush: C.blush != null ? C.blush : C.sex === "f" ? 1.15 : 0.85 });
     if (C.age) K.face.age = C.age;
     if (C.headRes) K.head = Object.assign({}, K.head, { res: C.headRes, resH: Math.round(C.headRes * 0.9) });
     if (C.sex === "f") { K.face.stubble = 0; K.beard = null; }
