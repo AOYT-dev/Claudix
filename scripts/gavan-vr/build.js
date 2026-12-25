@@ -46,7 +46,7 @@ R("Claudix.sound(ac, { tap: master,", "Claudix.sound(ac, { on: function () { ret
 R("function pickW(id) { if (!INV.w[id] || !me) return;", "function pickW(id) { if (!INV.w[id] || !me) return; if (VR.on && menuOpen && VR.arm) { VR.arm.put(id); hudGun(true); invSave(); return; }");
 R("      if (car.dead) th = 0;\n", "      if (VR.on) { st = VR.steer; th = VR.gas; hand = VR.hb; }\n      if (car.dead) th = 0;\n");
 R("      var fpv = fpNow(); if (fpv) { FP.live = true;", "      if (VR.on) VR.cam(dt, now); else {\n      var fpv = fpNow(); if (fpv) { FP.live = true;");
-R("      if (SCN && SCN.cam) scCam();\n      camera.updateMatrixWorld();", "      if (SCN && SCN.cam) scCam();\n      }\n      camera.updateMatrixWorld();");
+R("me.c.root.rotation.set(0, me.h, 0); } }\n      camera.updateMatrixWorld();", "me.c.root.rotation.set(0, me.h, 0); } }\n      }\n      camera.updateMatrixWorld();");
 R("var armed = armsFoot(dt, gp, now, run && l > 0.3);", "var armed = VR.on ? VR.arms(dt, now) : armsFoot(dt, gp, now, run && l > 0.3);");
 R("me.blockGp = false; var run = ctl.run", "me.blockGp = VR.on && VR.guard; var run = ctl.run");
 R("if (A.gun || c.gunM) poseGun(c, A, dt);", "if ((A.gun || c.gunM) && !(VR.on && me && c === me.c)) poseGun(c, A, dt);");

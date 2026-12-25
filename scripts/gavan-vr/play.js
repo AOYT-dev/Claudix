@@ -16,7 +16,7 @@
       // ---------- вход и выход ----------
       VR.onStart = function () {
         FP.on = true; FP.live = true; CH.yawOff = 0; hands(); VR.rigYaw = CF.yaw + Math.PI; bodyYaw = CF.yaw; last.mode = ""; t0 = performance.now(); run = false; if (typeof audioOn === "function") try { audioOn(); } catch (e) { /* звук включится по нажатию */ }
-        document.body.classList.add("invr"); VR.black = 1; VR.blackTo = 0; if (VR.ui) VR.ui.start();
+        document.body.classList.add("invr"); VR.black = 1; VR.blackTo = 0; if (VR.ui) VR.ui.start(); if (GX.introVR) GX.introVR();
       };
       VR.onEnd = function () {
         fpOff(); armsHide(false); HM && HM.forEach(function (h) { h.g.visible = h.fore.visible = h.up.visible = false; }); joy.x = joy.y = 0; joy.run = false; VR.gas = VR.steer = 0; VR.hb = false; me.A.crouch = 0; if (VR.arm) VR.arm.off(); if (VR.car) VR.car.off(); if (VR.ui) VR.ui.stop();
@@ -41,6 +41,11 @@
         if (l > 1e-5 && l < 0.5 && me.mode !== "down" && !VR.cal) { if (canGo(me.x + a1.x, me.z + a1.z)) { me.x += a1.x; me.z += a1.z; } else if (canGo(me.x + a1.x, me.z)) me.x += a1.x; else if (canGo(me.x, me.z + a1.z)) me.z += a1.z; }
         VR.stand(me.x, me.y, me.z);
       }
+      // ---------- автобус: комната едет вместе с креслом ----------
+      var busR = null, qb = new THREE.Quaternion(); function busRig() {
+        var Rd = GX.ride; if (!Rd) { if (busR) { busR = null; VR.black = 1; VR.rigYaw = me.h + Math.PI - VR.yawOf(HD.lq); } VR.stand(me.x, me.y, me.z); return; } if (busR !== Rd.body) { busR = Rd.body; VR.seat0 = null; VR.black = 1; } if (!VR.seat0 && HD.ok) VR.seat0 = { p: HD.lp.clone(), yaw: VR.yawOf(HD.lq) }; var S0 = VR.seat0 || { p: HD.lp, yaw: 0 };
+        a1.copy(Rd.eye); Rd.body.localToWorld(a1); Rd.body.getWorldQuaternion(qb); q2.setFromAxisAngle(UPY, Math.PI - S0.yaw + (Rd.turn || 0)); RIG.quaternion.copy(qb).multiply(q2); a2.copy(S0.p).applyQuaternion(RIG.quaternion); RIG.position.copy(a1).sub(a2); VR.sync(); VR.rigYaw = VR.yawOf(RIG.quaternion);
+      }
       function snap() {
         var x = RH.sx, k = VR.opt.turn; if (menuOpen && VR.ui && VR.ui.modal()) return;
         if (k === 0) { if (Math.abs(x) > 0.2) VR.rigYaw -= x * VR.dt * 2.1; return; }
@@ -53,7 +58,7 @@
         if (foot) {
           var d = VR.wrap(HD.yaw - bodyYaw), sp = Math.hypot(me.vx, me.vz), lim = sp > 0.4 ? 0.1 : 0.6; if (Math.abs(d) > lim) bodyYaw += (d - Math.sign(d) * lim) * Math.min(1, dt * 9);
           var ey = HD.p.y - me.y, k = clamp((VR.eye0 - 0.10 - ey) / 0.55, 0, 1); me.A.crouch = k; var back = 0.13 + Math.max(0, -HD.f.y) * 0.08; c.root.rotation.set(0, bodyYaw, 0); c.root.position.set(me.x - Math.sin(bodyYaw) * back, me.y - Math.max(0, VR.eye0 - ey) * (k > 0 ? 0.25 : 0), me.z - Math.cos(bodyYaw) * back);
-        } else if (me.mode === "car") bodyYaw = car.h;
+        } else if (me.mode === "car") bodyYaw = car.h; else if (me.mode === "bus") { bodyYaw = me.h; c.root.position.set(me.x, me.y, me.z); c.root.rotation.set(0, me.h, 0); }
         VR.bodyYaw = bodyYaw; c.root.visible = me.mode !== "down" && me.mode !== "enter" && me.mode !== "exit" && !(EX && EX.st === "die");
       }
       // точка на теле: вправо, вверх от глаз, вперёд
@@ -76,18 +81,18 @@
         var jump = Math.hypot(me.x - last.x, me.z - last.z) > 3 && me.mode === last.mode && me.mode !== "car", chg = last.mode && me.mode !== last.mode && !/enter|exit/.test(me.mode + (last.mode === "enter" && me.mode === "foot" ? "enter" : ""));
         if (jump || chg) { VR.black = 1; if (me.mode === "car") VR.seat0 = null; else if (last.mode === "car" || last.mode === "exit") VR.rigYaw = VR.yawOf(HD.q) - VR.yawOf(HD.lq); else if (me.mode === "room" || last.mode === "room") VR.rigYaw = CF.yaw + Math.PI - VR.yawOf(HD.lq); }
         if (me.mode !== "enter") snap();
-        if (me.mode === "car" && car) VR.car.rig(dt, now); else { cockpit(false); if (me.mode === "exit") VR.car.hold(dt); else if (me.mode === "enter") VR.sync(); else footRig(dt); }
+        if (me.mode === "car" && car) VR.car.rig(dt, now); else if (me.mode === "bus") { cockpit(false); busRig(); } else { cockpit(false); if (me.mode === "exit") VR.car.hold(dt); else if (me.mode === "enter") VR.sync(); else footRig(dt); }
         last.mode = me.mode; last.x = me.x; last.z = me.z; body(dt);
         if (me.mode !== "car") { CF.yaw = HD.yaw; CF.pitch = -Math.asin(clamp(HD.f.y, -1, 1)); FP.yaw = null; } else { CF.yaw = car.h; CF.pitch = 0; } CF.init = CH.init = false; CH.fov = camera.fov;
         cam.x = cam.tx = me.x; cam.z = cam.tz = me.z; cam.yaw = cam.tyaw = HD.yaw + Math.PI; cam.dist = cam.tdist = 20; lightsAt(HD.p.x + HD.f.x * 14, HD.p.z + HD.f.z * 14);
         // стики и кнопки на следующий кадр
-        var busy = menuOpen || W.arrested > 0; if (L.tap.stick) run = !run; if (Math.hypot(L.sx, L.sy) < 0.2) run = false; var inCar = me.mode === "car";
+        var busy = menuOpen || W.arrested > 0; if (L.tap.stick) run = !run; if (Math.hypot(L.sx, L.sy) < 0.2) run = false; var inCar = me.mode === "car" || me.mode === "bus";
         joy.x = busy || inCar ? 0 : L.sx; joy.y = busy || inCar ? 0 : L.sy; joy.run = run && !busy;
-        if (!menuOpen) { if (RH.tap.a) taps.use = 1; if (L.tap.a && !(VR.arm && VR.arm.held(0)) && me.mode !== "car") { VR.calib(); if (VR.ui) VR.ui.note("Рост выровнен"); } if (RH.tap.b && VR.ui && !(VR.arm && VR.arm.held(1)) && me.mode !== "room") VR.ui.menu(); }
+        if (!menuOpen) { if (RH.tap.a) taps.use = 1; if (L.tap.a && !(VR.arm && VR.arm.held(0)) && me.mode !== "car") { VR.calib(); if (VR.ui) VR.ui.note("Рост выровнен"); } if (GX.intro && GX.intro.on && GX.intro.on()) { /* едем */ } else if (RH.tap.b && VR.ui && !(VR.arm && VR.arm.held(1)) && me.mode !== "room") VR.ui.menu(); }
         if (VR.car) VR.car.step(dt, now); if (VR.arm) VR.arm.step(dt, now); if (VR.ui) VR.ui.step(dt, now);
         if (me.boxM && me.boxM.visible) { VR.bodyPt(a1, 0, -0.42, 0.42); me.c.root.updateMatrixWorld(true); me.c.torso.worldToLocal(a1); me.boxM.position.copy(a1); }
         handsDraw(dt);
-        var sp = me.mode === "foot" || me.mode === "room" ? Math.hypot(me.vx, me.vz) / 3.4 : 0; VR.vigHit = Math.max(0, (VR.vigHit || 0) - dt); VR.blackTo = me.mode === "down" ? 0.72 : W.arrested > 0 ? 0.45 : $("dFade").className === "on" ? 1 : 0; VR.comfort(dt, Math.max(sp > 0.12 ? 0.35 + sp * 0.65 : 0, VR.vigHit > 0 ? 1 : 0));
+        var sp = me.mode === "foot" || me.mode === "room" ? Math.hypot(me.vx, me.vz) / 3.4 : 0; VR.vigHit = Math.max(0, (VR.vigHit || 0) - dt); var IN = GX.intro && GX.intro.on && GX.intro.on() ? GX.intro.S : null; if (IN && (RH.tap.b || L.tap.b)) GX.intro.end(true); VR.blackTo = IN && IN.dark ? 1 : me.mode === "down" ? 0.72 : W.arrested > 0 ? 0.45 : $("dFade").className === "on" ? 1 : 0; VR.comfort(dt, Math.max(sp > 0.12 ? 0.35 + sp * 0.65 : 0, VR.vigHit > 0 ? 1 : 0));
       };
       // рост аватара, чтобы город был в масштабе
       me.c.root.updateMatrixWorld(true); (function () { var c = mkEye(); if (c > 1.3 && c < 1.9) VR.eye0 = c; })();

@@ -12,7 +12,7 @@
   "navigationDividerColorDark": "#0d0f14",
   "backgroundColor": "#0d0f14",
   "enableNotifications": false,
-  "startUrl": "/gavan-vr",
+  "startUrl": "/gavan-vr?app=gavan",
   "iconUrl": "https://claudix.aoyt.workers.dev/app-icons/harbor-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": { "path": "./quest.keystore", "alias": "quest" },

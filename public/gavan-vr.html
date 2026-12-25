@@ -93,6 +93,7 @@ body.fp #zIn, body.fp #zOut { display: none; }
 #fBlock { grid-column: 2; grid-row: 3; } #fDodge { grid-column: 1; grid-row: 3; } #fRun { grid-column: 2; grid-row: 2; }
 #fUse { grid-column: 1 / 4; grid-row: 1; width: auto !important; height: 46px !important; border-radius: 14px !important; padding: 0 22px !important; font-size: 1rem !important; background: rgba(58,224,255,.22); border-color: var(--neon); }
 #dExit { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 190px); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 76px; height: 56px; font-size: .9rem; }
+body.onbus #fRun, body.onbus #fPunch, body.onbus #fDodge, body.onbus #fBlock, body.onbus #aBox, body.onbus #joy, body.onbus #joyZone, body.onbus #dCross { display: none !important; }
 body.onfoot #dPedals, body.onfoot #dSpeedBox, body.onfoot #dExit { display: none; }
 body.incar #fBtns { display: none; }
 #hpBar { left: 50%; transform: translateX(-50%); top: calc(50px + env(safe-area-inset-top, 0px)); width: 170px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.2); overflow: hidden; pointer-events: none; }
@@ -305,6 +306,12 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
 <script src="vendor/three.min.js"></script>
 <script src="cars3d.js"></script>
 <script src="hero3d.js"></script>
+<script src="gavan-radio.js"></script>
+<script src="gavan-bus.js"></script>
+<script src="gavan-intro.js"></script>
+<script src="gavan-line.js"></script>
+<script src="gavan-life.js"></script>
+<script src="gavan-scenes.js"></script>
 <script>
 // сначала подтягиваем сохранения из облака (машины и монеты Виража), потом строим город
 (window.Claudix ? Claudix.ready : function (f) { f(); })(function () {
@@ -2261,7 +2268,9 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       var V = mkVeh(id, cl, c.x, c.z, Math.atan2(Math.cos(c.ry), -Math.sin(c.ry))); V.box = c; V.pi = i; PK.push(V); pkPut(V);
     });
     // перебрать машины рядом с точкой (припаркованные, едущие, брошенные, твоя)
+    var XV = [];   // автобусы и прочие большие гости из добавок
     function eachVeh(x, z, r, fn, skip) {
+      for (var xi = 0; xi < XV.length; xi++) if (XV[xi] !== skip && Math.abs(XV[xi].x - x) < r + 7 && Math.abs(XV[xi].z - z) < r + 7) fn(XV[xi]);
       if (ARENA && inArena(x, z)) return; if (SCARS) for (var q = SCARS.length - 1; q >= 0; q--) { var Q = SCARS[q]; if (Q !== skip && Math.abs(Q.x - x) < r + 3 && Math.abs(Q.z - z) < r + 3) fn(Q); }
       for (var i = Math.floor((x - r) / 25); i <= Math.floor((x + r) / 25); i++) for (var j = Math.floor((z - r) / 25); j <= Math.floor((z + r) / 25); j++) { var L = PKH[i + "," + j]; if (L) for (var k = L.length - 1; k >= 0; k--) { var V = L[k]; if (V !== skip && Math.abs(V.x - x) < r + 3 && Math.abs(V.z - z) < r + 3) fn(V); } }
       for (k = TRAF.length - 1; k >= 0; k--) { V = TRAF[k]; if (V !== skip && Math.abs(V.x - x) < r + 3 && Math.abs(V.z - z) < r + 3) fn(V); }
@@ -3378,7 +3387,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     // Тело, оружие и свою машину рисуем вторым проходом с близкой камерой: ничего не режется и ствол не уходит в стены.
     var FP = { on: false, own: [], n: 0, e0: 0, lagX: 0, lagY: 0, py: 0, pp: 0, yaw: null, k: 0, base: null, C: null };
     (function () { var v = null; try { v = localStorage.getItem("gavan-fp"); } catch (e) { /* ничего */ } FP.on = v ? v === "1" : !window.__GV_TEST__; })();
-    function fpFoot() { return me && (me.mode === "room" || (FP.on && me.mode === "foot" && W.arrested <= 0)); }
+    function fpFoot() { return me && (me.mode === "room" || me.mode === "bus" || (FP.on && me.mode === "foot" && W.arrested <= 0)); }
     function fpCar() { return FP.on && me && me.mode === "car" && car && !car.boom; }
     function fpNow() { return me && !(SCN && SCN.cam) && (FP.on || me.mode === "room") && W.arrested <= 0 && me.mode !== "down" && !(car && car.boom && me.mode === "car"); }
     function pLim(p) { return fpFoot() ? clamp(p, -1.25, 1.2) : clamp(p, curW().kind === "gun" ? -0.6 : -0.25, 1.1); }
@@ -3638,7 +3647,8 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function meEnterExit(now) {
       if (!me || !car) return;
       var csp = Math.hypot(car.vx, car.vz);
-      if (me.mode === "foot" && STO && STO.use) { var ub = $("fUse"); ub.hidden = false; if (ub.dataset.l !== STO.use.l) { ub.dataset.l = STO.use.l; ub.textContent = TR(STO.use.l); } if (taps.use) { taps.use = 0; STO.use.fn(); } return; }
+      var UX = (STO && STO.use) || (typeof GX !== "undefined" && GX && GX.busUse) || null;
+      if (me.mode === "foot" && UX) { var ub = $("fUse"); ub.hidden = false; if (ub.dataset.l !== UX.l) { ub.dataset.l = UX.l; ub.textContent = TR(UX.l); } if (taps.use) { taps.use = 0; UX.fn(); } return; }
       if (me.mode === "foot") {
         var V = me.A.act && me.A.act.k !== "block" ? null : nearVeh(), own = V && !V.cop && (V === car || !!V.m), b = $("fUse");
         b.hidden = !V; if (V) { var lb = own ? "Сесть" : "Угнать"; if (b.dataset.l !== lb) { b.dataset.l = lb; b.textContent = TR(lb); } }
@@ -3647,7 +3657,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       } else if (me.mode === "car") {
         $("fUse").hidden = true;
         if (taps.use) { taps.use = 0; if (csp > 2.5) toast(TR("Сначала остановись")); else if (W.arrested <= 0) { me.mode = "exit"; me.enterT = 0; car.th = 0; car.hand = true; } }
-      } else if (me.mode !== "room") taps.use = 0;
+      } else if (me.mode !== "room" && me.mode !== "bus") taps.use = 0;
     }
     // подойти к двери (обойти кузов, если стоишь с другой стороны), вытащить водителя или разбить стекло, сесть
     function meBoard(V, own, now) {
@@ -4175,7 +4185,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       var S = [[a, da, -hl, hl], [b, db, -hw, hw], [py, dy, lo, hi]]; for (var i = 0; i < 3; i++) { var s = S[i]; if (Math.abs(s[1]) < 1e-6) { if (s[0] < s[2] || s[0] > s[3]) return; continue; } var u = (s[2] - s[0]) / s[1], w = (s[3] - s[0]) / s[1]; if (u > w) { var q = u; u = w; w = q; } t0 = Math.max(t0, u); t1 = Math.min(t1, w); if (t0 > t1) return; }
       if (t0 > 0.05) { best.d = t0; best.t = "veh"; best.o = V; }
     }
-    function vehTop(V) { return V.B ? V.B.h : V.m.S.F ? V.m.S.F.top(0) * (V.m.S.scale || 1) : 1.3; }
+    function vehTop(V) { if (V.bus) return 3.05; return V.B ? V.B.h : V.m.S.F ? V.m.S.F.top(0) * (V.m.S.scale || 1) : 1.3; }
     function rayHit(ox, oy, oz, dx, dy, dz, R, who) {
       var best = { d: R, t: null, o: null };
       // стены, заборы и земля — шагами
@@ -4642,6 +4652,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       }
       // опасные для движения: машины и люди на проезжей части
       var dang = []; function dv(o, idle) { var R = o.len / 2 + 2.2; dang.push({ v: o, x: o.x, z: o.z, fx: Math.sin(o.h), fz: Math.cos(o.h), R2: R * R, idle: idle }); }
+      XV.forEach(function (o) { dv(o, false); });
       TRAF.forEach(function (V) { dv(V, V.st === "free" || V.st === "held"); }); COPS.forEach(function (C) { dv(C, Math.hypot(C.vx, C.vz) < 1); }); LEFT.forEach(function (C) { dv(C, true); }); FREE.forEach(function (C) { dv(C, true); }); if (car) dv(car, Math.hypot(car.vx, car.vz) < 0.6);
       PK.forEach(function (V) { if (V.moved && V.st === "park" && Math.hypot(V.x - player.x, V.z - player.z) < 190) dv(V, true); });
       if (me && me.mode !== "car") dang.push({ x: me.x, z: me.z, R2: 9, me: true });
@@ -4737,7 +4748,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     // ближайшая машина, в которую можно сесть
     function nearVeh() {
       var best = null, bs = 9; eachVeh(me.x, me.z, 5, function (V) {
-        if (V.dead || V.fireT || V.st === "held" || Math.hypot(V.vx, V.vz) > (V.st === "drive" || V.st === "join" ? 7 : 2.5)) return; var d = vehDoor(V), dd = Math.hypot(me.x - d[0], me.z - d[1]), dc = inVeh(V, me.x, me.z, 1.6);
+        if (V.bus || V.dead || V.fireT || V.st === "held" || Math.hypot(V.vx, V.vz) > (V.st === "drive" || V.st === "join" ? 7 : 2.5)) return; var d = vehDoor(V), dd = Math.hypot(me.x - d[0], me.z - d[1]), dc = inVeh(V, me.x, me.z, 1.6);
         if (dd > 2.5 && !dc) return; var sc = dd + (V === car || V.m ? -0.6 : 0); if (sc < bs) { bs = sc; best = V; }
       });
       // пустая полицейская машина: экипаж вышел
@@ -4792,14 +4803,14 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       }
       doorsStep(dt); COPS.forEach(function (C) { if (!(C.out > 0) && !C.empty) { doorSet(C, 1, false, 0); doorSet(C, -1, false, 0); } });
       drive(car, dt, car.e); pose(car, dt, night && inCar); if (car.moped) mopedLean(car, dt);
-      if (me && W.arrested <= 0 && !menuOpen) meTick(dt, gp, now); else if (me) { me.A.spd = 0; if (me.mode === "car") { var sp0 = seatTransform(); me.x = sp0[0]; me.z = sp0[2]; me.y = car.y + mySit().y; me.c.root.position.set(me.x, me.y, me.z); } animMan(me.c, me.A, dt); }
+      if (me && W.arrested <= 0 && (!menuOpen || me.mode === "bus")) meTick(dt, gp, now); else if (me) { me.A.spd = 0; if (me.mode === "car") { var sp0 = seatTransform(); me.x = sp0[0]; me.z = sp0[2]; me.y = car.y + mySit().y; me.c.root.position.set(me.x, me.y, me.z); } animMan(me.c, me.A, dt); }
       // фара
       headL.intensity = night && inCar ? 2.2 : 0; if (night && inCar) { var hf = Math.sin(car.h), hz = Math.cos(car.h); headL.position.set(car.x + hf * 2.2, car.y + 0.9, car.z + hz * 2.2); headL.target.position.set(car.x + hf * 18, car.y, car.z + hz * 18); }
       var sp = Math.hypot(player.vx, player.vz), kmh = Math.hypot(car.vx, car.vz) * 3.6;
       $("dSpeed").textContent = Math.round(kmh);
       trafStep(dt, now); alarmTick(dt); vehSound(dt);
       pedsStep(dt, now);
-      drawPeds(dt); updateDrops(dt); groundStep(dt); shellStep(dt); ambience(dt); armsStep(dt, now); execStep(dt); jobsStep(dt, now); ordStep(dt, now); storyStep(dt, now); vintHome();
+      drawPeds(dt); updateDrops(dt); groundStep(dt); shellStep(dt); ambience(dt); armsStep(dt, now); execStep(dt); jobsStep(dt, now); ordStep(dt, now); storyStep(dt, now); vintHome(); gxStep(dt, now);
       // розыск: скорость
       if (W.arrested <= 0) {
         if (W.stars === 0 && inCar) { if (kmh > 115 && policeSee(car.x, car.z)) { W.speedT += dt; if (W.speedT > 2.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
@@ -4877,7 +4888,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       if (gp && gpTap(gp, 11)) toggleView();
       if (VR.on) VR.cam(dt, now); else {
       var fpv = fpNow(); if (fpv) { FP.live = true; fpCam(dt); } else { if (FP.live) { FP.live = false; fpOff(); } if (me && me.mode === "car") chaseCam(dt); else if (inCar && !me) chaseCam(dt); else footCam(dt); }
-      if (SCN && SCN.cam) scCam();
+      if (SCN && SCN.cam) { scCam(); if (me.mode === "bus") { me.c.root.position.set(me.x, me.y, me.z); me.c.root.rotation.set(0, me.h, 0); } }
       }
       camera.updateMatrixWorld(); drawVeh(dt, night); boxCull(); shgStep(dt);
     }
@@ -4908,7 +4919,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     }
     function mapDots(g2, mx, mz) {
       if (STAR.r.visible) { g2.fillStyle = "#ffd23f"; g2.strokeStyle = "#2a1c00"; g2.lineWidth = 2; g2.font = "bold 26px Arial"; g2.textAlign = "center"; g2.strokeText("★", mx(STAR.x), mz(STAR.z) + 9); g2.fillText("★", mx(STAR.x), mz(STAR.z) + 9); }
-      navMap(g2, mx, mz);
+      navMap(g2, mx, mz); if (GXS) GXS.forEach(function (x) { if (x.dots) x.dots(g2, mx, mz); });
       // твоя машина, если ты не в ней
       [car].concat(LEFT).forEach(function (D) { if (!D || !D.mine || (D === car && me && me.mode === "car")) return; g2.fillStyle = "#39ff88"; g2.beginPath(); g2.arc(mx(D.x), mz(D.z), 5, 0, 7); g2.fill(); g2.strokeStyle = "#06240f"; g2.lineWidth = 1.5; g2.stroke(); });
       GARAGES.forEach(function (g) { g2.fillStyle = "#3ae0ff"; g2.fillRect(mx(g.x) - 5, mz(g.z) - 5, 10, 10); g2.fillStyle = "#0a1a20"; g2.font = "bold 9px Arial"; g2.textAlign = "center"; g2.fillText("G", mx(g.x), mz(g.z) + 3.5); });
@@ -5688,7 +5699,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       var Q = QST[i], at = Q.at(cp || 0); STAR.pick = null; closeWork(); ["dStory", "dFail"].forEach(function (id) { $(id).hidden = true; }); menuOpen = true;
       fade(function () {
         menuOpen = false; W.stars = W.maxStars = 0; COPS.slice().forEach(removeCop); OFF.slice().forEach(offGone); drawStars(); me.hp = 100; drawHp(); STO = { q: i, id: ++stId, cp: cp || 0, npc: {}, men: [], foes: [], cars: [], t: 0, keep: { t: state.t, rainOn: state.rainOn, auto: state.auto }, auto: storyStart.auto, auto2: storyStart.auto2 }; document.body.classList.add("injob");
-        if (tp || Math.hypot(at.x - player.x, at.z - player.z) > 14 || me.mode !== "foot") { putCar(at); var s = spotBy(at.x, at.z, 0.6, 2.6); putMe(s[0], s[1], Math.atan2(at.x - s[0], at.z - s[1]) || 0); } navSet(null); card(TR("Квест ") + (i + 1) + ". " + TR(Q.n), Q.s); STO.it = Q.run(STO); stNext();
+        if (tp || Math.hypot(at.x - player.x, at.z - player.z) > 14 || me.mode !== "foot") { putCar(at); var s = spotBy(at.x, at.z, 0.6, 2.6); putMe(s[0], s[1], Math.atan2(at.x - s[0], at.z - s[1]) || 0); } navSet(null); card(TR("Квест ") + (i + 1) + ". " + TR(Q.n), Q.s); STO.it = !cp && GX && GX.scenes && GX.scenes.act(i) ? (function* () { yield GX.scenes.act(i); yield* Q.run(STO); })() : Q.run(STO); stNext();
       });
     }
     function stNext(v) { if (!STO) return; var id = STO.id, r; r = STO.it.next(v); if (!STO || STO.id !== id) return; if (r.done) questDone(); else STO.cur = r.value; }
@@ -5708,7 +5719,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     var STAR = (function () { var r = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), new THREE.MeshBasicMaterial({ map: RINGT, color: col(0xffd23f).multiplyScalar(1.7), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); r.rotation.x = -Math.PI / 2; r.renderOrder = 4; r.visible = false; scene.add(r); return { r: r, i: -1, x: 0, z: 0, sh: false, pick: null }; })();
     function starPut(k) { if (STAR.i === k) return; STAR.i = k; STAR.sh = false; var a = QST[k].at(0), n = a.n0 || [0, 0]; STAR.x = a.x + n[0] * 2.3; STAR.z = a.z + n[1] * 2.3; if (meBlocked(STAR.x, STAR.z)) { STAR.x = a.x; STAR.z = a.z; } STAR.r.position.set(STAR.x, H(STAR.x, STAR.z) + 0.26, STAR.z); }
     function starStep(now) {
-      var k = STAR.pick != null ? STAR.pick : STORY.n, on = !STO && !JOB && !ORD && k < QST.length && !ROOM; STAR.r.visible = on; if (!on) return; starPut(k);
+      var k = STAR.pick != null ? STAR.pick : STORY.n, on = !STO && !JOB && !ORD && k < QST.length && !ROOM && !(GX && GX.intro && GX.intro.on && GX.intro.on()); STAR.r.visible = on; if (!on) return; starPut(k);
       STAR.r.material.opacity = 0.6 + Math.sin(now * 3.4) * 0.3; var d = Math.hypot(STAR.x - me.x, STAR.z - me.z); if (d > 3) STAR.sh = false; else if (d < 1.4 && !STAR.sh && me.mode === "foot" && !menuOpen && W.stars === 0) { STAR.sh = true; storyAsk(); }
     }
     function storyAsk() { var k = STAR.i, Q = QST[k]; if (!Q) return; dlgOpen("dStory"); $("stH").textContent = TR("Квест") + " " + (k + 1) + ". " + TR(Q.n); $("stT").textContent = TR(Q.d); }
@@ -5881,10 +5892,17 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         var c = yield talk([["baron", "Всё… всё. Ты дрался лучше, чем я в твои годы."], ["me", "Это конец, Барон."], ["baron", "Конец? Посмотри вниз. Порт, полиция, банды. Кресло пустым не бывает. Садись. Оно тёплое."], ["vint", "Не слушай его! У меня его бухгалтерия, вся, за тридцать лет! Отдадим её, и ему конец. По-настоящему."], ["baron", "Отдашь, и завтра придёт кто-то хуже меня. Или… ты. Решай, курьер."]], { choice: ["👑 Сесть на его место", "🌅 Отдать доказательства"] });
         var end = c === 0 ? "king" : "free", V = SPT.vint, W0 = SPT.villa, v; if (end === "king") { yield talk([["me", "Знаешь… кресло и правда тёплое."], ["baron", "Вот видишь. Все приезжают на автобусе."]]); yield dark(function () { SOBS.length = 0; ARENA = null; S.each = null; if (S.heli) { scene.remove(S.heli.g); S.heli = null; } timeSet(6.9, false); state.rain = 0; v = sideOf(W0, 2.2, 0); putMe(v[0], v[1], v[2]); var o = spotBy(v[0] + W0.n0[0] * 2, v[1] + W0.n0[1] * 2, 0, 0.8); npc("vint", o[0], o[1], 0); }); yield talk([["vint", "Значит, правда. Новая вилла, новый хозяин."], ["me", "Я всё сделаю по-другому. Мастерскую отстроим, порт почистим…"], ["vint", "Он тоже так говорил. Тридцать лет назад."], ["vint", "Береги себя, хозяин. Ключ на двадцать четыре оставь. На память."], ["n", "Винт уехал тем же утренним автобусом, которым когда-то приехал ты."]]); }
         else { yield talk([["me", "Город не кресло. Винт, звони всем: газетам, судье, деду."], ["baron", "Ты пожалеешь. Честным тут не платят."], ["me", "Я курьер. Я привык."]]); yield dark(function () { SOBS.length = 0; ARENA = null; S.each = null; if (S.heli) { scene.remove(S.heli.g); S.heli = null; } timeSet(9, false); state.rain = 0; v = sideOf(V, 1.2, 1.7); npc("vint", v[0], v[1], v[2]); var o = spotBy(v[0] + V.n0[0] * 1.9, v[1] + V.n0[1] * 1.9, 0, 0.6); putMe(o[0], o[1], 0); }); yield talk([["n", "Барона увезли утром. На обычном полицейском седане, без мигалок."], ["vint", "Представляешь, полиция извинилась. За все штрафы. Кроме твоих."], ["me", "Что дальше?"], ["vint", "Дальше вывеска. «Винт и Ко». Ко это ты. Половина мастерской твоя, вторая половина тоже нуждается в ремонте."], ["me", "Знаешь, а я ведь искал просто ночлег."], ["vint", "Нашёл. Кофе будешь?"]]); }
-        STORY.end = end; if (end === "king") { SAVE.apt[3] = 1; toast(TR("Вилла «Бриз» теперь твоя"), "good"); } else signFree(); saveSave(); yield credits(end);
+        STORY.end = end; if (end === "king") { SAVE.apt[3] = 1; toast(TR("Вилла «Бриз» теперь твоя"), "good"); } else signFree(); saveSave(); if (GX && GX.scenes) yield GX.scenes.finale(end); yield credits(end);
       } }
     ];
     function signFree() { var p = SPT.vint; if (p && p.sign) { p.sign.material.map = boardTex("ВИНТ И КО", "#ffd23f", "#1a1208"); p.sign.material.needsUpdate = true; } } if (STORY.end === "free") signFree();
+
+    // ================= ДОБАВКИ ИЗ ОТДЕЛЬНЫХ ФАЙЛОВ: автобус, живая гавань, погода, радио =================
+    var GX = { scene: scene, camera: camera, renderer: renderer, HI: GFX_HI, TEST: TEST, $: $, TR: TR, col: col, clamp: clamp, smooth: smooth, tex: tex, canvas: canvas, grain: grain, angD: angD, H: H, gY: gY, cell: cell, state: state, applyTime: applyTime, XL: XL, ZL: ZL, node: node, district: district, DISTRICTS: DISTRICTS, QUAY: QUAY, HS: HS, GLOW: GLOW, LAMPS: LAMPS, STOPS: STOPS, SPT: SPT, SCN: SCN, CF: CF, CH: CH, FP: FP, W: W, keys: keys, joy: joy, taps: taps, ctl: ctl, PEDS: PEDS, LOOKS: LOOKS, TRAF: TRAF, PK: PK, COPS: COPS, OFF: OFF, trafGone: trafGone, XV: XV, bump: bump, SIGNALS: SIGNALS, sigState: sigState, eachVeh: eachVeh, pkHide: function (V) { if (V.gone) return; pkTake(V); V.gone = true; boxShow(V, false); shDirty = true; }, mkChar: mkChar, animMan: animMan, HERO: HERO, toast: toast, card: card, route: route, navSet: navSet, NAV: NAV, money: money, pay: pay, fmt: fmt, WAL: WAL, curbSpot: curbSpot, meBlocked: meBlocked, putMe: putMe, putCar: putCar, lightsAt: lightsAt, fade: fade, srcPan: srcPan, inView: inView, puff: puff, audioOn: audioOn, skyU: skyU, sun: sun, moon: moon, hemi: hemi, sea: sea, rain: rain, MAT: MAT, MESH: MESH, M_ASPH: M_ASPH, M_WALK: M_WALK, SAVE: SAVE, saveSave: saveSave, STORY: STORY, storyAsk: storyAsk, seeWall: seeWall, SMC: SMC, FOUNT: FOUNT, XSOLID: function (x, z, r) { ROUND.push([x, z, r]); sbAdd({ x: x, z: z, hl: r * 0.8, hw: r * 0.8, c: 1, s: 0, h: 4 }, x - r - 0.6, z - r - 0.6, x + r + 0.6, z + r + 0.6); },
+      get me() { return me; }, get car() { return car; }, get player() { return player; }, get AU() { return AU; }, get night() { return NIGHT; }, get menu() { return menuOpen; }, set menu(v) { menuOpen = v; }, get STO() { return STO; }, get JOB() { return JOB; }, get ORD() { return ORD; }, get ROOM() { return ROOM; }, get VR() { return typeof VR === "undefined" ? null : VR; }, get fpEye() { return FP.e0 || 1.55; } };
+    var GXS = (window.GVX || []).map(function (f) { try { return f(GX); } catch (e) { console.error("добавка", e); return null; } }).filter(Boolean);
+    function gxStep(dt, now) { for (var i = 0; i < GXS.length; i++) if (GXS[i].step) GXS[i].step(dt, now); }
+    window.__gvx = GX;
 
     // ================= VR: ОБЛЕГЧЕНИЕ ГОРОДА =================
     // Шлем рисует каждый кадр дважды, поэтому мелочь склеиваем: меньше команд видеокарте.
@@ -6022,7 +6040,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       // ---------- вход и выход ----------
       VR.onStart = function () {
         FP.on = true; FP.live = true; CH.yawOff = 0; hands(); VR.rigYaw = CF.yaw + Math.PI; bodyYaw = CF.yaw; last.mode = ""; t0 = performance.now(); run = false; if (typeof audioOn === "function") try { audioOn(); } catch (e) { /* звук включится по нажатию */ }
-        document.body.classList.add("invr"); VR.black = 1; VR.blackTo = 0; if (VR.ui) VR.ui.start();
+        document.body.classList.add("invr"); VR.black = 1; VR.blackTo = 0; if (VR.ui) VR.ui.start(); if (GX.introVR) GX.introVR();
       };
       VR.onEnd = function () {
         fpOff(); armsHide(false); HM && HM.forEach(function (h) { h.g.visible = h.fore.visible = h.up.visible = false; }); joy.x = joy.y = 0; joy.run = false; VR.gas = VR.steer = 0; VR.hb = false; me.A.crouch = 0; if (VR.arm) VR.arm.off(); if (VR.car) VR.car.off(); if (VR.ui) VR.ui.stop();
@@ -6047,6 +6065,11 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         if (l > 1e-5 && l < 0.5 && me.mode !== "down" && !VR.cal) { if (canGo(me.x + a1.x, me.z + a1.z)) { me.x += a1.x; me.z += a1.z; } else if (canGo(me.x + a1.x, me.z)) me.x += a1.x; else if (canGo(me.x, me.z + a1.z)) me.z += a1.z; }
         VR.stand(me.x, me.y, me.z);
       }
+      // ---------- автобус: комната едет вместе с креслом ----------
+      var busR = null, qb = new THREE.Quaternion(); function busRig() {
+        var Rd = GX.ride; if (!Rd) { if (busR) { busR = null; VR.black = 1; VR.rigYaw = me.h + Math.PI - VR.yawOf(HD.lq); } VR.stand(me.x, me.y, me.z); return; } if (busR !== Rd.body) { busR = Rd.body; VR.seat0 = null; VR.black = 1; } if (!VR.seat0 && HD.ok) VR.seat0 = { p: HD.lp.clone(), yaw: VR.yawOf(HD.lq) }; var S0 = VR.seat0 || { p: HD.lp, yaw: 0 };
+        a1.copy(Rd.eye); Rd.body.localToWorld(a1); Rd.body.getWorldQuaternion(qb); q2.setFromAxisAngle(UPY, Math.PI - S0.yaw + (Rd.turn || 0)); RIG.quaternion.copy(qb).multiply(q2); a2.copy(S0.p).applyQuaternion(RIG.quaternion); RIG.position.copy(a1).sub(a2); VR.sync(); VR.rigYaw = VR.yawOf(RIG.quaternion);
+      }
       function snap() {
         var x = RH.sx, k = VR.opt.turn; if (menuOpen && VR.ui && VR.ui.modal()) return;
         if (k === 0) { if (Math.abs(x) > 0.2) VR.rigYaw -= x * VR.dt * 2.1; return; }
@@ -6059,7 +6082,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         if (foot) {
           var d = VR.wrap(HD.yaw - bodyYaw), sp = Math.hypot(me.vx, me.vz), lim = sp > 0.4 ? 0.1 : 0.6; if (Math.abs(d) > lim) bodyYaw += (d - Math.sign(d) * lim) * Math.min(1, dt * 9);
           var ey = HD.p.y - me.y, k = clamp((VR.eye0 - 0.10 - ey) / 0.55, 0, 1); me.A.crouch = k; var back = 0.13 + Math.max(0, -HD.f.y) * 0.08; c.root.rotation.set(0, bodyYaw, 0); c.root.position.set(me.x - Math.sin(bodyYaw) * back, me.y - Math.max(0, VR.eye0 - ey) * (k > 0 ? 0.25 : 0), me.z - Math.cos(bodyYaw) * back);
-        } else if (me.mode === "car") bodyYaw = car.h;
+        } else if (me.mode === "car") bodyYaw = car.h; else if (me.mode === "bus") { bodyYaw = me.h; c.root.position.set(me.x, me.y, me.z); c.root.rotation.set(0, me.h, 0); }
         VR.bodyYaw = bodyYaw; c.root.visible = me.mode !== "down" && me.mode !== "enter" && me.mode !== "exit" && !(EX && EX.st === "die");
       }
       // точка на теле: вправо, вверх от глаз, вперёд
@@ -6082,18 +6105,18 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         var jump = Math.hypot(me.x - last.x, me.z - last.z) > 3 && me.mode === last.mode && me.mode !== "car", chg = last.mode && me.mode !== last.mode && !/enter|exit/.test(me.mode + (last.mode === "enter" && me.mode === "foot" ? "enter" : ""));
         if (jump || chg) { VR.black = 1; if (me.mode === "car") VR.seat0 = null; else if (last.mode === "car" || last.mode === "exit") VR.rigYaw = VR.yawOf(HD.q) - VR.yawOf(HD.lq); else if (me.mode === "room" || last.mode === "room") VR.rigYaw = CF.yaw + Math.PI - VR.yawOf(HD.lq); }
         if (me.mode !== "enter") snap();
-        if (me.mode === "car" && car) VR.car.rig(dt, now); else { cockpit(false); if (me.mode === "exit") VR.car.hold(dt); else if (me.mode === "enter") VR.sync(); else footRig(dt); }
+        if (me.mode === "car" && car) VR.car.rig(dt, now); else if (me.mode === "bus") { cockpit(false); busRig(); } else { cockpit(false); if (me.mode === "exit") VR.car.hold(dt); else if (me.mode === "enter") VR.sync(); else footRig(dt); }
         last.mode = me.mode; last.x = me.x; last.z = me.z; body(dt);
         if (me.mode !== "car") { CF.yaw = HD.yaw; CF.pitch = -Math.asin(clamp(HD.f.y, -1, 1)); FP.yaw = null; } else { CF.yaw = car.h; CF.pitch = 0; } CF.init = CH.init = false; CH.fov = camera.fov;
         cam.x = cam.tx = me.x; cam.z = cam.tz = me.z; cam.yaw = cam.tyaw = HD.yaw + Math.PI; cam.dist = cam.tdist = 20; lightsAt(HD.p.x + HD.f.x * 14, HD.p.z + HD.f.z * 14);
         // стики и кнопки на следующий кадр
-        var busy = menuOpen || W.arrested > 0; if (L.tap.stick) run = !run; if (Math.hypot(L.sx, L.sy) < 0.2) run = false; var inCar = me.mode === "car";
+        var busy = menuOpen || W.arrested > 0; if (L.tap.stick) run = !run; if (Math.hypot(L.sx, L.sy) < 0.2) run = false; var inCar = me.mode === "car" || me.mode === "bus";
         joy.x = busy || inCar ? 0 : L.sx; joy.y = busy || inCar ? 0 : L.sy; joy.run = run && !busy;
-        if (!menuOpen) { if (RH.tap.a) taps.use = 1; if (L.tap.a && !(VR.arm && VR.arm.held(0)) && me.mode !== "car") { VR.calib(); if (VR.ui) VR.ui.note("Рост выровнен"); } if (RH.tap.b && VR.ui && !(VR.arm && VR.arm.held(1)) && me.mode !== "room") VR.ui.menu(); }
+        if (!menuOpen) { if (RH.tap.a) taps.use = 1; if (L.tap.a && !(VR.arm && VR.arm.held(0)) && me.mode !== "car") { VR.calib(); if (VR.ui) VR.ui.note("Рост выровнен"); } if (GX.intro && GX.intro.on && GX.intro.on()) { /* едем */ } else if (RH.tap.b && VR.ui && !(VR.arm && VR.arm.held(1)) && me.mode !== "room") VR.ui.menu(); }
         if (VR.car) VR.car.step(dt, now); if (VR.arm) VR.arm.step(dt, now); if (VR.ui) VR.ui.step(dt, now);
         if (me.boxM && me.boxM.visible) { VR.bodyPt(a1, 0, -0.42, 0.42); me.c.root.updateMatrixWorld(true); me.c.torso.worldToLocal(a1); me.boxM.position.copy(a1); }
         handsDraw(dt);
-        var sp = me.mode === "foot" || me.mode === "room" ? Math.hypot(me.vx, me.vz) / 3.4 : 0; VR.vigHit = Math.max(0, (VR.vigHit || 0) - dt); VR.blackTo = me.mode === "down" ? 0.72 : W.arrested > 0 ? 0.45 : $("dFade").className === "on" ? 1 : 0; VR.comfort(dt, Math.max(sp > 0.12 ? 0.35 + sp * 0.65 : 0, VR.vigHit > 0 ? 1 : 0));
+        var sp = me.mode === "foot" || me.mode === "room" ? Math.hypot(me.vx, me.vz) / 3.4 : 0; VR.vigHit = Math.max(0, (VR.vigHit || 0) - dt); var IN = GX.intro && GX.intro.on && GX.intro.on() ? GX.intro.S : null; if (IN && (RH.tap.b || L.tap.b)) GX.intro.end(true); VR.blackTo = IN && IN.dark ? 1 : me.mode === "down" ? 0.72 : W.arrested > 0 ? 0.45 : $("dFade").className === "on" ? 1 : 0; VR.comfort(dt, Math.max(sp > 0.12 ? 0.35 + sp * 0.65 : 0, VR.vigHit > 0 ? 1 : 0));
       };
       // рост аватара, чтобы город был в масштабе
       me.c.root.updateMatrixWorld(true); (function () { var c = mkEye(); if (c > 1.3 && c < 1.9) VR.eye0 = c; })();
@@ -6400,7 +6423,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       function pill(g, t, y, f, fg, bg, mw) { g.font = f; var w = Math.min(mw || 960, g.measureText(t).width) + 44, h = parseInt(/(\d+)px/.exec(f)[1], 10) * 1.5; g.fillStyle = bg; rr(g, 512 - w / 2, y, w, h, h * 0.32); g.fill(); g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, 512, y + h * 0.53, mw || 960); return y + h + 10; }
       function wrapT(g, t, w) { var o = [], c = ""; t.split(/\s+/).forEach(function (s) { if (g.measureText(c + " " + s).width > w && c) { o.push(c); c = s; } else c = c ? c + " " + s : s; }); if (c) o.push(c); return o; }
       function hud(dt) {
-        N.nT -= dt; var A = [], big = vis("dKO") ? TR("Потрачено") : vis("dBusted") ? TR("Арестован") : "", T = $("dToast"), C = $("dCard"), use = me.mode === "foot" || me.mode === "room" ? (vis("fUse") ? tx("fUse") : "") : "", say = $("jobSay").className ? tx("jobSay") : "", job = vis("jobBox") ? [tx("jobT"), tx("jobS")] : null;
+        N.nT -= dt; var A = [], big = vis("dKO") ? TR("Потрачено") : vis("dBusted") ? TR("Арестован") : "", T = $("dToast"), C = $("dCard"), use = me.mode === "foot" || me.mode === "room" || me.mode === "bus" ? (vis("fUse") ? tx("fUse") : "") : "", say = $("jobSay").className ? tx("jobSay") : "", job = vis("jobBox") ? [tx("jobT"), tx("jobS")] : null;
         if (C.className && tx("cdT")) A.push(["card", tx("cdT"), tx("cdS")]); if (big) A.push(["big", big]); if (/show/.test(T.className)) A.push(["toast", T.textContent, /bad/.test(T.className) ? "#ff8a7a" : /good/.test(T.className) ? "#7dffb0" : "#fff"]); if (N.nT > 0) A.push(["toast", N.note, "#8fe9ff"]); if (say) A.push(["say", say]); if (job && !P.m.visible) A.push(["job", job[0], job[1]]); if (use && !P.m.visible) A.push(["use", use]); if (+$("dArrest").style.opacity > 0) A.push(["toast", TR("Окружают…"), "#ff8a7a"]);
         if (VR.opt.fps) A.push(["fps", VR.fps + " " + TR("к/с") + " · " + (VR.calls || 0) + " · " + ((VR.tris || 0) / 1e6).toFixed(2) + "M" + (VR.js ? " · " + VR.js.toFixed(1) + " ms" : "")]);
         N.m.visible = A.length > 0; var key = JSON.stringify(A); if (key !== N.key) { N.key = key; var g = N.cv.getContext("2d"), y = 6; g.clearRect(0, 0, 1024, 400);
@@ -6495,7 +6518,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     applyTime();
     if (DEMO) DEMO.step(dt, now / 1000); else updateCam(dt);
     // дождь
-    rain.visible = state.rain > 0.03; rain.material.opacity = 0.42 * state.rain;
+    rain.visible = state.rain > 0.03 && !state.winter; rain.material.opacity = 0.42 * state.rain;
     if (rain.visible) {
       var cx = camera.position.x, cy = camera.position.y, cz = camera.position.z, fall = now / 1000 * 38;
       for (var i = 0; i < RAIN_N; i++) { var s = rainSeed[i], y = cy + 25 - ((s[1] + fall * s[3]) % 50); var x = cx + s[0], z = cz + s[2]; rainPos[i * 6] = x; rainPos[i * 6 + 1] = y; rainPos[i * 6 + 2] = z; rainPos[i * 6 + 3] = x + 0.08; rainPos[i * 6 + 4] = y - 1.1; rainPos[i * 6 + 5] = z + 0.04; }

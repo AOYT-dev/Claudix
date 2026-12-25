@@ -9,18 +9,19 @@
   function scene(sec, setup, fly, o) {
     var t = 0, st = 0, keep = null, skip = false; o = o || {}; function key(e) { if (t > 0.6 && (e.type !== "keydown" || /Space|Enter|Escape/.test(e.code))) skip = true; }
     return { tick: function (dt) {
+      if (G.VR && G.VR.on && st === 0) { if (o.vr && G.VR.ui) { G.VR.ui.note(o.vr, 5); if (o.fw && G.fireworks) G.fireworks(o.fw); } return true; }
       if (st === 0) { st = 1; G.menu = true; document.body.classList.add("cine"); G.me.A.spd = 0; keep = { t: G.state.t, r: G.state.rain, c: $("dCard").className }; $("dCard").className = ""; if (setup) setup(); window.addEventListener("pointerdown", key, true); window.addEventListener("keydown", key, true); }
       t += dt; if (o.vrOff && G.VR && G.VR.on) skip = true; var k = clamp(t / sec, 0, 1); fly(k, t); if (G.TEST && G.STO && G.STO.auto) skip = true;
       if (st === 1 && (k >= 1 || skip)) { st = 2; text(); window.removeEventListener("pointerdown", key, true); window.removeEventListener("keydown", key, true); if (o.end) o.end(keep); if (keep.c) G.card($("cdT").textContent, $("cdS").textContent); G.SCN.cam = null; document.body.classList.remove("cine"); G.menu = false; G.CF.init = false; } return st === 2; } };
   }
   var ACT = { 0: null, 4: function () { // Акт 2: ночной порт, проезд вдоль контейнеров к кранам
-      return scene(7.5, function () { G.state.t = 22.2; G.applyTime(); text("Акт 2", "Свой человек"); if (G.AU) G.AU.boom(0, 0.2); }, function (k) { var e = smooth(k); cam(-250 + e * 190, 3 + e * 15, 252 + e * 26, -120 + e * 150, 13, 236, 52); }, { end: function (q) { G.state.t = q.t; G.applyTime(); } }); },
+      return scene(7.5, function () { G.state.t = 22.2; G.applyTime(); text("Акт 2", "Свой человек"); if (G.AU) G.AU.boom(0, 0.2); }, function (k) { var e = smooth(k); cam(-250 + e * 190, 3 + e * 15, 252 + e * 26, -120 + e * 150, 13, 236, 52); }, { vr: "Свой человек", end: function (q) { G.state.t = q.t; G.applyTime(); } }); },
     8: function () { // Акт 3: рассвет над Холмом, вилла Барона
-      return scene(7.5, function () { G.state.t = 6.6; G.applyTime(); text("Акт 3", "Война"); if (G.AU) G.AU.boom(0, 0.24); }, function (k) { var e = smooth(k), V = G.SPT.villa || { x: 0, z: -250 }; cam(V.x + 74 - e * 34, 58 + e * 6, V.z + 96 - e * 46, V.x, G.H(V.x, V.z) + 6, V.z, 46); }, { end: function (q) { G.state.t = q.t; G.applyTime(); } }); } };
+      return scene(7.5, function () { G.state.t = 6.6; G.applyTime(); text("Акт 3", "Война"); if (G.AU) G.AU.boom(0, 0.24); }, function (k) { var e = smooth(k), V = G.SPT.villa || { x: 0, z: -250 }; cam(V.x + 74 - e * 34, 58 + e * 6, V.z + 96 - e * 46, V.x, G.H(V.x, V.z) + 6, V.z, 46); }, { vr: "Война", end: function (q) { G.state.t = q.t; G.applyTime(); } }); } };
   // финал: салют над портом и город, который тебя запомнил
   function finale(end) {
     return scene(17, function () { G.state.t = 23.95; G.state.rain = 0; G.state.rainOn = false; G.state.auto = false; G.applyTime(); if (G.fireworks) G.fireworks(18); if (G.radio) G.radio.theme(); setTimeout(function () { text(end === "king" ? "Конец первой истории" : "Гавань запомнит тебя", end === "king" ? "Хозяин Гавани" : "Свободный город"); }, 5200); setTimeout(function () { text(); }, 14500); },
-      function (k) { var e = smooth(k); cam(-86 + e * 120, 7 + e * 20, 196 + e * 14, -10 + e * 40, 40 - e * 4, 330, 58); }, { end: function (q) { G.state.t = 8; G.state.auto = true; G.applyTime(); if (G.radio) G.radio.themeOff(); void q; } });
+      function (k) { var e = smooth(k); cam(-86 + e * 120, 7 + e * 20, 196 + e * 14, -10 + e * 40, 40 - e * 4, 330, 58); }, { vr: "Гавань запомнит тебя", fw: 25, end: function (q) { G.state.t = 8; G.state.auto = true; G.applyTime(); if (G.radio) G.radio.themeOff(); void q; } });
   }
   G.scenes = { act: function (i) { return ACT[i] ? ACT[i]() : null; }, finale: finale, scene: scene, text: text };
 

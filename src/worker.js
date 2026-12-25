@@ -919,7 +919,7 @@ export async function questGate(req, env, url) {
   if (/^\d{1,24}$/.test(u) && n && n.length < 2000) {
     try {
       const id = await questAsk(env, "user_nonce_validate", { user_id: u, nonce: n }), own = id.is_valid === true && await questAsk(env, env.QUEST_APP_ID + "/verify_entitlement", { user_id: u });
-      if (own && own.success === true) { const t = u + "." + (Math.floor(Date.now() / 1000) + 7 * 86400); return new Response(null, { status: 302, headers: { location: "/gavan-vr", "cache-control": "no-store", "set-cookie": "gvr=" + t + "." + await questSign(env, t) + "; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax" } }); }
+      if (own && own.success === true) { const t = u + "." + (Math.floor(Date.now() / 1000) + 7 * 86400); return new Response(null, { status: 302, headers: { location: "/gavan-vr?app=gavan", "cache-control": "no-store", "set-cookie": "gvr=" + t + "." + await questSign(env, t) + "; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax" } }); }
     } catch (e) { console.error("quest", e && e.message); }
   }
   if (c && +c[2] > Date.now() / 1000 && await questSign(env, c[1] + "." + c[2]) === c[3]) { const r = await page(), h = new Headers(r.headers); h.set("cache-control", "private, no-store"); return new Response(r.body, { status: r.status, headers: h }); }
