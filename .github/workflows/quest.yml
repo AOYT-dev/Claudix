@@ -1,0 +1,91 @@
+name: Сборка Quest
+run-name: Quest · ${{ inputs.mode || 'проверка' }}
+
+# «Создать ключ» запускается один раз, «собрать для магазина» — каждый раз перед отправкой в Meta.
+# На рабочих ветках сама проверяет, что проект собирается.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Что сделать
+        type: choice
+        default: собрать для магазина
+        options:
+          - собрать для магазина
+          - создать ключ
+          - только проверить сборку
+  push:
+    branches: ["claude/**"]
+    paths: ["quest/**", ".github/workflows/quest.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  key:
+    if: inputs.mode == 'создать ключ'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Создать ключ подписи
+        env:
+          PASS: ${{ secrets.QUEST_KEY_PASS }}
+        run: |
+          if [ ${#PASS} -lt 16 ]; then echo "::error::Сначала добавь секрет QUEST_KEY_PASS: свой пароль, не короче 16 символов"; exit 1; fi
+          keytool -genkeypair -keystore k.p12 -storetype PKCS12 -alias quest -keyalg RSA -keysize 4096 -validity 12000 -storepass:env PASS -dname "CN=AOYT"
+          base64 -w0 k.p12 > quest-key.txt
+          keytool -list -v -keystore k.p12 -storepass:env PASS -alias quest | grep 'SHA256:' | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quest-key
+          path: quest-key.txt
+          retention-days: 1
+
+  apk:
+    if: inputs.mode != 'создать ключ'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: quest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Подготовить проект
+        env:
+          QUEST_APP_ID: ${{ inputs.mode == 'собрать для магазина' && secrets.QUEST_APP_ID || '' }}
+          VERSION_CODE: ${{ github.run_number }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = "собрать для магазина" ] && [ -z "$QUEST_APP_ID" ]; then echo "::error::Нет секрета QUEST_APP_ID (номер приложения из кабинета Meta)"; exit 1; fi
+          npm ci --no-audit --no-fund
+          node build.js
+      - name: Собрать
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleRelease
+      - name: Подписать для магазина
+        if: inputs.mode == 'собрать для магазина'
+        env:
+          KEY: ${{ secrets.QUEST_KEY }}
+          PASS: ${{ secrets.QUEST_KEY_PASS }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$PASS" ]; then echo "::error::Нет секретов QUEST_KEY и QUEST_KEY_PASS"; exit 1; fi
+          printf %s "$KEY" | base64 -d > "$RUNNER_TEMP/k.p12"
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          $BT/zipalign -p -f 4 "$APK" harbor-vr.apk
+          $BT/apksigner sign --ks "$RUNNER_TEMP/k.p12" --ks-key-alias quest --ks-pass env:PASS --v2-signing-enabled true harbor-vr.apk
+          $BT/apksigner verify --print-certs harbor-vr.apk | tee -a "$GITHUB_STEP_SUMMARY"; rm -f "$RUNNER_TEMP/k.p12"
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode == 'собрать для магазина'
+        with:
+          name: harbor-vr
+          path: quest/harbor-vr.apk
+          retention-days: 3

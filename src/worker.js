@@ -901,11 +901,37 @@ export class Room {
   webSocketError(ws) { this.drop(ws); }
 }
 
+// ---------- Гавань VR: игру отдаём только тем, кто купил её в Meta Horizon Store ----------
+// Включается секретом QUEST_APP_SECRET и переменной QUEST_APP_ID в Cloudflare. Пока их нет, страница открыта для проб.
+// Обёртка в шлеме приносит u (кто) и n (одноразовое подтверждение), Meta проверяет оба, дальше живёт подписанная кука.
+async function questSign(env, text) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.QUEST_APP_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("gvr|" + text)))].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function questAsk(env, path, data) {
+  const r = await fetch("https://graph.oculus.com/" + path, { method: "POST", body: new URLSearchParams({ access_token: "OC|" + env.QUEST_APP_ID + "|" + env.QUEST_APP_SECRET, ...data }) });
+  return r.ok ? r.json() : {};
+}
+export async function questGate(req, env, url) {
+  const page = () => { const u = new URL("/gavan-vr", url); return env.ASSETS.fetch(new Request(u, { headers: req.headers })); };
+  if (!env.QUEST_APP_SECRET || !env.QUEST_APP_ID) return page();
+  const q = url.searchParams, u = q.get("u") || "", n = q.get("n") || "", c = /(?:^|;\s*)gvr=(\d{1,24})\.(\d{10})\.([0-9a-f]{64})/.exec(req.headers.get("cookie") || "");
+  if (/^\d{1,24}$/.test(u) && n && n.length < 2000) {
+    try {
+      const id = await questAsk(env, "user_nonce_validate", { user_id: u, nonce: n }), own = id.is_valid === true && await questAsk(env, env.QUEST_APP_ID + "/verify_entitlement", { user_id: u });
+      if (own && own.success === true) { const t = u + "." + (Math.floor(Date.now() / 1000) + 7 * 86400); return new Response(null, { status: 302, headers: { location: "/gavan-vr", "cache-control": "no-store", "set-cookie": "gvr=" + t + "." + await questSign(env, t) + "; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax" } }); }
+    } catch (e) { console.error("quest", e && e.message); }
+  }
+  if (c && +c[2] > Date.now() / 1000 && await questSign(env, c[1] + "." + c[2]) === c[3]) { const r = await page(), h = new Headers(r.headers); h.set("cache-control", "private, no-store"); return new Response(r.body, { status: r.status, headers: h }); }
+  return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Rusty Harbor VR</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0f14;color:#f1f3f8;font:20px/1.5 system-ui;text-align:center"><main style="padding:24px;max-width:34em"><h1>Rusty Harbor VR</h1><p>The game runs from the Meta Horizon Store app. Open Rusty Harbor VR in your headset library.</p><p>Игра запускается из приложения Meta Horizon Store. Открой Rusty Harbor VR в библиотеке шлема.</p></main>', { status: 403, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     // подтверждение сайта для Google Search Console: отдаём ровно по этому адресу, без перенаправления на адрес без .html
     if (url.pathname === "/google5897fb2d02140506.html") return new Response("google-site-verification: google5897fb2d02140506.html", { headers: { "content-type": "text/html; charset=utf-8" } });
+    if (url.pathname === "/gavan-vr" || url.pathname === "/gavan-vr.html") return questGate(req, env, url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     try {
       await init(env);
