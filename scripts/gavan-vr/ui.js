@@ -4,7 +4,7 @@
     (function () {
       if (!me) return;
       var HD = VR.head, L = VR.H[0], RH = VR.H[1], UPY = new THREE.Vector3(0, 1, 0), a1 = new THREE.Vector3(), a2 = new THREE.Vector3(), a3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), m1 = new THREE.Matrix4(), RC = new THREE.Raycaster();
-      var ROOTS = ["dVR", "dCred", "dFail", "dStory", "dHome", "dOrd", "dMode", "dSalon", "dWash", "dShop", "dArms", "dWork", "dGarage", "dist", "dTalk"], U = VR.ui = {}, IMG = {};
+      var ROOTS = ["dVR", "gvFish", "dCred", "dFail", "dStory", "dHome", "dOrd", "dMode", "dSalon", "dWash", "dShop", "dArms", "dWork", "dGarage", "dist", "dTalk"], U = VR.ui = {}, IMG = {};
       try { var spc = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { spc.call(this, id); } catch (e) { /* палец из VR браузер не знает */ } }; } catch (e) { /* ничего */ }
 
       // ---------- окно страницы → холст ----------
@@ -38,7 +38,7 @@
       var MO = new MutationObserver(function () { P.dirty = true; }); document.addEventListener("scroll", function () { P.dirty = true; }, true);
       function openRoot() { for (var i = 0; i < ROOTS.length; i++) { var e = $(ROOTS[i]); if (e && !e.hidden) return e; } return null; }
       U.modal = function () { return P.m.visible; };
-      function boxOf(e) { return e.id === "dTalk" || e.id === "dCred" ? e : e.querySelector(".box") || e; }
+      function boxOf(e) { return e.id === "gvFish" || e.id === "dTalk" || e.id === "dCred" ? e : e.querySelector(".box") || e; }
       function setRoot(e) {
         if (P.root === e) return; MO.disconnect(); P.root = e; P.hot = P.down = null; P.m.visible = !!e; if (!e) return; MO.observe(e, { subtree: true, childList: true, characterData: true, attributes: true }); P.dirty = true; P.t = 0; placePanel(true);
       }
