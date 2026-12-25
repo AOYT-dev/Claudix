@@ -46,7 +46,6 @@ Object.assign(window.CX_EN = window.CX_EN || {}, {
 "Возьми патроны на поясе и поднеси к пушке": "Grab ammo from your belt and bring it to the gun",
 "Передёрни затвор: схвати сверху и потяни назад": "Rack the slide: grab it from above and pull back",
 "Подработай: меню «Город» на кнопке B": "Get a side job: “City” menu on the B button",
-"Следующий квест: золотая звезда на карте или меню «Город» на кнопке B": "Next quest: the gold star on the map or the “City” menu on the B button",
 "Пройдись до метки: левый стик": "Walk to the marker: left stick",
 "Отбейся! Сожми кулак и бей по-настоящему": "Fight back! Make a fist and really punch",
 "Садись на мопед: подойди и жми A": "Get on the moped: walk up and press A",

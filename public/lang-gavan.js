@@ -458,7 +458,6 @@ window.CX_EN = {
 "Квест ": "Quest ",
 "Квест пройден · +": "Quest complete · +",
 "Квест пройден": "Quest complete",
-"Следующий квест: золотая звезда на карте или кнопка «Город»": "Next quest: the gold star on the map or the “City” button",
 "Квест": "Quest",
 "Тебя арестовали": "You were arrested",
 "Тебя убили": "You were killed",

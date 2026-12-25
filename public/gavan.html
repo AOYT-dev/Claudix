@@ -5416,7 +5416,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     // прошёл квест — маршрут к следующему строится сам, отменить можно кнопкой или клавишей N
     var nxN = 0; function nextRoute() {
       var id = ++nxN; (function go() { if (id !== nxN || OPEN || STORY.n >= QST.length || STO || JOB || ORD || STAR.pick != null) return; if (menuOpen || ROOM || DLG || (GX && GX.menuOn && GX.menuOn() && GX.menuDbg)) { setTimeout(go, 800); return; } if (NAV.t) return;
-        starPut(STORY.n); navSet(STAR.x, STAR.z, 1.6, 0xffd23f); NAV.me = true; $("nxT").textContent = (STORY.n + 1) + ". " + TR(QST[STORY.n].n); $("nextBox").hidden = false; })();
+        starPut(STORY.n); navSet(STAR.x, STAR.z, 1.6, 0xffd23f); NAV.me = true; $("nxT").textContent = (STORY.n + 1) + ". " + TR(QST[STORY.n].n); $("nextBox").hidden = false; if (GX.VR) toast(TR("Следующий квест") + " " + $("nxT").textContent, "good"); })();
     }
     function nextOff() { if ($("nextBox").hidden) return; navSet(null); toast(TR("Маршрут отменён")); }
     $("nxX").addEventListener("click", nextOff); window.addEventListener("keydown", function (e) { if (e.code === "KeyN" && !e.repeat && !menuOpen) nextOff(); });
