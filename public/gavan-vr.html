@@ -192,9 +192,9 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
 }
 @media (max-width: 700px) { #aChip b { font-size: .92rem; } #aRel { display: none; } #note { display: none; } .tools { max-width: 55vw; } }
 /* VR: до входа в шлем видно только окошко входа */
-body.vr .ui, body.vr #aBox, body.vr #joyZone, body.vr #dPedals { display: none !important; }
-#vrGate { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; overflow: auto; background: linear-gradient(180deg, rgba(8, 10, 16, .35), rgba(8, 10, 16, .88)); text-align: center; }
-#vrGate .in { max-width: 620px; display: grid; gap: 14px; justify-items: center; }
+body.vr .ui, body.vr #aBox, body.vr #joyZone, body.vr #dPedals, body.vr #dCross { display: none !important; }
+#vrGate { position: fixed; inset: 0; z-index: 60; display: flex; padding: 18px; overflow: auto; background: linear-gradient(180deg, rgba(8, 10, 16, .35), rgba(8, 10, 16, .88)); text-align: center; }
+#vrGate .in { margin: auto; max-width: 620px; display: grid; gap: 14px; justify-items: center; }
 #vrGate h1 { margin: 0; font-size: clamp(38px, 8vw, 68px); line-height: .95; text-transform: uppercase; letter-spacing: .01em; }
 #vrGate h1 span { color: var(--rust); } #vrGate h1 em { font-style: normal; color: var(--neon); }
 #vrGate p { margin: 0; color: #c8cedb; font-size: 19px; line-height: 1.35; }
@@ -203,6 +203,9 @@ body.vr .ui, body.vr #aBox, body.vr #joyZone, body.vr #dPedals { display: none !
 #vrGate ul { margin: 0; padding: 14px 18px; list-style: none; display: grid; gap: 7px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; font-size: 17px; color: #dfe4ee; }
 #vrGate li b { color: var(--neon); font-weight: 700; } #vrSum { color: #39ff88 !important; }
 #vrGate a { color: #9aa3b6; }
+.vrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font: 700 1.1rem var(--font); }
+.vrow > div { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.vrow .btn.on { background: var(--neon); color: #06222a; border-color: var(--neon); }
 </style>
 </head>
 <body class="vr">
@@ -219,6 +222,15 @@ body.vr .ui, body.vr #aBox, body.vr #joyZone, body.vr #dPedals { display: none !
     <li><b>A</b> сесть, выйти, действие; <b>B</b> меню «Город»; <b>X</b> выровнять рост</li>
   </ul>
   <p><a href="gavan.html">Обычная Гавань</a></p>
+</div></div>
+<div id="dVR" class="dlg" hidden><div class="box"><div class="shSum"><h2>Настройки VR</h2><button class="btn x" type="button">Закрыть</button></div>
+  <div class="vrow"><span>Поворот</span><div data-k="turn"><button class="btn" data-v="30" type="button">30°</button><button class="btn" data-v="45" type="button">45°</button><button class="btn" data-v="90" type="button">90°</button><button class="btn" data-v="0" type="button">Плавно</button></div></div>
+  <div class="vrow"><span>Защита от укачивания</span><div data-k="vig"><button class="btn" data-v="0" type="button">Нет</button><button class="btn" data-v="1" type="button">Средняя</button><button class="btn" data-v="2" type="button">Сильная</button></div></div>
+  <div class="vrow"><span>Счётчик кадров</span><div data-k="fps"><button class="btn" data-v="1" type="button">Да</button><button class="btn" data-v="0" type="button">Нет</button></div></div>
+  <div class="vrow"><span>Перезарядка</span><div data-k="rel"><button class="btn" data-v="0" type="button">Руками</button><button class="btn" data-v="1" type="button">Кнопкой B</button></div></div>
+  <div class="vrow"><span>Город</span><div><button class="btn" id="vrTime" type="button">Время: авто</button><button class="btn" id="vrRain" type="button">Дождь</button></div></div>
+  <div class="vrow"><span>Рост</span><div><button class="btn" id="vrCal" type="button">Выровнять</button></div></div>
+  <div class="acts"><button class="btn" id="vrOut" type="button">Выйти из VR</button></div>
 </div></div>
 <div id="stage"></div>
 <div id="load"><b>Ржавая <span>Гавань</span></b><small id="loadTxt">Строим город…</small></div>
@@ -388,7 +400,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     V.ready = function () { return navigator.xr && navigator.xr.isSessionSupported ? navigator.xr.isSessionSupported("immersive-vr").catch(function () { return false; }) : Promise.resolve(false); };
     V.enter = function () {
       return navigator.xr.requestSession("immersive-vr", { requiredFeatures: ["local-floor"], optionalFeatures: ["bounded-floor"] }).then(function (s) {
-        V.ses = s; s.addEventListener("end", function () { V.on = false; V.ses = null; lock(false); V.black = V.blackTo = 0; if (V.onEnd) V.onEnd(); resize(); });
+        V.ses = s; V.hush = false; s.addEventListener("visibilitychange", function () { V.hush = V.ses === s && s.visibilityState !== "visible"; if (V.onHush) V.onHush(V.hush); }); s.addEventListener("end", function () { V.on = false; V.ses = null; V.hush = false; if (V.onHush) V.onHush(false); lock(false); V.black = V.blackTo = 0; if (V.onEnd) V.onEnd(); resize(); });
         return Promise.resolve(renderer.xr.setSession(s)).then(function () {
           var L = s.renderState.baseLayer; try { if (L && "fixedFoveation" in L) L.fixedFoveation = VRQ ? 0.7 : 1; } catch (e) { /* ничего */ }
           try { var hz = VRQ && V.opt.hz === 90 ? 90 : 72; if (s.updateTargetFrameRate && s.supportedFrameRates && Array.prototype.indexOf.call(s.supportedFrameRates, hz) >= 0) s.updateTargetFrameRate(hz); } catch (e) { /* ничего */ }
@@ -3247,7 +3259,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
           door: function () { noise(0.5, 260, 0.9, 0.12); noise(0.16, 1500, 1.5, 0.05); },
           traffic: function (pan, vol, f) { var t = ac.currentTime; tro.frequency.setTargetAtTime(f, t, 0.15); trg.gain.setTargetAtTime(vol * 0.16, t, 0.12); if (trp) trp.pan.setTargetAtTime(pan, t, 0.12); },
           hit: function (k) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = 70; g.gain.setValueAtTime(Math.min(0.5, k), ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.25); o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime + 0.3); } };
-        if (window.Claudix && Claudix.sound) Claudix.sound(ac, { tap: master, broken: function () { AU = null; audioOn(); } });
+        if (window.Claudix && Claudix.sound) Claudix.sound(ac, { on: function () { return !VR.hush; }, tap: master, broken: function () { AU = null; audioOn(); } });
       } catch (e) { AU = null; }
     }
     window.addEventListener("pointerdown", audioOn, true); window.addEventListener("keydown", audioOn, true);
@@ -6016,6 +6028,8 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         fpOff(); armsHide(false); HM && HM.forEach(function (h) { h.g.visible = h.fore.visible = h.up.visible = false; }); joy.x = joy.y = 0; joy.run = false; VR.gas = VR.steer = 0; VR.hb = false; me.A.crouch = 0; if (VR.arm) VR.arm.off(); if (VR.car) VR.car.off(); if (VR.ui) VR.ui.stop();
         document.body.classList.remove("invr"); $("vrGate").hidden = false; var s = VR.sum(); if (s) { $("vrSum").hidden = false; $("vrSum").textContent = TR("Замер") + ": " + s.fps + " " + TR("к/с") + ", " + TR("просадок") + " " + s.low + "%, " + TR("команд") + " " + s.calls + ", " + TR("чёткость") + " " + Math.round(s.scale * 100) + "%"; }
       };
+      // открыл меню шлема или снял его — игра на паузе, звук молчит
+      VR.onHush = function (h) { if (!AU || !AU.ac) return; try { if (h) AU.ac.suspend(); else AU.ac.resume(); } catch (e) { /* ничего */ } };
       VR.gate = function () {
         var b = $("vrGo"), m = $("vrMsg"); function no(t) { m.textContent = TR(t); b.disabled = true; }
         VR.ready().then(function (ok) { if (!ok) { no(navigator.xr ? "Шлем не найден. Открой эту страницу в браузере шлема Meta Quest." : "Этот браузер не умеет VR. Открой эту страницу в шлеме Meta Quest."); return; } m.textContent = TR("Надень шлем, возьми контроллеры, встань на свободное место и жми кнопку."); b.disabled = false; });
@@ -6133,7 +6147,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         K.t += dt; var yr = K.ph == null ? 0 : angD(C.h, K.ph) / Math.max(dt, 1e-3), ax = K.pv == null ? 0 : (vf - K.pv) / Math.max(dt, 1e-3); K.ph = C.h; K.pv = vf;
         if (K.dice) { var tg = -Math.atan(vf * yr / 9.81) * 0.9, tf = Math.atan(ax / 9.81) * 0.9; K.dv += ((tg - K.da) * 38 - K.dv * 2.2) * dt; K.da += K.dv * dt; K.dbv += ((tf - K.db) * 38 - K.dbv * 2.2) * dt; K.db += K.dbv * dt; K.dice.rotation.set(clamp(K.db, -1, 1), 0, clamp(K.da, -1, 1)); }
         if (K.spin && !K.bar) K.spin.rotation.z = V.ang; lever(K); if (K.lev) K.lev.p.rotation.x = -0.22 - V.hb * 0.62;
-        K.ct = (K.ct || 0) - dt; if (K.ct <= 0) { K.ct = VRQ ? 0.1 : 0.16; K.C.cluster(K, cockInfo(C)); if ((V.rn = (V.rn || 0) + 1) % 8 === 1) K.C.radio(K); }
+        K.ct = (K.ct || 0) - dt; if (K.ct <= 0) { K.ct = VRQ ? 0.1 : 0.16; K.C.cluster(K, cockInfo(C)); if ((K.rn = (K.rn || 0) + 1) % 8 === 1) K.C.radio(K); }
         C.m.root.updateMatrixWorld(true); K.eye.position.copy(K.e0); K.eye.rotation.set(0, Math.PI, 0, "YXZ"); K.eye.updateWorldMatrix(true, false); K.eye.getWorldPosition(a1); K.eye.getWorldQuaternion(q1);
         q2.setFromAxisAngle(UPY, -S.yaw); RIG.quaternion.copy(q1).multiply(q2); a2.copy(S.p).applyQuaternion(RIG.quaternion); RIG.position.copy(a1).sub(a2); VR.sync(); VR.rigYaw = VR.yawOf(RIG.quaternion);
         // аватар сидит так, чтобы его глаза были в точке водителя
@@ -6225,7 +6239,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       function port(id, o) { var p = WSM.mag[id]; if (p) o.set(p[0], p[1], p[2]); else if (id === "shotgun") o.set(0, 0.02, 0.10); else o.set(0, 0.05, 0.06); return vg.localToWorld(o); }
       function slideAt(id, o) { var p = WSM.port[id]; if (!p) return null; o.set(0, p[0] + 0.012, p[1] - 0.075); return vg.localToWorld(o); }
       var falls = []; function dropMag(id) { var g = WSM.geo(id, "mag"); if (!g) return; var m = new THREE.Mesh(g, WMAT); m.position.copy(vg.position); m.quaternion.copy(vg.quaternion); scene.add(m); falls.push({ m: m, v: -0.4, t: 4 }); }
-      function eject() { var a = INV.w[S.id], t = st(S.id); if (t.out) { quick(); return; } if (a[0] >= S.W.mag) return; if (!WSM.mag[S.id]) { hint(); return; } a[1] += a[0]; if (a[0] === 0) t.cock = !!WSM.port[S.id]; a[0] = 0; t.out = true; dropMag(S.id); if (AU) AU.reload(); VR.buzz(S.h, 0.6, 30); hudGun(true); invSave(); }
+      function eject() { var a = INV.w[S.id], t = st(S.id); if (t.out || VR.opt.rel) { quick(); return; } if (a[0] >= S.W.mag) return; if (!WSM.mag[S.id]) { hint(); return; } a[1] += a[0]; if (a[0] === 0) t.cock = !!WSM.port[S.id]; a[0] = 0; t.out = true; dropMag(S.id); if (AU) AU.reload(); VR.buzz(S.h, 0.6, 30); hudGun(true); invSave(); }
       function insert(h) { var a = INV.w[S.id], t = st(S.id), W0 = S.W, one = S.id === "shotgun" || S.id === "launcher"; if (one) { if (a[0] >= W0.mag || a[1] <= 0) return; a[0]++; a[1]--; } else { if (!t.out && WSM.mag[S.id]) { if (a[0] === 0) t.cock = !!WSM.port[S.id]; a[1] += a[0]; a[0] = 0; dropMag(S.id); } var n = Math.min(W0.mag - a[0], a[1]); a[0] += n; a[1] -= n; t.out = false; } if (AU) AU.reload(1); VR.buzz(h.i, 0.9, 40); VR.buzz(S.h, 0.7, 40); h.hold = null; h.cd = 0.25; hudGun(true); invSave(); }
       function quick() { var a = INV.w[S.id], t = st(S.id), n = Math.min(S.W.mag - a[0], a[1]); if (n <= 0) return; a[0] += n; a[1] -= n; t.out = t.cock = false; me.shotT = 0.5; if (AU) AU.reload(1); VR.buzz(S.h, 0.6, 40); hudGun(true); invSave(); }
 
@@ -6310,7 +6324,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     (function () {
       if (!me) return;
       var HD = VR.head, L = VR.H[0], RH = VR.H[1], UPY = new THREE.Vector3(0, 1, 0), a1 = new THREE.Vector3(), a2 = new THREE.Vector3(), a3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), m1 = new THREE.Matrix4(), RC = new THREE.Raycaster();
-      var ROOTS = ["dCred", "dFail", "dStory", "dHome", "dOrd", "dMode", "dSalon", "dWash", "dShop", "dArms", "dWork", "dGarage", "dist", "dTalk"], U = VR.ui = {}, IMG = {};
+      var ROOTS = ["dVR", "dCred", "dFail", "dStory", "dHome", "dOrd", "dMode", "dSalon", "dWash", "dShop", "dArms", "dWork", "dGarage", "dist", "dTalk"], U = VR.ui = {}, IMG = {};
       try { var spc = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { spc.call(this, id); } catch (e) { /* палец из VR браузер не знает */ } }; } catch (e) { /* ничего */ }
 
       // ---------- окно страницы → холст ----------
@@ -6340,7 +6354,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
 
       // ---------- панель ----------
       var P = { root: null, dirty: true, t: 0, cv: document.createElement("canvas"), hot: null, down: null, r: null }; P.tx = new THREE.CanvasTexture(P.cv); P.tx.encoding = THREE.sRGBEncoding; P.tx.minFilter = THREE.LinearFilter; P.tx.generateMipmaps = false;
-      P.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: P.tx, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); P.m.renderOrder = 900; P.m.visible = false; P.m.frustumCulled = false; scene.add(P.m);
+      P.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: P.tx, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); P.m.renderOrder = 996; P.m.visible = false; P.m.frustumCulled = false; scene.add(P.m);
       var MO = new MutationObserver(function () { P.dirty = true; }); document.addEventListener("scroll", function () { P.dirty = true; }, true);
       function openRoot() { for (var i = 0; i < ROOTS.length; i++) { var e = $(ROOTS[i]); if (e && !e.hidden) return e; } return null; }
       U.modal = function () { return P.m.visible; };
@@ -6357,7 +6371,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         var k = P.root.id === "dTalk" ? Math.min(0.0024, 1.35 / r.width) : Math.min(0.00215, 1.25 / r.width, 0.98 / r.height); P.k = k; P.m.scale.set((r.width + 8 / sc) * k, (r.height + 8 / sc) * k, 1);
       }
       // луч и точка
-      var RAY = [0, 1].map(function () { var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, -1], 3)); g.setAttribute("color", new THREE.Float32BufferAttribute([0.25, 0.9, 1, 0.05, 0.2, 0.25], 3)); var l = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, fog: false })), d = new THREE.Mesh(new THREE.CircleGeometry(0.008, 18), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); l.renderOrder = 910; d.renderOrder = 920; l.visible = d.visible = false; l.frustumCulled = d.frustumCulled = false; scene.add(l); scene.add(d); return { l: l, d: d }; });
+      var RAY = [0, 1].map(function () { var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, -1], 3)); g.setAttribute("color", new THREE.Float32BufferAttribute([0.25, 0.9, 1, 0.05, 0.2, 0.25], 3)); var l = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, fog: false })), d = new THREE.Mesh(new THREE.CircleGeometry(0.008, 18), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); l.renderOrder = 997; d.renderOrder = 998; l.visible = d.visible = false; l.frustumCulled = d.frustumCulled = false; scene.add(l); scene.add(d); return { l: l, d: d }; });
       var main = 1;
       function ev(t, el, x, y) { el.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 77, pointerType: "touch", isPrimary: true, button: 0, buttons: t === "pointerup" ? 0 : 1 })); }
       function hitUV(h) { // луч руки или палец, которым тычешь прямо в окно
@@ -6380,7 +6394,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       U.menu = function () { if (menuOpen) return; openWork(null); U.skip = true; };
 
       // ---------- подсказки перед глазами: мягко плывут за взглядом ----------
-      var N = { cv: document.createElement("canvas"), key: "", yaw: null, note: "", nT: 0 }; N.cv.width = 1024; N.cv.height = 400; N.tx = new THREE.CanvasTexture(N.cv); N.tx.encoding = THREE.sRGBEncoding; N.tx.minFilter = THREE.LinearFilter; N.tx.generateMipmaps = false; N.m = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.41), new THREE.MeshBasicMaterial({ map: N.tx, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); N.m.renderOrder = 890; N.m.visible = false; N.m.frustumCulled = false; scene.add(N.m);
+      var N = { cv: document.createElement("canvas"), key: "", yaw: null, note: "", nT: 0 }; N.cv.width = 1024; N.cv.height = 400; N.tx = new THREE.CanvasTexture(N.cv); N.tx.encoding = THREE.sRGBEncoding; N.tx.minFilter = THREE.LinearFilter; N.tx.generateMipmaps = false; N.m = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.41), new THREE.MeshBasicMaterial({ map: N.tx, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); N.m.renderOrder = 995; N.m.visible = false; N.m.frustumCulled = false; scene.add(N.m);
       U.note = function (t, s) { N.note = TR(t); N.nT = s || 2.4; };
       function vis(id) { var e = $(id); return e && !e.hidden; } function tx(id) { return ($(id).textContent || "").trim(); }
       function pill(g, t, y, f, fg, bg, mw) { g.font = f; var w = Math.min(mw || 960, g.measureText(t).width) + 44, h = parseInt(/(\d+)px/.exec(f)[1], 10) * 1.5; g.fillStyle = bg; rr(g, 512 - w / 2, y, w, h, h * 0.32); g.fill(); g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, 512, y + h * 0.53, mw || 960); return y + h + 10; }
@@ -6433,9 +6447,19 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         if (me.mode === "car" && car.m.cock) { AR.position.copy(car.m.cock.e0); AR.position.y -= 0.12; AR.position.z += 0.62; AR.position.x *= 0.45; car.m.cock.g.localToWorld(AR.position); AR.scale.setScalar(0.6); } else { AR.position.set(HD.p.x + Math.sin(N.yaw) * 0.95, HD.p.y - 0.60, HD.p.z + Math.cos(N.yaw) * 0.95); AR.scale.setScalar(0.7); } var w = Math.atan2(nx - player.x, nz - player.z), d = VR.wrap(w - (AR.w || 0)); AR.w = (AR.w || 0) + d * Math.min(1, dt * 7); AR.rotation.y = AR.w; if (Math.hypot(T.x - player.x, T.z - player.z) < 9) AR.visible = false;
       }
 
+      // ---------- настройки VR: открываются из меню «Город» ----------
+      (function () {
+        var A = $("dWork").querySelector(".acts"); function add(t, f) { var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = TR(t); b.addEventListener("click", f); A.insertBefore(b, A.firstChild); }
+        add("Настройки VR", function () { closeWork(); dlgOpen("dVR"); show(); }); add("Районы", function () { closeWork(); menuOpen = true; U.dist = true; $("dist").hidden = false; });
+        function show() { Array.prototype.forEach.call($("dVR").querySelectorAll("[data-k]"), function (g) { var v = VR.opt[g.dataset.k] || 0; Array.prototype.forEach.call(g.children, function (b) { b.classList.toggle("on", +b.dataset.v === +v); }); }); $("vrTime").textContent = $("bTime").textContent; $("vrRain").classList.toggle("on", state.rainOn); }
+        $("dVR").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (b) { VR.opt[b.parentNode.dataset.k] = +b.dataset.v; VR.save(); show(); } }); $("dVR").querySelector(".x").addEventListener("click", function () { dlgClose("dVR"); });
+        $("vrTime").addEventListener("click", function () { $("bTime").click(); show(); }); $("vrRain").addEventListener("click", function () { $("bRain").click(); show(); }); $("vrCal").addEventListener("click", function () { VR.calib(); U.note("Рост выровнен"); }); $("vrOut").addEventListener("click", function () { dlgClose("dVR"); VR.leave(); });
+      })();
+
       // ---------- кадр ----------
       U.start = function () { P.root = undefined; N.key = ""; N.yaw = null; WT.t = 0; }; U.stop = function () { P.m.visible = N.m.visible = WT.g.visible = WT.h.visible = AR.visible = false; RAY.forEach(function (r) { r.l.visible = r.d.visible = false; }); P.root = null; MO.disconnect(); };
       U.step = function (dt) {
+        if (U.dist && $("dist").hidden) { U.dist = false; menuOpen = false; }
         var r = openRoot(); setRoot(r); if (r) {
           if (P.rel) { P.at.copy(P.rel); VR.rig.localToWorld(P.at); P.yaw = VR.yawOf(VR.rig.quaternion) + P.ry; } else if (Math.hypot(P.at.x - HD.p.x, P.at.z - HD.p.z) > 3.2) placePanel(); P.t -= dt; var live = r.id === "dWash" || r.id === "dShop" || r.id === "dMode"; if ((P.dirty || live) && P.t <= 0) { P.dirty = false; P.t = live ? 0.06 : 0.09; drawPanel(); }
           P.m.position.copy(P.at); P.m.rotation.set(0, P.yaw + Math.PI, 0); if (r.id === "dTalk") P.m.rotation.set(-0.25, P.yaw + Math.PI, 0, "YXZ");
@@ -6449,7 +6473,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     setTimeout(function () { var n = $("note"); if (n) n.style.display = "none"; }, 20000);
     drawHp();
     if (!TEST && !STORY.n && !STORY.seen) setTimeout(function () { if (menuOpen || STO || JOB) return; STORY.seen = 1; saveSave(); dlgOpen("dStory"); $("stH").textContent = TR("Хозяин Гавани"); $("stT").textContent = TR("Сюжет на 12 квестов. Ты приезжаешь в Гавань с пустым карманом, а городом тайно правит Барон. Начать?"); }, 1600);
-    return { WSM: WSM, SHL: SHL, WEAP: WEAP, PUD: PUD, FPR: FPR, doorOf: doorOf, doorSet: doorSet, doorA: doorA, obsAt: obsAt, get STO() { return STO; }, storyStart: storyStart, QST: QST, STORY: STORY, SPT: SPT, SCARS: SCARS, SC: SCN, get ARENA() { return ARENA; }, get DLG() { return DLG; }, stClean: stClean, foeUp: foeUp, meBlocked: meBlocked, seeWall: seeWall, get ORD() { return ORD; }, ordStart: ordStart, mkOffer: mkOffer, kioskOpen: kioskOpen, get EX() { return EX; }, execStart: execStart, addStar: addStar, SPL: SPL, SAVE: SAVE, openArms: openArms, roomIn: roomIn, roomOut: roomOut, roomSleep: roomSleep, get ROOM() { return ROOM; }, redress: redress, addCar: addCar, giveMine: giveMine, slots: slots, openGarage: openGarage, JPL: JPL, get JOB() { return JOB; }, jobStart: jobStart, jobEnd: jobEnd, openWork: openWork, closeWork: closeWork, goPlace: goPlace, NAV: NAV, navSet: navSet, WAL: WAL, money: money, MEN: MEN, mkMan: mkMan, manAt: manAt, manGone: manGone, makeMoped: makeMoped, giveCar: giveCar, washRub: washRub, washTool: washTool, curbSpot: curbSpot, FP: FP, toggleView: toggleView, OFF: OFF, INV: INV, WEAP: WEAP, ARMS: ARMS, LOCK: LOCK, PROJ: PROJ, SMOKES: SMOKES, PICK: PICK, BURN: BURN, giveW: giveW, pickW: pickW, takeAll: takeAll, openArms: openArms, closeArms: closeArms, fireShot: fireShot, rayHit: rayHit, explode: explode, vehDmg: vehDmg, deploy: deploy, offHurt: offHurt, meShot: meShot, icon: icon, curW: curW, gunMuzzle: gunMuzzle, get AU() { return AU; }, MBY: MBY, makeDriver: makeDriver, dressCar: dressCar, takeCar: takeCar, dropCar: dropCar, animMan: animMan, mkChar: mkChar, cry: cry, CRIES: CRIES, TRAF: TRAF, PK: PK, LEFT: LEFT, FREE: FREE, SIGNALS: SIGNALS, BK: VBK, sigState: sigState, spawnTraf: spawnTraf, nearVeh: nearVeh, vehDoor: vehDoor, bump: bump, footBlocked: footBlocked, obsHit: obsHit, meBlocked: meBlocked, hitVeh: hitVeh, eachVeh: eachVeh, inVeh: inVeh, HERO: HERO, CM: CM, spawnCop: spawnCop, step: step, teleport: teleport, routeDist: routeDist, questRoute: questRoute, get STAR() { return STAR; }, mapDots: mapDots, get player() { return player; }, get car() { return car; }, me: me, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, LOOKS: LOOKS, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH, CF: CF, taps: taps, ctl: ctl,
+    return { WSM: WSM, SHL: SHL, WEAP: WEAP, PUD: PUD, FPR: FPR, doorOf: doorOf, doorSet: doorSet, doorA: doorA, obsAt: obsAt, get STO() { return STO; }, storyStart: storyStart, QST: QST, STORY: STORY, SPT: SPT, SCARS: SCARS, SC: SCN, get ARENA() { return ARENA; }, get DLG() { return DLG; }, stClean: stClean, foeUp: foeUp, meBlocked: meBlocked, seeWall: seeWall, get ORD() { return ORD; }, ordStart: ordStart, mkOffer: mkOffer, kioskOpen: kioskOpen, get EX() { return EX; }, execStart: execStart, addStar: addStar, SPL: SPL, SAVE: SAVE, openArms: openArms, roomIn: roomIn, roomOut: roomOut, roomSleep: roomSleep, get ROOM() { return ROOM; }, redress: redress, addCar: addCar, giveMine: giveMine, slots: slots, openGarage: openGarage, JPL: JPL, get JOB() { return JOB; }, jobStart: jobStart, jobEnd: jobEnd, openWork: openWork, closeWork: closeWork, goPlace: goPlace, NAV: NAV, navSet: navSet, WAL: WAL, money: money, MEN: MEN, mkMan: mkMan, manAt: manAt, manGone: manGone, makeMoped: makeMoped, giveCar: giveCar, washRub: washRub, washTool: washTool, curbSpot: curbSpot, FP: FP, toggleView: toggleView, OFF: OFF, INV: INV, WEAP: WEAP, ARMS: ARMS, LOCK: LOCK, PROJ: PROJ, SMOKES: SMOKES, PICK: PICK, BURN: BURN, giveW: giveW, pickW: pickW, takeAll: takeAll, openArms: openArms, closeArms: closeArms, fireShot: fireShot, rayHit: rayHit, explode: explode, vehDmg: vehDmg, deploy: deploy, offHurt: offHurt, meShot: meShot, icon: icon, curW: curW, gunMuzzle: gunMuzzle, get AU() { return AU; }, MBY: MBY, makeDriver: makeDriver, dressCar: dressCar, takeCar: takeCar, dropCar: dropCar, animMan: animMan, mkChar: mkChar, cry: cry, CRIES: CRIES, TRAF: TRAF, PK: PK, LEFT: LEFT, FREE: FREE, SIGNALS: SIGNALS, BK: VBK, sigState: sigState, spawnTraf: spawnTraf, nearVeh: nearVeh, vehDoor: vehDoor, bump: bump, footBlocked: footBlocked, obsHit: obsHit, meBlocked: meBlocked, hitVeh: hitVeh, eachVeh: eachVeh, inVeh: inVeh, HERO: HERO, CM: CM, spawnCop: spawnCop, step: step, teleport: teleport, CARIDS: Object.keys(MBY), takeV: function (V) { var D = vehToCar(V); takeCar(D); return D; }, routeDist: routeDist, questRoute: questRoute, get STAR() { return STAR; }, mapDots: mapDots, get player() { return player; }, get car() { return car; }, me: me, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, LOOKS: LOOKS, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH, CF: CF, taps: taps, ctl: ctl,
       warmAll: function () { LOOKS.forEach(function (L) { if (!L.farOk) { HERO.dispose(HERO.make(L.far)); L.farOk = true; } if (!L.nearOk) { HERO.dispose(HERO.make(L.near)); L.nearOk = true; } }); }, pedHit: pedHit, meDamage: meDamage, ACTS: ACTS,
       GROUPS: GROUPS, VENDORS: VENDORS, WALKB: WALKB, crime: crime, placePed: placePed, goSit: goSit, BENCHES: BENCHES, STOPS: STOPS, grpMake: grpMake, grpJoin: grpJoin, cornerCross: cornerCross, goStand: goStand, goStall: goStall, pedReact: pedReact, density: density };
   })();
@@ -6464,6 +6488,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
   var _v = new THREE.Vector3();
   function frame(now, xf) {
     var raw = now - last, dt = Math.min(0.05, raw / 1000), js0 = performance.now(); last = now; if (dt <= 0) return; if (VR.on && xf) VR.read(xf, dt); else if (!TEST) dynRes(raw, now / 1000);
+    if (VR.hush) { VR.sync(); draw(true); return; }
     if (state.auto) state.t = (state.t + dt / 60) % 24;
     state.rain += ((state.rainOn ? 1 : 0) - state.rain) * Math.min(1, dt * 0.8);
     skyU.time.value = now / 1000;

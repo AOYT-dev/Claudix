@@ -61,7 +61,7 @@
     V.ready = function () { return navigator.xr && navigator.xr.isSessionSupported ? navigator.xr.isSessionSupported("immersive-vr").catch(function () { return false; }) : Promise.resolve(false); };
     V.enter = function () {
       return navigator.xr.requestSession("immersive-vr", { requiredFeatures: ["local-floor"], optionalFeatures: ["bounded-floor"] }).then(function (s) {
-        V.ses = s; s.addEventListener("end", function () { V.on = false; V.ses = null; lock(false); V.black = V.blackTo = 0; if (V.onEnd) V.onEnd(); resize(); });
+        V.ses = s; V.hush = false; s.addEventListener("visibilitychange", function () { V.hush = V.ses === s && s.visibilityState !== "visible"; if (V.onHush) V.onHush(V.hush); }); s.addEventListener("end", function () { V.on = false; V.ses = null; V.hush = false; if (V.onHush) V.onHush(false); lock(false); V.black = V.blackTo = 0; if (V.onEnd) V.onEnd(); resize(); });
         return Promise.resolve(renderer.xr.setSession(s)).then(function () {
           var L = s.renderState.baseLayer; try { if (L && "fixedFoveation" in L) L.fixedFoveation = VRQ ? 0.7 : 1; } catch (e) { /* ничего */ }
           try { var hz = VRQ && V.opt.hz === 90 ? 90 : 72; if (s.updateTargetFrameRate && s.supportedFrameRates && Array.prototype.indexOf.call(s.supportedFrameRates, hz) >= 0) s.updateTargetFrameRate(hz); } catch (e) { /* ничего */ }

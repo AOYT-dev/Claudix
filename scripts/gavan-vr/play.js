@@ -22,6 +22,8 @@
         fpOff(); armsHide(false); HM && HM.forEach(function (h) { h.g.visible = h.fore.visible = h.up.visible = false; }); joy.x = joy.y = 0; joy.run = false; VR.gas = VR.steer = 0; VR.hb = false; me.A.crouch = 0; if (VR.arm) VR.arm.off(); if (VR.car) VR.car.off(); if (VR.ui) VR.ui.stop();
         document.body.classList.remove("invr"); $("vrGate").hidden = false; var s = VR.sum(); if (s) { $("vrSum").hidden = false; $("vrSum").textContent = TR("Замер") + ": " + s.fps + " " + TR("к/с") + ", " + TR("просадок") + " " + s.low + "%, " + TR("команд") + " " + s.calls + ", " + TR("чёткость") + " " + Math.round(s.scale * 100) + "%"; }
       };
+      // открыл меню шлема или снял его — игра на паузе, звук молчит
+      VR.onHush = function (h) { if (!AU || !AU.ac) return; try { if (h) AU.ac.suspend(); else AU.ac.resume(); } catch (e) { /* ничего */ } };
       VR.gate = function () {
         var b = $("vrGo"), m = $("vrMsg"); function no(t) { m.textContent = TR(t); b.disabled = true; }
         VR.ready().then(function (ok) { if (!ok) { no(navigator.xr ? "Шлем не найден. Открой эту страницу в браузере шлема Meta Quest." : "Этот браузер не умеет VR. Открой эту страницу в шлеме Meta Quest."); return; } m.textContent = TR("Надень шлем, возьми контроллеры, встань на свободное место и жми кнопку."); b.disabled = false; });

@@ -4,7 +4,7 @@
     (function () {
       if (!me) return;
       var HD = VR.head, L = VR.H[0], RH = VR.H[1], UPY = new THREE.Vector3(0, 1, 0), a1 = new THREE.Vector3(), a2 = new THREE.Vector3(), a3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), m1 = new THREE.Matrix4(), RC = new THREE.Raycaster();
-      var ROOTS = ["dCred", "dFail", "dStory", "dHome", "dOrd", "dMode", "dSalon", "dWash", "dShop", "dArms", "dWork", "dGarage", "dist", "dTalk"], U = VR.ui = {}, IMG = {};
+      var ROOTS = ["dVR", "dCred", "dFail", "dStory", "dHome", "dOrd", "dMode", "dSalon", "dWash", "dShop", "dArms", "dWork", "dGarage", "dist", "dTalk"], U = VR.ui = {}, IMG = {};
       try { var spc = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { spc.call(this, id); } catch (e) { /* палец из VR браузер не знает */ } }; } catch (e) { /* ничего */ }
 
       // ---------- окно страницы → холст ----------
@@ -34,7 +34,7 @@
 
       // ---------- панель ----------
       var P = { root: null, dirty: true, t: 0, cv: document.createElement("canvas"), hot: null, down: null, r: null }; P.tx = new THREE.CanvasTexture(P.cv); P.tx.encoding = THREE.sRGBEncoding; P.tx.minFilter = THREE.LinearFilter; P.tx.generateMipmaps = false;
-      P.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: P.tx, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); P.m.renderOrder = 900; P.m.visible = false; P.m.frustumCulled = false; scene.add(P.m);
+      P.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: P.tx, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); P.m.renderOrder = 996; P.m.visible = false; P.m.frustumCulled = false; scene.add(P.m);
       var MO = new MutationObserver(function () { P.dirty = true; }); document.addEventListener("scroll", function () { P.dirty = true; }, true);
       function openRoot() { for (var i = 0; i < ROOTS.length; i++) { var e = $(ROOTS[i]); if (e && !e.hidden) return e; } return null; }
       U.modal = function () { return P.m.visible; };
@@ -51,7 +51,7 @@
         var k = P.root.id === "dTalk" ? Math.min(0.0024, 1.35 / r.width) : Math.min(0.00215, 1.25 / r.width, 0.98 / r.height); P.k = k; P.m.scale.set((r.width + 8 / sc) * k, (r.height + 8 / sc) * k, 1);
       }
       // луч и точка
-      var RAY = [0, 1].map(function () { var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, -1], 3)); g.setAttribute("color", new THREE.Float32BufferAttribute([0.25, 0.9, 1, 0.05, 0.2, 0.25], 3)); var l = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, fog: false })), d = new THREE.Mesh(new THREE.CircleGeometry(0.008, 18), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); l.renderOrder = 910; d.renderOrder = 920; l.visible = d.visible = false; l.frustumCulled = d.frustumCulled = false; scene.add(l); scene.add(d); return { l: l, d: d }; });
+      var RAY = [0, 1].map(function () { var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, -1], 3)); g.setAttribute("color", new THREE.Float32BufferAttribute([0.25, 0.9, 1, 0.05, 0.2, 0.25], 3)); var l = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, fog: false })), d = new THREE.Mesh(new THREE.CircleGeometry(0.008, 18), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); l.renderOrder = 997; d.renderOrder = 998; l.visible = d.visible = false; l.frustumCulled = d.frustumCulled = false; scene.add(l); scene.add(d); return { l: l, d: d }; });
       var main = 1;
       function ev(t, el, x, y) { el.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 77, pointerType: "touch", isPrimary: true, button: 0, buttons: t === "pointerup" ? 0 : 1 })); }
       function hitUV(h) { // луч руки или палец, которым тычешь прямо в окно
@@ -74,7 +74,7 @@
       U.menu = function () { if (menuOpen) return; openWork(null); U.skip = true; };
 
       // ---------- подсказки перед глазами: мягко плывут за взглядом ----------
-      var N = { cv: document.createElement("canvas"), key: "", yaw: null, note: "", nT: 0 }; N.cv.width = 1024; N.cv.height = 400; N.tx = new THREE.CanvasTexture(N.cv); N.tx.encoding = THREE.sRGBEncoding; N.tx.minFilter = THREE.LinearFilter; N.tx.generateMipmaps = false; N.m = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.41), new THREE.MeshBasicMaterial({ map: N.tx, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); N.m.renderOrder = 890; N.m.visible = false; N.m.frustumCulled = false; scene.add(N.m);
+      var N = { cv: document.createElement("canvas"), key: "", yaw: null, note: "", nT: 0 }; N.cv.width = 1024; N.cv.height = 400; N.tx = new THREE.CanvasTexture(N.cv); N.tx.encoding = THREE.sRGBEncoding; N.tx.minFilter = THREE.LinearFilter; N.tx.generateMipmaps = false; N.m = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.41), new THREE.MeshBasicMaterial({ map: N.tx, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); N.m.renderOrder = 995; N.m.visible = false; N.m.frustumCulled = false; scene.add(N.m);
       U.note = function (t, s) { N.note = TR(t); N.nT = s || 2.4; };
       function vis(id) { var e = $(id); return e && !e.hidden; } function tx(id) { return ($(id).textContent || "").trim(); }
       function pill(g, t, y, f, fg, bg, mw) { g.font = f; var w = Math.min(mw || 960, g.measureText(t).width) + 44, h = parseInt(/(\d+)px/.exec(f)[1], 10) * 1.5; g.fillStyle = bg; rr(g, 512 - w / 2, y, w, h, h * 0.32); g.fill(); g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, 512, y + h * 0.53, mw || 960); return y + h + 10; }
@@ -127,9 +127,19 @@
         if (me.mode === "car" && car.m.cock) { AR.position.copy(car.m.cock.e0); AR.position.y -= 0.12; AR.position.z += 0.62; AR.position.x *= 0.45; car.m.cock.g.localToWorld(AR.position); AR.scale.setScalar(0.6); } else { AR.position.set(HD.p.x + Math.sin(N.yaw) * 0.95, HD.p.y - 0.60, HD.p.z + Math.cos(N.yaw) * 0.95); AR.scale.setScalar(0.7); } var w = Math.atan2(nx - player.x, nz - player.z), d = VR.wrap(w - (AR.w || 0)); AR.w = (AR.w || 0) + d * Math.min(1, dt * 7); AR.rotation.y = AR.w; if (Math.hypot(T.x - player.x, T.z - player.z) < 9) AR.visible = false;
       }
 
+      // ---------- настройки VR: открываются из меню «Город» ----------
+      (function () {
+        var A = $("dWork").querySelector(".acts"); function add(t, f) { var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = TR(t); b.addEventListener("click", f); A.insertBefore(b, A.firstChild); }
+        add("Настройки VR", function () { closeWork(); dlgOpen("dVR"); show(); }); add("Районы", function () { closeWork(); menuOpen = true; U.dist = true; $("dist").hidden = false; });
+        function show() { Array.prototype.forEach.call($("dVR").querySelectorAll("[data-k]"), function (g) { var v = VR.opt[g.dataset.k] || 0; Array.prototype.forEach.call(g.children, function (b) { b.classList.toggle("on", +b.dataset.v === +v); }); }); $("vrTime").textContent = $("bTime").textContent; $("vrRain").classList.toggle("on", state.rainOn); }
+        $("dVR").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (b) { VR.opt[b.parentNode.dataset.k] = +b.dataset.v; VR.save(); show(); } }); $("dVR").querySelector(".x").addEventListener("click", function () { dlgClose("dVR"); });
+        $("vrTime").addEventListener("click", function () { $("bTime").click(); show(); }); $("vrRain").addEventListener("click", function () { $("bRain").click(); show(); }); $("vrCal").addEventListener("click", function () { VR.calib(); U.note("Рост выровнен"); }); $("vrOut").addEventListener("click", function () { dlgClose("dVR"); VR.leave(); });
+      })();
+
       // ---------- кадр ----------
       U.start = function () { P.root = undefined; N.key = ""; N.yaw = null; WT.t = 0; }; U.stop = function () { P.m.visible = N.m.visible = WT.g.visible = WT.h.visible = AR.visible = false; RAY.forEach(function (r) { r.l.visible = r.d.visible = false; }); P.root = null; MO.disconnect(); };
       U.step = function (dt) {
+        if (U.dist && $("dist").hidden) { U.dist = false; menuOpen = false; }
         var r = openRoot(); setRoot(r); if (r) {
           if (P.rel) { P.at.copy(P.rel); VR.rig.localToWorld(P.at); P.yaw = VR.yawOf(VR.rig.quaternion) + P.ry; } else if (Math.hypot(P.at.x - HD.p.x, P.at.z - HD.p.z) > 3.2) placePanel(); P.t -= dt; var live = r.id === "dWash" || r.id === "dShop" || r.id === "dMode"; if ((P.dirty || live) && P.t <= 0) { P.dirty = false; P.t = live ? 0.06 : 0.09; drawPanel(); }
           P.m.position.copy(P.at); P.m.rotation.set(0, P.yaw + Math.PI, 0); if (r.id === "dTalk") P.m.rotation.set(-0.25, P.yaw + Math.PI, 0, "YXZ");

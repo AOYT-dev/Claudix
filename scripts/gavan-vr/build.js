@@ -39,6 +39,9 @@ R("if (camera.near !== 0.3) { camera.near = 0.3; camera.updateProjectionMatrix()
 R("pre: function () { OWNG.length = 0; if (!FP.live) return;", "pre: function () { OWNG.length = 0; if (!FP.live || VR.on) return;");
 R("post: function () { OWNG.forEach(function (o) { o.visible = true; });", "post: function () { if (VR.on) return 0; OWNG.forEach(function (o) { o.visible = true; });");
 
+R("    if (state.auto) state.t = (state.t + dt / 60) % 24;", "    if (VR.hush) { VR.sync(); draw(true); return; }\n    if (state.auto) state.t = (state.t + dt / 60) % 24;");
+R("Claudix.sound(ac, { tap: master,", "Claudix.sound(ac, { on: function () { return !VR.hush; }, tap: master,");
+
 // ---------- игра ----------
 R("function pickW(id) { if (!INV.w[id] || !me) return;", "function pickW(id) { if (!INV.w[id] || !me) return; if (VR.on && menuOpen && VR.arm) { VR.arm.put(id); hudGun(true); invSave(); return; }");
 R("      if (car.dead) th = 0;\n", "      if (VR.on) { st = VR.steer; th = VR.gas; hand = VR.hb; }\n      if (car.dead) th = 0;\n");
@@ -50,6 +53,7 @@ R("if (A.gun || c.gunM) poseGun(c, A, dt);", "if ((A.gun || c.gunM) && !(VR.on &
 R("      return (dx * _cf.x + dz * _cf.z) / (d * fl) > Math.cos(", "      if (VR.on) return (dx * _cf.x + dz * _cf.z) / (d * fl) > 0.5;\n      return (dx * _cf.x + dz * _cf.z) / (d * fl) > Math.cos(");
 before("    drawStars();\n    setTimeout(function () { var n = $(\"note\");", rd("slim.js") + rd("hands.js") + rd("play.js") + rd("car.js") + (fs.existsSync(path.join(D, "arms.js")) ? rd("arms.js") : "") + rd("ui.js"));
 R("  if (TEST) window.__gv = {\n", "  if (TEST) window.__gv = {\n    VR: VR,\n");
+R("teleport: teleport,", "teleport: teleport, CARIDS: Object.keys(MBY), takeV: function (V) { var D = vehToCar(V); takeCar(D); return D; },");
 // ---------- слова про кнопки: в шлеме управление другое ----------
 [["Подработай: кнопка «Город»", "Подработай: меню «Город» на кнопке B"], ["Следующий квест: золотая звезда на карте или кнопка «Город»", "Следующий квест: золотая звезда на карте или меню «Город» на кнопке B"], ["Пройдись до метки: джойстик или WASD", "Пройдись до метки: левый стик"], ["Отбейся! Бей кнопкой «Удар», уходи кнопкой «Уворот»", "Отбейся! Сожми кулак и бей по-настоящему"], ["Садись на мопед: подойди и жми «Сесть»", "Садись на мопед: подойди и жми A"], ["Угони тачку: подойди и жми «Угнать»", "Угони тачку: дёрни за ручку двери"], ["Нужна чужая тачка: вылезай и жми «Угнать» у любой", "Нужна чужая тачка: вылезай и дёрни ручку любой другой"], ["Оторвись от полиции: просто жми газ", "Оторвись от полиции: правый курок до упора"]].forEach(function (a) { R('"' + a[0] + '"', '"' + a[1] + '"'); });
 fs.writeFileSync(path.join(PUB, "gavan-vr.html"), s); console.log("gavan-vr.html", (s.length / 1024 | 0) + " КБ");

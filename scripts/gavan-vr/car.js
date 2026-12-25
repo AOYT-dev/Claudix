@@ -45,7 +45,7 @@
         K.t += dt; var yr = K.ph == null ? 0 : angD(C.h, K.ph) / Math.max(dt, 1e-3), ax = K.pv == null ? 0 : (vf - K.pv) / Math.max(dt, 1e-3); K.ph = C.h; K.pv = vf;
         if (K.dice) { var tg = -Math.atan(vf * yr / 9.81) * 0.9, tf = Math.atan(ax / 9.81) * 0.9; K.dv += ((tg - K.da) * 38 - K.dv * 2.2) * dt; K.da += K.dv * dt; K.dbv += ((tf - K.db) * 38 - K.dbv * 2.2) * dt; K.db += K.dbv * dt; K.dice.rotation.set(clamp(K.db, -1, 1), 0, clamp(K.da, -1, 1)); }
         if (K.spin && !K.bar) K.spin.rotation.z = V.ang; lever(K); if (K.lev) K.lev.p.rotation.x = -0.22 - V.hb * 0.62;
-        K.ct = (K.ct || 0) - dt; if (K.ct <= 0) { K.ct = VRQ ? 0.1 : 0.16; K.C.cluster(K, cockInfo(C)); if ((V.rn = (V.rn || 0) + 1) % 8 === 1) K.C.radio(K); }
+        K.ct = (K.ct || 0) - dt; if (K.ct <= 0) { K.ct = VRQ ? 0.1 : 0.16; K.C.cluster(K, cockInfo(C)); if ((K.rn = (K.rn || 0) + 1) % 8 === 1) K.C.radio(K); }
         C.m.root.updateMatrixWorld(true); K.eye.position.copy(K.e0); K.eye.rotation.set(0, Math.PI, 0, "YXZ"); K.eye.updateWorldMatrix(true, false); K.eye.getWorldPosition(a1); K.eye.getWorldQuaternion(q1);
         q2.setFromAxisAngle(UPY, -S.yaw); RIG.quaternion.copy(q1).multiply(q2); a2.copy(S.p).applyQuaternion(RIG.quaternion); RIG.position.copy(a1).sub(a2); VR.sync(); VR.rigYaw = VR.yawOf(RIG.quaternion);
         // аватар сидит так, чтобы его глаза были в точке водителя
