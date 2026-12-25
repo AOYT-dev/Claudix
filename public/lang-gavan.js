@@ -910,5 +910,8 @@ window.CX_EN = {
 "Сюжет начнётся с нуля: деньги, оружие, тачки, одежда и квартиры обнулятся. Открытый мир и гараж Виража не тронем.": "The story starts from zero: money, weapons, cars, clothes and apartments are reset. Open World and your Viraj garage stay as they are.",
 "Можно пройти заново и выбрать другую концовку. Сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся.": "You can play again and choose another ending. The story starts from zero: money, weapons, cars and apartments are reset.",
 "Начать сначала": "Start over",
-"Начать сначала?": "Start over?"
+"Начать сначала?": "Start over?",
+"Следующий квест": "Next quest",
+"Отменить": "Cancel",
+"Маршрут отменён": "Route cancelled"
 };
