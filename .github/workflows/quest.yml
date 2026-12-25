@@ -69,8 +69,17 @@ jobs:
           if [ "$MODE" = "собрать для магазина" ] && [ -z "$QUEST_APP_ID" ]; then echo "::error::Нет секрета QUEST_APP_ID (номер приложения из кабинета Meta)"; exit 1; fi
           npm ci --no-audit --no-fund
           node build.js
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-quest-${{ hashFiles('quest/build.js', 'quest/package-lock.json') }}
       - name: Собрать
-        run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleRelease
+        run: |
+          cd android && chmod +x gradlew
+          # Maven иногда отвечает «слишком много запросов»: ждём и пробуем ещё, скачанное не теряется
+          for i in 1 2 3; do ./gradlew --no-daemon assembleRelease && exit 0; [ $i -lt 3 ] && sleep 60; done; exit 1
       - name: Подписать для магазина
         if: inputs.mode == 'собрать для магазина'
         env:
