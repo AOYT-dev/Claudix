@@ -130,6 +130,11 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #btnAbil2 { width: 70px; height: 70px; right: calc(var(--gutter-r) + 132px); bottom: 132px; }
 #btnAbil2 .lbl { font-size: 0.64rem; padding: 0 3px; letter-spacing: -0.01em; }
 #btnAbil2[hidden] { display: none; }
+#btnSwap { width: 66px; height: 66px; right: calc(var(--gutter-r) + 22px); bottom: 214px; border-color: var(--hc, #fff); } #btnSwap img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; border-radius: 50%; } #btnSwap img[hidden] { display: none; } #btnSwap .lbl { font-size: .6rem; position: absolute; } #btnSwap .shp { position: absolute; left: 12%; right: 12%; bottom: 7px; height: 6px; border-radius: 3px; background: rgba(0,0,0,.65); overflow: hidden; } #btnSwap .shp i { display: block; height: 100%; background: #4be07a; transform-origin: 0 50%; } #btnSwap.off { opacity: .4; filter: grayscale(1); } #btnSwap.ready { box-shadow: 0 0 14px var(--hc, #fff); }
+#btnDuo { width: 76px; height: 76px; right: calc(var(--gutter-r) + 100px); bottom: 218px; border-color: var(--hc, #ffc933); } #btnDuo .lbl { font-size: .62rem; padding: 0 3px; } #btnDuo.ready { box-shadow: 0 0 26px var(--hc, #ffc933); animation: duoP .7s ease-in-out infinite alternate; } @keyframes duoP { to { transform: scale(1.1); } }
+body.team #btnRapid { bottom: 300px; } body.team #btnShield { bottom: 304px; }
+#duoCard { position: absolute; z-index: 30; left: 0; right: 0; top: 50%; height: 34vh; margin-top: -17vh; display: flex; align-items: center; justify-content: center; gap: 2vw; pointer-events: none; opacity: 0; overflow: hidden; background: linear-gradient(90deg, transparent, var(--hc, #ffc933) 18%, #0b0f1c 34%, #0b0f1c 66%, var(--hc, #ffc933) 82%, transparent); clip-path: polygon(0 22%, 100% 0, 100% 78%, 0 100%); } #duoCard b { font: 900 clamp(1.4rem, 5vw, 3.6rem)/1 var(--font-display); color: #fff; text-transform: uppercase; text-align: center; text-shadow: 0 0 24px var(--hc, #ffc933), 0 4px 0 #000; } #duoCard img { height: 135%; object-fit: contain; } #duoCard.on { animation: duoC 1.05s ease-out; } #duoCard.on #dcA { animation: duoA 1.05s ease-out; } #duoCard.on #dcB { animation: duoB 1.05s ease-out; } @keyframes duoC { 0% { opacity: 0; } 12%, 78% { opacity: 1; } 100% { opacity: 0; } } @keyframes duoA { 0% { transform: translateX(-60vw); } 22% { transform: none; } } @keyframes duoB { 0% { transform: translateX(60vw); } 22% { transform: none; } }
+.card .duo { margin: 6px 0 0; font-size: .82rem; color: #ffd98a; }
 #btnAbil2.ready { border-color: #ffd25a; box-shadow: 0 0 18px rgba(255, 210, 90, 0.75); }
 /* 3 и 4 способности (Хранитель Вирус) — левее основных кнопок */
 #btnAbil3 { width: 66px; height: 66px; right: calc(var(--gutter-r) + 214px); bottom: 34px; }
@@ -412,6 +417,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   #btnAbil2 { width: 64px; height: 64px; bottom: 112px; right: calc(var(--gutter-r) + 126px); }
   #btnAbil3 { width: 60px; height: 60px; bottom: 22px; right: calc(var(--gutter-r) + 196px); }
   #btnAbil4 { width: 60px; height: 60px; bottom: 96px; right: calc(var(--gutter-r) + 204px); }
+  #btnSwap { width: 58px; height: 58px; bottom: 128px; right: calc(var(--gutter-r) + 34px); } #btnDuo { width: 66px; height: 66px; bottom: 190px; right: calc(var(--gutter-r) + 82px); } body.team #btnRapid { bottom: 190px; right: calc(var(--gutter-r) + 8px); } body.team #btnShield { bottom: 184px; right: calc(var(--gutter-r) + 156px); }
   #btnRapid { width: 58px; height: 58px; bottom: 124px; right: calc(var(--gutter-r) + 30px); }
   #btnShield { width: 58px; height: 58px; bottom: 182px; right: calc(var(--gutter-r) + 86px); }
   .sr-n { font-size: clamp(40px, 9vw, 80px); margin: 6px 0; }
@@ -473,10 +479,13 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   <button class="btn btnK" id="btnAbil3" type="button" hidden><span class="lbl" id="abilLbl3"></span><i class="cdfill" id="cdFill3"></i></button>
   <button class="btn btnK" id="btnAbil4" type="button" hidden><span class="lbl" id="abilLbl4"></span><i class="cdfill" id="cdFill4"></i></button>
   <button class="btn" id="btnAtk" type="button"><span class="lbl">УДАР</span></button>
+  <button class="btn" id="btnSwap" type="button" hidden aria-label="Сменить героя"><img id="swapImg" alt=""><span class="lbl" id="swapLbl"></span><i class="shp"><i id="swapHp"></i></i></button>
+  <button class="btn" id="btnDuo" type="button" hidden><span class="lbl" id="duoLbl"></span><i class="cdfill" id="duoFill"></i></button>
   <button class="btn" id="btnRapid" type="button" hidden><span class="lbl" id="rapidLbl">Быстрый</span><i class="cdfill" id="rapidFill"></i></button>
   <button class="btn" id="btnShield" type="button" hidden><span class="lbl">Щит</span><i class="cdfill" id="shieldFill"></i></button>
 </div>
 
+<div id="duoCard" aria-hidden="true"><img id="dcA" alt=""><b id="dcN"></b><img id="dcB" alt=""></div>
 <div id="banner"><b id="banMain"></b><span id="banSub"></span></div>
 <div id="rewind" hidden></div>
 <div id="sunCap" hidden><b id="sunCapT"></b><span id="sunCapS"></span></div>
@@ -681,7 +690,7 @@ Claudix.ready(function () {
         save.spd = Math.min(SPD_MAX, Math.max(0, Math.floor(+d.spd || 0)));
         save.vk = Math.max(0, Math.floor(+d.vk || 0));
         save.sk = Math.max(0, Math.floor(+d.sk || 0));
-        save.vrw = d.vrw ? 1 : 0;
+        save.vrw = d.vrw ? 1 : 0; save.mate = save.owned.indexOf(d.mate) >= 0 && d.mate !== save.sel ? d.mate : ""; save.tk = Math.max(0, Math.min(99, Math.floor(+d.tk || 0))); save.tend = d.tend === "erase" || d.tend === "name" ? d.tend : "";
         if (Number.isInteger(d.myAb) && d.myAb >= 0) { save.myAb = d.myAb; save.myAbN = Math.max(0, Math.floor(+d.myAbN || 0)); }
       }
     } catch (e) { /* хранилище недоступно */ }
@@ -4859,7 +4868,7 @@ function growHair(P, F, H, cover) {
       }
       return;
     }
-    e.hp -= dmg; e.flash = 0.12; e.c.hitT = 0.2;
+    e.hp -= dmg; e.flash = 0.12; e.c.hitT = 0.2; if (!o.noDuo) duoGain(dmg);
     if (!o.silent) popText(e.pos.x, e.pos.y + 2.8 * e.scale, e.pos.z, String(Math.round(dmg)), o.color || "#ffffff", o.big);
     if (o.kx || o.kz) { e.kv.x += o.kx; e.kv.z += o.kz; }
     if (o.stun) e.stun = Math.max(e.stun, o.stun);
@@ -4983,6 +4992,7 @@ function growHair(P, F, H, cover) {
     burst(p.x, 1, p.z, p.color, 14, 7, 0.5, 0.24, 1); flashFx(p.x, 1.2, p.z, 0xffa040, 4, 0.25);
     for (var sm = 0; sm < 4; sm++) smokePuff(p.x + rnd(-0.6, 0.6), 0.8, p.z + rnd(-0.6, 0.6), 0x3a302a, 1.6, 1.1);
     shake = Math.max(shake, 0.12);
+    if (PROPS.length) propArea(p.x, p.z, p.splash * 0.8, p.dmg);
     enemies.forEach(function (e) {
       if (e.dead) return;
       var d = Math.hypot(e.pos.x - p.x, e.pos.z - p.z);
@@ -5057,6 +5067,7 @@ function growHair(P, F, H, cover) {
       p.pos.x += kx / kd * 0.6; p.pos.z += kz / kd * 0.6; clampPos(p.pos);
     }
     if (p.invis > 0) p.invis = 0;
+    if (p.hp <= 0 && teamSave()) return;
     if (p.hp <= 0 && adv) {
       p.hp = 0; p.dead = true; p.dash = null; setGhost(false); burst(p.pos.x, 1.5, p.pos.z, p.def.accent, 14, 5, 0.8, 0.25, 1); knockDown(p.c);
       banner(TR("Ты пал"), adv.mate && !adv.mate.dead ? TR("Напарник ещё бьётся. В следующей комнате ты вернёшься") : "");
@@ -5079,7 +5090,7 @@ function growHair(P, F, H, cover) {
     return n;
   }
   function meleeHit(range, cosArc, dmg, knock, mulFn, color) {
-    range *= rm();
+    range *= rm(); if (PROPS && PROPS.length) propMelee(player, range);
     var p = player, fx = Math.sin(p.face), fz = Math.cos(p.face), n = 0;
     enemies.forEach(function (e) {
       if (e.dead) return;
@@ -6407,7 +6418,7 @@ function growHair(P, F, H, cover) {
     if (input.abil && adv && adv.dboss && dbossAbil()) input.abil = false;
     if (input.abil) {
       input.abil = false;
-      if (p.abilT <= 0 && !p.dash && !(p.held > 0) && ABIL[def.id](p) !== false) { p.abilT = def.cd; p.atkAnim = 0.25; actStart(p.c, "abil_" + def.id, ABIL_DUR[def.id]); if (duel) netSend({ t: "da", k: 1, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) }); else if (adv && adv.mate && !adv.mate.bot) netSend({ t: "aa", k: 1, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) }); }
+      if (p.abilT <= 0 && !p.dash && !(p.held > 0) && ABIL[def.id](p) !== false) { p.abilT = def.cd; if (PROPS.length) propArea(p.pos.x, p.pos.z, 5 * rm(), 60); p.atkAnim = 0.25; actStart(p.c, "abil_" + def.id, ABIL_DUR[def.id]); if (duel) netSend({ t: "da", k: 1, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) }); else if (adv && adv.mate && !adv.mate.bot) netSend({ t: "aa", k: 1, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) }); }
     }
     if (input.abil2) {
       input.abil2 = false;
@@ -6453,7 +6464,7 @@ function growHair(P, F, H, cover) {
   function waveClear() {
     var r = run, bonus = Math.round(30 * r.wave * (1 + 0.15 * r.wave));
     r.earn += bonus;
-    var p = player; p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.3);
+    var p = player; p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.3); teamHeal(0.3); if (r.wave % 3 === 0) propsCity();
     popText(p.pos.x, 3.6, p.pos.z, "+" + bonus, "#ffc933", true);
     banner(TR("Волна ") + r.wave + TR(" пройдена"), "+" + bonus + TR(" монет и немного здоровья"));
     r.state = "break"; r.timer = 3.4;
@@ -6527,6 +6538,7 @@ function growHair(P, F, H, cover) {
     HEROES.forEach(function (d) {
       var owned = save.owned.indexOf(d.id) >= 0, sel = save.sel === d.id, btn; if (window.CLAUDIX_APP && d.tok && !owned) return;
       if (owned) btn = '<button class="act' + (sel ? " sec" : "") + '" data-do="pick" type="button"' + (sel ? " disabled" : "") + ">" + (sel ? TR("Выбран") : TR("Выбрать")) + "</button>" +
+        (sel ? "" : '<button class="act sec" data-do="mate" type="button">' + (save.mate === d.id ? TR("Напарник ✓ убрать") : TR("Взять в пару")) + "</button>" + (DUO[pairKey(save.sel, d.id)] ? '<p class="duo">' + TR("Общая ульта") + ": <b>" + DUO[pairKey(save.sel, d.id)].n + "</b>. " + DUO[pairKey(save.sel, d.id)].d + "</p>" : "")) +
         (d.mine && !window.CLAUDIX_APP ? '<button class="act tok reroll" data-do="tok" type="button">' + TR("Новая способность · ") + '<span class="cxtok-coin" aria-hidden="true"></span>' + TR("Скоро") + '</button>' : "");
       else if (d.roll) btn = '<button class="act" type="button" disabled>' + TR("Только из звёздной крутки") + "</button>";
       else if (d.tok) btn = '<button class="act tok" data-do="tok" type="button"><span class="cxtok-coin" aria-hidden="true"></span>' + TR("Скоро") + "</button>";
@@ -6550,8 +6562,9 @@ function growHair(P, F, H, cover) {
         if (save.money >= d.price && save.owned.indexOf(id) < 0) { save.money -= d.price; save.owned.push(id); save.sel = id; persist(); }
       } else if (what === "roll") { doRoll(); return; }
       else if (what === "tok") { if (window.CXTok) CXTok.open(); return; }
-      else if (what === "pick") { save.sel = id; persist(); }
-    } else if (save.owned.indexOf(id) >= 0) { save.sel = id; persist(); }
+      else if (what === "mate") { save.mate = save.mate === id ? "" : id; persist(); }
+      else if (what === "pick") { if (save.mate === id) save.mate = save.sel; save.sel = id; persist(); }
+    } else if (save.owned.indexOf(id) >= 0) { if (save.mate === id) save.mate = save.sel; save.sel = id; persist(); }
     refreshLobbyHero();
     renderCards();
   });
@@ -7392,7 +7405,7 @@ function growHair(P, F, H, cover) {
     enemies.forEach(function (e) { if (!e.dead) { e.dead = true; disposeChar(e.c); } });
     enemies.length = 0;
     while (projs.length) removeProj(projs.length - 1);
-    clearFx(); clearParticles(); clearPops();
+    clearFx(); clearParticles(); clearPops(); teamEnd(); propsClear(); slowT = 0; renderer.domElement.style.filter = "";
     if (player) { disposeChar(player.c); player = null; }
     run = null;
   }
@@ -7408,7 +7421,7 @@ function growHair(P, F, H, cover) {
     lobby.group.visible = false; $("slabels").hidden = true; $("lpanel").hidden = true; lobby.near = null;
     if (player) { disposeChar(player.c); player = null; }
     var def = HERO_BY_ID[save.sel];
-    player = makePlayer(def);
+    player = makePlayer(def); teamStart(def, HERO_BY_ID[save.mate]); propsCity();
     run = { wave: 0, state: "break", timer: 1.6, queue: [], spawnT: 0, earn: 0, kills: 0, cap: 10, committed: false };
     mode = "play"; paused = false;
     input.jx = input.jy = 0; input.btnAtk = false; input.abil = false; input.keys = {};
@@ -7478,6 +7491,8 @@ function growHair(P, F, H, cover) {
   holdBtn($("btnAbil2"), function () { input.abil2 = true; }, function () {});
   holdBtn($("btnAbil3"), function () { input.abil3 = true; }, function () {});
   holdBtn($("btnAbil4"), function () { input.abil4 = true; }, function () {});
+  holdBtn($("btnSwap"), function () { swapHero(); }, function () {}); holdBtn($("btnDuo"), function () { duoCast(); }, function () {});
+  window.addEventListener("keydown", function (e) { if (e.repeat || mode !== "play") return; if (e.code === "KeyT" || e.code === "Tab") { if (TEAM) e.preventDefault(); swapHero(); } else if (e.code === "KeyG") duoCast(); });
   holdBtn($("btnShield"), function () { rwShield(); }, function () { /* разовое нажатие */ });
   holdBtn($("btnRapid"), function () { rwRapid(); }, function () { /* разовое нажатие */ });
   window.addEventListener("keydown", function (e) { if (e.code === "KeyF") rwShield(); else if (e.code === "KeyR") rwRapid(); });
@@ -7506,7 +7521,7 @@ function growHair(P, F, H, cover) {
   // ---------- геймпад (Xbox, PlayStation, MFi) ----------
   // Левый стик — ходьба, R2/RT — удар, R1/RB — способность, L1/LB и L2/LT — вторая способность,
   // A/✕ — «Войти» и дальше по сюжету, B/○ и Start — пауза и закрыть, X/□ — щит, Y/△ — быстрые удары, крестовина — стрелки.
-  var PAD_KEYS = { 7: "KeyJ", 5: "KeyK", 4: "KeyL", 6: "KeyL", 0: "Enter", 1: "Escape", 9: "Escape", 2: "KeyF", 3: "KeyR", 12: "ArrowUp", 13: "ArrowDown", 14: "ArrowLeft", 15: "ArrowRight" };
+  var PAD_KEYS = { 7: "KeyJ", 5: "KeyK", 4: "KeyL", 6: "KeyL", 0: "Enter", 1: "Escape", 9: "Escape", 2: "KeyF", 3: "KeyR", 10: "KeyT", 11: "KeyG", 12: "ArrowUp", 13: "ArrowDown", 14: "ArrowLeft", 15: "ArrowRight" };
   var padPrev = {}, padStick = false;
   function padKey(type, code) { try { window.dispatchEvent(new KeyboardEvent(type, { code: code, key: code, bubbles: true, cancelable: true })); } catch (err) { /* старый браузер */ } }
   function padPoll() {
@@ -9969,6 +9984,151 @@ function growHair(P, F, H, cover) {
     renderer.render(LAB.sc, LAB.cam);
   }
 
+  /*LG:duo>*/
+  // ================= ПАРЫ: два героя в бою, смена на ходу и общая ульта =================
+  var TEAM = null, DUO_NEED = 900, slowT = 0;
+  function pairKey(a, b) { return a < b ? a + "+" + b : b + "+" + a; }
+  function duoFoes(x, z, R, fn) { enemies.slice().forEach(function (e) { if (e.dead) return; var dx = e.pos.x - x, dz = e.pos.z - z, d = Math.hypot(dx, dz) || 0.001; if (d < R + e.r) fn(e, dx / d, dz / d, d); }); }
+  function duoHit(x, z, R, dmg, o) { o = o || {}; duoFoes(x, z, R, function (e, ux, uz) { hurtEnemy(e, dmg, { color: o.color || "#ffd666", big: true, noDuo: true, stun: o.stun || 0, burn: o.burn || 0, burnDps: o.burnDps || 0, kx: ux * (o.k || 0) * e.kb, kz: uz * (o.k || 0) * e.kb }); }); propArea(x, z, R, dmg); }
+  function duoTicks(n, gap, fn) { var i = 0, c = 0; addFx(n * gap + 0.05, function (k, dt) { c += dt; while (i < n && c >= i * gap) fn(i++); }); }
+  function duoPull(x, z, R, dt, v) { duoFoes(x, z, R, function (e, ux, uz, d) { if (isBossE(e) || d < 0.6) return; e.pos.x -= ux * v * dt; e.pos.z -= uz * v * dt; clampPos(e.pos); }); }
+  function duoAim(p, R) { var t = nearest(p.pos.x, p.pos.z, R || 14); return t ? { x: t.e.pos.x, z: t.e.pos.z } : { x: p.pos.x + Math.sin(p.face) * 5, z: p.pos.z + Math.cos(p.face) * 5 }; }
+  var DUO = {
+    "storm+virus": { n: TR("Зелёная гроза"), d: TR("Братья бьют вместе: молнии взламывают всех, и враги дерутся между собой"), c: 0x39ff88, f: function (p) {
+      duoTicks(16, 0.11, function (i) { var L = enemies.filter(function (e) { return !e.dead; }), t = L.length ? L[i % L.length] : null, x = t ? t.pos.x : p.pos.x + rnd(-9, 9), z = t ? t.pos.z : p.pos.z + rnd(-9, 9); boltFx(new THREE.Vector3(x + rnd(-2, 2), 15, z - 2), new THREE.Vector3(x, 0.2, z), i % 2 ? 0x39ff88 : 0x35e0ff, 0.3); flashFx(x, 0.6, z, 0x39ff88, 3.5, 0.2); duoHit(x, z, 2.6, 46, { color: "#7dffb0", stun: 0.3 }); if (t && !t.dead) { infect(t, 6); if (!isBossE(t) && !t.duel && !t.proxy) { t.hacked = 6; t.wind = 0; } } shake = Math.max(shake, 0.25); }); } },
+    "cobalt+storm": { n: TR("Громовой таран"), d: TR("Кобальт несётся вперёд, а по его броне бьёт молния"), c: 0x5ad8ff, f: function (p) {
+      var a = duoAim(p, 16), an = Math.atan2(a.x - p.pos.x, a.z - p.pos.z), fx = Math.sin(an), fz = Math.cos(an); p.face = an; p.iframes = 1.4; duoTicks(9, 0.09, function () { p.pos.x += fx * 1.5; p.pos.z += fz * 1.5; clampPos(p.pos); boltFx(new THREE.Vector3(p.pos.x, 14, p.pos.z), new THREE.Vector3(p.pos.x, 1.4, p.pos.z), 0x9ff3ff, 0.22); ringFx(p.pos.x, p.pos.z, 3.6, 0.3, 0x5ad8ff, 0.8); duoHit(p.pos.x, p.pos.z, 3.6, 58, { color: "#9ff3ff", stun: 0.5, k: 13 }); shake = Math.max(shake, 0.35); }); } },
+    "phantom+shade": { n: TR("Двойная тень"), d: TR("Оба исчезают и бьют каждого врага со спины"), c: 0x9b6bff, f: function (p) {
+      p.iframes = 1.8; setGhost(true); p.invis = Math.max(p.invis, 1.7); duoTicks(12, 0.13, function (i) { var L = enemies.filter(function (e) { return !e.dead; }); if (!L.length) return; var t = L[i % L.length], a = Math.random() * 6.28; slashFx(t.pos.x, t.pos.z, a, 3.2, i % 2 ? 0x7fe8ff : 0xb48cff); smokePuff(t.pos.x, 1.2, t.pos.z, 0x1b1530, 1.6, 0.5); hurtEnemy(t, 95, { color: "#d9b8ff", big: true, noDuo: true, stun: 0.4 }); }); } },
+    "flame+graviton": { n: TR("Огненный смерч"), d: TR("Гравитация затягивает врагов в воронку из огня"), c: 0xff8a2a, f: function (p) {
+      var a = duoAim(p), t2 = 0; addFx(2.6, function (k, dt) { duoPull(a.x, a.z, 11, dt, 9); t2 -= dt; for (var q = 0; q < 5; q++) { var h = Math.random(), an = tAll * 9 + q * 1.26 + h * 5, r = 0.6 + h * 2.6; emit(PS_GLOW, a.x + Math.cos(an) * r, h * 6, a.z + Math.sin(an) * r, q % 2 ? 0xff7a1a : 0xffc040, -Math.sin(an) * 5, 2.4, Math.cos(an) * 5, 0.5, 0.75, { grav: 0, drag: 1 }); } if (t2 <= 0) { t2 = 0.3; duoHit(a.x, a.z, 4.5, 36, { color: "#ffb36b", burn: 3, burnDps: 9 }); } }, function () { fireWaveFx(a.x, a.z, 9, 0.7); duoHit(a.x, a.z, 9, 90, { color: "#ffb36b", burn: 4, burnDps: 10, k: 14 }); }); } },
+    "abyss+graviton": { n: TR("Горизонт событий"), d: TR("Чёрная дыра на всю арену, а потом всех швыряет об землю"), c: 0xa050ff, f: function (p) {
+      var a = duoAim(p), t2 = 0; blackHoleFx(a.x, a.z, 11, null, 3.4); addFx(3.3, function (k, dt) { duoPull(a.x, a.z, 16, dt, 7 + k * 6); t2 -= dt; if (t2 <= 0) { t2 = 0.35; duoHit(a.x, a.z, 5, 30, { color: "#d9b8ff" }); } }, function () { shake = 0.8; duoHit(a.x, a.z, 9, 130, { color: "#d9b8ff", stun: 1, k: 18 }); }); } },
+    "abyss+sol": { n: TR("Рождение звезды"), d: TR("Чёрная дыра сжимает всё в точку, и в ней вспыхивает солнце"), c: 0xffc23a, f: function (p) {
+      var a = duoAim(p); blackHoleFx(a.x, a.z, 9, null, 1.9); addFx(1.8, function (k, dt) { duoPull(a.x, a.z, 14, dt, 11); }, function () { solNovaFx(a.x, a.z, 12); duoHit(a.x, a.z, 12, 230, { color: "#ffd060", burn: 4, burnDps: 12, k: 16 }); }); } },
+    "sirius+sol": { n: TR("Затмение"), d: TR("Свет гаснет, и две звезды бьют из темноты"), c: 0xffe9a0, f: function (p) {
+      var x = p.pos.x, z = p.pos.z, el = renderer.domElement; el.style.transition = "filter .3s"; el.style.filter = "brightness(.38) contrast(1.25)"; enemies.forEach(function (e) { if (!e.dead) e.stun = Math.max(e.stun, isBossE(e) ? 1 : 2.4); }); addFx(1.1, function () { }, function () { el.style.filter = ""; solNovaFx(x, z, 13); ringFx(x, z, 15, 0.9, 0x9fdcff, 0.9); duoHit(x, z, 14, 200, { color: "#ffe9a0", stun: 1.2, burn: 3, burnDps: 10, k: 10 }); p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.25); }); } },
+    "beta+sirius": { n: TR("Лёд и лава"), d: TR("Холодный луч и лавовые фонтаны по кругу"), c: 0xff6a3a, f: function (p) {
+      var x = p.pos.x, z = p.pos.z; duoTicks(10, 0.14, function (i) { var an = i / 10 * 6.283, ex = x + Math.sin(an) * 7, ez = z + Math.cos(an) * 7; beamFx(new THREE.Vector3(x, 1.7, z), new THREE.Vector3(ex, 1, ez), i % 2 ? 0x9fdcff : 0xff4a1a, 0.5, 0.35); betaEruptFx(ex, ez, 2.4); duoHit(ex, ez, 3.4, 74, { color: "#ffb36b", burn: 3, burnDps: 9, stun: 0.4 }); }); } },
+    "flame+titan": { n: TR("Вулкан"), d: TR("Титан раскалывает землю, Пламень зажигает трещины"), c: 0xff5a14, f: function (p) {
+      var x = p.pos.x, z = p.pos.z; quakeFx(x, z, 10); for (var i = 0; i < 8; i++) spikeLine(x, z, Math.sin(i * 0.785), Math.cos(i * 0.785), 7, 1.25, function (sx, sz) { duoHit(sx, sz, 1.8, 44, { color: "#ffb36b", burn: 4, burnDps: 9, stun: 0.3 }); }); addFx(0.7, function () { }, function () { fireWaveFx(x, z, 11, 0.8); duoHit(x, z, 11, 90, { color: "#ffb36b", burn: 4, burnDps: 9, k: 12 }); }); } },
+    "cobalt+titan": { n: TR("Живая крепость"), d: TR("Два тяжеловеса держат строй: удар по земле, щит и немного здоровья"), c: 0x5aa0ff, f: function (p) {
+      var x = p.pos.x, z = p.pos.z; quakeFx(x, z, 9); duoHit(x, z, 9, 150, { color: "#9fc8ff", stun: 1.6, k: 15 }); p.iframes = 5; p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.35); addFx(5, function (k, dt) { if (player && Math.random() < dt * 14) { var a = Math.random() * 6.28; burst(player.pos.x + Math.cos(a) * 1.2, 1 + Math.random() * 1.4, player.pos.z + Math.sin(a) * 1.2, 0x5aa0ff, 1, 0.6, 0.4, 0.16, 0.8); } }); } },
+    "chronos+virus": { n: TR("Перемотка"), d: TR("Время замирает, а код переписывает бой: враги ранены, здоровье вернулось"), c: 0xffd25a, f: function (p) {
+      timeStopFx(p.pos.x, p.pos.z, 16, 4.5); enemies.forEach(function (e) { if (e.dead) return; e.frozenT = isBossE(e) ? 2 : 4.5; infect(e, 7); }); duoTicks(8, 0.4, function () { duoHit(player.pos.x, player.pos.z, 18, 30, { color: "#ffd25a" }); }); p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.5); } },
+    "echo+shade": { n: TR("Ход конём"), d: TR("Прыжок, которого никто не ждёт: буквой Г, снова и снова"), c: 0xe8ecf4, f: function (p) {
+      p.iframes = 2; duoTicks(8, 0.2, function (i) { var L = enemies.filter(function (e) { return !e.dead; }); if (!L.length) return; var t = L[i % L.length], ox = p.pos.x, oz = p.pos.z; p.pos.x = t.pos.x + (i % 2 ? 1.2 : -1.2); p.pos.z = t.pos.z + 0.6; clampPos(p.pos); beamFx(new THREE.Vector3(ox, 1, oz), new THREE.Vector3(p.pos.x, 1, oz), 0xe8ecf4, 0.3, 0.3); beamFx(new THREE.Vector3(p.pos.x, 1, oz), new THREE.Vector3(p.pos.x, 1, p.pos.z), 0x9b6bff, 0.3, 0.3); slashFx(t.pos.x, t.pos.z, Math.random() * 6, 3.4, 0xe8ecf4); duoHit(t.pos.x, t.pos.z, 3, 120, { stun: 0.6, k: 6 }); }); } }
+  };
+  var DUO_ANY = { n: TR("Удар двоих"), d: TR("Оба героя бьют в одну точку"), c: 0xffc933, f: function (p) { var a = duoAim(p, 12), A = TEAM.p[0].def, B = TEAM.p[1].def; [A, B].forEach(function (h, i) { addFx(0.25 + i * 0.28, function () { }, function () { ringFx(a.x, a.z, 8, 0.5, h.accent, 0.95); flashFx(a.x, 1.2, a.z, h.accent, 6, 0.3); burst(a.x, 1, a.z, h.accent, 26, 9, 0.7, 0.24, 1); shake = Math.max(shake, 0.4); duoHit(a.x, a.z, 7, 110, { stun: 0.8, k: 10 }); }); }); } };
+  function duoOf(a, b) { return DUO[pairKey(a, b)] || DUO_ANY; }
+  function heroHud(def) {
+    $("hName").textContent = def.name; $("abilLbl").textContent = def.abilName; $("btnAbil").classList.toggle("long", (def.abilName || "").length > 8);
+    [2, 3, 4].forEach(function (n) { $("abilLbl" + n).textContent = def["abil" + n + "Name"] || ""; $("btnAbil" + n).hidden = !def["abil" + n]; });
+  }
+  function teamHud() {
+    var on = !!TEAM && !duel; $("btnSwap").hidden = $("btnDuo").hidden = !on; document.body.classList.toggle("team", on); if (!on) return; var o = TEAM.p[1 - TEAM.i], im = PORTRAITS[o.def.id]; $("btnSwap").style.setProperty("--hc", hex(o.def.accent)); $("swapImg").src = im || ""; $("swapImg").hidden = !im; $("swapLbl").textContent = im ? "" : o.def.name;
+    $("duoLbl").textContent = TEAM.D.n; $("btnDuo").style.setProperty("--hc", hex(TEAM.D.c));
+  }
+  function teamStart(a, b) {
+    TEAM = null; if (!b || a.id === b.id || !player) { teamHud(); return; }
+    var q = makePlayer(b); q.c.root.visible = false; q.c.bench = true; TEAM = { p: [player, q], i: 0, cd: 0, duo: 0, D: duoOf(a.id, b.id) }; if (!PORTRAITS[a.id]) heroPortrait(a.id); if (!PORTRAITS[b.id]) heroPortrait(b.id); teamHud();
+  }
+  function teamEnd() { if (!TEAM) { teamHud(); return; } TEAM.p.forEach(function (q) { if (q !== player) disposeChar(q.c); }); TEAM = null; teamHud(); }
+  function swapHero(force) {
+    if (!TEAM || !player || mode !== "play" || duel) return false; var q = TEAM.p[1 - TEAM.i], p = player; if (q.dead || q.hp <= 0) { if (!force) popText(p.pos.x, 3.4, p.pos.z, TR("Напарник без сил"), "#ff8a8a", false); return false; }
+    if (!force && (TEAM.cd > 0 || p.dead || p.possess || p.dash || p.held > 0 || p.kShield > 0 || p.kRise > 0 || p.dark > 0)) return false;
+    if (p.ghost) setGhost(false); p.invis = 0; q.pos.set(p.pos.x, 0, p.pos.z); q.face = p.face; q.iframes = force ? 1.6 : 0.6; q.atkT = 0; TEAM.i = 1 - TEAM.i; player = q; q.c.root.visible = true; q.c.bench = false; p.c.bench = true;
+    if (!force) p.c.root.visible = false; TEAM.cd = 1.1; actStart(q.c, "abil_" + q.def.id, 0.35); ringFx(q.pos.x, q.pos.z, 4.2, 0.35, q.def.accent, 0.95); burst(q.pos.x, 1.3, q.pos.z, q.def.accent, 20, 7, 0.5, 0.2, 0.8); duoFoes(q.pos.x, q.pos.z, 3.8, function (e, ux, uz) { hurtEnemy(e, 24, { kx: ux * 9 * e.kb, kz: uz * 9 * e.kb, stun: 0.25 }); });
+    heroHud(q.def); teamHud(); buzz("light"); return true;
+  }
+  // герой упал, но второй ещё на ногах: бой продолжается
+  function teamSave() { if (!TEAM || duel) return false; var p = player, q = TEAM.p[1 - TEAM.i]; if (q.dead || q.hp <= 0) return false; p.hp = 0; p.dead = true; burst(p.pos.x, 1.5, p.pos.z, p.def.accent, 14, 5, 0.8, 0.25, 1); knockDown(p.c); swapHero(true); banner(q.def.name, TR("в бою! ") + p.def.name + TR(" без сил")); return true; }
+  function teamHeal(k) { if (!TEAM) return; TEAM.p.forEach(function (q) { if (q === player) return; if (q.dead) { q.dead = false; q.hp = Math.round(q.maxHp * k * 0.6); q.c.down = false; q.c.body.rotation.set(0, 0, 0); } else q.hp = Math.min(q.maxHp, q.hp + q.maxHp * k); }); }
+  function duoGain(d) { if (TEAM && TEAM.duo < 1) { TEAM.duo = Math.min(1, TEAM.duo + d / DUO_NEED); if (TEAM.duo >= 1) { popText(player.pos.x, 3.9, player.pos.z, TR("ОБЩАЯ УЛЬТА!"), hex(TEAM.D.c), true); buzz("heavy"); } } }
+  function duoCast() {
+    if (!TEAM || !player || player.dead || TEAM.duo < 1 || player.possess || player.dash || mode !== "play" || paused) return; var p = player, q = TEAM.p[1 - TEAM.i], D = TEAM.D; TEAM.duo = 0; TEAM.casts = (TEAM.casts || 0) + 1; slowT = 0.55; shake = Math.max(shake, 0.3);
+    // напарник выходит рядом на пару секунд
+    if (!q.dead) { var s = 1.7, a = p.face + Math.PI / 2; q.c.root.position.set(p.pos.x + Math.sin(a) * s, 0, p.pos.z + Math.cos(a) * s); clampPos(q.c.root.position); q.c.body.rotation.y = p.face; q.c.root.visible = true; actStart(q.c, "abil_" + q.def.id, 0.8); ringFx(q.c.root.position.x, q.c.root.position.z, 2.4, 0.4, q.def.accent, 0.9); addFx(1.5, function () { }, function () { if (TEAM && q.c.bench) { burst(q.c.root.position.x, 1.3, q.c.root.position.z, q.def.accent, 12, 4, 0.5, 0.18, 0.7); q.c.root.visible = false; } }); }
+    p.iframes = Math.max(p.iframes, 1.2); actStart(p.c, "abil_" + p.def.id, 0.8); $("duoCard").style.setProperty("--hc", hex(D.c)); $("dcA").src = PORTRAITS[p.def.id] || ""; $("dcB").src = PORTRAITS[q.def.id] || ""; $("dcN").textContent = D.n; var el = $("duoCard"); el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); buzz("success");
+    addFx(0.22, function () { }, function () { if (player && TEAM) { D.f(player); if (adv && adv.ten && adv.ten.onDuo) adv.ten.onDuo(D); } });
+  }
+  function teamTick(dt) {
+    if (!TEAM) return; TEAM.cd = Math.max(0, TEAM.cd - dt); var q = TEAM.p[1 - TEAM.i]; q.atkT -= dt; q.abilT -= dt; ["abil2T", "abil3T", "abil4T"].forEach(function (k) { if (q[k] > 0) q[k] -= dt; }); if (!q.dead) q.hp = Math.min(q.maxHp, q.hp + q.maxHp * 0.012 * dt);
+    $("swapHp").style.transform = "scaleX(" + Math.max(0, q.hp / q.maxHp).toFixed(3) + ")"; $("btnSwap").classList.toggle("off", q.dead); $("btnSwap").classList.toggle("ready", TEAM.cd <= 0 && !q.dead); $("duoFill").style.transform = "scaleY(" + (1 - TEAM.duo).toFixed(3) + ")"; $("btnDuo").classList.toggle("ready", TEAM.duo >= 1);
+  }
+
+  // ================= ЛОМАЕМЫЕ АРЕНЫ =================
+  // Предметы ломаются от ударов. Тяжёлое (машину, бочку, ящик) удар швыряет во врагов. Баки взрываются, щитки бьют током.
+  var PROPS = [], PROP_K = {
+    car: { r: 1.5, hp: 90, fly: 190, boom: 4.6, dmg: 120, c: 0xff7a1a }, crate: { r: 0.8, hp: 30, fly: 70, loot: true, c: 0xb98a55 }, barrel: { r: 0.6, hp: 16, fly: 90, boom: 4, dmg: 110, c: 0xff5a1a }, lamp: { r: 0.35, hp: 26, shock: 3.6, dmg: 60, c: 0x9ff3ff },
+    column: { r: 1.0, hp: 170, fall: 4.4, dmg: 210, c: 0x9a948a }, panel: { r: 0.8, hp: 44, shock: 5, dmg: 70, c: 0x35e0ff }, vat: { r: 1.2, hp: 80, boom: 5, dmg: 90, burn: 4, c: 0xffa040 }, glass: { r: 1.1, hp: 24, c: 0xbfe8ff, suck: true }, bench: { r: 1.0, hp: 34, fly: 80, c: 0x6a5a48 }, vent: { r: 0.9, hp: 50, fly: 110, c: 0x8a929e }, capsule: { r: 0.9, hp: 60, c: 0x8ae8ff }, board: { r: 0.9, hp: 30, shock: 3, dmg: 40, c: 0x3ae8ff }
+  }, PROP_G = {}, CAR_COL = [0xb83a2a, 0x2f6fd6, 0xe0a21a, 0xd8d8d4, 0x3a5a3a, 0x24262c];
+  function propGeo(kind, v) {
+    var key = kind + v; if (PROP_G[key]) return PROP_G[key]; var P = [], B = function (w, h, d, x, y, z, c, ry) { P.push({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z, 0, ry || 0, 0), c: c }); }, C = function (r0, r1, h, x, y, z, c, s, rx, rz) { P.push({ g: new THREE.CylinderGeometry(r0, r1, h, s || 16), m: M4(x, y, z, rx || 0, 0, rz || 0), c: c }); };
+    if (kind === "car") { var q = carGeoParts(4.1, 1.8), cc = CAR_COL[v % 6]; P.push({ g: q.body, c: cc }); P.push({ g: q.glass, c: 0x10151c }); [[-1.25, 0.86], [1.25, 0.86], [-1.25, -0.86], [1.25, -0.86]].forEach(function (w) { C(0.36, 0.36, 0.24, w[0], 0.36, w[1], 0x14151a, 18, Math.PI / 2); C(0.18, 0.18, 0.26, w[0], 0.36, w[1], 0xaab0b8, 12, Math.PI / 2); }); B(0.06, 0.14, 0.4, 2.06, 0.72, 0.6, 0xfff2c0); B(0.06, 0.14, 0.4, 2.06, 0.72, -0.6, 0xfff2c0); B(0.06, 0.14, 0.4, -2.06, 0.74, 0.6, 0xd01818); B(0.06, 0.14, 0.4, -2.06, 0.74, -0.6, 0xd01818); }
+    else if (kind === "crate") { B(1.2, 1.2, 1.2, 0, 0.6, 0, 0x9a7044); [[0, 1.14], [0, 0.06]].forEach(function (y) { [-0.6, 0.6].forEach(function (s) { B(1.28, 0.16, 0.08, 0, y[1], s, 0x6a4a2a); B(0.08, 0.16, 1.28, s, y[1], 0, 0x6a4a2a); }); }); [-0.6, 0.6].forEach(function (a) { [-0.6, 0.6].forEach(function (b) { B(0.14, 1.2, 0.14, a, 0.6, b, 0x6a4a2a); }); }); }
+    else if (kind === "barrel") { C(0.42, 0.42, 1.2, 0, 0.6, 0, 0xc23a1a, 20); [0.08, 0.6, 1.12].forEach(function (y) { C(0.45, 0.45, 0.07, 0, y, 0, 0x6a2a18, 20); }); B(0.5, 0.36, 0.02, 0, 0.62, 0.42, 0xffd23f); }
+    else if (kind === "lamp") { C(0.09, 0.14, 4.2, 0, 2.1, 0, 0x2a2e36, 12); B(1.3, 0.1, 0.16, 0.5, 4.2, 0, 0x2a2e36); B(0.6, 0.08, 0.26, 0.9, 4.12, 0, 0xfff2c8); C(0.26, 0.32, 0.3, 0, 0.15, 0, 0x1c1f25, 12); }
+    else if (kind === "column") { C(0.62, 0.66, 5.4, 0, 2.7, 0, 0xb8b2a6, 20); C(0.86, 0.86, 0.4, 0, 0.2, 0, 0x8a857b, 20); C(0.86, 0.7, 0.4, 0, 5.3, 0, 0x8a857b, 20); C(0.68, 0.68, 0.5, 0, 2.2, 0, 0xe0a21a, 20); }
+    else if (kind === "panel") { B(1.3, 2.2, 0.7, 0, 1.1, 0, 0x4c545e); B(1.1, 1.9, 0.04, 0, 1.12, 0.36, 0x2a3038); for (var k = 0; k < 6; k++) B(0.16, 0.08, 0.03, -0.36 + (k % 3) * 0.36, 1.7 - (k / 3 | 0) * 0.3, 0.39, k % 2 ? 0x39ff88 : 0xff4a3a); B(0.4, 0.4, 0.03, 0, 0.7, 0.39, 0xffd23f); }
+    else if (kind === "vat") { C(1.15, 1.0, 1.5, 0, 0.75, 0, 0x4a4038, 26); C(1.2, 1.2, 0.16, 0, 1.46, 0, 0x2e2824, 26); C(1.02, 1.02, 0.06, 0, 1.52, 0, 0xffa040, 26); }
+    else if (kind === "bench") { B(2, 0.12, 0.6, 0, 0.56, 0, 0x8a6240); B(2, 0.5, 0.1, 0, 0.92, -0.28, 0x8a6240); [-0.8, 0.8].forEach(function (x) { B(0.1, 0.56, 0.6, x, 0.28, 0, 0x24262c); }); }
+    else if (kind === "vent") { B(1.4, 1.1, 1.4, 0, 0.55, 0, 0x8a929e); C(0.5, 0.5, 0.1, 0, 1.14, 0, 0x2a2e36, 20); B(1.5, 0.08, 1.5, 0, 1.08, 0, 0x6c747f); }
+    else if (kind === "capsule") { C(0.85, 0.95, 0.4, 0, 0.2, 0, 0x2a2e36, 24); C(0.85, 0.85, 0.3, 0, 3, 0, 0x2a2e36, 24); C(0.07, 0.07, 2.6, 0.7, 1.6, 0, 0x6c747f, 8); C(0.07, 0.07, 2.6, -0.7, 1.6, 0, 0x6c747f, 8); }
+    else if (kind === "glass") { B(0.12, 3.4, 0.2, -1.4, 1.7, 0, 0x3a414c); B(0.12, 3.4, 0.2, 1.4, 1.7, 0, 0x3a414c); B(2.8, 0.14, 0.2, 0, 3.4, 0, 0x3a414c); }
+    else if (kind === "board") { B(1.5, 1.1, 0.12, 0, 1.9, 0, 0x0e1218); B(1.36, 0.96, 0.02, 0, 1.9, 0.07, 0x1e8ab0); C(0.07, 0.09, 1.4, 0, 0.7, 0, 0x2a2e36, 10); C(0.4, 0.4, 0.06, 0, 0.03, 0, 0x2a2e36, 16); }
+    var g = mergeParts(P); g.userData.keep = true; return PROP_G[key] = g;
+  }
+  var PROP_M = null, PROP_GLASS = null;
+  function propAdd(kind, x, z, ry, v) {
+    if (!PROP_M) { PROP_M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25 }); PROP_M.userData.shared = true; PROP_GLASS = new THREE.MeshStandardMaterial({ color: col(0x9fe0ff), transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.3, depthWrite: false }); PROP_GLASS.userData.shared = true; }
+    var K = PROP_K[kind], g = new THREE.Group(), m = new THREE.Mesh(propGeo(kind, kind === "car" ? (v == null ? Math.random() * 6 | 0 : v) : 0), PROP_M); m.castShadow = GFX.hi; m.receiveShadow = true; g.add(m); if (kind === "glass" || kind === "capsule") { var gl = new THREE.Mesh(kind === "glass" ? pgeo("pGl", function () { return new THREE.BoxGeometry(2.7, 3.3, 0.05); }) : pgeo("pCp", function () { return new THREE.CylinderGeometry(0.72, 0.72, 2.6, 22, 1, true); }), PROP_GLASS); gl.position.y = 1.7; g.add(gl); }
+    g.position.set(x, 0, z); g.rotation.y = ry || 0; scene.add(g); var o = { kind: kind, K: K, g: g, x: x, z: z, r: K.r, hp: K.hp, dead: false }; PROPS.push(o); return o;
+  }
+  function propsClear() { PROPS.forEach(function (o) { scene.remove(o.g); }); PROPS.length = 0; }
+  function propShards(x, y, z, c, n, pw) { // обломки летят и падают
+    n = GFX.hi ? n : Math.ceil(n / 2); var G = new THREE.Group(), mt = new THREE.MeshStandardMaterial({ color: col(c), roughness: 0.7, metalness: 0.2 }), L = []; for (var i = 0; i < n; i++) { var m = new THREE.Mesh(BOX, mt), s = 0.12 + Math.random() * 0.38; m.scale.set(s, s * (0.4 + Math.random() * 0.8), s); m.position.set(x + rnd(-0.6, 0.6), y + rnd(0, 1), z + rnd(-0.6, 0.6)); G.add(m); var a = Math.random() * 6.28, v = (pw || 5) * (0.4 + Math.random()); L.push([Math.cos(a) * v, 3 + Math.random() * 6, Math.sin(a) * v, rnd(-9, 9), rnd(-9, 9)]); }
+    scene.add(G); addFx(1.5, function (k, dt) { G.children.forEach(function (m, i) { var q = L[i]; if (m.position.y > 0.08 || q[1] > 0) { q[1] -= 22 * dt; m.position.x += q[0] * dt; m.position.y = Math.max(0.08, m.position.y + q[1] * dt); m.position.z += q[2] * dt; m.rotation.x += q[3] * dt; m.rotation.z += q[4] * dt; } if (k > 0.75) m.scale.multiplyScalar(0.9); }); }, function () { scene.remove(G); mt.dispose(); });
+  }
+  function propBreak(o, fx, fz) {
+    if (o.dead) return; o.dead = true; var K = o.K, x = o.g.position.x, z = o.g.position.z; scene.remove(o.g); PROPS.splice(PROPS.indexOf(o), 1); if (run) run.broke = (run.broke || 0) + 1; propShards(x, 0.4, z, K.c, o.kind === "car" || o.kind === "column" ? 16 : 9); smokePuff(x, 0.6, z, 0x6a625a, 1.6, 0.9); shake = Math.max(shake, 0.16);
+    function hit(R, d, q) { duoFoes(x, z, R, function (e, ux, uz) { hurtEnemy(e, d, { color: q.color || "#ffb36b", big: true, burn: q.burn || 0, burnDps: 8, stun: q.stun || 0, kx: ux * 10 * e.kb, kz: uz * 10 * e.kb }); }); }
+    if (K.boom) { ringFx(x, z, K.boom, 0.4, K.c, 0.9); flashFx(x, 1.2, z, 0xffa040, 7, 0.3); burst(x, 1, z, 0xff7a1a, 26, 9, 0.7, 0.28, 1); for (var i = 0; i < 5; i++) smokePuff(x + rnd(-1, 1), 1, z + rnd(-1, 1), 0x2a2420, 2, 1.4); shake = Math.max(shake, 0.4); hit(K.boom, K.dmg, { burn: K.burn || 2 }); PROPS.slice().forEach(function (q) { if (!q.dead && Math.hypot(q.x - x, q.z - z) < K.boom * 0.8) addFx(0.18, function () { }, function () { if (!q.dead && PROPS.indexOf(q) >= 0) propHurt(q, 60, 0, 0); }); }); }
+    else if (K.shock) { duoFoes(x, z, K.shock, function (e) { boltFx(new THREE.Vector3(x, 1.4, z), new THREE.Vector3(e.pos.x, 1.4, e.pos.z), K.c, 0.3); }); flashFx(x, 1.4, z, K.c, 5, 0.25); ringFx(x, z, K.shock, 0.35, K.c, 0.8); hit(K.shock, K.dmg, { color: "#9ff3ff", stun: 1.2 }); }
+    else if (K.fall) { var dx = fx || 0, dz = fz || 1, L = 5; for (i = 1; i <= 4; i++) { var px = x + dx * i * L / 4, pz = z + dz * i * L / 4; propShards(px, 0.3, pz, K.c, 5, 3); smokePuff(px, 0.5, pz, 0x9a948a, 2, 1.1); duoFoes(px, pz, 1.9, function (e) { if (e.propT === tAll) return; e.propT = tAll; hurtEnemy(e, K.dmg, { color: "#ffe0a0", big: true, stun: 1.3 }); }); } shake = Math.max(shake, 0.5); }
+    else if (K.suck) { popText(x, 3.6, z, TR("РАЗГЕРМЕТИЗАЦИЯ"), "#bfe8ff", true); var t2 = 0; addFx(1.6, function (k, dt) { t2 -= dt; duoFoes(x, z, 9, function (e, ux, uz, d) { if (isBossE(e)) return; e.pos.x -= ux * 8 * dt; e.pos.z -= uz * 8 * dt; if (d < 1.6) propFall(e, x, z); }); for (var q = 0; q < 2; q++) { var a = Math.random() * 6.28, r = rnd(2, 7); emit(PS_GLOW, x + Math.cos(a) * r, rnd(0.5, 3), z + Math.sin(a) * r, 0xdff4ff, -Math.cos(a) * 9, 0, -Math.sin(a) * 9, 0.4, 0.2, { grav: 0, drag: 0.4 }); } }); }
+    if (K.loot && player && !player.dead && Math.random() < 0.5) { player.hp = Math.min(player.maxHp, player.hp + 12); popText(x, 2.2, z, "+12", "#7dffb0", false); }
+    if (adv && adv.ten && adv.ten.onBreak) adv.ten.onBreak(o);
+  }
+  function propFly(o, fx, fz) { // тяжёлая вещь летит во врагов
+    o.dead = true; PROPS.splice(PROPS.indexOf(o), 1); var x = o.x, z = o.z, v = 19, g = o.g, hit = [], L = adv ? adv.R - 0.5 : ARENA - 0.5, done = false; buzz("heavy"); popText(x, 3, z, TR("ЛОВИ!"), "#ffd666", false);
+    addFx(0.85, function (k, dt) { if (done) return; x += fx * v * dt; z += fz * v * dt; g.position.set(x, 0.5 + Math.sin(k * Math.PI) * 1.3, z); g.rotation.x += dt * 7; g.rotation.z += dt * 4; duoFoes(x, z, o.r + 0.5, function (e) { if (hit.indexOf(e) >= 0) return; hit.push(e); hurtEnemy(e, o.K.fly, { color: "#ffd666", big: true, stun: 0.8, kx: fx * 16 * e.kb, kz: fz * 16 * e.kb }); shake = Math.max(shake, 0.3); }); if (Math.abs(x) > L || Math.abs(z) > L) done = true; if (done) { fin(); } }, function () { if (!done) fin(); });
+    function fin() { done = true; o.dead = false; PROPS.push(o); propBreak(o, fx, fz); }
+  }
+  function propHurt(o, d, fx, fz, melee) {
+    if (o.dead) return; o.hp -= d; var K = o.K; burst(o.x, 1, o.z, K.c, 5, 4, 0.35, 0.14, 0.8); var g = o.g, gx = g.position.x; addFx(0.16, function (k) { g.position.x = gx + Math.sin(k * 30) * 0.06 * (1 - k); }, function () { g.position.x = gx; });
+    if (melee && K.fly && (fx || fz) && o.hp < K.hp * 0.7) { propFly(o, fx, fz); return; } if (o.hp <= 0) propBreak(o, fx, fz);
+  }
+  function propArea(x, z, R, d) { PROPS.slice().forEach(function (o) { var dx = o.x - x, dz = o.z - z, q = Math.hypot(dx, dz) || 0.001; if (q < R + o.r) propHurt(o, d * 0.7, dx / q, dz / q); }); }
+  function propMelee(p, range) { var fx = Math.sin(p.face), fz = Math.cos(p.face); PROPS.slice().forEach(function (o) { var dx = o.x - p.pos.x, dz = o.z - p.pos.z, q = Math.hypot(dx, dz) || 0.001; if (q - o.r > range || (dx * fx + dz * fz) / q < 0.35) return; var t = nearest(o.x, o.z, 13), ax = fx, az = fz; if (t) { var tx = t.e.pos.x - o.x, tz = t.e.pos.z - o.z, tl = Math.hypot(tx, tz) || 1; if ((tx * fx + tz * fz) / tl > 0.2) { ax = tx / tl; az = tz / tl; } } propHurt(o, 22 * pwrMul(), ax, az, true); }); }
+  // враг улетел за край крыши или в открытый космос
+  function propFall(e, tx, tz) {
+    if (e.dead || isBossE(e) || e.proxy || e.duel) return; e.dead = true; run.kills++; run.fell = (run.fell || 0) + 1; if (adv) adv.earn += 15; if (e.bar) e.bar.visible = false; popText(e.pos.x, 3, e.pos.z, TR("ЗА КРАЙ!"), "#ffd666", true); var c = e.c, p = c.root.position, l = Math.hypot(e.kv.x, e.kv.z) || 1, vx = tx != null ? 0 : e.kv.x / l * 7, vz = tx != null ? -6 : e.kv.z / l * 7, vy = 3, sp = adv && adv.space;
+    addFx(1.4, function (k, dt) { vy -= (sp ? -2 : 20) * dt; p.x += vx * dt; p.y += vy * dt; p.z += vz * dt; c.body.rotation.x += dt * 5; c.body.rotation.z += dt * 3; c.shadow.visible = false; }, function () { disposeChar(c); });
+  }
+  function propsTick() {
+    if (adv && adv.edge) for (var i = 0; i < enemies.length; i++) { var e = enemies[i]; if (!e.dead && Math.max(Math.abs(e.pos.x), Math.abs(e.pos.z)) > adv.R - 0.9 && Math.hypot(e.kv.x, e.kv.z) > 3.2) propFall(e); }
+    if (!PROPS.length) return; var push = function (v, r) { for (var j = 0; j < PROPS.length; j++) { var o = PROPS[j], dx = v.x - o.x, dz = v.z - o.z, d = Math.hypot(dx, dz), m = o.r + r; if (d < m && d > 0.001) { v.x = o.x + dx / d * m; v.z = o.z + dz / d * m; } } };
+    if (player && !player.dead && !player.dash) push(player.pos, 0.45); enemies.forEach(function (e) { if (e.dead) return; var h = Math.hypot(e.kv.x, e.kv.z); if (h > 7) PROPS.slice().forEach(function (o) { if (Math.hypot(o.x - e.pos.x, o.z - e.pos.z) < o.r + e.r) { propHurt(o, 40, e.kv.x / h, e.kv.z / h); hurtEnemy(e, 30, { color: "#ffd666" }); e.kv.x *= 0.3; e.kv.z *= 0.3; } }); if (!isBossE(e)) push(e.pos, e.r * 0.8); });
+    projs.forEach(function (p) { if (!p.friendly || p.vis) return; for (var j = PROPS.length - 1; j >= 0; j--) { var o = PROPS[j]; if (p.hit.indexOf(o) < 0 && Math.hypot(o.x - p.x, o.z - p.z) < o.r + p.r) { p.hit.push(o); if (p.splash) explode(p); propHurt(o, p.dmg * pwrMul(), p.vx / 20, p.vz / 20); if (!p.pierce) p.life = 0; break; } } });
+  }
+  // улица обычного боя тоже ломается
+  function propsCity() { propsClear(); [["car", -9, -12, 0.3], ["car", 12, 9, 1.4], ["crate", -14, 6, 0.2], ["crate", -15.3, 5.2, 0.6], ["barrel", 14, -9, 0], ["barrel", 15.2, -8.2, 0], ["bench", 0, -15, 0], ["lamp", -10, 14, 0], ["lamp", 10, -15, 2]].forEach(function (a) { propAdd(a[0], a[1], a[2], a[3]); }); }
+
+  if (window.__LG_TEST__) window.__lgx = { get p() { return player; }, get TEAM() { return TEAM; }, get PROPS() { return PROPS; }, get enemies() { return enemies; }, get run() { return run; }, get adv() { return adv; }, get mode() { return mode; }, get storyQ() { return storyQ; }, storyNext: function () { storyNext(); }, save: save, input: input, DUO: DUO, HERO: HERO_BY_ID, startRun: startRun, startAdv: function (o) { startAdv(o); }, duoCast: duoCast, swap: swapHero, hurtPlayer: hurtPlayer, hurtEnemy: hurtEnemy, spawnEnemy: spawnEnemy, propAdd: propAdd, propHurt: propHurt, teamStart: teamStart, showLobby: showLobby, quit: quitToMenu, step: function (dt, n) { for (var i = 0; i < (n || 1); i++) { var t = lastT + dt * 1000; loop(t); lastT = t; } }, render: function () { renderer.render(scene, camera); return renderer.info.render.calls; }, cam: camera, ROOMS: function () { return ROOMS; }, leaveAdv: leaveAdv, portraits: allPortraits, heroOpen: setHeroOpen };
+  /*<LG:duo*/
+  /*LG:ten>*/
+  /*<LG:ten*/
   // ---------- главный цикл ----------
   var lastT = performance.now();
   function loop(now) {
@@ -9979,6 +10139,7 @@ function growHair(P, F, H, cover) {
     if (dt <= 0) return;
     resizeIfNeeded();
     if (LAB) { labTick(dt); return; }
+    if (slowT > 0) { slowT -= dt; if (!paused) dt *= 0.28; }
     if (!paused) {
       tAll += dt;
       if (mode === "lobby") {
@@ -9991,7 +10152,7 @@ function growHair(P, F, H, cover) {
         if (duel) updateDuel(dt);
         if (adv && mode === "play") updateAdv(dt);
         for (var j = enemies.length - 1; j >= 0; j--) if (enemies[j].dead) enemies.splice(j, 1);
-        updateProjs(dt); updateFx(dt); updateVirus(dt); updateFires(dt);
+        propsTick(); updateProjs(dt); updateFx(dt); updateVirus(dt); updateFires(dt); teamTick(dt);
         if (player) updateHud();
       } else if (mode === "dead") {
         deadT -= dt; updateFx(dt);
