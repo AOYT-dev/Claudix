@@ -4,7 +4,7 @@
   if (G.VR || window.CX_APP === "gavan" || /[?&](app=gavan|intro=)/.test(location.search)) return null;
   var ask = /[?&]menu=1/.test(location.search); if (G.TEST && !ask) return null;
   G.mainMenu = true; var go = false; try { go = sessionStorage.getItem("gavan-go") === "1"; sessionStorage.removeItem("gavan-go"); } catch (e) { go = false; }
-  function begin() { if (!G.OPEN && !G.STORY.n) { G.STORY.seen = 1; G.saveSave(); G.storyStart(0, 0, true); } else G.card(G.OPEN ? "Открытый мир" : "Сюжет", G.OPEN ? "Гоняй, работай, бери заказы" : "", 3); }
+  function begin() { if (!G.OPEN && !G.STORY.n) { G.STORY.seen = 1; G.saveSave(); G.storyStart(0, 0, true); } else G.card(G.OPEN ? "Открытый мир" : "Сюжет", G.OPEN ? "Гоняй, работай, бери заказы" : "", 3); if (!G.OPEN && G.STORY.n) setTimeout(G.nextRoute, 1500); }
   if (go && !ask) { G.menuOn = function () { return true; }; setTimeout(begin, 300); return null; }
 
   var THREE = window.THREE, S = G.scene, TR = G.TR, clamp = G.clamp, col = G.col, $ = G.$, PX = -30, PZ = G.QUAY - 4.2, CW = 6.06, CH = 2.6, CD = 2.44, M = null;
