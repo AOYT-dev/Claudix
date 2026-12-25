@@ -1,0 +1,12 @@
+/* VR: до входа в шлем видно только окошко входа */
+body.vr .ui, body.vr #aBox, body.vr #joyZone, body.vr #dPedals { display: none !important; }
+#vrGate { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; overflow: auto; background: linear-gradient(180deg, rgba(8, 10, 16, .35), rgba(8, 10, 16, .88)); text-align: center; }
+#vrGate .in { max-width: 620px; display: grid; gap: 14px; justify-items: center; }
+#vrGate h1 { margin: 0; font-size: clamp(38px, 8vw, 68px); line-height: .95; text-transform: uppercase; letter-spacing: .01em; }
+#vrGate h1 span { color: var(--rust); } #vrGate h1 em { font-style: normal; color: var(--neon); }
+#vrGate p { margin: 0; color: #c8cedb; font-size: 19px; line-height: 1.35; }
+#vrGo { font: 700 26px var(--font); letter-spacing: .02em; padding: 16px 40px; border-radius: 16px; border: 0; background: var(--rust); color: #fff; cursor: pointer; box-shadow: 0 8px 30px rgba(224, 112, 58, .35); }
+#vrGo[disabled] { background: #2a2f3a; color: #8a92a4; box-shadow: none; cursor: default; }
+#vrGate ul { margin: 0; padding: 14px 18px; list-style: none; display: grid; gap: 7px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; font-size: 17px; color: #dfe4ee; }
+#vrGate li b { color: var(--neon); font-weight: 700; } #vrSum { color: #39ff88 !important; }
+#vrGate a { color: #9aa3b6; }
