@@ -159,7 +159,7 @@ function validSave(str) {
 
 
 // ---- подарки от разработчика (меняют сохранение Лиги Улиц игрока) ----
-const LIGA_HEROES = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine"];
+const LIGA_HEROES = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine", "echo"];
 // «Мой герой» из аватара: генератор выбирает одну из MINE_AB_N способностей (номер в сохранении Лиги, myAb)
 const MINE_AB_N = 16;
 
@@ -591,7 +591,7 @@ async function route(req, env) {
 }
 
 // ---- онлайн-лобби: одна общая комната на всех (Durable Object, WebSocket) ----
-const HERO_IDS = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine"];
+const HERO_IDS = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine", "echo"];
 const ROOM_MAX = 24;
 const ADV_RELAY = ["ap", "ae", "ah", "ax", "aa", "ar"];
 // Halloween Adventure пока на проверке: в очередь пускаем только этих игроков (uid). Пустой список = всех.

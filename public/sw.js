@@ -3,7 +3,7 @@
 "use strict";
 const CACHE = "claudix-v1";
 const FONTS = "claudix-fonts-v1";
-const PRECACHE = ["/", "/liga", "/lang.js", "/claudix.js", "/vendor/three.min.js", "/app-icons/icon-light.png"];
+const PRECACHE = ["/", "/liga", "/lang.js", "/lang-liga.js", "/claudix.js", "/vendor/three.min.js", "/app-icons/icon-light.png"];
 
 // Cloudflare отдаёт /liga.html по адресу /liga, поэтому храним без «.html»
 function keyOf(url) {
