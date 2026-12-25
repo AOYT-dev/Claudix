@@ -878,5 +878,6 @@ window.CX_EN = {
 "Время": "Time",
 "Приближение": "Zoom",
 "Веди пальцем — смотришь, двумя — летишь": "Drag to look, use two fingers to fly",
-"Фото": "Photo"
+"Фото": "Photo",
+"Ещё": "More"
 };

@@ -60,7 +60,12 @@ body.fp #zIn, body.fp #zOut { display: none; }
 #note { left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100% - 460px)); min-width: 220px; padding: 8px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--dim); font: 500 .95rem/1.3 var(--font); text-align: center; pointer-events: none; }
 #note b { color: var(--fg); }
 #load { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #0d0f14; }
-#load b { font: 700 2.2rem var(--font); letter-spacing: .06em; text-transform: uppercase; }
+#load { background: linear-gradient(180deg, #1b1430 0%, #6a2f45 46%, #d9713f 70%, #0d0f14 70.2%); }
+#load b { font: 700 clamp(2.4rem, 9vw, 5.4rem)/.92 var(--font); letter-spacing: .02em; text-transform: uppercase; text-align: center; text-shadow: 0 6px 30px rgba(0,0,0,.5); }
+#load .city { position: absolute; left: 0; right: 0; top: 70.2%; height: 190px; transform: translateY(-100%); opacity: .82; background: repeating-linear-gradient(90deg, transparent 0 12px, #1a1220 12px 58px, transparent 58px 66px, #150f1b 66px 96px, transparent 96px 104px, #1d1424 104px 168px); -webkit-mask: linear-gradient(90deg, #000 0 8%, transparent 8% 9%, #000 9% 100%); clip-path: polygon(0 62%, 4% 62%, 4% 40%, 9% 40%, 9% 70%, 14% 70%, 14% 26%, 19% 26%, 19% 54%, 25% 54%, 25% 12%, 30% 12%, 30% 44%, 37% 44%, 37% 0, 42% 0, 42% 36%, 48% 36%, 48% 18%, 53% 18%, 53% 58%, 60% 58%, 60% 30%, 66% 30%, 66% 8%, 70% 8%, 70% 50%, 77% 50%, 77% 66%, 84% 66%, 84% 38%, 90% 38%, 90% 60%, 100% 60%, 100% 100%, 0 100%); }
+#load .bus { position: absolute; top: 70.2%; left: 0; width: 132px; height: 48px; margin-top: -40px; animation: gvBus 5.2s linear infinite; } @keyframes gvBus { from { transform: translateX(-150px); } to { transform: translateX(calc(100vw + 20px)); } }
+#load b, #load small { position: relative; }
+#load small { margin-top: 32vh; text-align: center; padding: 0 20px; }
 #load b span { color: var(--rust); }
 #load small { color: var(--dim); font: 500 1rem var(--font); }
 /* ---------- демо: езда ---------- */
@@ -191,11 +196,14 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
   #dToast { top: 30%; }
 }
 @media (max-width: 700px) { #aChip b { font-size: .92rem; } #aRel { display: none; } #note { display: none; } .tools { max-width: 55vw; } }
+#bMore { display: none; } #bRadio { order: -1; }
+@media (max-height: 460px), (max-width: 760px) { #bMore { display: inline-flex; align-items: center; } body:not(.more) #bTime, body:not(.more) #bRain, body:not(.more) #bWinter, body:not(.more) #bPhoto, body:not(.more) #bGfx { display: none; } }
+@media (max-width: 560px) { body.incar #zIn, body.incar #zOut { display: none; } }
 </style>
 </head>
 <body>
 <div id="stage"></div>
-<div id="load"><b>Ржавая <span>Гавань</span></b><small id="loadTxt">Строим город…</small></div>
+<div id="load"><i class="city"></i><svg class="bus" viewBox="0 0 132 48" aria-hidden="true"><path d="M6 6q0-4 5-4h106q9 0 11 10l3 20q1 6-6 6H6z" fill="#ece2c8"/><path d="M5 26h126l1 6H5z" fill="#c8562a"/><path d="M12 8h16v13H12zm20 0h16v13H32zm20 0h16v13H52zm20 0h16v13H72zm20 0h12v24H92zm16 0h9q4 0 6 7l1 6h-16z" fill="#ffd89a"/><circle cx="28" cy="39" r="8" fill="#14151a"/><circle cx="104" cy="39" r="8" fill="#14151a"/><circle cx="28" cy="39" r="3.4" fill="#8a8e96"/><circle cx="104" cy="39" r="3.4" fill="#8a8e96"/></svg><b>Ржавая <span>Гавань</span></b><small id="loadTxt">Строим город…</small></div>
 
 <div class="ui top">
   <div class="brand">
@@ -206,6 +214,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
   <div class="tools">
     <button class="btn" id="bWork" type="button">Город</button>
     <button class="btn" id="bDist" type="button">Районы</button>
+    <button class="btn" id="bMore" type="button">Ещё</button>
     <button class="btn" id="bTime" type="button">Время: авто</button>
     <button class="btn" id="bRain" type="button">Дождь</button>
     <button class="btn" id="bStreet" type="button">С улицы</button>
@@ -273,6 +282,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
 <script src="gavan-life.js"></script>
 <script src="gavan-scenes.js"></script>
 <script src="gavan-fun.js"></script>
+<script src="gavan-gfx.js"></script>
 <script>
 // сначала подтягиваем сохранения из облака (машины и монеты Виража), потом строим город
 (window.Claudix ? Claudix.ready : function (f) { f(); })(function () {
@@ -1696,6 +1706,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
   $("bGfx").textContent = TR(GFX_HI ? "Графика: высокая" : "Графика: низкая");
   $("bGfx").addEventListener("click", function () { try { localStorage.setItem("gavan-gfx", GFX_HI ? "lo" : "hi"); } catch (e) { /* ничего */ } location.reload(); });
   $("bDist").addEventListener("click", function () { $("dist").hidden = false; });
+  $("bMore").addEventListener("click", function () { $("bMore").classList.toggle("on", document.body.classList.toggle("more")); });
   $("distClose").addEventListener("click", function () { $("dist").hidden = true; });
   Object.keys(DISTRICTS).forEach(function (k) {
     var D = DISTRICTS[k], b = document.createElement("button"); b.type = "button"; b.className = "d"; b.style.setProperty("--c", D.c);
@@ -1796,7 +1807,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     if (a < 18 && D.k < 1) { if (++D.good >= D.up) { D.good = -4; dynSet(Math.min(1, D.k / 0.85)); } } else if (D.good > 0) D.good = 0;
   }
   function draw(live) {
-    shadowTick(!live); tilesLod(); lawnStep(performance.now() / 1000 % 3600);
+    if (window.__gvLate) window.__gvLate(); shadowTick(!live); tilesLod(); lawnStep(performance.now() / 1000 % 3600);
     if (POST) { POST.render(); return POST.info; }
     var ow = window.__gvOwn; if (ow) ow.pre(); renderer.render(scene, camera); var inf = [renderer.info.render.calls, renderer.info.render.triangles]; if (ow) inf[0] += ow.post(); return inf;
   }
@@ -5261,7 +5272,11 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function fade(fn) { var f = $("dFade"); f.className = "on"; setTimeout(function () { fn(); setTimeout(function () { f.className = ""; }, 180); }, TEST ? 0 : 420); if (TEST) f.className = ""; }
     function roomIn(p) { if (JOB) { toast(TR("Сначала закончи смену"), "bad"); return; } menuOpen = true; fade(function () { menuOpen = false; if (!p.R) p.R = buildRoom(p); ROOM = p.R; ROOM.g.visible = true; me.wpn = INV.cur; pickW("fists"); me.mode = "room"; me.x = ROOM.x + ROOM.sx; me.z = ROOM.z + ROOM.sz; me.y = ROOM.y; me.vx = me.vz = 0; me.A.act = null; me.A.m = "idle"; CF.yaw = 0.25; CF.pitch = 0.05; $("dCross").hidden = true; navSet(null); if (AU) AU.door(); SAVE.home = p.k; saveSave(); if (W.stars > 0) toast(TR("Спрятался дома. Звёзды уходят"), "good"); }); }
     function roomOut() { var p = ROOM.p; menuOpen = true; fade(function () { menuOpen = false; ROOM.g.visible = false; ROOM = null; me.mode = "foot"; me.x = p.x; me.z = p.z; me.y = H(p.x, p.z) + 0.18; me.vx = me.vz = 0; me.h = CF.yaw = Math.atan2(p.n0[0], p.n0[1]); CF.pitch = pLim(FP.on ? 0 : 0.2); CF.init = false; workIn = p; $("fUse").hidden = true; if (me.wpn) pickW(me.wpn); if (AU) AU.door(); }); }
-    function roomSleep() { menuOpen = true; fade(function () { menuOpen = false; var day = state.t > 7 && state.t < 20; state.t = day ? 22 : 8; applyTime(); me.hp = 100; drawHp(); W.stars = 0; W.maxStars = 0; drawStars(); COPS.slice().forEach(removeCop); OFF.slice().forEach(offGone); toast(TR(day ? "Поспал до вечера. Здоровье полное" : "Доброе утро! Здоровье полное"), "good"); }); }
+    function roomSleep() {
+      var day = state.t > 7 && state.t < 20, to = day ? 22 : 8; menuOpen = true;
+      function wake() { menuOpen = false; state.t = to; applyTime(); me.hp = 100; drawHp(); W.stars = 0; W.maxStars = 0; drawStars(); COPS.slice().forEach(removeCop); OFF.slice().forEach(offGone); toast(TR(day ? "Поспал до вечера. Здоровье полное" : "Доброе утро! Здоровье полное"), "good"); }
+      fade(function () { if (!(GX && GX.sleep && GX.sleep(state.t, to, function () { menuOpen = true; fade(wake); }))) wake(); });
+    }
     function roomStep(dt, gp) {
       var R = ROOM, mx = joy.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0), mz = joy.y + ((keys.KeyS || keys.ArrowDown) ? 1 : 0) - ((keys.KeyW || keys.ArrowUp) ? 1 : 0); taps.punch = taps.dodge = 0; if (!R) return;
       if (gp) { var ax = gp.axes[0] || 0, ay = gp.axes[1] || 0; if (Math.hypot(ax, ay) > 0.18) { mx += ax; mz += ay; } var rx = gp.axes[2] || 0, ry = gp.axes[3] || 0; if (Math.abs(rx) > 0.15) CF.yaw -= rx * dt * 2.6; if (Math.abs(ry) > 0.15) CF.pitch = pLim(CF.pitch + ry * dt * 1.6); }
@@ -5762,11 +5777,11 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function signFree() { var p = SPT.vint; if (p && p.sign) { p.sign.material.map = boardTex("ВИНТ И КО", "#ffd23f", "#1a1208"); p.sign.material.needsUpdate = true; } } if (STORY.end === "free") signFree();
 
     // ================= ДОБАВКИ ИЗ ОТДЕЛЬНЫХ ФАЙЛОВ: автобус, живая гавань, погода, радио =================
-    var GX = { scene: scene, camera: camera, renderer: renderer, HI: GFX_HI, TEST: TEST, $: $, TR: TR, col: col, clamp: clamp, smooth: smooth, tex: tex, canvas: canvas, grain: grain, angD: angD, H: H, gY: gY, cell: cell, state: state, applyTime: applyTime, XL: XL, ZL: ZL, node: node, district: district, DISTRICTS: DISTRICTS, QUAY: QUAY, HS: HS, GLOW: GLOW, LAMPS: LAMPS, drawNow: function () { draw(true); }, STOPS: STOPS, SPT: SPT, SCN: SCN, CF: CF, CH: CH, FP: FP, W: W, keys: keys, joy: joy, taps: taps, ctl: ctl, PEDS: PEDS, LOOKS: LOOKS, TRAF: TRAF, PK: PK, COPS: COPS, OFF: OFF, trafGone: trafGone, XV: XV, bump: bump, SIGNALS: SIGNALS, sigState: sigState, eachVeh: eachVeh, pkHide: function (V) { if (V.gone) return; pkTake(V); V.gone = true; boxShow(V, false); shDirty = true; }, mkChar: mkChar, animMan: animMan, HERO: HERO, toast: toast, card: card, route: route, navSet: navSet, NAV: NAV, money: money, pay: pay, fmt: fmt, WAL: WAL, curbSpot: curbSpot, meBlocked: meBlocked, putMe: putMe, putCar: putCar, lightsAt: lightsAt, fade: fade, srcPan: srcPan, inView: inView, puff: puff, audioOn: audioOn, skyU: skyU, sun: sun, moon: moon, hemi: hemi, sea: sea, rain: rain, MAT: MAT, MESH: MESH, M_ASPH: M_ASPH, M_WALK: M_WALK, SAVE: SAVE, saveSave: saveSave, STORY: STORY, storyAsk: storyAsk, seeWall: seeWall, SMC: SMC, FOUNT: FOUNT, XSOLID: function (x, z, r) { ROUND.push([x, z, r]); sbAdd({ x: x, z: z, hl: r * 0.8, hw: r * 0.8, c: 1, s: 0, h: 4 }, x - r - 0.6, z - r - 0.6, x + r + 0.6, z + r + 0.6); },
+    var GX = { scene: scene, camera: camera, renderer: renderer, HI: GFX_HI, TEST: TEST, $: $, TR: TR, col: col, clamp: clamp, smooth: smooth, tex: tex, canvas: canvas, grain: grain, angD: angD, H: H, gY: gY, cell: cell, state: state, applyTime: applyTime, XL: XL, ZL: ZL, node: node, district: district, DISTRICTS: DISTRICTS, QUAY: QUAY, HS: HS, GLOW: GLOW, LAMPS: LAMPS, drawNow: function () { draw(true); }, STOPS: STOPS, SPT: SPT, SCN: SCN, CF: CF, CH: CH, FP: FP, W: W, keys: keys, joy: joy, taps: taps, ctl: ctl, PEDS: PEDS, LOOKS: LOOKS, TRAF: TRAF, PK: PK, COPS: COPS, OFF: OFF, trafGone: trafGone, XV: XV, bump: bump, SIGNALS: SIGNALS, sigState: sigState, eachVeh: eachVeh, pkHide: function (V) { if (V.gone) return; pkTake(V); V.gone = true; boxShow(V, false); shDirty = true; }, mkChar: mkChar, animMan: animMan, HERO: HERO, toast: toast, card: card, route: route, navSet: navSet, NAV: NAV, money: money, pay: pay, fmt: fmt, WAL: WAL, curbSpot: curbSpot, meBlocked: meBlocked, putMe: putMe, putCar: putCar, lightsAt: lightsAt, fade: fade, srcPan: srcPan, inView: inView, puff: puff, audioOn: audioOn, skyU: skyU, sun: sun, moon: moon, hemi: hemi, sea: sea, rain: rain, MAT: MAT, MESH: MESH, M_ASPH: M_ASPH, M_WALK: M_WALK, SAVE: SAVE, saveSave: saveSave, STORY: STORY, storyAsk: storyAsk, seeWall: seeWall, SMC: SMC, FOUNT: FOUNT, BUILDINGS: BUILDINGS, XSOLID: function (x, z, r) { ROUND.push([x, z, r]); sbAdd({ x: x, z: z, hl: r * 0.8, hw: r * 0.8, c: 1, s: 0, h: 4 }, x - r - 0.6, z - r - 0.6, x + r + 0.6, z + r + 0.6); },
       get me() { return me; }, get car() { return car; }, get player() { return player; }, get AU() { return AU; }, get night() { return NIGHT; }, get menu() { return menuOpen; }, set menu(v) { menuOpen = v; }, get STO() { return STO; }, get JOB() { return JOB; }, get ORD() { return ORD; }, get ROOM() { return ROOM; }, get VR() { return typeof VR === "undefined" ? null : VR; }, get fpEye() { return FP.e0 || 1.55; } };
     var GXS = (window.GVX || []).map(function (f) { try { return f(GX); } catch (e) { console.error("добавка", e); return null; } }).filter(Boolean);
     function gxStep(dt, now) { for (var i = 0; i < GXS.length; i++) if (GXS[i].step) GXS[i].step(dt, now); }
-    window.__gvx = GX;
+    window.__gvx = GX; var gxL = performance.now(); window.__gvLate = function () { var n = performance.now(), d = Math.min(0.1, (n - gxL) / 1000); gxL = n; for (var i = 0; i < GXS.length; i++) if (GXS[i].late) GXS[i].late(d); };
 
     drawStars();
     setTimeout(function () { var n = $("note"); if (n) n.style.display = "none"; }, 20000);
