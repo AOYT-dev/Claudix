@@ -879,5 +879,20 @@ window.CX_EN = {
 "Приближение": "Zoom",
 "Веди пальцем — смотришь, двумя — летишь": "Drag to look, use two fingers to fly",
 "Фото": "Photo",
-"Ещё": "More"
+"Ещё": "More",
+"Отправление": "Departures",
+"Высокая": "High",
+"Низкая": "Low",
+"Вид": "View",
+"Из глаз": "First person",
+"Сзади": "Behind",
+"Посадка": "Boarding",
+"В Гавань": "To Harbor",
+"Заставка": "Intro",
+"Без поездки": "Skip ride",
+"Смотреть": "Watch",
+"Сразу": "Right now",
+"Настройки": "Settings",
+"Открыто": "Open",
+"Да": "On"
 };
