@@ -894,5 +894,21 @@ window.CX_EN = {
 "Сразу": "Right now",
 "Настройки": "Settings",
 "Открыто": "Open",
-"Да": "On"
+"Да": "On",
+"Открытый мир": "Open World",
+"Твои тачки из Виража": "Your Viraj cars",
+"Сюжет обнулится": "Story starts over",
+"Начать с нуля": "Start from zero",
+"Пройден": "Completed",
+"Гоняй, работай, бери заказы": "Drive, work, take orders",
+"Язык": "Language",
+"Русский": "Russian",
+"Главное меню": "Main menu",
+"Обнулить и начать": "Reset and start",
+"Старенький, зато свой": "Old, but it's yours",
+"Машины из Виража ждут в открытом мире.": "Your Viraj cars are waiting in Open World.",
+"Сюжет начнётся с нуля: деньги, оружие, тачки, одежда и квартиры обнулятся. Открытый мир и гараж Виража не тронем.": "The story starts from zero: money, weapons, cars, clothes and apartments are reset. Open World and your Viraj garage stay as they are.",
+"Можно пройти заново и выбрать другую концовку. Сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся.": "You can play again and choose another ending. The story starts from zero: money, weapons, cars and apartments are reset.",
+"Начать сначала": "Start over",
+"Начать сначала?": "Start over?"
 };
