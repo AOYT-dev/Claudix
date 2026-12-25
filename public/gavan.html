@@ -92,6 +92,7 @@ body.fp #zIn, body.fp #zOut { display: none; }
 #fBlock { grid-column: 2; grid-row: 3; } #fDodge { grid-column: 1; grid-row: 3; } #fRun { grid-column: 2; grid-row: 2; }
 #fUse { grid-column: 1 / 4; grid-row: 1; width: auto !important; height: 46px !important; border-radius: 14px !important; padding: 0 22px !important; font-size: 1rem !important; background: rgba(58,224,255,.22); border-color: var(--neon); }
 #dExit { right: calc(max(16px, env(safe-area-inset-right, 0px)) + 190px); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 76px; height: 56px; font-size: .9rem; }
+body.onbus #fRun, body.onbus #fPunch, body.onbus #fDodge, body.onbus #fBlock, body.onbus #aBox, body.onbus #joy, body.onbus #joyZone, body.onbus #dCross { display: none !important; }
 body.onfoot #dPedals, body.onfoot #dSpeedBox, body.onfoot #dExit { display: none; }
 body.incar #fBtns { display: none; }
 #hpBar { left: 50%; transform: translateX(-50%); top: calc(50px + env(safe-area-inset-top, 0px)); width: 170px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.2); overflow: hidden; pointer-events: none; }
@@ -265,6 +266,10 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
 <script src="vendor/three.min.js"></script>
 <script src="cars3d.js"></script>
 <script src="hero3d.js"></script>
+<script src="gavan-radio.js"></script>
+<script src="gavan-bus.js"></script>
+<script src="gavan-intro.js"></script>
+<script src="gavan-line.js"></script>
 <script>
 // сначала подтягиваем сохранения из облака (машины и монеты Виража), потом строим город
 (window.Claudix ? Claudix.ready : function (f) { f(); })(function () {
@@ -2128,7 +2133,9 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       var V = mkVeh(id, cl, c.x, c.z, Math.atan2(Math.cos(c.ry), -Math.sin(c.ry))); V.box = c; V.pi = i; PK.push(V); pkPut(V);
     });
     // перебрать машины рядом с точкой (припаркованные, едущие, брошенные, твоя)
+    var XV = [];   // автобусы и прочие большие гости из добавок
     function eachVeh(x, z, r, fn, skip) {
+      for (var xi = 0; xi < XV.length; xi++) if (XV[xi] !== skip && Math.abs(XV[xi].x - x) < r + 7 && Math.abs(XV[xi].z - z) < r + 7) fn(XV[xi]);
       if (ARENA && inArena(x, z)) return; if (SCARS) for (var q = SCARS.length - 1; q >= 0; q--) { var Q = SCARS[q]; if (Q !== skip && Math.abs(Q.x - x) < r + 3 && Math.abs(Q.z - z) < r + 3) fn(Q); }
       for (var i = Math.floor((x - r) / 25); i <= Math.floor((x + r) / 25); i++) for (var j = Math.floor((z - r) / 25); j <= Math.floor((z + r) / 25); j++) { var L = PKH[i + "," + j]; if (L) for (var k = L.length - 1; k >= 0; k--) { var V = L[k]; if (V !== skip && Math.abs(V.x - x) < r + 3 && Math.abs(V.z - z) < r + 3) fn(V); } }
       for (k = TRAF.length - 1; k >= 0; k--) { V = TRAF[k]; if (V !== skip && Math.abs(V.x - x) < r + 3 && Math.abs(V.z - z) < r + 3) fn(V); }
@@ -3243,7 +3250,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     // Тело, оружие и свою машину рисуем вторым проходом с близкой камерой: ничего не режется и ствол не уходит в стены.
     var FP = { on: false, own: [], n: 0, e0: 0, lagX: 0, lagY: 0, py: 0, pp: 0, yaw: null, k: 0, base: null, C: null };
     (function () { var v = null; try { v = localStorage.getItem("gavan-fp"); } catch (e) { /* ничего */ } FP.on = v ? v === "1" : !window.__GV_TEST__; })();
-    function fpFoot() { return me && (me.mode === "room" || (FP.on && me.mode === "foot" && W.arrested <= 0)); }
+    function fpFoot() { return me && (me.mode === "room" || me.mode === "bus" || (FP.on && me.mode === "foot" && W.arrested <= 0)); }
     function fpCar() { return FP.on && me && me.mode === "car" && car && !car.boom; }
     function fpNow() { return me && !(SCN && SCN.cam) && (FP.on || me.mode === "room") && W.arrested <= 0 && me.mode !== "down" && !(car && car.boom && me.mode === "car"); }
     function pLim(p) { return fpFoot() ? clamp(p, -1.25, 1.2) : clamp(p, curW().kind === "gun" ? -0.6 : -0.25, 1.1); }
@@ -3503,7 +3510,8 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function meEnterExit(now) {
       if (!me || !car) return;
       var csp = Math.hypot(car.vx, car.vz);
-      if (me.mode === "foot" && STO && STO.use) { var ub = $("fUse"); ub.hidden = false; if (ub.dataset.l !== STO.use.l) { ub.dataset.l = STO.use.l; ub.textContent = TR(STO.use.l); } if (taps.use) { taps.use = 0; STO.use.fn(); } return; }
+      var UX = (STO && STO.use) || (typeof GX !== "undefined" && GX && GX.busUse) || null;
+      if (me.mode === "foot" && UX) { var ub = $("fUse"); ub.hidden = false; if (ub.dataset.l !== UX.l) { ub.dataset.l = UX.l; ub.textContent = TR(UX.l); } if (taps.use) { taps.use = 0; UX.fn(); } return; }
       if (me.mode === "foot") {
         var V = me.A.act && me.A.act.k !== "block" ? null : nearVeh(), own = V && !V.cop && (V === car || !!V.m), b = $("fUse");
         b.hidden = !V; if (V) { var lb = own ? "Сесть" : "Угнать"; if (b.dataset.l !== lb) { b.dataset.l = lb; b.textContent = TR(lb); } }
@@ -3512,7 +3520,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       } else if (me.mode === "car") {
         $("fUse").hidden = true;
         if (taps.use) { taps.use = 0; if (csp > 2.5) toast(TR("Сначала остановись")); else if (W.arrested <= 0) { me.mode = "exit"; me.enterT = 0; car.th = 0; car.hand = true; } }
-      } else if (me.mode !== "room") taps.use = 0;
+      } else if (me.mode !== "room" && me.mode !== "bus") taps.use = 0;
     }
     // подойти к двери (обойти кузов, если стоишь с другой стороны), вытащить водителя или разбить стекло, сесть
     function meBoard(V, own, now) {
@@ -4040,7 +4048,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       var S = [[a, da, -hl, hl], [b, db, -hw, hw], [py, dy, lo, hi]]; for (var i = 0; i < 3; i++) { var s = S[i]; if (Math.abs(s[1]) < 1e-6) { if (s[0] < s[2] || s[0] > s[3]) return; continue; } var u = (s[2] - s[0]) / s[1], w = (s[3] - s[0]) / s[1]; if (u > w) { var q = u; u = w; w = q; } t0 = Math.max(t0, u); t1 = Math.min(t1, w); if (t0 > t1) return; }
       if (t0 > 0.05) { best.d = t0; best.t = "veh"; best.o = V; }
     }
-    function vehTop(V) { return V.B ? V.B.h : V.m.S.F ? V.m.S.F.top(0) * (V.m.S.scale || 1) : 1.3; }
+    function vehTop(V) { if (V.bus) return 3.05; return V.B ? V.B.h : V.m.S.F ? V.m.S.F.top(0) * (V.m.S.scale || 1) : 1.3; }
     function rayHit(ox, oy, oz, dx, dy, dz, R, who) {
       var best = { d: R, t: null, o: null };
       // стены, заборы и земля — шагами
@@ -4507,6 +4515,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       }
       // опасные для движения: машины и люди на проезжей части
       var dang = []; function dv(o, idle) { var R = o.len / 2 + 2.2; dang.push({ v: o, x: o.x, z: o.z, fx: Math.sin(o.h), fz: Math.cos(o.h), R2: R * R, idle: idle }); }
+      XV.forEach(function (o) { dv(o, false); });
       TRAF.forEach(function (V) { dv(V, V.st === "free" || V.st === "held"); }); COPS.forEach(function (C) { dv(C, Math.hypot(C.vx, C.vz) < 1); }); LEFT.forEach(function (C) { dv(C, true); }); FREE.forEach(function (C) { dv(C, true); }); if (car) dv(car, Math.hypot(car.vx, car.vz) < 0.6);
       PK.forEach(function (V) { if (V.moved && V.st === "park" && Math.hypot(V.x - player.x, V.z - player.z) < 190) dv(V, true); });
       if (me && me.mode !== "car") dang.push({ x: me.x, z: me.z, R2: 9, me: true });
@@ -4602,7 +4611,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     // ближайшая машина, в которую можно сесть
     function nearVeh() {
       var best = null, bs = 9; eachVeh(me.x, me.z, 5, function (V) {
-        if (V.dead || V.fireT || V.st === "held" || Math.hypot(V.vx, V.vz) > (V.st === "drive" || V.st === "join" ? 7 : 2.5)) return; var d = vehDoor(V), dd = Math.hypot(me.x - d[0], me.z - d[1]), dc = inVeh(V, me.x, me.z, 1.6);
+        if (V.bus || V.dead || V.fireT || V.st === "held" || Math.hypot(V.vx, V.vz) > (V.st === "drive" || V.st === "join" ? 7 : 2.5)) return; var d = vehDoor(V), dd = Math.hypot(me.x - d[0], me.z - d[1]), dc = inVeh(V, me.x, me.z, 1.6);
         if (dd > 2.5 && !dc) return; var sc = dd + (V === car || V.m ? -0.6 : 0); if (sc < bs) { bs = sc; best = V; }
       });
       // пустая полицейская машина: экипаж вышел
@@ -4657,14 +4666,14 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       }
       doorsStep(dt); COPS.forEach(function (C) { if (!(C.out > 0) && !C.empty) { doorSet(C, 1, false, 0); doorSet(C, -1, false, 0); } });
       drive(car, dt, car.e); pose(car, dt, night && inCar); if (car.moped) mopedLean(car, dt);
-      if (me && W.arrested <= 0 && !menuOpen) meTick(dt, gp, now); else if (me) { me.A.spd = 0; if (me.mode === "car") { var sp0 = seatTransform(); me.x = sp0[0]; me.z = sp0[2]; me.y = car.y + mySit().y; me.c.root.position.set(me.x, me.y, me.z); } animMan(me.c, me.A, dt); }
+      if (me && W.arrested <= 0 && (!menuOpen || me.mode === "bus")) meTick(dt, gp, now); else if (me) { me.A.spd = 0; if (me.mode === "car") { var sp0 = seatTransform(); me.x = sp0[0]; me.z = sp0[2]; me.y = car.y + mySit().y; me.c.root.position.set(me.x, me.y, me.z); } animMan(me.c, me.A, dt); }
       // фара
       headL.intensity = night && inCar ? 2.2 : 0; if (night && inCar) { var hf = Math.sin(car.h), hz = Math.cos(car.h); headL.position.set(car.x + hf * 2.2, car.y + 0.9, car.z + hz * 2.2); headL.target.position.set(car.x + hf * 18, car.y, car.z + hz * 18); }
       var sp = Math.hypot(player.vx, player.vz), kmh = Math.hypot(car.vx, car.vz) * 3.6;
       $("dSpeed").textContent = Math.round(kmh);
       trafStep(dt, now); alarmTick(dt); vehSound(dt);
       pedsStep(dt, now);
-      drawPeds(dt); updateDrops(dt); groundStep(dt); shellStep(dt); ambience(dt); armsStep(dt, now); execStep(dt); jobsStep(dt, now); ordStep(dt, now); storyStep(dt, now); vintHome();
+      drawPeds(dt); updateDrops(dt); groundStep(dt); shellStep(dt); ambience(dt); armsStep(dt, now); execStep(dt); jobsStep(dt, now); ordStep(dt, now); storyStep(dt, now); vintHome(); gxStep(dt, now);
       // розыск: скорость
       if (W.arrested <= 0) {
         if (W.stars === 0 && inCar) { if (kmh > 115 && policeSee(car.x, car.z)) { W.speedT += dt; if (W.speedT > 2.5) { W.speedT = 0; addStar(1, TR("Превышение скорости!")); } } else W.speedT = Math.max(0, W.speedT - dt); }
@@ -4741,7 +4750,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       }
       if (gp && gpTap(gp, 11)) toggleView();
       var fpv = fpNow(); if (fpv) { FP.live = true; fpCam(dt); } else { if (FP.live) { FP.live = false; fpOff(); } if (me && me.mode === "car") chaseCam(dt); else if (inCar && !me) chaseCam(dt); else footCam(dt); }
-      if (SCN && SCN.cam) scCam();
+      if (SCN && SCN.cam) { scCam(); if (me.mode === "bus") { me.c.root.position.set(me.x, me.y, me.z); me.c.root.rotation.set(0, me.h, 0); } }
       camera.updateMatrixWorld(); drawVeh(dt, night); boxCull(); shgStep(dt);
     }
     function escaped() {
@@ -4771,7 +4780,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     }
     function mapDots(g2, mx, mz) {
       if (STAR.r.visible) { g2.fillStyle = "#ffd23f"; g2.strokeStyle = "#2a1c00"; g2.lineWidth = 2; g2.font = "bold 26px Arial"; g2.textAlign = "center"; g2.strokeText("★", mx(STAR.x), mz(STAR.z) + 9); g2.fillText("★", mx(STAR.x), mz(STAR.z) + 9); }
-      navMap(g2, mx, mz);
+      navMap(g2, mx, mz); if (GXS) GXS.forEach(function (x) { if (x.dots) x.dots(g2, mx, mz); });
       // твоя машина, если ты не в ней
       [car].concat(LEFT).forEach(function (D) { if (!D || !D.mine || (D === car && me && me.mode === "car")) return; g2.fillStyle = "#39ff88"; g2.beginPath(); g2.arc(mx(D.x), mz(D.z), 5, 0, 7); g2.fill(); g2.strokeStyle = "#06240f"; g2.lineWidth = 1.5; g2.stroke(); });
       GARAGES.forEach(function (g) { g2.fillStyle = "#3ae0ff"; g2.fillRect(mx(g.x) - 5, mz(g.z) - 5, 10, 10); g2.fillStyle = "#0a1a20"; g2.font = "bold 9px Arial"; g2.textAlign = "center"; g2.fillText("G", mx(g.x), mz(g.z) + 3.5); });
@@ -5571,7 +5580,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     var STAR = (function () { var r = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), new THREE.MeshBasicMaterial({ map: RINGT, color: col(0xffd23f).multiplyScalar(1.7), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); r.rotation.x = -Math.PI / 2; r.renderOrder = 4; r.visible = false; scene.add(r); return { r: r, i: -1, x: 0, z: 0, sh: false, pick: null }; })();
     function starPut(k) { if (STAR.i === k) return; STAR.i = k; STAR.sh = false; var a = QST[k].at(0), n = a.n0 || [0, 0]; STAR.x = a.x + n[0] * 2.3; STAR.z = a.z + n[1] * 2.3; if (meBlocked(STAR.x, STAR.z)) { STAR.x = a.x; STAR.z = a.z; } STAR.r.position.set(STAR.x, H(STAR.x, STAR.z) + 0.26, STAR.z); }
     function starStep(now) {
-      var k = STAR.pick != null ? STAR.pick : STORY.n, on = !STO && !JOB && !ORD && k < QST.length && !ROOM; STAR.r.visible = on; if (!on) return; starPut(k);
+      var k = STAR.pick != null ? STAR.pick : STORY.n, on = !STO && !JOB && !ORD && k < QST.length && !ROOM && !(GX && GX.intro && GX.intro.on && GX.intro.on()); STAR.r.visible = on; if (!on) return; starPut(k);
       STAR.r.material.opacity = 0.6 + Math.sin(now * 3.4) * 0.3; var d = Math.hypot(STAR.x - me.x, STAR.z - me.z); if (d > 3) STAR.sh = false; else if (d < 1.4 && !STAR.sh && me.mode === "foot" && !menuOpen && W.stars === 0) { STAR.sh = true; storyAsk(); }
     }
     function storyAsk() { var k = STAR.i, Q = QST[k]; if (!Q) return; dlgOpen("dStory"); $("stH").textContent = TR("Квест") + " " + (k + 1) + ". " + TR(Q.n); $("stT").textContent = TR(Q.d); }
@@ -5748,6 +5757,13 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       } }
     ];
     function signFree() { var p = SPT.vint; if (p && p.sign) { p.sign.material.map = boardTex("ВИНТ И КО", "#ffd23f", "#1a1208"); p.sign.material.needsUpdate = true; } } if (STORY.end === "free") signFree();
+
+    // ================= ДОБАВКИ ИЗ ОТДЕЛЬНЫХ ФАЙЛОВ: автобус, живая гавань, погода, радио =================
+    var GX = { scene: scene, camera: camera, renderer: renderer, HI: GFX_HI, TEST: TEST, $: $, TR: TR, col: col, clamp: clamp, smooth: smooth, tex: tex, canvas: canvas, grain: grain, angD: angD, H: H, gY: gY, cell: cell, state: state, applyTime: applyTime, XL: XL, ZL: ZL, node: node, district: district, DISTRICTS: DISTRICTS, QUAY: QUAY, HS: HS, GLOW: GLOW, LAMPS: LAMPS, STOPS: STOPS, SPT: SPT, SCN: SCN, CF: CF, CH: CH, FP: FP, W: W, keys: keys, joy: joy, taps: taps, ctl: ctl, PEDS: PEDS, LOOKS: LOOKS, TRAF: TRAF, PK: PK, COPS: COPS, OFF: OFF, trafGone: trafGone, XV: XV, bump: bump, SIGNALS: SIGNALS, sigState: sigState, eachVeh: eachVeh, pkHide: function (V) { if (V.gone) return; pkTake(V); V.gone = true; boxShow(V, false); shDirty = true; }, mkChar: mkChar, animMan: animMan, HERO: HERO, toast: toast, card: card, route: route, navSet: navSet, NAV: NAV, money: money, pay: pay, fmt: fmt, WAL: WAL, curbSpot: curbSpot, meBlocked: meBlocked, putMe: putMe, putCar: putCar, lightsAt: lightsAt, fade: fade, srcPan: srcPan, inView: inView, puff: puff, audioOn: audioOn, skyU: skyU, sun: sun, moon: moon, hemi: hemi, sea: sea, rain: rain, MAT: MAT, MESH: MESH, M_ASPH: M_ASPH, M_WALK: M_WALK, SAVE: SAVE, saveSave: saveSave, STORY: STORY, storyAsk: storyAsk, seeWall: seeWall, SMC: SMC, addMeshes: null,
+      get me() { return me; }, get car() { return car; }, get player() { return player; }, get AU() { return AU; }, get night() { return NIGHT; }, get menu() { return menuOpen; }, set menu(v) { menuOpen = v; }, get STO() { return STO; }, get JOB() { return JOB; }, get ORD() { return ORD; }, get ROOM() { return ROOM; }, get VR() { return typeof VR === "undefined" ? null : VR; }, get fpEye() { return FP.e0 || 1.55; } };
+    var GXS = (window.GVX || []).map(function (f) { try { return f(GX); } catch (e) { console.error("добавка", e); return null; } }).filter(Boolean);
+    function gxStep(dt, now) { for (var i = 0; i < GXS.length; i++) if (GXS[i].step) GXS[i].step(dt, now); }
+    window.__gvx = GX;
 
     drawStars();
     setTimeout(function () { var n = $("note"); if (n) n.style.display = "none"; }, 20000);
