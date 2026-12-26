@@ -1,6 +1,8 @@
 // Claudix: аккаунты и облачные сохранения (Cloudflare Worker + D1).
 // Пароли хранятся только как PBKDF2-хеш с солью. Сессия живёт 60 дней.
 
+import { CHAT_SCHEMA, chatApi, chatHub, chatOn } from "./chat.js";
+
 const NAME_RE = /^[A-Za-zА-Яа-яЁё0-9_-]{3,16}$/;
 const GAMES = ["lemon", "liga", "viraj", "books", "nitro", "tower", "snow"]; // books — прогресс чтения и отметки «прочитано», в таблицу лидеров не идёт
 const MAX_SAVE = 200000;
@@ -21,6 +23,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS blocks (uid TEXT NOT NULL, fid TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (uid, fid))",
   // Трейд Деда Мороза: сколько обменял за день (в монетах Лиги) и какой подарок взял
   "CREATE TABLE IF NOT EXISTS trades (uid TEXT NOT NULL, day INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0, gift TEXT, PRIMARY KEY (uid, day))",
+  ...CHAT_SCHEMA,
 ];
 const RENAME_MS = 7 * 24 * 3600 * 1000;
 const FRIENDS_MAX = 100;
@@ -529,6 +532,14 @@ async function route(req, env) {
     return fail("full", 503);
   }
 
+  // живой чат: сюда приходят новые сообщения и голос друга
+  if (path === "/api/chat/ws") {
+    if (req.headers.get("upgrade") !== "websocket") return fail("expected_websocket", 426);
+    const proto = (req.headers.get("sec-websocket-protocol") || "").split(",")[0].trim(), who = await authToken(env, proto);
+    if (!who) return fail("unauthorized", 401); if (!(await chatOn(env)) || !(await env.DB.prepare("SELECT uid FROM chatters WHERE uid = ?1").bind(who.uid).first())) return fail("chat_off", 403);
+    return env.ROOM.get(env.ROOM.idFromName("chat")).fetch("https://room.internal/ws", { headers: { upgrade: "websocket", "x-uid": who.uid, "x-name": encodeURIComponent(who.name), "x-proto": proto, "x-mode": "chat" } });
+  }
+
   // Снежки: комната друзей по коду, до 6 человек
   if (path === "/api/snow") {
     if (req.headers.get("upgrade") !== "websocket") return fail("expected_websocket", 426);
@@ -588,6 +599,7 @@ async function route(req, env) {
     return json({ ok: true, token: await startSession(env, me.uid), user: me.uid, name: me.name });
   }
   // ---- Трейд Деда Мороза ----
+  if (path.startsWith("/api/chat/")) return chatApi(env, me, req, path, { json, fail, body, blocked, bump });
   if (path === "/api/trade" || path === "/api/trade/gift") return trade(env, me, req, path);
 
   if (req.method === "POST" && path === "/api/logout") {
@@ -727,6 +739,9 @@ async function route(req, env) {
       env.DB.prepare("DELETE FROM friends WHERE uid = ?1 OR fid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM blocks WHERE uid = ?1 OR fid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM trades WHERE uid = ?1").bind(me.uid),
+      env.DB.prepare("DELETE FROM chat WHERE uid = ?1").bind(me.uid),
+      env.DB.prepare("DELETE FROM chatrep WHERE uid = ?1 OR by = ?1").bind(me.uid),
+      env.DB.prepare("DELETE FROM chatters WHERE uid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM users WHERE uid = ?1").bind(me.uid),
     ]);
     return json({ ok: true });
@@ -950,6 +965,7 @@ export class Room {
       for (const w of this.live()) { const a = w.deserializeAttachment(); if (a.g !== "race" && want.has(a.u)) out[a.u] = a.d || a.a ? 2 : 1; }
       return new Response(JSON.stringify(out), { headers: { "content-type": "application/json" } });
     }
+    if (req.method === "POST" && new URL(req.url).pathname === "/chatpub") return chatHub.pub(this, req);
     if (req.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
     const uid = req.headers.get("x-uid"), name = req.headers.get("x-name"), proto = req.headers.get("x-proto"), raceMode = req.headers.get("x-mode") === "race";
     if (!uid || !name) return new Response("unauthorized", { status: 401 });
@@ -961,10 +977,15 @@ export class Room {
     const others = this.live();
     const cityMode = req.headers.get("x-mode") === "city";
     const snowMode = req.headers.get("x-mode") === "snow";
-    if (others.length >= (snowMode ? SNOW_MAX : cityMode ? CITY_MAX : ROOM_MAX)) return new Response("full", { status: 503 });
+    const chatMode = req.headers.get("x-mode") === "chat";
+    if (others.length >= (chatMode ? 300 : snowMode ? SNOW_MAX : cityMode ? CITY_MAX : ROOM_MAX)) return new Response("full", { status: 503 });
     const pair = new WebSocketPair();
     const client = pair[0], server = pair[1];
     this.ctx.acceptWebSocket(server);
+    if (chatMode) {
+      server.serializeAttachment({ g: "chat", u: uid, n: decodeURIComponent(name), vc: "", vt: 0 }); server.send(JSON.stringify({ t: "hello" }));
+      return new Response(null, { status: 101, webSocket: client, headers: proto ? { "Sec-WebSocket-Protocol": proto } : {} });
+    }
     if (cityMode) {
       const c = { g: "city", u: uid, n: name, x: 0, z: 0, h: 0, m: 0, v: 0, c: "", k: 0, s: 0, ts: 0, te: 0, tl: 0 };
       server.serializeAttachment(c);
@@ -990,11 +1011,13 @@ export class Room {
     return new Response(null, { status: 101, webSocket: client, headers: proto ? { "Sec-WebSocket-Protocol": proto } : {} });
   }
   webSocketMessage(ws, data) {
+    if (data instanceof ArrayBuffer) { chatHub.sound(this, ws, data); return; }
     if (typeof data !== "string" || data.length > 2400) return;
     let m;
     try { m = JSON.parse(data); } catch (e) { return; }
     const a = ws.deserializeAttachment();
     if (!a || a.dead || !m || typeof m.t !== "string") return;
+    if (a.g === "chat") return chatHub.text(this, ws, m);
     if (a.g === "race") { this.raceMsg(ws, a, m, data); return; }
     if (a.g === "city") { this.cityMsg(ws, a, m, data); return; }
     if (a.g === "snow") { this.snowMsg(ws, a, m, data); return; }
@@ -1234,6 +1257,7 @@ export class Room {
   }
   drop(ws) {
     const a = ws.deserializeAttachment();
+    if (a && a.g === "chat") { if (a.dead) return; ws.serializeAttachment({ ...a, dead: true }); chatHub.leave(this, a); return; }
     if (a && a.g === "snow") { if (a.dead) return; ws.serializeAttachment({ ...a, dead: true }); this.broadcast({ t: "sl", u: a.u, host: this.snowHost() }, a.u); return; }
     if (a && a.g === "city") { if (a.dead) return; ws.serializeAttachment({ ...a, dead: true }); this.cityLeave(a); return; }
     if (a && a.g === "race") { const n = a.rq; this.raceLeave(ws); ws.serializeAttachment({ ...ws.deserializeAttachment(), dead: true, rq: 0 }); if (n) this.raceQueueInfo(n); return; }
