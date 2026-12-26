@@ -250,8 +250,7 @@ footer { color: var(--muted); font-size: 0.82rem; }
 #dNew p { margin: 0; color: var(--muted); line-height: 1.45; min-height: 5.8em; }
 #dNew .nt { font-size: .85rem; font-weight: 700; color: var(--accent-text); }
 #dNew .nf { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
-#dNew .nd { display: flex; justify-content: center; gap: 7px; }
-#dNew .nd i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); opacity: .35; } #dNew .nd i.on { background: var(--accent-text); opacity: 1; }
+#dNew .nd { text-align: center; white-space: nowrap; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
 #dNew button { font: 700 1rem var(--font-body); min-height: 46px; padding: 0 18px; border-radius: 13px; border: 0; cursor: pointer; background: transparent; color: var(--muted); }
 #dNew #nNext { background: var(--accent); color: var(--on-accent); }
 @media (orientation: landscape) and (max-height: 520px) {
@@ -703,7 +702,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   <footer>Claudix · альфа 0.7.0 · <a href="privacy.html" style="color:inherit">Политика конфиденциальности</a> · <a href="support.html" style="color:inherit">Поддержка</a> · © 2026 <b>AO Studio</b></footer>
 </div>
 
-<dialog id="dNew" aria-labelledby="nH"><img id="nI" alt="" width="720" height="405"><div class="nb"><div class="nt">Обновление 0.7.0</div><h2 id="nH"></h2><p id="nP"></p><div class="nf"><button id="nSkip" type="button">Закрыть</button><div class="nd" id="nD" aria-hidden="true"></div><button id="nNext" type="button">Листай дальше</button></div></div></dialog>
+<dialog id="dNew" aria-labelledby="nH"><img id="nI" alt="" width="720" height="405"><div class="nb"><div class="nt">Обновление 0.7.0</div><h2 id="nH"></h2><p id="nP"></p><div class="nf"><button id="nSkip" type="button">Закрыть</button><div class="nd" id="nD" aria-hidden="true"></div><button id="nNext" type="button">Листай</button></div></div></dialog>
 <script src="lang.js"></script>
 <script src="claudix.js"></script>
 <script src="tokshop.js"></script>
@@ -781,15 +780,19 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     var N = [
       ["sol", "Лига Улиц: «Тайна Солнца»", "Кто такой Сол и почему у него золотые глаза? Шесть миссий по книге: от площади до Луны и Меркурия."],
       ["ten", "Лига Улиц: «Десятый»", "Ещё шесть миссий и выбор в конце. Теперь ты берёшь двух героев сразу: меняй их на ходу и бей общей ультой. Арены можно ломать."],
-      ["gavan", "Ржавая Гавань с друзьями", "Сюжет с двумя концовками, дождь, лужи и новое меню. А в открытом мире можно встретить друзей: гонки, догонялки и своя комната по коду."],
+      ["gavan", "Ржавая Гавань", "Целый город: сюжет из 12 заданий с двумя концовками, угон тачек, погони, подработки, магазины и квартиры. Гуляй один или с друзьями."],
+      ["battle", "Гавань: Баттл", "Позови друга в город и включите Баттл оба. Кулаки, пушки, гранаты и наезды. Кто не включил, того не тронуть."],
+      ["viraj", "Новый Вираж-9", "Гараж с твоими тачками, тюнинг, радио с ведущим и гонки онлайн. На телефоне теперь руль под пальцем и автогаз."],
+      ["avatar", "Твой аватар", "Собери себя: лицо, причёска, одежда. Аватар стоит в гараже Виража, гуляет по Ржавой Гавани, и друзья видят его в онлайне."],
+      ["duel", "Друзья и дуэли", "Добавляй друзей по нику, смотри, кто в сети, и зови на дуэль прямо из лобби Лиги Улиц."],
+      ["nitro", "Нитро-Кола: Взлёт", "Пацан, ментос и бутылка, которая улетает на своей пене. Город, завод, море, облака и космос. Новые вкусы, прокачка и задания дня."],
       ["snow", "Новая игра: «Снежки»", "Бой во дворе у ёлки. Прячься за крепостями, кидай, лепи соперников в снеговиков. Против ботов или с друзьями по коду."],
       ["tower", "Новая игра: «Лимонная башня»", "Одна кнопка и ящики с лимонами. Чем выше башня, тем больше очков: причал, облака, космос. Рекорды в таблице лидеров."],
       ["egg", "Шесть пасхалок", "Игры спрятались друг в друге. Найди автомат с Нитро-Колой, афиши и лимон там, где его не ждут. Сколько нашёл, видно на главной."]
-    ], KEY = "claudix-new-070", d = $("dNew"), at = 0, ne = C.eggs ? C.eggs().length : 0;
+    ], KEY = "claudix-new-070b", d = $("dNew"), at = 0, ne = C.eggs ? C.eggs().length : 0;
     if (ne) { $("eggN").hidden = false; $("eggN").textContent = TR("Пасхалок найдено: ") + ne + " / " + C.EGGS; }
     if (!d.showModal) { $("newOpen").hidden = true; return; }
-    N.forEach(function () { $("nD").appendChild(document.createElement("i")); });
-    function paint() { $("nI").src = "/new/" + N[at][0] + ".webp"; $("nH").textContent = TR(N[at][1]); $("nP").textContent = TR(N[at][2]); $("nNext").textContent = TR(at === N.length - 1 ? "Играть" : "Листай дальше"); Array.prototype.forEach.call($("nD").children, function (e, i) { e.className = i === at ? "on" : ""; }); }
+    function paint() { $("nI").src = "/new/" + N[at][0] + ".webp"; $("nH").textContent = TR(N[at][1]); $("nP").textContent = TR(N[at][2]); $("nNext").textContent = TR(at === N.length - 1 ? "Играть" : "Листай"); $("nD").textContent = (at + 1) + " / " + N.length; }
     function open() { at = 0; paint(); d.showModal(); $("nNext").focus(); }
     $("newOpen").addEventListener("click", open); $("nSkip").addEventListener("click", function () { d.close(); }); $("nNext").addEventListener("click", function () { if (++at >= N.length) { at = 0; d.close(); } else paint(); });
     d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
