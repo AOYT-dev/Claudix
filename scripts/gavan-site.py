@@ -16,9 +16,9 @@ page=s
 s=open(B+'gavan-gfx.js').read()
 i=s.index('  // ================= НОЧЬ ПРОЛЕТАЕТ'); j=s.index('  G.sleep = sleep; '); s=s[:i]+s[j:]
 R('  G.sleep = sleep; ','  '); R(' sleepStep(dt);',''); R(', ночь пролетает, пока ты спишь.','.')
-gfx=s; life=open(B+'gavan-life.js').read(); menu=open(B+'gavan-menu.js').read(); net=open(B+'gavan-online.js').read()
-open(O+'gavan.html','w').write(page); open(O+'gavan-gfx.js','w').write(gfx); open(O+'gavan-life.js','w').write(life); open(O+'gavan-menu.js','w').write(menu); open(O+'gavan-online.js','w').write(net)
-new=open(B+'lang-gavan.js').read().split('\n'); old=open(O+'lang-gavan.js').read(); al=page+gfx+life+menu+net; out=[]; drop=[]
+gfx=s; life=open(B+'gavan-life.js').read(); menu=open(B+'gavan-menu.js').read(); net=open(B+'gavan-online.js').read(); eggs=open(B+'gavan-eggs.js').read()
+open(O+'gavan.html','w').write(page); open(O+'gavan-gfx.js','w').write(gfx); open(O+'gavan-life.js','w').write(life); open(O+'gavan-menu.js','w').write(menu); open(O+'gavan-online.js','w').write(net); open(O+'gavan-eggs.js','w').write(eggs)
+new=open(B+'lang-gavan.js').read().split('\n'); old=open(O+'lang-gavan.js').read(); al=page+gfx+life+menu+net+eggs; out=[]; drop=[]
 for l in new:
     ks=re.findall(r'"((?:[^"\\]|\\.)*)"\s*:\s*"(?:[^"\\]|\\.)*"',l)
     if ks and l.strip() not in old and not any(('"%s"'%k) in old for k in ks) and not any(k in al for k in ks): drop.append(ks[0]); continue

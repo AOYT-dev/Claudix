@@ -174,6 +174,7 @@ h1 {
   background: radial-gradient(closest-side at 50% 44%, var(--glow), transparent);
   min-width: 0;
 }
+.eggc { position: absolute; right: 6px; bottom: 4px; width: 44px; height: 44px; padding: 6px; border: 0; background: none; cursor: pointer; opacity: .55; transform: rotate(14deg); z-index: 3; } .eggc svg { display: block; width: 100%; height: 100%; } .eggc:hover, .eggc:focus-visible { opacity: 1; } .fp .eggc { display: none; }
 .lemon-wrap { width: min(72vw, 320px); animation: bob 5s ease-in-out infinite; }
 .lemon {
   display: block;
@@ -482,6 +483,7 @@ document.addEventListener("DOMContentLoaded", function () {
   <div class="grid">
     <section class="stage" id="stage" aria-label="Лимон">
       <div class="cube-count" id="cubeCount" aria-hidden="true"><span>Лимонов</span><b id="cubeCountN">0</b></div>
+      <button class="eggc" id="eggCola" type="button" aria-label="Бутылочка"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 5h6v7c5 3 6 6 6 10v13a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V22c0-4 1-7 6-10z" fill="#4a120a"/><rect x="11" y="21" width="18" height="9" fill="#e01a30"/><rect x="16" y="2" width="8" height="4" rx="1" fill="#ffd23f"/><text x="20" y="28" font-family="Arial" font-weight="700" font-size="7" fill="#fff" text-anchor="middle">NK</text></svg></button>
       <div class="lemon-wrap">
         <button class="lemon" id="lemon" type="button" accesskey="5" aria-label="Лимон. Жми, чтобы собирать лимоны">
           <svg viewBox="0 0 240 240" aria-hidden="true">
@@ -582,6 +584,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <script src="claudix.js"></script>
 <script src="gamepad.js"></script>
 <script src="tokshop.js"></script>
+<script>document.getElementById("eggCola").addEventListener("click", function () { this.style.opacity = 1; this.animate && this.animate([{ transform: "rotate(14deg)" }, { transform: "rotate(-24deg) scale(1.3)" }, { transform: "rotate(14deg)" }], 420); if (window.Claudix && Claudix.egg) Claudix.egg("lemon-cola"); });</script>
 <script>/*i18n*/
 Claudix.ready(function () {
   "use strict";

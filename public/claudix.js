@@ -262,7 +262,17 @@
     wake(); return { wake: wake, stop: stop, dead: dead };
   }
 
+  // ---------- пасхалки: игры прячут друг друга друг в друге ----------
+  var EGGS = ["gavan-cola", "gavan-liga", "viraj-cola", "liga-gavan", "nitro-lemon", "lemon-cola"], EKEY = "claudix-eggs-v1";
+  function eggs() { var a = []; try { a = JSON.parse(localStorage.getItem(EKEY) || "[]"); } catch (e) { a = []; } return Array.isArray(a) ? a.filter(function (k, i) { return EGGS.indexOf(k) >= 0 && a.indexOf(k) === i; }) : []; }
+  function egg(id) {
+    var a = eggs(); if (EGGS.indexOf(id) < 0 || a.indexOf(id) >= 0) return false; a.push(id); try { localStorage.setItem(EKEY, JSON.stringify(a)); } catch (e) { return false; }
+    var t = window.TR || function (s) { return s; }, d = document.createElement("div"); d.setAttribute("role", "status"); d.style.cssText = "position:fixed;z-index:9999;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:10px 18px;border-radius:14px;background:#ffd23f;color:#2a1c00;font:700 16px/1.25 system-ui,Arial,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35);pointer-events:none;transition:opacity .4s;max-width:86vw";
+    d.textContent = a.length === EGGS.length ? t("Все пасхалки найдены! Ты легенда Claudix") : t("Пасхалка найдена!") + " " + a.length + " / " + EGGS.length; document.body.appendChild(d); setTimeout(function () { d.style.opacity = 0; }, 3600); setTimeout(function () { d.remove(); }, 4100); return true;
+  }
+
   window.Claudix = {
+    egg: egg, eggs: eggs, EGGS: EGGS.length,
     buzz: buzz, sound: sound, api: api,
     session: session, saveKey: saveKey, GAMES: GAMES,
     ready: ready, pullAll: pullAll, push: push, flushAll: flushAll,

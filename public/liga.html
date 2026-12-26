@@ -4620,7 +4620,7 @@ function growHair(P, F, H, cover) {
       for (var n = 0; n < 4000; n++) { g.fillStyle = "rgba(0,0,0," + Math.random() * 0.35 + ")"; g.fillRect((Math.random() - 0.5) * w, (Math.random() - 0.5) * h, 3, 3); }
     });
   }
-  var cityG = null; // дома, фонари и машины: в онлайн-комнате их прячем, остаётся пустая площадь
+  var eggSeen = false, cityG = null; // дома, фонари и машины: в онлайн-комнате их прячем, остаётся пустая площадь
   var CAR_MATS = {};
   function carGeoParts(len, wid) {
     // кузов: профиль сбоку, выдавленный по ширине, со скруглением
@@ -4763,7 +4763,7 @@ function growHair(P, F, H, cover) {
     var cpMesh = new THREE.Mesh(mergeParts(carParts), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.4 })); cpMesh.castShadow = true; cityG.add(cpMesh);
     // рекламные щиты на домах
     [[0, -1, 0], [0, 1, Math.PI], [-1, 0, Math.PI / 2], [1, 0, -Math.PI / 2]].forEach(function (b, i) {
-      var tex = canvasTex(512, 192, function (g, w, h) { var A = [["CLAUDIX", "#14121c", "#ffc933", "Играй с друзьями"], ["ЛИГА УЛИЦ", "#1b2a55", "#ffc933", "Город ждёт героя"], ["ВИРАЖ-9", "#c8202a", "#fff", "Гонки онлайн"], ["ЛИМОННЫЙ ИКС", "#e8c020", "#2a2410", "Жми на лимон"]][i]; g.fillStyle = A[1]; g.fillRect(0, 0, w, h); g.fillStyle = A[2]; g.font = "bold 72px Arial Black, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(A[0], w / 2, h * 0.42); g.font = "28px Arial, sans-serif"; g.fillText(A[3], w / 2, h * 0.8); g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8); });
+      var tex = canvasTex(512, 192, function (g, w, h) { var A = [["CLAUDIX", "#14121c", "#ffc933", "Играй с друзьями"], ["РЖАВАЯ ГАВАНЬ", "#1c3a4a", "#ff8a4a", "Город у моря. Заезжай!"], ["ВИРАЖ-9", "#c8202a", "#fff", "Гонки онлайн"], ["ЛИМОННЫЙ ИКС", "#e8c020", "#2a2410", "Жми на лимон"]][i]; g.fillStyle = A[1]; g.fillRect(0, 0, w, h); g.fillStyle = A[2]; g.font = "bold 72px Arial Black, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(A[0], w / 2, h * 0.42); g.font = "28px Arial, sans-serif"; g.fillText(A[3], w / 2, h * 0.8); g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8); });
       var bm = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.4), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25 }));
       var off = D0 - 0.08, fx = b[0] * off, fz = b[1] * off; if (i < 2) fx = -24 + i * 30; else fz = 18 - (i - 2) * 30;
       bm.position.set(fx, 11, fz); bm.rotation.y = b[2]; cityG.add(bm);
@@ -10478,7 +10478,7 @@ function growHair(P, F, H, cover) {
         if (duel) updateDuel(dt);
         if (deadT <= 0 && !duel && $("resultOv").hidden) showResult();
       }
-      updateParticles(dt); updatePops(dt); updateTimeStop(dt);
+      updateParticles(dt); updatePops(dt); updateTimeStop(dt); if (player && mode === "play" && cityG && cityG.visible && player.pos.z > ARENA - 5 && Math.abs(player.pos.x - 6) < 6 && window.Claudix && Claudix.egg && !eggSeen) { eggSeen = true; Claudix.egg("liga-gavan"); }
     }
     if (!paused) animPost(dt);
     perfTick(dt);
