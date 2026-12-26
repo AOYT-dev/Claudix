@@ -227,7 +227,8 @@ body.vr .ui, body.vr #aBox, body.vr #joyZone, body.vr #dPedals, body.vr #dCross 
   <p id="vrSum" hidden></p>
   <ul>
     <li><b>Левый стик</b> идти, нажать на него — бежать</li>
-    <li><b>Правый стик</b> поворот рывком, чтобы не укачивало</li>
+    <li><b>Правый стик</b> поворот, нажать на него — вид сзади или из глаз</li>
+    <li><b>Удар</b> просто бей рукой. В виде сзади бьёт курок</li>
     <li><b>Боковая кнопка</b> хватать: двери, руль, ручник, пушку с пояса</li>
     <li><b>Курок</b> стрелять, жать на кнопки меню, в машине правый — газ, левый — тормоз</li>
     <li><b>A</b> сесть, выйти, действие; <b>B</b> меню «Город»; <b>X</b> выровнять рост</li>
@@ -235,6 +236,7 @@ body.vr .ui, body.vr #aBox, body.vr #joyZone, body.vr #dPedals, body.vr #dCross 
   <p><a href="gavan.html">Обычная Гавань</a></p>
 </div></div>
 <div id="dVR" class="dlg" hidden><div class="box"><div class="shSum"><h2>Настройки VR</h2><button class="btn x" type="button">Закрыть</button></div>
+  <div class="vrow"><span>Вид</span><div data-k="tp"><button class="btn" data-v="0" type="button">Из глаз</button><button class="btn" data-v="1" type="button">Сзади</button></div></div>
   <div class="vrow"><span>Поворот</span><div data-k="turn"><button class="btn" data-v="30" type="button">30°</button><button class="btn" data-v="45" type="button">45°</button><button class="btn" data-v="90" type="button">90°</button><button class="btn" data-v="0" type="button">Плавно</button></div></div>
   <div class="vrow"><span>Защита от укачивания</span><div data-k="vig"><button class="btn" data-v="0" type="button">Нет</button><button class="btn" data-v="1" type="button">Средняя</button><button class="btn" data-v="2" type="button">Сильная</button></div></div>
   <div class="vrow"><span>Счётчик кадров</span><div data-k="fps"><button class="btn" data-v="1" type="button">Да</button><button class="btn" data-v="0" type="button">Нет</button></div></div>
@@ -2501,7 +2503,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         if (A.shock) poseShock(c, A, dt);
         c.head.rotation.x += A.lookUp || 0; if (A.crouch) poseCrouch(c, A.crouch);
       }
-      if ((A.gun || c.gunM) && !(VR.on && me && c === me.c)) poseGun(c, A, dt);
+      if ((A.gun || c.gunM) && !(VR.on && !VR.tp && me && c === me.c)) poseGun(c, A, dt);
       if (A.act) poseAct(c, A, dt);
       // взгляд: голова поворачивается к цели, но не больше, чем позволяет шея
       var ly = clamp(A.look || 0, -1.1, 1.1); c.head.rotation.y += ly * 0.75; c.torso.rotation.y += ly * 0.15;
@@ -2641,7 +2643,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       else if (a.k === "wave") { e = bump3(u, 0.2, 0.75, 1); c.armR.rotation.set(c.armR.rotation.x + (-2.6 - c.armR.rotation.x) * e, 0, c.armR.rotation.z + (0.4 - c.armR.rotation.z) * e); c.foreR.rotation.x = -0.4 * e + Math.sin(a.t * 14) * 0.25 * e; }
     }
     // ---------- прохожие: город живёт ----------
-    var PN = HERO ? (VRQ ? 16 : 10) : 0, NV = HERO ? (VRQ ? 5 : 3) : 0, PVIS = VRQ ? 70 : 48, NEAR_D = VRQ ? 11 : 7, NEAR_MAX = VRQ ? 4 : 2, PEDS = [], GROUPS = [], VENDORS = [];
+    var PN = HERO ? (VRQ ? 26 : 20) : 0, NV = HERO ? (VRQ ? 5 : 3) : 0, PVIS = VRQ ? 60 : 44, NEAR_D = VRQ ? 11 : 7, NEAR_MAX = VRQ ? 4 : 2, PEDS = [], GROUPS = [], VENDORS = [];
     function sst(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
     // маршруты: петли по тротуарам кварталов и по краю портовых площадок; линии вдоль набережной и вилл на холме
     var WALKB = [], BIDX = {}, SN = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -2753,7 +2755,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         p.lane = p.laneT = p.lane0;
         if (opts.route || opts.show) break;
         var q0 = pedAt(p), d0 = Math.hypot(q0[0] - near[0], q0[1] - near[1]);
-        if (d0 > 12 && d0 < 58 && (d0 > 42 || !inView(q0[0], q0[1]))) break;
+        if (d0 > 7 && d0 < 38 && (d0 > 30 || !inView(q0[0], q0[1]))) break;
       }
       p.dir = Math.random() < 0.5 ? 1 : -1; p.sp = 1.05 + Math.random() * 0.45;
       var kf = kindFor(b ? b.k : Lr.k); pedLook(p, opts.li != null ? opts.li : pickLook(kf, kf === "port" || kf === "ind"));
@@ -3841,7 +3843,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
           p.think -= dt; if (p.think <= 0) { p.think = 0.5 + Math.random() * 0.3; pedThink(p, wet, night); }
           // ты бежишь прямо на прохожего — отскакивает
           if (msp > 3 && p.st === "walk") { var ex = p.x - me.x, ez = p.z - me.z, ed = Math.hypot(ex, ez); if (ed < 1.8 && (ex * me.vx + ez * me.vz) > 0.6 * msp * ed && !A.act) { A.act = { k: "flinch", t: 0, d: 0.4, side: Math.random() < 0.5 ? -1 : 1 }; if (p.b) { p.laneT = clamp(p.lane + (toSide(p.b, me.x, me.z)[2] > p.lane ? -1.1 : 1.1), p.b.lmin, p.b.lmax); p.avT = 1.5; } A.look = clamp(angD(Math.atan2(-ex, -ez), p.yaw), -1, 1); if (AU && Math.random() < 0.4) { var sp2 = srcPan(p.x, p.z); AU.babble(sp2[0], sp2[1] * 0.4, A.fem); } } }
-          if (p.st === "walk" && !p.fixed) { var fd0 = Math.hypot(p.x - tx0, p.z - tz0); if (fd0 > 105 || (fd0 > 64 && !inView(p.x, p.z))) { placePed(p, [player.x, player.z]); return; } }
+          if (p.st === "walk" && !p.fixed) { var fd0 = Math.hypot(p.x - tx0, p.z - tz0); if (fd0 > 66 || (fd0 > 40 && !inView(p.x, p.z))) { placePed(p, [player.x, player.z]); return; } }
         } else if (st === "go") { goStep(p, dt); }
         else if (st === "wait") {
           A.m = "idle"; A.look = 0.75 * Math.sin(A.t * 1.25 + (A.seed || 0)); p.waitT -= dt;
@@ -6080,7 +6082,9 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       // ---------- вход и выход ----------
       VR.onStart = function () {
         FP.on = true; FP.live = true; CH.yawOff = 0; hands(); VR.rigYaw = CF.yaw + Math.PI; bodyYaw = CF.yaw; last.mode = ""; t0 = performance.now(); run = false; if (typeof audioOn === "function") try { audioOn(); } catch (e) { /* звук включится по нажатию */ }
-        document.body.classList.add("invr"); VR.black = 1; VR.blackTo = 0; if (VR.ui) VR.ui.start(); if (GX.introVR) GX.introVR();
+        document.body.classList.add("invr"); VR.black = 1; VR.blackTo = 0; if (VR.ui) VR.ui.start(); VR.tp = false;
+        // сразу в город, без заставки и без окон: люди рядом, руки работают
+        STORY.seen = 1; saveSave(); PEDS.forEach(function (p) { if (p.st === "walk" && !p.fixed) placePed(p, [me.x, me.z]); }); setTimeout(function () { if (VR.on) card("Ржавая Гавань", "B — меню и сюжет. Нажми правый стик — вид сзади", 7); }, 900);
       };
       VR.onEnd = function () {
         fpOff(); armsHide(false); HM && HM.forEach(function (h) { h.g.visible = h.fore.visible = h.up.visible = false; }); joy.x = joy.y = 0; joy.run = false; VR.gas = VR.steer = 0; VR.hb = false; me.A.crouch = 0; if (VR.arm) VR.arm.off(); if (VR.car) VR.car.off(); if (VR.ui) VR.ui.stop();
@@ -6118,6 +6122,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
 
       // ---------- тело: видно ноги и куртку, голова и руки аватара спрятаны ----------
       function body(dt) {
+        if (VR.tp) { headShow(true); shoulders(false); armsHide(false); if (me.c.gunM) me.c.gunM.visible = true; bodyYaw = VR.bodyYaw = me.h; me.A.crouch = 0; me.c.root.visible = true; me.c.root.rotation.set(0, me.h, 0); me.c.root.position.set(me.x, me.y, me.z); return; }
         var c = me.c, foot = me.mode === "foot" || me.mode === "room"; headShow(false); shoulders(false); armsHide(true); if (c.gunM && c.gunM.parent && c.gunM.parent !== scene) c.gunM.visible = false;
         if (foot) {
           var d = VR.wrap(HD.yaw - bodyYaw), sp = Math.hypot(me.vx, me.vz), lim = sp > 0.4 ? 0.1 : 0.6; if (Math.abs(d) > lim) bodyYaw += (d - Math.sign(d) * lim) * Math.min(1, dt * 9);
@@ -6131,7 +6136,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       // ---------- кисти ----------
       function handsDraw(dt) {
         var M = hands(); VR.H.forEach(function (h, i) {
-          var m = M[i], S = h.show || {}, on = h.ok && me.mode !== "down"; m.g.visible = m.fore.visible = m.up.visible = on; if (!on) return;
+          var m = M[i], S = h.show || {}, on = h.ok && me.mode !== "down" && !VR.tp; m.g.visible = m.fore.visible = m.up.visible = on; if (!on) return;
           var p = S.p || h.wp, q = S.q || h.wq, g = h.grip, t = h.trig, th = h.touch.a || h.touch.b || h.touch.stick || h.b.a || h.b.b ? 1 : 0;
           VRHand.curl(m, S.curl || [Math.max(th * 0.75, g * 0.85), Math.max(t, h.touch.trig ? 0.22 : 0.02) * 0.95 + (g > 0.6 && t < 0.1 && !h.touch.trig ? 0 : 0.03), Math.max(g, 0.12), Math.max(g, 0.16), Math.max(g, 0.2)], dt);
           VR.bodyPt(a4, h.sd * 0.185, me.mode === "car" ? -0.24 : -0.23, -0.05); VRHand.place(m, p, q, a4, bodyYaw); h.show = null;
@@ -6139,13 +6144,22 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       }
 
       // ---------- кадр ----------
-      VR.arms = function (dt) { me.quiet += dt; me.shotT -= dt; me.adsWant = false; me.guardT = 0; taps.punch = taps.dodge = 0; me.A.gun = me.A.gun || { id: "fists", aim: 0 }; return false; };
+      // ---------- вид сзади: ты видишь себя целиком, камера летит за плечом. Курок бьёт и стреляет, как на телефоне ----------
+      var tpD = 0, tpH = 0.55, tp0 = new THREE.Vector3(); function tpWant() { return !!VR.opt.tp && me.mode === "foot" && W.arrested <= 0 && !(EX && EX.st === "die"); }
+      VR.view = function () { VR.opt.tp = VR.opt.tp ? 0 : 1; VR.save(); VR.black = 1; if (VR.ui) VR.ui.note(VR.opt.tp ? "Вид сзади: курок — удар и огонь" : "Вид из глаз: руки настоящие"); };
+      function tpRig(dt) {
+        if (!VR.tpWas) { VR.tpWas = true; tp0.copy(HD.lp); tpD = 0.6; } var y = VR.rigYaw + Math.PI, fx = Math.sin(y), fz = Math.cos(y), far = 0.6, over = 0; for (var d = 0.6; d <= 2.9; d += 0.25) { var qx = me.x - fx * d, qz = me.z - fz * d, top = 0; if (cell(qx, qz) === 2) break; eachVeh(qx, qz, 4, function (V) { if (inVeh(V, qx, qz, 0.35)) top = Math.max(top, vehTop(V)); }); if (top > 2) break; if (top > 0) over = Math.max(over, top - 1.45); far = d; } tpH += (0.55 + over - tpH) * Math.min(1, dt * 5); tpD += (far - tpD) * Math.min(1, dt * 5);
+        a1.set(HD.lp.x - tp0.x, 0, HD.lp.z - tp0.z).applyAxisAngle(UPY, VR.rigYaw); var l = a1.length(); if (l > 0.9) a1.multiplyScalar(0.9 / l); VR.stand(me.x - fx * tpD + Math.cos(y) * -0.35 + a1.x, me.y + tpH, me.z - fz * tpD + Math.sin(y) * 0.35 + a1.z);
+      }
+      function tpArms(dt, now) { var W0 = curW(), gun = W0.kind === "gun"; ctl.fire = RH.b.trig && !menuOpen; ctl.block = L.b.grip && !menuOpen; taps.punch = taps.dodge = 0; if (!menuOpen) { if (RH.tap.trig && !gun) taps.punch = 1; if (L.tap.trig) taps.dodge = 1; if (RH.tap.grip) nextW(1); if (L.tap.b && gun && me.rlT <= 0) reloadW(); if (gun && INV.w[INV.cur][0] <= 0 && INV.w[INV.cur][1] > 0 && me.rlT <= 0) reloadW(); if (RH.tap.trig) VR.buzz(1, 0.5, 40); } return armsFoot(dt, null, now, run); }
+      VR.arms = function (dt, now) { if (VR.tp) return tpArms(dt, now); ctl.fire = ctl.block = false; me.quiet += dt; me.shotT -= dt; me.adsWant = false; me.guardT = 0; taps.punch = taps.dodge = 0; me.A.gun = me.A.gun || { id: "fists", aim: 0 }; return false; };
       VR.cam = function (dt, now) {
         VR.dt = dt; vrNow = now; FP.live = true; FP.on = true; shake = 0; if (!HD.ok && VR.cal) { VR.sync(); return; }
         var jump = Math.hypot(me.x - last.x, me.z - last.z) > 3 && me.mode === last.mode && me.mode !== "car", chg = last.mode && me.mode !== last.mode && !/enter|exit/.test(me.mode + (last.mode === "enter" && me.mode === "foot" ? "enter" : ""));
         if (jump || chg) { VR.black = 1; if (me.mode === "car") VR.seat0 = null; else if (last.mode === "car" || last.mode === "exit") VR.rigYaw = VR.yawOf(HD.q) - VR.yawOf(HD.lq); else if (me.mode === "room" || last.mode === "room") VR.rigYaw = CF.yaw + Math.PI - VR.yawOf(HD.lq); }
-        if (me.mode !== "enter") snap();
-        if (me.mode === "car" && car) VR.car.rig(dt, now); else if (me.mode === "bus") { cockpit(false); busRig(); } else { cockpit(false); if (me.mode === "exit") VR.car.hold(dt); else if (me.mode === "enter") VR.sync(); else footRig(dt); }
+        if (me.mode !== "enter") snap(); if (RH.tap.stick && !menuOpen && me.mode === "foot") VR.view();
+        var tw = tpWant(); if (tw !== VR.tp) { VR.tp = tw; VR.black = 1; VR.tpWas = false; if (tw) { if (VR.arm) VR.arm.off(); } else { ctl.fire = ctl.block = false; if (me.A.gun) me.A.gun = { id: "fists", aim: 0 }; if (me.c.gunM) me.c.gunM.visible = false; $("dCross").hidden = true; } }
+        if (me.mode === "car" && car) VR.car.rig(dt, now); else if (me.mode === "bus") { cockpit(false); busRig(); } else { cockpit(false); if (me.mode === "exit") VR.car.hold(dt); else if (me.mode === "enter") VR.sync(); else if (VR.tp) tpRig(dt); else footRig(dt); }
         last.mode = me.mode; last.x = me.x; last.z = me.z; body(dt);
         if (me.mode !== "car") { CF.yaw = HD.yaw; CF.pitch = -Math.asin(clamp(HD.f.y, -1, 1)); FP.yaw = null; } else { CF.yaw = car.h; CF.pitch = 0; } CF.init = CH.init = false; CH.fov = camera.fov;
         cam.x = cam.tx = me.x; cam.z = cam.tz = me.z; cam.yaw = cam.tyaw = HD.yaw + Math.PI; cam.dist = cam.tdist = 20; lightsAt(HD.p.x + HD.f.x * 14, HD.p.z + HD.f.z * 14);
@@ -6153,7 +6167,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         var busy = menuOpen || W.arrested > 0; if (L.tap.stick) run = !run; if (Math.hypot(L.sx, L.sy) < 0.2) run = false; var inCar = me.mode === "car" || me.mode === "bus";
         joy.x = busy || inCar ? 0 : L.sx; joy.y = busy || inCar ? 0 : L.sy; joy.run = run && !busy;
         if (!menuOpen) { if (RH.tap.a) taps.use = 1; if (L.tap.a && !(VR.arm && VR.arm.held(0)) && me.mode !== "car") { VR.calib(); if (VR.ui) VR.ui.note("Рост выровнен"); } if (GX.intro && GX.intro.on && GX.intro.on()) { /* едем */ } else if (RH.tap.b && VR.ui && !(VR.arm && VR.arm.held(1)) && me.mode !== "room") VR.ui.menu(); }
-        if (VR.car) VR.car.step(dt, now); if (VR.arm) VR.arm.step(dt, now); if (VR.ui) VR.ui.step(dt, now);
+        if (VR.car) VR.car.step(dt, now); if (VR.arm && !VR.tp) VR.arm.step(dt, now); if (VR.ui) VR.ui.step(dt, now);
         if (me.boxM && me.boxM.visible) { VR.bodyPt(a1, 0, -0.42, 0.42); me.c.root.updateMatrixWorld(true); me.c.torso.worldToLocal(a1); me.boxM.position.copy(a1); }
         handsDraw(dt);
         var sp = me.mode === "foot" || me.mode === "room" ? Math.hypot(me.vx, me.vz) / 3.4 : 0; VR.vigHit = Math.max(0, (VR.vigHit || 0) - dt); var IN = GX.intro && GX.intro.on && GX.intro.on() ? GX.intro.S : null; if (IN && (RH.tap.b || L.tap.b)) GX.intro.end(true); VR.blackTo = IN && IN.dark ? 1 : me.mode === "down" ? 0.72 : W.arrested > 0 ? 0.45 : $("dFade").className === "on" ? 1 : 0; VR.comfort(dt, Math.max(sp > 0.12 ? 0.35 + sp * 0.65 : 0, VR.vigHit > 0 ? 1 : 0));
@@ -6357,7 +6371,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       // ---------- кулаки: бьёшь по-настоящему ----------
       function fists(dt, now) {
         [L, RH].forEach(function (h) {
-          h.cd = (h.cd || 0) - dt; if (h.hold || !h.ok || h.cd > 0 || h.grip < 0.5) return; var sp = h.v.length(); if (sp < 1.5) return; a1.set(0, -0.05, 0).applyQuaternion(h.wq).add(h.wp); var T = bodyAt(a1, 0.07); if (!T) return;
+          h.cd = (h.cd || 0) - dt; if (h.hold || !h.ok || h.cd > 0) return; var sp = h.v.length(); if (sp < (h.grip > 0.4 || h.trig > 0.4 ? 1.05 : 1.45)) return; a1.set(0, -0.05, 0).applyQuaternion(h.wq).add(h.wp); var T = bodyAt(a1, 0.17); if (!T) return;
           var v = h.v, l = Math.hypot(v.x, v.z), fx = T.p.x - HD.p.x, fz = T.p.z - HD.p.z, fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl; var fw = (v.x * fx + v.z * fz) / sp; if (fw < -0.2) return; var kind = v.y > sp * 0.6 ? "upper" : fw < 0.62 ? "hook" : h.i ? "cross" : "jab", D = ACTS[kind], pw = clamp(sp / 3.4, 0.55, 1.7), nx = l > 0.3 ? v.x / l * 0.4 + fx * 0.6 : fx, nz = l > 0.3 ? v.z / l * 0.4 + fz * 0.6 : fz;
           h.cd = 0.24; smack(T, D.dmg * pw * (T.head ? 1.35 : 1), nx, nz, D, kind, now); if (AU) AU.punch(pw > 1.1 ? 1 : 0.6); VR.buzz(h.i, clamp(0.4 + pw * 0.4, 0, 1), 55);
         });
@@ -6535,7 +6549,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     drawStars();
     setTimeout(function () { var n = $("note"); if (n) n.style.display = "none"; }, 20000);
     drawHp();
-    if (!TEST && !OPEN && !STORY.n && !STORY.seen && !(GX.menuOn && GX.menuOn())) setTimeout(function () { if (menuOpen || STO || JOB) return; STORY.seen = 1; saveSave(); dlgOpen("dStory"); $("stH").textContent = TR("Хозяин Гавани"); $("stT").textContent = TR("Сюжет на 12 квестов. Ты приезжаешь в Гавань с пустым карманом, а городом тайно правит Барон. Начать?"); }, 1600);
+    if (false) setTimeout(function () { if (menuOpen || STO || JOB) return; STORY.seen = 1; saveSave(); dlgOpen("dStory"); $("stH").textContent = TR("Хозяин Гавани"); $("stT").textContent = TR("Сюжет на 12 квестов. Ты приезжаешь в Гавань с пустым карманом, а городом тайно правит Барон. Начать?"); }, 1600);
     return { WSM: WSM, SHL: SHL, WEAP: WEAP, PUD: PUD, FPR: FPR, doorOf: doorOf, doorSet: doorSet, doorA: doorA, obsAt: obsAt, get STO() { return STO; }, storyStart: storyStart, QST: QST, STORY: STORY, SPT: SPT, SCARS: SCARS, SC: SCN, get ARENA() { return ARENA; }, get DLG() { return DLG; }, stClean: stClean, foeUp: foeUp, meBlocked: meBlocked, seeWall: seeWall, get ORD() { return ORD; }, ordStart: ordStart, mkOffer: mkOffer, kioskOpen: kioskOpen, get EX() { return EX; }, execStart: execStart, addStar: addStar, SPL: SPL, SAVE: SAVE, openArms: openArms, roomIn: roomIn, roomOut: roomOut, roomSleep: roomSleep, get ROOM() { return ROOM; }, redress: redress, addCar: addCar, giveMine: giveMine, slots: slots, openGarage: openGarage, JPL: JPL, get JOB() { return JOB; }, jobStart: jobStart, jobEnd: jobEnd, openWork: openWork, closeWork: closeWork, goPlace: goPlace, NAV: NAV, navSet: navSet, WAL: WAL, money: money, MEN: MEN, mkMan: mkMan, manAt: manAt, manGone: manGone, makeMoped: makeMoped, giveCar: giveCar, washRub: washRub, washTool: washTool, curbSpot: curbSpot, FP: FP, toggleView: toggleView, OFF: OFF, INV: INV, WEAP: WEAP, ARMS: ARMS, LOCK: LOCK, PROJ: PROJ, SMOKES: SMOKES, PICK: PICK, BURN: BURN, giveW: giveW, pickW: pickW, takeAll: takeAll, openArms: openArms, closeArms: closeArms, fireShot: fireShot, rayHit: rayHit, explode: explode, vehDmg: vehDmg, deploy: deploy, offHurt: offHurt, meShot: meShot, icon: icon, curW: curW, gunMuzzle: gunMuzzle, get AU() { return AU; }, MBY: MBY, makeDriver: makeDriver, dressCar: dressCar, takeCar: takeCar, dropCar: dropCar, animMan: animMan, mkChar: mkChar, cry: cry, CRIES: CRIES, TRAF: TRAF, PK: PK, LEFT: LEFT, FREE: FREE, SIGNALS: SIGNALS, BK: VBK, sigState: sigState, spawnTraf: spawnTraf, nearVeh: nearVeh, vehDoor: vehDoor, bump: bump, footBlocked: footBlocked, obsHit: obsHit, meBlocked: meBlocked, hitVeh: hitVeh, eachVeh: eachVeh, inVeh: inVeh, HERO: HERO, CM: CM, spawnCop: spawnCop, step: step, teleport: teleport, CARIDS: Object.keys(MBY), takeV: function (V) { var D = vehToCar(V); takeCar(D); return D; }, routeDist: routeDist, questRoute: questRoute, get STAR() { return STAR; }, mapDots: mapDots, get player() { return player; }, get car() { return car; }, me: me, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, LOOKS: LOOKS, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH, CF: CF, taps: taps, ctl: ctl,
       warmAll: function () { LOOKS.forEach(function (L) { if (!L.farOk) { HERO.dispose(HERO.make(L.far)); L.farOk = true; } if (!L.nearOk) { HERO.dispose(HERO.make(L.near)); L.nearOk = true; } }); }, pedHit: pedHit, meDamage: meDamage, ACTS: ACTS,
       GROUPS: GROUPS, VENDORS: VENDORS, WALKB: WALKB, crime: crime, placePed: placePed, goSit: goSit, BENCHES: BENCHES, STOPS: STOPS, grpMake: grpMake, grpJoin: grpJoin, cornerCross: cornerCross, goStand: goStand, goStall: goStall, pedReact: pedReact, density: density };

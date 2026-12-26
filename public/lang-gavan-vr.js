@@ -51,5 +51,10 @@ Object.assign(window.CX_EN = window.CX_EN || {}, {
 "Садись на мопед: подойди и жми A": "Get on the moped: walk up and press A",
 "Угони тачку: дёрни за ручку двери": "Steal a car: pull the door handle",
 "Нужна чужая тачка: вылезай и дёрни ручку любой другой": "You need someone else's car: get out and pull the handle of any other",
-"Оторвись от полиции: правый курок до упора": "Lose the police: right trigger all the way"
+"Оторвись от полиции: правый курок до упора": "Lose the police: right trigger all the way",
+"B — меню и сюжет. Нажми правый стик — вид сзади": "B: menu and story. Click the right stick for the view from behind",
+"Вид сзади: курок — удар и огонь": "View from behind: the trigger punches and shoots",
+"Вид из глаз: руки настоящие": "First person: your real hands",
+"просто бей рукой. В виде сзади бьёт курок": "just hit with your hand. From behind, use the trigger",
+"поворот, нажать на него — вид сзади или из глаз": "turn, click it for the view from behind or first person"
 });

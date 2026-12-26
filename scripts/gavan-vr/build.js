@@ -20,7 +20,7 @@ R("var RAIN_N = GFX_HI ? 5000 : 2500,", "var RAIN_N = VRQ ? 1800 : 900,");
 R("SEG = GFX_HI ? 16 : 8, cache", "SEG = VRQ ? 16 : 10, cache");
 R("var CC = CXCars.init(renderer, { hi: GFX_HI })", "var CC = CXCars.init(renderer, { hi: !!VRQ })");
 R("hairK: GFX_HI ? 1 : 0.55, hairW: GFX_HI ? 1 : 1.3, texW: GFX_HI ? 2048 : 1024, seed: 77", "hairK: 0.3, hairW: 1.4, texW: 1024, seed: 77");
-R("var PN = HERO ? (GFX_HI ? 26 : 14) : 0, NV = HERO ? (GFX_HI ? 7 : 4) : 0, PVIS = GFX_HI ? 90 : 60, NEAR_D = GFX_HI ? 15 : 9, NEAR_MAX = GFX_HI ? 6 : 3,", "var PN = HERO ? (VRQ ? 16 : 10) : 0, NV = HERO ? (VRQ ? 5 : 3) : 0, PVIS = VRQ ? 70 : 48, NEAR_D = VRQ ? 11 : 7, NEAR_MAX = VRQ ? 4 : 2,");
+R("var PN = HERO ? (GFX_HI ? 26 : 14) : 0, NV = HERO ? (GFX_HI ? 7 : 4) : 0, PVIS = GFX_HI ? 90 : 60, NEAR_D = GFX_HI ? 15 : 9, NEAR_MAX = GFX_HI ? 6 : 3,", "var PN = HERO ? (VRQ ? 26 : 20) : 0, NV = HERO ? (VRQ ? 5 : 3) : 0, PVIS = VRQ ? 60 : 44, NEAR_D = VRQ ? 11 : 7, NEAR_MAX = VRQ ? 4 : 2,");
 R("var VCAP = GFX_HI ? 34 : 18,", "var VCAP = VRQ ? 22 : 16,");
 R("var TN = GFX_HI ? 13 : 7,", "var TN = VRQ ? 8 : 6,");
 
@@ -43,13 +43,16 @@ R("    if (state.auto) state.t = (state.t + dt / 60) % 24;", "    if (VR.hush) {
 R("Claudix.sound(ac, { tap: master,", "Claudix.sound(ac, { on: function () { return !VR.hush; }, tap: master,");
 
 // ---------- игра ----------
+R("if (fd0 > 105 || (fd0 > 64 && !inView(p.x, p.z)))", "if (fd0 > 66 || (fd0 > 40 && !inView(p.x, p.z)))");
+R("if (d0 > 12 && d0 < 58 && (d0 > 42 || !inView(q0[0], q0[1]))) break;", "if (d0 > 7 && d0 < 38 && (d0 > 30 || !inView(q0[0], q0[1]))) break;");
+R("if (!TEST && !OPEN && !STORY.n && !STORY.seen && !(GX.menuOn && GX.menuOn())) setTimeout", "if (false) setTimeout");
 R("function pickW(id) { if (!INV.w[id] || !me) return;", "function pickW(id) { if (!INV.w[id] || !me) return; if (VR.on && menuOpen && VR.arm) { VR.arm.put(id); hudGun(true); invSave(); return; }");
 R("      if (car.dead) th = 0;\n", "      if (VR.on) { st = VR.steer; th = VR.gas; hand = VR.hb; }\n      if (car.dead) th = 0;\n");
 R("      var fpv = fpNow(); if (fpv) { FP.live = true;", "      if (VR.on) VR.cam(dt, now); else {\n      var fpv = fpNow(); if (fpv) { FP.live = true;");
 R("me.c.root.rotation.set(0, me.h, 0); } }\n      camera.updateMatrixWorld();", "me.c.root.rotation.set(0, me.h, 0); } }\n      }\n      camera.updateMatrixWorld();");
 R("var armed = armsFoot(dt, gp, now, run && l > 0.3);", "var armed = VR.on ? VR.arms(dt, now) : armsFoot(dt, gp, now, run && l > 0.3);");
 R("me.blockGp = false; var run = ctl.run", "me.blockGp = VR.on && VR.guard; var run = ctl.run");
-R("if (A.gun || c.gunM) poseGun(c, A, dt);", "if ((A.gun || c.gunM) && !(VR.on && me && c === me.c)) poseGun(c, A, dt);");
+R("if (A.gun || c.gunM) poseGun(c, A, dt);", "if ((A.gun || c.gunM) && !(VR.on && !VR.tp && me && c === me.c)) poseGun(c, A, dt);");
 R("      return (dx * _cf.x + dz * _cf.z) / (d * fl) > Math.cos(", "      if (VR.on) return (dx * _cf.x + dz * _cf.z) / (d * fl) > 0.5;\n      return (dx * _cf.x + dz * _cf.z) / (d * fl) > Math.cos(");
 before("    drawStars();\n    setTimeout(function () { var n = $(\"note\");", rd("slim.js") + rd("hands.js") + rd("play.js") + rd("car.js") + (fs.existsSync(path.join(D, "arms.js")) ? rd("arms.js") : "") + rd("ui.js"));
 R("  if (TEST) window.__gv = {\n", "  if (TEST) window.__gv = {\n    VR: VR,\n");

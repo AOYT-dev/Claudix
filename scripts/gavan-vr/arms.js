@@ -78,7 +78,7 @@
       // ---------- кулаки: бьёшь по-настоящему ----------
       function fists(dt, now) {
         [L, RH].forEach(function (h) {
-          h.cd = (h.cd || 0) - dt; if (h.hold || !h.ok || h.cd > 0 || h.grip < 0.5) return; var sp = h.v.length(); if (sp < 1.5) return; a1.set(0, -0.05, 0).applyQuaternion(h.wq).add(h.wp); var T = bodyAt(a1, 0.07); if (!T) return;
+          h.cd = (h.cd || 0) - dt; if (h.hold || !h.ok || h.cd > 0) return; var sp = h.v.length(); if (sp < (h.grip > 0.4 || h.trig > 0.4 ? 1.05 : 1.45)) return; a1.set(0, -0.05, 0).applyQuaternion(h.wq).add(h.wp); var T = bodyAt(a1, 0.17); if (!T) return;
           var v = h.v, l = Math.hypot(v.x, v.z), fx = T.p.x - HD.p.x, fz = T.p.z - HD.p.z, fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl; var fw = (v.x * fx + v.z * fz) / sp; if (fw < -0.2) return; var kind = v.y > sp * 0.6 ? "upper" : fw < 0.62 ? "hook" : h.i ? "cross" : "jab", D = ACTS[kind], pw = clamp(sp / 3.4, 0.55, 1.7), nx = l > 0.3 ? v.x / l * 0.4 + fx * 0.6 : fx, nz = l > 0.3 ? v.z / l * 0.4 + fz * 0.6 : fz;
           h.cd = 0.24; smack(T, D.dmg * pw * (T.head ? 1.35 : 1), nx, nz, D, kind, now); if (AU) AU.punch(pw > 1.1 ? 1 : 0.6); VR.buzz(h.i, clamp(0.4 + pw * 0.4, 0, 1), 55);
         });
