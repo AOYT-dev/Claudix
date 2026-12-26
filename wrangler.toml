@@ -14,6 +14,11 @@ binding = "DB"
 database_name = "claudix-db"
 database_id = "ee60de13-17c9-4dcf-b68e-483dc9121fbf"
 
+# Бот, который проверяет смысл сообщений в чате (Workers AI). Чат включает взрослый:
+# в Cloudflare добавить CHAT_ADULT с ником его аккаунта, тип обязательно Secret (обычную переменную сотрёт следующее обновление), потом открыть /adult и нажать «Включить».
+[ai]
+binding = "AI"
+
 # Онлайн-лобби: одна общая комната (Durable Object).
 [[durable_objects.bindings]]
 name = "ROOM"

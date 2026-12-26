@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Для взрослого · Claudix</title>
+<link rel="icon" href="/app-icons/icon-light.png">
+<style>
+:root{--ink:#132033;--dim:#566880;--line:#d5deea;--blue:#1573c4;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:22px 16px 60px;display:grid;gap:20px}h1{margin:0;font-size:1.8rem;line-height:1.15}h2{margin:12px 0 0;font-size:1.2rem}p{margin:0}
+.c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}.sw button{flex:none;white-space:nowrap}.sw{display:flex;align-items:center;gap:14px;justify-content:space-between}.sw p{color:var(--dim);font-size:.93rem}
+button{font:600 .95rem inherit;font-family:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover{background:#eef3f9}button:focus-visible{outline:3px solid #ffb300}.on{background:var(--blue);color:#fff;border-color:var(--blue)}.on:hover{background:#0f62aa}.no{color:var(--bad)}
+.q{font-size:1.08rem;background:#f3f6fa;border-radius:10px;padding:10px 12px;overflow-wrap:anywhere;white-space:pre-wrap}.x{color:var(--dim);font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}.a{display:flex;flex-wrap:wrap;gap:8px}.m{color:var(--dim);font-size:.92rem}.done{opacity:.6}
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">← Claudix</a></p>
+<h1>Чат: для взрослого</h1>
+<p id="msg" role="status">Загружаю…</p>
+<div id="ui" hidden>
+<div class="c"><div class="sw"><div><b>Чат</b><p>Общий, с друзьями и быстрые фразы. Каждое сообщение проверяют фильтр и бот.</p></div><button id="fC" type="button"></button></div><div class="sw"><div><b>Рация</b><p>Голос только между друзьями, пока держат кнопку. Звук не записывается, прослушать его потом нельзя.</p></div><button id="fV" type="button"></button></div><p class="x" id="ai"></p></div>
+<h2 id="hN"></h2><div id="new" style="display:grid;gap:12px;margin-top:10px"></div>
+<h2>Кому сейчас закрыт чат</h2><div id="ban" style="display:grid;gap:12px;margin-top:10px"></div>
+<h2>Уже разобрано</h2><div id="old" style="display:grid;gap:12px;margin-top:10px"></div>
+</div>
+</main>
+<script src="/claudix.js"></script>
+<script src="/chat-phrases.js"></script>
+<script>
+(function () {
+  "use strict"; window.CLAUDIX_NOFR = 1; var C = window.Claudix, $ = function (i) { return document.getElementById(i); }, KIND = { report: "Пожаловались", danger: "Фильтр: опасное сообщение, его никто не увидел", ever: "Нарушил 4 раза. Закрыть чат навсегда?" }, WHY = { insult: "обзывает", personal: "спрашивает личное", danger: "пугает или зовёт встретиться", other: "другое", swear: "мат", adult: "взрослая тема" }, RES = { ok: "всё в порядке", del: "сообщение удалено", hour: "закрыт на час", week: "закрыт на неделю", ever: "закрыт навсегда", free: "прощён" };
+  var Q = []; (window.CXP || []).forEach(function (c) { c[1].forEach(function (p) { Q.push(p[0]); }); }); function ph(s) { return String(s || "").replace(/(^|: )#(\d+)$/gm, function (a, b, n) { return b + (Q[+n] || a) + " (быстрая фраза)"; }); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function api(p, b) { return C.api("/api/chat/adult" + p, b ? "POST" : "GET", b); }
+  function act(b) { api("/act", b).then(function (r) { if (r.status !== 200) $("msg").textContent = "Не получилось, попробуйте ещё раз."; load(); }); }
+  function bt(t, c, f) { var b = el("button", c, t), s = 0; b.type = "button"; b.addEventListener("click", function () { if (c === "no" && !s) { s = 1; b.textContent = "Точно навсегда?"; return; } b.disabled = true; f(); }); return b; }
+  function card(r) { var d = el("div", "c" + (r.st ? " done" : "")); d.append(el("p", "m", KIND[r.kind] + (r.why ? " · " + (WHY[r.why] || r.why) : "") + (r.byname ? " · жалоба от " + r.byname : "") + " · " + new Date(r.t).toLocaleString("ru-RU"))); var w = el("p"); w.append(el("b", "", r.name || r.uid)); if (r.strikes) w.append(" · нарушений: " + r.strikes); d.append(w, el("div", "q", ph(r.text))); if (r.ctx) d.append(el("div", "x", "До этого писали:\n" + ph(r.ctx))); if (r.st) { d.append(el("p", "m", "Решение: " + (RES[r.res] || r.res))); return d; } var a = el("div", "a"); [["Всё в порядке", "", "ok"], ["Удалить сообщение", "", "del"], ["Закрыть чат на час", "", "hour"], ["На неделю", "", "week"], ["Навсегда", "no", "ever"]].forEach(function (q) { if (q[2] === "del" && !r.msg) return; a.append(bt(q[0], q[1], function () { act({ id: r.id, act: q[2] }); })); }); d.append(a); return d; }
+  function sw(b, on, k) { b.textContent = on ? "Включено · выключить" : "Включить"; b.className = on ? "" : "on"; b.onclick = function () { b.disabled = true; api("/flag", { k: k, v: on ? 0 : 1 }).then(function () { b.disabled = false; load(); }); }; }
+  function load() { if (!C.session()) { $("msg").innerHTML = 'Сначала <a href="/#login">войдите в аккаунт взрослого</a>.'; return; } api("").then(function (r) { if (r.status !== 200) { $("msg").textContent = "Эта страница открывается только из аккаунта взрослого. Его ник задают в Cloudflare: секрет CHAT_ADULT (тип Secret)."; return; } var d = r.data; $("msg").textContent = ""; $("ui").hidden = false; sw($("fC"), d.chat, "chat"); sw($("fV"), d.voice, "voice"); $("ai").textContent = d.ai ? "" : "Бот-проверяльщик не подключён: дети могут отправлять только быстрые фразы."; ["new", "old", "ban"].forEach(function (k) { $(k).textContent = ""; }); var n = d.list.filter(function (x) { return !x.st; }); $("hN").textContent = n.length ? "Ждут решения: " + n.length : "Новых жалоб нет"; n.forEach(function (x) { $("new").append(card(x)); }); d.list.filter(function (x) { return x.st; }).slice(0, 30).forEach(function (x) { $("old").append(card(x)); }); if (!d.bans.length) $("ban").append(el("p", "m", "Никому.")); d.bans.forEach(function (b) { var c = el("div", "c"), w = el("p"); w.append(el("b", "", b.name), " · " + (b.ever ? "навсегда" : "до " + new Date(b.until).toLocaleString("ru-RU"))); c.append(w); var a = el("div", "a"); a.append(bt("Открыть чат снова", "", function () { act({ u: b.uid, act: "free" }); })); c.append(a); $("ban").append(c); }); }, function () { $("msg").textContent = "Нет связи с сервером."; }); }
+  load(); setInterval(function () { if (!document.hidden && !$("ui").hidden && !document.querySelector("button:disabled")) load(); }, 60000);
+})();
+</script>
+</body>
+</html>
