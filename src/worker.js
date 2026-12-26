@@ -159,7 +159,7 @@ function validSave(str) {
 
 
 // ---- подарки от разработчика (меняют сохранение Лиги Улиц игрока) ----
-const LIGA_HEROES = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine"];
+const LIGA_HEROES = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine", "echo"];
 // «Мой герой» из аватара: генератор выбирает одну из MINE_AB_N способностей (номер в сохранении Лиги, myAb)
 const MINE_AB_N = 16;
 
@@ -452,6 +452,21 @@ async function route(req, env) {
     });
   }
 
+  // Ржавая Гавань онлайн: общий город (их несколько, пускаем туда, где есть место) или комната друзей по коду
+  if (path === "/api/city") {
+    if (req.headers.get("upgrade") !== "websocket") return fail("expected_websocket", 426);
+    const proto = (req.headers.get("sec-websocket-protocol") || "").split(",")[0].trim();
+    const who = await authToken(env, proto);
+    if (!who) return fail("unauthorized", 401);
+    const code = (new URL(req.url).searchParams.get("r") || "").toUpperCase();
+    const names = /^[A-Z2-9]{4}$/.test(code) ? ["city:" + code] : [1, 2, 3, 4, 5, 6].map((n) => "city-open-" + n);
+    for (const nm of names) {
+      const res = await env.ROOM.get(env.ROOM.idFromName(nm)).fetch("https://room.internal/ws", { headers: { upgrade: "websocket", "x-uid": who.uid, "x-name": who.name, "x-proto": proto, "x-mode": "city" } });
+      if (res.status !== 503) return res;
+    }
+    return fail("full", 503);
+  }
+
   const me = await auth(env, req);
   if (!me) return fail("unauthorized", 401);
 
@@ -591,12 +606,14 @@ async function route(req, env) {
 }
 
 // ---- онлайн-лобби: одна общая комната на всех (Durable Object, WebSocket) ----
-const HERO_IDS = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine"];
-const ROOM_MAX = 24;
+const HERO_IDS = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine", "echo"];
+const ROOM_MAX = 24, CITY_MAX = 12;
 const ADV_RELAY = ["ap", "ae", "ah", "ax", "aa", "ar"];
 // Halloween Adventure пока на проверке: в очередь пускаем только этих игроков (uid). Пустой список = всех.
 const ADV_ALLOW = [];
 const lim = (v, l) => (Number.isFinite(v) ? Math.max(-l, Math.min(l, v)) : 0);
+const r2 = (v) => Math.round(v * 100) / 100;
+const cityPub = (a) => ({ u: a.u, n: a.n, x: a.x, z: a.z, h: a.h, m: a.m, v: a.v, s: a.s, c: a.c, k: a.k });
 const pub = (a) => ({ u: a.u, n: a.n, h: a.h, x: a.x, z: a.z, f: a.f, m: a.m });
 
 export class Room {
@@ -604,6 +621,8 @@ export class Room {
     this.ctx = ctx;
     this.env = env;
     this.rl = new Map();
+    // гонка и догонялки города переживают сон комнаты
+    ctx.blockConcurrencyWhile(async () => { const c = await ctx.storage.get("city"); this.cityRace = (c && c.race) || null; this.tag = (c && c.tag) || null; });
     try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong")); } catch (e) { /* не критично */ }
   }
   live() {
@@ -745,10 +764,18 @@ export class Room {
       if (a && a.u === uid && !a.dead) { w.serializeAttachment({ ...a, dead: true }); try { w.close(4000, "replaced"); } catch (e) { /* ничего */ } }
     }
     const others = this.live();
-    if (others.length >= ROOM_MAX) return new Response("full", { status: 503 });
+    const cityMode = req.headers.get("x-mode") === "city";
+    if (others.length >= (cityMode ? CITY_MAX : ROOM_MAX)) return new Response("full", { status: 503 });
     const pair = new WebSocketPair();
     const client = pair[0], server = pair[1];
     this.ctx.acceptWebSocket(server);
+    if (cityMode) {
+      const c = { g: "city", u: uid, n: name, x: 0, z: 0, h: 0, m: 0, v: 0, c: "", k: 0, s: 0, ts: 0, te: 0, tl: 0 };
+      server.serializeAttachment(c);
+      server.send(JSON.stringify({ t: "hello", you: uid, players: others.map((w) => w.deserializeAttachment()).map(cityPub), it: this.tag ? this.tag.it : "", left: this.tag ? Math.max(0, this.tag.end - Date.now()) : 0 }));
+      this.broadcast({ t: "cj", p: cityPub(c) }, uid);
+      return new Response(null, { status: 101, webSocket: client, headers: proto ? { "Sec-WebSocket-Protocol": proto } : {} });
+    }
     if (raceMode) {
       server.serializeAttachment({ g: "race", u: uid, n: name, rq: 0, car: "junk", mt: "", mm: [], ts: 0 });
       server.send(JSON.stringify({ t: "hello", you: uid }));
@@ -767,6 +794,7 @@ export class Room {
     const a = ws.deserializeAttachment();
     if (!a || a.dead || !m || typeof m.t !== "string") return;
     if (a.g === "race") { this.raceMsg(ws, a, m, data); return; }
+    if (a.g === "city") { this.cityMsg(ws, a, m, data); return; }
     if (ADV_RELAY.includes(m.t)) {
       // внутри пати пересылаем как есть, позицию и снимок врагов не чаще ~20 раз в секунду
       if (!a.a || a.a === "@") return;
@@ -881,8 +909,64 @@ export class Room {
     for (const w of this.raceSockets(a.mm)) if (w !== ws && w.deserializeAttachment().mt === a.mt) this.sendTo(w, { t: "rx", u: a.u });
     a.mt = ""; a.mm = []; ws.serializeAttachment(a);
   }
+  citySave() { this.ctx.storage.put("city", { race: this.cityRace || null, tag: this.tag || null }); }
+  // ---- город: положение игроков, облик, готовые фразы, гонка и догонялки ----
+  cityMsg(ws, a, m, data) {
+    const now = Date.now();
+    if (m.t === "cp") {
+      if (now - a.ts < 70) return; // не чаще ~14 раз в секунду
+      a.ts = now; a.x = r2(lim(m.x, 330)); a.z = r2(lim(m.z, 330)); a.h = r2(lim(m.h, 10)); a.m = [0, 1, 2].includes(m.m) ? m.m : 0; a.v = r2(lim(m.v, 90)); a.s = r2(lim(m.s, 1));
+      a.c = /^[a-z0-9]{1,10}$/.test(m.c || "") ? m.c : ""; a.k = Number.isInteger(m.k) && m.k >= 0 && m.k <= 0xffffff ? m.k : 0;
+      ws.serializeAttachment(a);
+      this.broadcast({ t: "cp", ...cityPub(a), n: undefined }, a.u);
+      return;
+    }
+    if (m.t === "cl") { // облик: пересылаем как есть, клиент сам проверяет каждое поле
+      if (now - a.tl < 1500 || data.length > 2200 || !m.a || typeof m.a !== "object") return;
+      a.tl = now; ws.serializeAttachment(a);
+      this.broadcast({ t: "cl", u: a.u, a: m.a }, a.u);
+      return;
+    }
+    if (data.length > 200) return;
+    if (m.t === "ce" && Number.isInteger(m.e) && m.e >= 0 && m.e < 10) {
+      if (now - a.te < 900) return;
+      a.te = now; ws.serializeAttachment(a); this.broadcast({ t: "ce", u: a.u, e: m.e }); return;
+    }
+    if (m.t === "cr") { // зову на гонку: старт через 12 секунд
+      if (this.cityRace && now < this.cityRace.end) return;
+      const x = r2(lim(m.x, 330)), z = r2(lim(m.z, 330)); if (Math.hypot(x - a.x, z - a.z) < 60) return;
+      this.cityRace = { x, z, go: now + 12e3, end: now + 192e3, in: [a.u], fin: [] }; this.citySave();
+      this.broadcast({ t: "cr", u: a.u, n: a.n, x, z, in: 12e3 }); return;
+    }
+    const R = this.cityRace;
+    if (m.t === "crj") { if (R && now < R.go && !R.in.includes(a.u)) { R.in.push(a.u); this.citySave(); this.broadcast({ t: "crj", u: a.u, n: a.n, c: R.in.length }); } return; }
+    if (m.t === "crf") {
+      if (!R || now < R.go || now > R.end || !R.in.includes(a.u) || R.fin.includes(a.u) || Math.hypot(a.x - R.x, a.z - R.z) > 16) return;
+      R.fin.push(a.u); this.broadcast({ t: "crf", u: a.u, n: a.n, p: R.fin.length, s: Math.round((now - R.go) / 100) / 10 });
+      if (R.fin.length >= R.in.length) this.cityRace = null; this.citySave(); return;
+    }
+    if (m.t === "ct") { // догонялки на 3 минуты, водит случайный
+      if (this.tag && now < this.tag.end) return;
+      const all = this.live(); if (all.length < 2) return;
+      const it = all[Math.floor(Math.random() * all.length)].deserializeAttachment();
+      this.tag = { it: it.u, end: now + 180e3, safe: now + 5e3 }; this.citySave();
+      this.broadcast({ t: "ct", it: it.u, n: it.n, left: 180e3 }); return;
+    }
+    if (m.t === "ctg" && typeof m.u === "string") {
+      const T = this.tag; if (!T || now > T.end || T.it !== a.u || now < T.safe) return;
+      const o = this.sockOf(m.u), b = o && o.deserializeAttachment(); if (!b || Math.hypot(a.x - b.x, a.z - b.z) > 11) return;
+      T.it = b.u; T.safe = now + 4e3; this.citySave(); this.broadcast({ t: "ct", it: b.u, n: b.n, by: a.n, left: T.end - now });
+    }
+  }
+  cityLeave(a) {
+    this.broadcast({ t: "l", u: a.u }, a.u); const T = this.tag, R = this.cityRace, rest = this.live().map((w) => w.deserializeAttachment()).filter((b) => b.u !== a.u);
+    if (R) { R.in = R.in.filter((u) => u !== a.u); if (!R.in.length || R.fin.length >= R.in.length) this.cityRace = null; }
+    if (T && T.it === a.u) { if (rest.length < 2) { this.tag = null; this.broadcast({ t: "ct", it: "", left: 0 }, a.u); } else { const b = rest[Math.floor(Math.random() * rest.length)]; T.it = b.u; T.safe = Date.now() + 4e3; this.broadcast({ t: "ct", it: b.u, n: b.n, left: T.end - Date.now() }, a.u); } }
+    if (R || T) this.citySave();
+  }
   drop(ws) {
     const a = ws.deserializeAttachment();
+    if (a && a.g === "city") { if (a.dead) return; ws.serializeAttachment({ ...a, dead: true }); this.cityLeave(a); return; }
     if (a && a.g === "race") { const n = a.rq; this.raceLeave(ws); ws.serializeAttachment({ ...ws.deserializeAttachment(), dead: true, rq: 0 }); if (n) this.raceQueueInfo(n); return; }
     if (a && !a.dead && a.a) { this.endAdv(ws, false); ws.serializeAttachment({ ...ws.deserializeAttachment(), dead: true }); this.broadcast({ t: "l", u: a.u }, a.u); return; }
     if (a && !a.dead) {
