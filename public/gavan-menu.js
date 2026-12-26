@@ -45,7 +45,7 @@
   }
   function story() { var o = null; try { o = G.OPEN ? JSON.parse(localStorage.getItem("gavan-save-v1") || "null") : G.SAVE; } catch (e) { o = null; } return o && o.story ? { n: +o.story.n || 0, go: !!(o.story.n || o.story.seen) } : { n: 0, go: false }; }
   function pages(k) {
-    if (k === "set") return [["Графика", G.HI ? "Высокая" : "Низкая", function () { $("bGfx").click(); }], ["Вид", G.FP.on ? "Из глаз" : "Сзади", function () { $("bView").click(); page("set", 1); }], ["Язык", window.CLX && CLX.lang === "en" ? "English" : "Русский", function () { var b = document.querySelector("#bLang button[aria-pressed=false]"); if (b) b.click(); }], ["Назад", "", function () { page("main"); }]];
+    if (k === "set") return [["Графика", G.LITE ? "Экономная" : G.HI ? "Высокая" : "Низкая", function () { $("bGfx").click(); }], ["Вид", G.FP.on ? "Из глаз" : "Сзади", function () { $("bView").click(); page("set", 1); }], ["Язык", window.CLX && CLX.lang === "en" ? "English" : "Русский", function () { var b = document.querySelector("#bLang button[aria-pressed=false]"); if (b) b.click(); }], ["Назад", "", function () { page("main"); }]];
     var sv = story(), n = sv.n, dn = n >= G.QN; return [["Сюжет", dn ? "Пройден" : sv.go ? TR("Квест") + " " + (n + 1) + " / " + G.QN : "Начать с нуля", function () { play(false); }], ["Открытый мир", "Твои тачки из Виража", function () { play(true); }], ["С друзьями", G.net && G.net.ses() ? "Онлайн" : "Нужен аккаунт", function () { if (!G.net || !G.net.ses()) { $("dNoAcc").hidden = false; return; } $("dNetIn").hidden = false; }]].concat(sv.go ? [["Начать сначала", "Сюжет обнулится", function () { G.askNew(); }]] : [], [["Настройки", "", function () { page("set"); }]]);
   }
   function page(k, at) {

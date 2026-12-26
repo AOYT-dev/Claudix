@@ -297,6 +297,8 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
   var $ = function (id) { return document.getElementById(id); };
   var TR = window.TR || function (s) { return s; };
   var GFX_HI = (function () { try { var gs = localStorage.getItem("gavan-gfx"); return gs ? gs !== "lo" : !window.CX_TV; } catch (e) { return true; } })();
+  // айфон и айпад: Сафари закрывает страницу, если она просит много памяти, а телефон греется. Поэтому там свой, экономный уровень
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), IHI = IOS && GFX_HI && (function () { try { return localStorage.getItem("gavan-ios") === "lo"; } catch (e) { return false; } })(), LITE = IOS && !IHI; if (IOS) GFX_HI = false;
   var TEST = !!window.__GV_TEST__;
 
   // ---------- рандом с зерном: город всегда одинаковый ----------
@@ -313,8 +315,8 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
   function col(h) { return new THREE.Color(h).convertSRGBToLinear(); }
 
   // ---------- рендер ----------
-  var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(window.CX_TV ? window.CX_TV_PR(innerWidth, innerHeight) : Math.min(window.devicePixelRatio || 1, GFX_HI ? 2 : 1.25));
+  var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: IOS ? "default" : "high-performance" });
+  renderer.setPixelRatio(window.CX_TV ? window.CX_TV_PR(innerWidth, innerHeight) : Math.min(window.devicePixelRatio || 1, LITE ? 1 : GFX_HI ? 2 : 1.25));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = GFX_HI; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -363,6 +365,8 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
   var CTX2D = { willReadFrequently: true };
   function canvas(w, h, draw) { var c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d", CTX2D), w, h); return c; }
   function tex(c, srgb, rep) { var t = new THREE.CanvasTexture(c); if (srgb !== false) t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; if (rep !== false) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  // картинка уже в видеокарте: черновик больше не нужен. Если с одного холста сделано несколько текстур, ждём последнюю
+  function once(t) { if (!IOS || !t || !t.image || !t.image.getContext) return t; var c = t.image, done = false; c._use = (c._use || 0) + 1; t.onUpdate = function () { if (!done) { done = true; if (--c._use <= 0) c.width = c.height = 1; } }; return t; }
   function noise(g, w, h, n, a, b, s) { for (var i = 0; i < n; i++) { g.fillStyle = "rgba(" + (rnd() < 0.5 ? a : b) + "," + (rnd() * s).toFixed(3) + ")"; var r = 1 + rnd() * 3; g.fillRect(rnd() * w, rnd() * h, r, r); } }
   // быстрый шум попиксельно (блоками bs×bs): в разы быстрее тысяч fillRect
   function grain(g, w, h, amp, bs) {
@@ -489,7 +493,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         if (st !== "metal") { var ws3 = winSize(st), wy3 = Y + (S - ws3[1]) / 2 + 2; eg.fillStyle = "#000"; eg.fillRect(X + S / 2 - 1, ry, 2, rh); eg.fillRect(rx, wy3 + Math.round(ws3[1] * 0.34), rw, 2); }
       }
     }
-    return { map: tex(cC), nrm: tex(normalFromHeight(cH, 3), false), rm: tex(cR, false), em: tex(cE) };
+    return { map: once(tex(cC)), nrm: once(tex(normalFromHeight(cH, 3), false)), rm: once(tex(cR, false)), em: once(tex(cE)) };
   }
   var MAT = {};
   Object.keys(STY).forEach(function (k) {
@@ -529,7 +533,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         g.fillStyle = "#a88a60"; g.fillRect(x + 182, 98, 52, 70); g.fillStyle = "#5a4630"; g.fillRect(x + 182, 168, 52, 70); }
       PRODS.forEach(function (q) { g.fillStyle = dimCol(q[4], 0.8); g.fillRect(q[0], q[1], q[2], q[3]); });
     });
-    MAT.shop = new THREE.MeshStandardMaterial({ map: tex(mp), normalMap: tex(normalFromHeight(cH, 3), false), roughnessMap: tex(cR, false), metalnessMap: tex(cR, false), roughness: 1, metalness: 1, emissiveMap: tex(em), emissive: col(0xffffff), emissiveIntensity: 0.04 });
+    MAT.shop = new THREE.MeshStandardMaterial({ map: once(tex(mp)), normalMap: once(tex(normalFromHeight(cH, 3), false)), roughnessMap: once(tex(cR, false)), metalnessMap: once(tex(cR, false)), roughness: 1, metalness: 1, emissiveMap: once(tex(em)), emissive: col(0xffffff), emissiveIntensity: 0.04 });
   })();
   // асфальт: текстура вдоль дороги (u — поперёк 12 м, v — вдоль 24 м): колеи, грязь у бордюров, заплатки, трещины
   var ROADT = (function () {
@@ -598,9 +602,13 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     g.setAttribute("uv", new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(this.c, 3));
     g.computeBoundingSphere(); return g;
   };
+  // геометрия уже в видеокарте: на айфоне копию в памяти не держим
+  var TOPG = null, TOPN = 360, TOPS = 3; // а высоту крыш запоминаем: она нужна, когда строим комнаты
+  function topAt(x, z) { var i = Math.floor(x / TOPS) + TOPN / 2, j = Math.floor(z / TOPS) + TOPN / 2; return i < 0 || j < 0 || i >= TOPN || j >= TOPN ? -1 : j * TOPN + i; }
+  function slimGeo(g) { if (IOS) { TOPG = TOPG || new Float32Array(TOPN * TOPN).fill(-99); var P = g.attributes.position.array; for (var e = 0; e < P.length; e += 3) { var q = topAt(P[e], P[e + 2]); if (q >= 0 && P[e + 1] < 200 && P[e + 1] > TOPG[q]) TOPG[q] = P[e + 1]; } } if (IOS) Object.keys(g.attributes).forEach(function (k) { g.attributes[k].onUpload(function () { this.array = new Float32Array(0); }); }); }
   Batch.prototype.mesh = function (mat, shadow) {
     if (!this.p.length) return null;
-    var m = new THREE.Mesh(this.geom(), mat); m.castShadow = !!shadow && GFX_HI; m.receiveShadow = true; scene.add(m); return m;
+    var m = new THREE.Mesh(this.geom(), mat); this.p = []; this.n = []; this.u = []; this.c = []; slimGeo(m.geometry); m.castShadow = !!shadow && GFX_HI; m.receiveShadow = true; scene.add(m); return m;
   };
   // ---------- город кусками: за спиной не рисуем, а вдали пропускаем то, что меньше пикселя ----------
   var FOUNT = [], TILES = [], TILE = 120, TCUT = [0.1, 0.18, 0.3, 0.5, 0.8];
@@ -610,10 +618,11 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       var i = t * 9, e = 0; for (var k = 0; k < 3; k++) { var a = i + k * 3, b = i + (k + 1) % 3 * 3; e = Math.max(e, Math.hypot(P[a] - P[b], P[a + 1] - P[b + 1], P[a + 2] - P[b + 2])); }
       var key = Math.floor((P[i] + P[i + 3] + P[i + 6]) / 3 / TILE) + "," + Math.floor((P[i + 2] + P[i + 5] + P[i + 8]) / 3 / TILE); (map[key] = map[key] || []).push([e, t]);
     }
+    this.p = []; this.n = []; this.u = []; this.c = [];
     Object.keys(map).forEach(function (key) {
       var L = map[key], p = new Float32Array(L.length * 9), nn = new Float32Array(L.length * 9), c = new Float32Array(L.length * 9), u = new Float32Array(L.length * 6); L.sort(function (a, b) { return b[0] - a[0]; });
       L.forEach(function (q, j) { for (var k = 0; k < 9; k++) { p[j * 9 + k] = P[q[1] * 9 + k]; nn[j * 9 + k] = N[q[1] * 9 + k]; c[j * 9 + k] = C[q[1] * 9 + k]; } for (k = 0; k < 6; k++) u[j * 6 + k] = U[q[1] * 6 + k]; });
-      var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nn, 3)); g.setAttribute("uv", new THREE.BufferAttribute(u, 2)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.computeBoundingSphere();
+      var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nn, 3)); g.setAttribute("uv", new THREE.BufferAttribute(u, 2)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.computeBoundingSphere(); slimGeo(g);
       var m = new THREE.Mesh(g, mat); m.castShadow = !!shadow && GFX_HI; m.receiveShadow = true; scene.add(m);
       TILES.push({ g: g, s: g.boundingSphere, all: L.length * 3, cut: TCUT.map(function (z) { return L.filter(function (q) { return q[0] > z; }).length * 3; }) });
     });
@@ -1396,7 +1405,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       F.push([fx, fh, fz, rr(0.7, 1.4)]);
     }
     // на слабой графике — каждая третья ель (случайные числа тратим те же, чтобы город не менялся)
-    var keep = GFX_HI ? 1 : 3, forest = new THREE.InstancedMesh(FB.geom(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), Math.ceil(F.length / keep));
+    var keep = GFX_HI ? 1 : LITE ? 5 : 3, forest = new THREE.InstancedMesh(FB.geom(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), Math.ceil(F.length / keep));
     F.forEach(function (f, i) { var fm = M(f[0], f[1] - 0.3, f[2], f[3], f[3] * rr(0.85, 1.2), f[3], 0, rnd() * 6.28, 0), fcl = col(pick([0xffffff, 0xd8e8c8, 0xc8d8b8, 0xe8f0d0])).multiplyScalar(rr(0.75, 1.1)); if (i % keep) return; forest.setMatrixAt(i / keep, fm); forest.setColorAt(i / keep, fcl); });
     forest.castShadow = GFX_HI; forest.receiveShadow = true; chunkIM(forest, 440);
   })();
@@ -1559,7 +1568,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     });
     var p = new THREE.Points(g, m); p.frustumCulled = false; scene.add(p); return p;
   })();
-  var LPOOL = []; for (var li = 0; li < (GFX_HI ? 10 : 4); li++) { var pl = new THREE.PointLight(0xffc88a, 0, 26, 1.8); scene.add(pl); LPOOL.push(pl); }
+  var LPOOL = []; for (var li = 0; li < (GFX_HI ? 10 : LITE ? 2 : 4); li++) { var pl = new THREE.PointLight(0xffc88a, 0, 26, 1.8); scene.add(pl); LPOOL.push(pl); }
   // луч маяка
   var beam = new THREE.Mesh(new THREE.ConeGeometry(9, 120, 16, 1, true), new THREE.MeshBasicMaterial({ color: col(0xfff0c0), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }));
   beam.geometry.translate(0, -60, 0); beam.geometry.rotateZ(Math.PI / 2); beam.position.set(LIGHTHOUSE.x, LIGHTHOUSE.y, LIGHTHOUSE.z); scene.add(beam);
@@ -1571,7 +1580,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     return { p: p, pos: pos, n: n, ph: Array.from({ length: n }, function () { return Math.random(); }) };
   })();
   // дождь: линии вокруг камеры
-  var RAIN_N = GFX_HI ? 5000 : 2500, rainPos = new Float32Array(RAIN_N * 6), rainG = new THREE.BufferGeometry();
+  var RAIN_N = GFX_HI ? 5000 : LITE ? 900 : 2500, rainPos = new Float32Array(RAIN_N * 6), rainG = new THREE.BufferGeometry();
   rainG.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
   var rain = new THREE.LineSegments(rainG, new THREE.LineBasicMaterial({ color: col(0xaabbd0), transparent: true, opacity: 0.4, depthWrite: false }));
   rain.frustumCulled = false; scene.add(rain); rain.visible = false;
@@ -1710,8 +1719,8 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     else { cam.tdist = 140; cam.tpitch = 0.55; }
   });
   function nearestRoad(x, z) { var bx = Math.round((x - XMIN) / GRID) * GRID + XMIN, bz = Math.round((z - ZMIN) / GRID) * GRID + ZMIN; return Math.abs(x - bx) < Math.abs(z - bz) ? [clamp(bx + HALF + 1.5, XMIN, XMAX), z] : [x, clamp(bz + HALF + 1.5, ZMIN, ZMAX)]; }
-  $("bGfx").textContent = TR(GFX_HI ? "Графика: высокая" : "Графика: низкая");
-  $("bGfx").addEventListener("click", function () { try { localStorage.setItem("gavan-gfx", GFX_HI ? "lo" : "hi"); } catch (e) { /* ничего */ } location.reload(); });
+  $("bGfx").textContent = TR(LITE ? "Графика: экономная" : GFX_HI ? "Графика: высокая" : "Графика: низкая");
+  $("bGfx").addEventListener("click", function () { try { if (IOS) { localStorage.setItem("gavan-ios", LITE ? "lo" : ""); localStorage.setItem("gavan-gfx", "hi"); } else localStorage.setItem("gavan-gfx", GFX_HI ? "lo" : "hi"); } catch (e) { /* ничего */ } location.reload(); });
   $("bDist").addEventListener("click", function () { $("dist").hidden = false; });
   $("bMore").addEventListener("click", function () { $("bMore").classList.toggle("on", document.body.classList.toggle("more")); });
   $("distClose").addEventListener("click", function () { $("dist").hidden = true; });
@@ -1810,7 +1819,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     var D = DYN; if (ms > 200) { D.n = -20; D.s = 0; return; } if (++D.n <= 0) return; D.s += ms; if (D.n < 45) return;
     var a = D.s / D.n; D.n = -6; D.s = 0;
     if (D.was) { var w = D.was; D.was = 0; if (a > w * 0.94) { dynSet(Math.min(1, D.k / 0.85)); D.lock = now + D.wait; D.wait = Math.min(600, D.wait * 2); return; } }
-    if (a > 23 && D.k > 0.62 && now > D.lock) { if (D.good < 0) D.up = Math.min(80, D.up * 2); D.good = 0; D.was = a; dynSet(D.k * 0.85); return; }
+    if (a > 23 && D.k > (LITE ? 0.8 : 0.62) && now > D.lock) { if (D.good < 0) D.up = Math.min(80, D.up * 2); D.good = 0; D.was = a; dynSet(D.k * 0.85); return; }
     if (a < 18 && D.k < 1) { if (++D.good >= D.up) { D.good = -4; dynSet(Math.min(1, D.k / 0.85)); } } else if (D.good > 0) D.good = 0;
   }
   function draw(live) {
@@ -2051,9 +2060,9 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
 
     // ================= ШАГ 4: МАШИНЫ ГОРОЖАН =================
     // Лёгкие копии: каждая модель собирается один раз, а дальше рисуется пачкой (краска, стёкла, детали, наклейки, колёса).
-    var CL = CXCars.init(renderer, { hi: false, nz: GFX_HI ? 0.09 : 0.14 }), CM = {}, VBK = {};
+    var CL = CXCars.init(renderer, { hi: false, nz: GFX_HI ? 0.09 : LITE ? 0.18 : 0.14 }), CM = {}, VBK = {};
     CC.CITY.forEach(function (m) { CM[m.id] = m; }); ["junk", "wasp", "bull", "mammoth", "arrow"].forEach(function (k) { if (MBY[k]) CM[k] = MBY[k]; });
-    var VCAP = GFX_HI ? 34 : 18, CARLO = GFX_HI ? CXCars.init(renderer, { hi: false, nz: 0.2 }) : null;
+    var VCAP = GFX_HI ? 34 : LITE ? 14 : 18, ATL = LITE ? 512 : 1024, ATK = ATL / 1024, CARLO = GFX_HI ? CXCars.init(renderer, { hi: false, nz: 0.2 }) : null;
     // краска, как у машин Виража: чуть глубже цвета из меню
     function paintCol(hex) { var c = new THREE.Color(hex), h = {}; c.getHSL(h); c.setHSL(h.h, Math.min(1, h.s * 1.12), h.l * 0.8); return c.convertSRGBToLinear(); }
     function seatOf(S) { // сиденье слева (+x), дверь рядом с ним
@@ -2106,7 +2115,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         var st = seatOf(S); [1, -1].forEach(function (s) { var bk = new THREE.BoxGeometry(0.44, 0.7, 0.12); bk.rotateX(-0.2); bk.translate(s * st.x / k, st.y / k + 0.36, st.z / k - 0.24); add({ geometry: bk, material: {} }, B.rest, ks, col(0x24262a)); });
       }
       function geo(T) { var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(T.p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(T.n, 3)); if (T.u.length) g.setAttribute("uv", new THREE.Float32BufferAttribute(T.u, 2)); if (T.c.length) g.setAttribute("color", new THREE.Float32BufferAttribute(T.c, 3)); return g; }
-      function sheet(list, bg) { var c = document.createElement("canvas"); c.width = c.height = 1024; var g = c.getContext("2d"); if (bg) { g.fillStyle = bg; g.fillRect(0, 0, 1024, 1024); } list.forEach(function (a) { g.drawImage(a[0], a[1][0], a[1][1], a[1][2], a[1][3]); }); var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; return t; }
+      function sheet(list, bg) { var c = document.createElement("canvas"); c.width = c.height = ATL; var g = c.getContext("2d"); g.scale(ATK, ATK); if (bg) { g.fillStyle = bg; g.fillRect(0, 0, 1024, 1024); } list.forEach(function (a) { g.drawImage(a[0], a[1][0], a[1][1], a[1][2], a[1][3]); }); var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; return once(t); }
       if (lite) {
         var W0 = bin(), wr = S.wR * k, ww = S.wW * k, c1 = new THREE.CylinderGeometry(wr, wr, ww, 14); c1.rotateZ(Math.PI / 2); var c2 = new THREE.CircleGeometry(wr * 0.7, 12); c2.rotateY(Math.PI / 2); c2.translate(ww / 2 + 0.012, 0, 0); mx.identity();
         add({ geometry: c1, material: {} }, W0, mx, col(0x17181a)); add({ geometry: c2, material: {} }, W0, mx, col(S.rims === "steel" ? 0x34363a : 0x8d9198)); CARLO.dispose(m);
@@ -2121,7 +2130,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         var im = new THREE.InstancedMesh(geo(B[a[0]]), a[1], a[0] === "wheel" ? VCAP * 4 : VCAP); if (a[0] === "paint") { im.setColorAt(0, col(0xffffff)); im.instanceColor.setUsage(THREE.DynamicDrawUsage); } im.count = 0; im.frustumCulled = false; im.castShadow = GFX_HI && !!a[2]; im.receiveShadow = a[0] !== "glass"; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         if (a[0] === "glass") im.renderOrder = 2; scene.add(im); out.im[a[0]] = im;
       });
-      CL.dispose(m); VBK[id] = out;
+      CL.dispose(m); if (IOS) atlas.concat(em).forEach(function (a) { if (a[0].getContext) a[0].width = a[0].height = 1; }); VBK[id] = out;
       if (CARLO) { var LG = bakeCar(id, true); out.lo = { im: {}, n: 0 }; Object.keys(LG).forEach(function (q) { var a = out.im[q], im = new THREE.InstancedMesh(LG[q], a.material, a.instanceMatrix.count); if (q === "paint") { im.setColorAt(0, col(0xffffff)); im.instanceColor.setUsage(THREE.DynamicDrawUsage); } im.count = 0; im.frustumCulled = false; im.castShadow = a.castShadow; im.receiveShadow = a.receiveShadow; im.renderOrder = a.renderOrder; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); out.lo.im[q] = im; }); }
       return out;
     }
@@ -2301,7 +2310,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function addLook(i, kind) {
       var rc = randCiv(i, kind), L = { kind: kind, far: "gpF" + i, near: "gpN" + i, farOk: false, nearOk: false, tough: rc.tough, sex: rc.spec.sex };
       HERO.civ(L.far, rc.look, Object.assign({}, rc.spec, { near: false, hairK: 0.12, hairW: 2.4 }));
-      HERO.civ(L.near, rc.look, Object.assign({}, rc.spec, { near: true, hairK: GFX_HI ? 0.5 : 0.35, hairW: 1.35, headRes: rc.spec.headRes || 84 }));
+      HERO.civ(L.near, rc.look, Object.assign({}, rc.spec, { near: true, hairK: GFX_HI ? 0.5 : LITE ? 0.2 : 0.35, hairW: LITE ? 1.7 : 1.35, texW: LITE ? 512 : rc.spec.texW, headRes: rc.spec.headRes || (LITE ? 64 : 84) }));
       LOOKS.push(L); return L;
     }
     if (HERO) {
@@ -2509,7 +2518,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       else if (a.k === "wave") { e = bump3(u, 0.2, 0.75, 1); c.armR.rotation.set(c.armR.rotation.x + (-2.6 - c.armR.rotation.x) * e, 0, c.armR.rotation.z + (0.4 - c.armR.rotation.z) * e); c.foreR.rotation.x = -0.4 * e + Math.sin(a.t * 14) * 0.25 * e; }
     }
     // ---------- прохожие: город живёт ----------
-    var PN = HERO ? (GFX_HI ? 26 : 14) : 0, NV = HERO ? (GFX_HI ? 7 : 4) : 0, PVIS = GFX_HI ? 90 : 60, NEAR_D = GFX_HI ? 15 : 9, NEAR_MAX = GFX_HI ? 6 : 3, PEDS = [], GROUPS = [], VENDORS = [];
+    var PN = HERO ? (GFX_HI ? 26 : LITE ? 8 : 14) : 0, NV = HERO ? (GFX_HI ? 7 : LITE ? 2 : 4) : 0, PVIS = GFX_HI ? 90 : LITE ? 40 : 60, NEAR_D = GFX_HI ? 15 : LITE ? 6 : 9, NEAR_MAX = GFX_HI ? 6 : LITE ? 2 : 3, PEDS = [], GROUPS = [], VENDORS = [];
     function sst(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
     // маршруты: петли по тротуарам кварталов и по краю портовых площадок; линии вдоль набережной и вилл на холме
     var WALKB = [], BIDX = {}, SN = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -2836,7 +2845,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
           shoes: top === "race" ? "boots" : "sneak", shoeC: top === "race" ? 0x16171b : 0xf2f2f0, shoeC2: cl.c2 != null ? cl.c2 : 0x2a2a2e, sole: 0xf4f4f2, glasses: glasses,
           phones: ac.ears === "phones" || ac.ears === "virus" || ac.ears === "headset" ? 1 : 0, phonesC: ac.ears === "virus" ? 0x39ff88 : ac.c != null ? ac.c : 0x16171b,
           neck: ac.neck === "chain" ? "chain" : ac.neck === "scarf" || ac.neck === "kerchief" ? "scarf" : "none", neckC: ac.neck === "chain" ? (ac.c2 != null ? ac.c2 : 0xe0c060) : (ac.c != null ? ac.c : 0x6a2a2a),
-          near: true, fists: 1, hairK: GFX_HI ? 1 : 0.55, hairW: GFX_HI ? 1 : 1.3, texW: GFX_HI ? 2048 : 1024, seed: 77 } };
+          near: true, fists: 1, hairK: GFX_HI ? 1 : LITE ? 0.35 : 0.55, hairW: GFX_HI ? 1 : LITE ? 1.5 : 1.3, texW: GFX_HI ? 2048 : LITE ? 512 : 1024, seed: 77 } };
       if (!bare) Object.keys(SAVE.clo).forEach(function (k) { if (k !== "home" && SAVE.clo[k] != null) out.spec[k] = SAVE.clo[k]; }); if (SAVE.clo.top === "suit" && !bare) { out.spec.tieC = 0x8a1c1c; } if (out.spec.shoes === "dress") out.spec.sole = 0x16161a;
       return out;
     }
@@ -4398,7 +4407,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     }
 
     // ================= ТРАФИК: едут по правой полосе, держат дистанцию, стоят на светофорах, пропускают пешеходов =================
-    var TN = GFX_HI ? 13 : 7, SIGT = 0, SIGN = {}, LANE = 2.2, trT = 0, NODER = {};
+    var TN = GFX_HI ? 13 : LITE ? 4 : 7, SIGT = 0, SIGN = {}, LANE = 2.2, trT = 0, NODER = {};
     SIGNALS.forEach(function (L) { SIGN[(L.x - XMIN) / GRID + "," + (L.z - ZMIN) / GRID] = L; });
     var SIG_IM = null, SIG_C = [col(0xff2a1a).multiplyScalar(2.2), col(0xffb020).multiplyScalar(2.2), col(0x20ff60).multiplyScalar(2.0), col(0x14100f)];
     (function () { var n = SIGNALS.length * 12; if (!n) return; SIG_IM = new THREE.InstancedMesh(new THREE.CircleGeometry(0.105, 14), new THREE.MeshBasicMaterial({ toneMapped: false }), n); SIG_IM.frustumCulled = false; var i = 0; SIGNALS.forEach(function (L) { L.i0 = i; L.heads.forEach(function (h) { for (var k = 0; k < 3; k++) { SIG_IM.setMatrixAt(i, M(h.x, h.y - k * 0.31, h.z, 1, 1, 1, 0, h.ry, 0)); SIG_IM.setColorAt(i, SIG_C[3]); i++; } }); }); scene.add(SIG_IM); })();
@@ -4586,7 +4595,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     PK.forEach(function (V) { V.box.on = true; });
     var shDirty = true;
     function drawVeh(dt, night) {
-      var cx = camera.position.x, cz = camera.position.z, R = GFX_HI ? 78 : 42, ids = Object.keys(VBK), n = 0, ng = 0, nb = 0;
+      var cx = camera.position.x, cz = camera.position.z, R = GFX_HI ? 78 : LITE ? 30 : 42, ids = Object.keys(VBK), n = 0, ng = 0, nb = 0;
       pkT -= dt; if (pkT <= 0) {
         pkT = 0.3; var was = NEARP; NEARP = []; PK.forEach(function (V) { if (V.gone) return; var d = Math.hypot(V.x - cx, V.z - cz); if (d < R || V.moved && d < 200) { V.dc = d; NEARP.push(V); } });
         NEARP.sort(function (a, b) { return a.dc - b.dc; }); var cnt = {}; NEARP = NEARP.filter(function (V) { var c = cnt[V.id] = (cnt[V.id] || 0) + 1; return c <= VCAP - 6; });
@@ -5282,6 +5291,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       var bx0 = p.fx - p.n0[0] * 6, bz0 = p.fz - p.n0[1] * 6, top = H(bx0, bz0) + 6; BUILDINGS.forEach(function (b) { if (Math.abs(b.x - bx0) < 26 + b.w / 2 && b.z + b.d / 2 > bz0 - 14 && b.z - b.d / 2 < bz0 + 34 && Math.abs(b.x - bx0) < 40) top = Math.max(top, H(b.x, b.z) + b.h * (Math.abs(b.x - bx0) < b.w / 2 + 8 && Math.abs(b.z - bz0) < b.d / 2 + 8 ? 1 : 0.8)); });
       // надстройки на крышах (баки, мачты): поднимаемся выше всего, что стоит в пятне комнаты
       scene.children.forEach(function (o) { if (!o.isMesh || o.isInstancedMesh || !o.visible || !o.geometry.attributes.position || o.geometry.attributes.position.count < 500) return; var P = o.geometry.attributes.position.array, ox = o.position.x, oy = o.position.y, oz = o.position.z; for (var e = 0; e < P.length; e += 3) { var py = P[e + 1] + oy; if (py > top && py < 200 && Math.abs(P[e] + ox - bx0) < w / 2 + 1.5 && Math.abs(P[e + 2] + oz - bz0) < d / 2 + 1.5) top = py; } });
+      if (TOPG) for (var gx = bx0 - w / 2 - 3; gx <= bx0 + w / 2 + 3; gx += TOPS) for (var gz = bz0 - d / 2 - 3; gz <= bz0 + d / 2 + 3; gz += TOPS) { var gq = topAt(gx, gz); if (gq >= 0) top = Math.max(top, TOPG[gq]); }
       R.x = bx0; R.y = top + 3; R.z = bz0; G.position.set(R.x, R.y, R.z); G.visible = false; scene.add(G); return R;
     }
     function fade(fn) { var f = $("dFade"); f.className = "on"; setTimeout(function () { fn(); setTimeout(function () { f.className = ""; }, 180); }, TEST ? 0 : 420); if (TEST) f.className = ""; }
@@ -5457,7 +5467,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     var SNM = { me: ["Ты", "#7fe6ff"], vint: ["Винт", "#ffb35c"], ded: ["Дед", "#c8b89a"], baron: ["Барон", "#ff5a4a"], klyk: ["Клык", "#ff8a3a"], shilo: ["Шило", "#c86aff"], kometa: ["Комета", "#ffd23f"], disp: ["Диспетчер", "#5fc6ff"], cl: ["Клиент", "#c8ccd2"], n: ["", "#c8ccd2"] };
     (function () {
       if (!HERO) return; function L(f, h, a) { return { face: Object.assign({ skin: 0xe6bb98, shape: "square", jaw: 0.2, brow: 0x1c1410 }, f), hair: Object.assign({ style: "crop", c1: 0x1c1410, c2: 0x1c1410, mode: "one", beard: "none" }, h), acc: Object.assign({ head: "none", eyes: "none", ears: "none", neck: "none", face: "none", c: 0x16171b, c2: 0xe0c060 }, a) }; }
-      var base = { near: true, texW: GFX_HI ? 1024 : 512, hairK: GFX_HI ? 0.55 : 0.35, hairW: 1.35, headRes: 84, sole: 0x1a1410 }, D = {
+      var base = { near: true, texW: GFX_HI ? 1024 : LITE ? 256 : 512, hairK: GFX_HI ? 0.55 : 0.35, hairW: 1.35, headRes: 84, sole: 0x1a1410 }, D = {
         vint: [L({ stubble: 0.7, expr: "smile", iris: 0x3a7a5a }, { style: "undercut", c1: 0xa84a1a, c2: 0xa84a1a, beard: "goatee" }), { sex: "m", build: "avg", top: "overalls", topC: 0x2f5a9a, topC2: 0x1e2636, refl: 0, pants: "chinos", pantsC: 0x2f5a9a, shoes: "boots", shoeC: 0x3a2416, seed: 41 }],
         ded: [L({ skin: 0xd9a27a, brow: 0xb8b8bc, expr: "serious" }, { style: "bald", c1: 0xb8b8bc, c2: 0xb8b8bc, beard: "beard" }, { head: "cap", c: 0x3a3a2e }), { sex: "m", build: "avg", top: "sweater", topC: 0x5a4a3a, topC2: 0x3a2e24, pants: "chinos", pantsC: 0x2a2c30, shoes: "boots", shoeC: 0x2a1c14, age: 1, glasses: "round", seed: 42 }],
         baron: [L({ skin: 0xe8b48a, shape: "square", jaw: 0.5, brow: 0x8a8a90, expr: "serious" }, { style: "slick", c1: 0xb8b8bc, c2: 0xb8b8bc, beard: "goatee" }), { sex: "m", build: "heavy", top: "suit", topC: 0xe8e2d2, shirtC: 0x16171b, tieC: 0x8a1a24, pants: "chinos", pantsC: 0xe8e2d2, shoes: "dress", shoeC: 0x7a1a1a, glasses: "shades", neck: "chain", neckC: 0xe0c060, age: 0.6, seed: 43 }],
@@ -5802,7 +5812,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function signFree() { var p = SPT.vint; if (p && p.sign) { p.sign.material.map = boardTex("ВИНТ И КО", "#ffd23f", "#1a1208"); p.sign.material.needsUpdate = true; } } if (STORY.end === "free") signFree();
 
     // ================= ДОБАВКИ ИЗ ОТДЕЛЬНЫХ ФАЙЛОВ: автобус, живая гавань, погода, радио =================
-    var GX = { scene: scene, camera: camera, renderer: renderer, HI: GFX_HI, TEST: TEST, $: $, TR: TR, col: col, clamp: clamp, smooth: smooth, tex: tex, canvas: canvas, grain: grain, angD: angD, H: H, gY: gY, cell: cell, state: state, applyTime: applyTime, XL: XL, ZL: ZL, node: node, district: district, DISTRICTS: DISTRICTS, QUAY: QUAY, HS: HS, GLOW: GLOW, LAMPS: LAMPS, drawNow: function () { draw(true); }, STOPS: STOPS, SPT: SPT, SCN: SCN, CF: CF, CH: CH, FP: FP, W: W, keys: keys, joy: joy, taps: taps, ctl: ctl, PEDS: PEDS, LOOKS: LOOKS, TRAF: TRAF, PK: PK, COPS: COPS, OFF: OFF, trafGone: trafGone, XV: XV, bump: bump, SIGNALS: SIGNALS, sigState: sigState, eachVeh: eachVeh, pkHide: function (V) { if (V.gone) return; pkTake(V); V.gone = true; boxShow(V, false); shDirty = true; }, mkChar: mkChar, animMan: animMan, HERO: HERO, toast: toast, card: card, route: route, navSet: navSet, NAV: NAV, money: money, pay: pay, fmt: fmt, WAL: WAL, curbSpot: curbSpot, meBlocked: meBlocked, putMe: putMe, putCar: putCar, lightsAt: lightsAt, fade: fade, srcPan: srcPan, inView: inView, puff: puff, audioOn: audioOn, skyU: skyU, sun: sun, moon: moon, hemi: hemi, sea: sea, rain: rain, MAT: MAT, MESH: MESH, M_ASPH: M_ASPH, M_WALK: M_WALK, SAVE: SAVE, saveSave: saveSave, STORY: STORY, QN: QST.length, OPEN: OPEN, modeGo: modeGo, askNew: askNew, storyStart: storyStart, nextRoute: nextRoute, storyAsk: storyAsk, seeWall: seeWall, SMC: SMC, FOUNT: FOUNT, BUILDINGS: BUILDINGS, LPOOL: LPOOL, makeDriver: makeDriver, makeMoped: makeMoped, dressCar: dressCar, pose: pose, mopedLean: mopedLean, dropCar: dropCar, CM: CM, MBY: MBY, myLook: myLook, HSK: HS, DISTR: DISTRICTS, closeWork: closeWork, facePlace: facePlace, XSOLID: function (x, z, r) { ROUND.push([x, z, r]); sbAdd({ x: x, z: z, hl: r * 0.8, hw: r * 0.8, c: 1, s: 0, h: 4 }, x - r - 0.6, z - r - 0.6, x + r + 0.6, z + r + 0.6); },
+    var GX = { scene: scene, camera: camera, renderer: renderer, HI: GFX_HI, LITE: LITE, TEST: TEST, $: $, TR: TR, col: col, clamp: clamp, smooth: smooth, tex: tex, canvas: canvas, grain: grain, angD: angD, H: H, gY: gY, cell: cell, state: state, applyTime: applyTime, XL: XL, ZL: ZL, node: node, district: district, DISTRICTS: DISTRICTS, QUAY: QUAY, HS: HS, GLOW: GLOW, LAMPS: LAMPS, drawNow: function () { draw(true); }, STOPS: STOPS, SPT: SPT, SCN: SCN, CF: CF, CH: CH, FP: FP, W: W, keys: keys, joy: joy, taps: taps, ctl: ctl, PEDS: PEDS, LOOKS: LOOKS, TRAF: TRAF, PK: PK, COPS: COPS, OFF: OFF, trafGone: trafGone, XV: XV, bump: bump, SIGNALS: SIGNALS, sigState: sigState, eachVeh: eachVeh, pkHide: function (V) { if (V.gone) return; pkTake(V); V.gone = true; boxShow(V, false); shDirty = true; }, mkChar: mkChar, animMan: animMan, HERO: HERO, toast: toast, card: card, route: route, navSet: navSet, NAV: NAV, money: money, pay: pay, fmt: fmt, WAL: WAL, curbSpot: curbSpot, meBlocked: meBlocked, putMe: putMe, putCar: putCar, lightsAt: lightsAt, fade: fade, srcPan: srcPan, inView: inView, puff: puff, audioOn: audioOn, skyU: skyU, sun: sun, moon: moon, hemi: hemi, sea: sea, rain: rain, MAT: MAT, MESH: MESH, M_ASPH: M_ASPH, M_WALK: M_WALK, SAVE: SAVE, saveSave: saveSave, STORY: STORY, QN: QST.length, OPEN: OPEN, modeGo: modeGo, askNew: askNew, storyStart: storyStart, nextRoute: nextRoute, storyAsk: storyAsk, seeWall: seeWall, SMC: SMC, FOUNT: FOUNT, BUILDINGS: BUILDINGS, LPOOL: LPOOL, makeDriver: makeDriver, makeMoped: makeMoped, dressCar: dressCar, pose: pose, mopedLean: mopedLean, dropCar: dropCar, CM: CM, MBY: MBY, myLook: myLook, HSK: HS, DISTR: DISTRICTS, closeWork: closeWork, facePlace: facePlace, XSOLID: function (x, z, r) { ROUND.push([x, z, r]); sbAdd({ x: x, z: z, hl: r * 0.8, hw: r * 0.8, c: 1, s: 0, h: 4 }, x - r - 0.6, z - r - 0.6, x + r + 0.6, z + r + 0.6); },
       get me() { return me; }, get car() { return car; }, get player() { return player; }, get AU() { return AU; }, get night() { return NIGHT; }, get menu() { return menuOpen; }, set menu(v) { menuOpen = v; }, get STO() { return STO; }, get JOB() { return JOB; }, get ORD() { return ORD; }, get ROOM() { return ROOM; }, get VR() { return typeof VR === "undefined" ? null : VR; }, get fpEye() { return FP.e0 || 1.55; } };
     var GXS = (window.GVX || []).map(function (f) { try { return f(GX); } catch (e) { console.error("добавка", e); return null; } }).filter(Boolean);
     function gxStep(dt, now) { for (var i = 0; i < GXS.length; i++) if (GXS[i].step) GXS[i].step(dt, now); }
@@ -5826,8 +5836,8 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
   window.addEventListener("resize", resize); resize();
   var _v = new THREE.Vector3();
   function frame(now) {
-    requestAnimationFrame(frame);
-    var raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; if (dt <= 0) return; if (!TEST && !window.CX_TV) dynRes(raw, now / 1000);
+    requestAnimationFrame(frame); if (LITE && now - last < 30) return; // айфон: 30 кадров, чтобы не грелся
+    var raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; if (dt <= 0) return; if (!TEST && !window.CX_TV) dynRes(LITE ? raw * 0.52 : raw, now / 1000);
     if (state.auto) state.t = (state.t + dt / 60) % 24;
     state.rain += ((state.rainOn ? 1 : 0) - state.rain) * Math.min(1, dt * 0.8);
     skyU.time.value = now / 1000;

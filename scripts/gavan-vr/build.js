@@ -15,20 +15,20 @@ R('<script src="lang.js"></script>', '<script src="lang-gavan-vr.js"></script>\n
 // ---------- качество: слабый уровень для всех, Quest 3 и 3S богаче ----------
 const hi = 'var GFX_HI = (function () { try { var gs = localStorage.getItem("gavan-gfx"); return gs ? gs !== "lo" : !window.CX_TV; } catch (e) { return true; } })();';
 R(hi, 'var VRQ = (function () { var q = null; try { q = localStorage.getItem("gavan-vr-q"); } catch (e) { q = null; } return q != null ? +q : /Quest 3|Quest 4/i.test(navigator.userAgent) ? 1 : 0; })(), GFX_HI = false;');
-R("for (var li = 0; li < (GFX_HI ? 10 : 4); li++)", "for (var li = 0; li < (VRQ ? 3 : 1); li++)");
-R("var RAIN_N = GFX_HI ? 5000 : 2500,", "var RAIN_N = VRQ ? 1800 : 900,");
+R("for (var li = 0; li < (GFX_HI ? 10 : LITE ? 2 : 4); li++)", "for (var li = 0; li < (VRQ ? 3 : 1); li++)");
+R("var RAIN_N = GFX_HI ? 5000 : LITE ? 900 : 2500,", "var RAIN_N = VRQ ? 1800 : 900,");
 R("SEG = GFX_HI ? 16 : 8, cache", "SEG = VRQ ? 16 : 10, cache");
 R("var CC = CXCars.init(renderer, { hi: GFX_HI })", "var CC = CXCars.init(renderer, { hi: !!VRQ })");
-R("hairK: GFX_HI ? 1 : 0.55, hairW: GFX_HI ? 1 : 1.3, texW: GFX_HI ? 2048 : 1024, seed: 77", "hairK: 0.3, hairW: 1.4, texW: 1024, seed: 77");
-R("var PN = HERO ? (GFX_HI ? 26 : 14) : 0, NV = HERO ? (GFX_HI ? 7 : 4) : 0, PVIS = GFX_HI ? 90 : 60, NEAR_D = GFX_HI ? 15 : 9, NEAR_MAX = GFX_HI ? 6 : 3,", "var PN = HERO ? (VRQ ? 26 : 20) : 0, NV = HERO ? (VRQ ? 5 : 3) : 0, PVIS = VRQ ? 60 : 44, NEAR_D = VRQ ? 11 : 7, NEAR_MAX = VRQ ? 4 : 2,");
-R("var VCAP = GFX_HI ? 34 : 18,", "var VCAP = VRQ ? 22 : 16,");
-R("var TN = GFX_HI ? 13 : 7,", "var TN = VRQ ? 8 : 6,");
+R("hairK: GFX_HI ? 1 : LITE ? 0.35 : 0.55, hairW: GFX_HI ? 1 : LITE ? 1.5 : 1.3, texW: GFX_HI ? 2048 : LITE ? 512 : 1024, seed: 77", "hairK: 0.3, hairW: 1.4, texW: 1024, seed: 77");
+R("var PN = HERO ? (GFX_HI ? 26 : LITE ? 8 : 14) : 0, NV = HERO ? (GFX_HI ? 7 : LITE ? 2 : 4) : 0, PVIS = GFX_HI ? 90 : LITE ? 40 : 60, NEAR_D = GFX_HI ? 15 : LITE ? 6 : 9, NEAR_MAX = GFX_HI ? 6 : LITE ? 2 : 3,", "var PN = HERO ? (VRQ ? 26 : 20) : 0, NV = HERO ? (VRQ ? 5 : 3) : 0, PVIS = VRQ ? 60 : 44, NEAR_D = VRQ ? 11 : 7, NEAR_MAX = VRQ ? 4 : 2,");
+R("var VCAP = GFX_HI ? 34 : LITE ? 14 : 18,", "var VCAP = VRQ ? 22 : 16,");
+R("var TN = GFX_HI ? 13 : LITE ? 4 : 7,", "var TN = VRQ ? 8 : 6,");
 
-R("var cx = camera.position.x, cz = camera.position.z, R = GFX_HI ? 78 : 42, ids", "var cx = camera.position.x, cz = camera.position.z, R = VRQ ? 40 : 26, ids");
+R("var cx = camera.position.x, cz = camera.position.z, R = GFX_HI ? 78 : LITE ? 30 : 42, ids", "var cx = camera.position.x, cz = camera.position.z, R = VRQ ? 40 : 26, ids");
 
 // ---------- цикл: кадры даёт шлем ----------
 after("  var camera = new THREE.PerspectiveCamera(55, 1, 0.3, 2600);\n", rd("core.js"));
-R("  function frame(now) {\n    requestAnimationFrame(frame);\n    var raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; if (dt <= 0) return; if (!TEST && !window.CX_TV) dynRes(raw, now / 1000);",
+R("  function frame(now) {\n    requestAnimationFrame(frame); if (LITE && now - last < 30) return; // айфон: 30 кадров, чтобы не грелся\n    var raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; if (dt <= 0) return; if (!TEST && !window.CX_TV) dynRes(LITE ? raw * 0.52 : raw, now / 1000);",
   "  function frame(now, xf) {\n    var raw = now - last, dt = Math.min(0.05, raw / 1000), js0 = performance.now(); last = now; if (dt <= 0) return; if (VR.on && xf) VR.read(xf, dt); else if (!TEST) dynRes(raw, now / 1000);");
 R("    drawMap();\n    if (!window.__NO_RENDER__) draw(true);\n", "    if (!VR.on) drawMap(); else if ((mapT -= dt) <= 0) { mapT = 0.2; drawMap(); }\n    if (!window.__NO_RENDER__) draw(true);\n    if (VR.on) VR.count(raw, performance.now() - js0);\n");
 R("  var last = performance.now(), envTick = 0, curD = \"\";", "  var last = performance.now(), envTick = 0, curD = \"\", mapT = 0;");

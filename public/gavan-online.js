@@ -36,10 +36,12 @@
   function connect(room) {
     var s = ses(); if (!s || N.ws) return; N.room = room || ""; var ws; try { ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/city" + (room ? "?r=" + room : ""), [s.token]); } catch (e) { G.toast(TR("Не удалось подключиться"), "bad"); return; }
     N.ws = ws; G.toast(TR("Подключаюсь к городу…")); var tm = setTimeout(function () { if (N.ws === ws && !N.on) { try { ws.close(); } catch (e) { /* ничего */ } } }, 9000);
-    ws.onmessage = function (ev) { if (N.ws !== ws) return; var m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m && typeof m.t === "string") got(m); }; ws.onclose = function (ev) { clearTimeout(tm); if (N.ws !== ws) return; var was = N.on; leave(true); G.toast(TR(ev.code === 4000 ? "Ты вошёл с другого устройства" : was ? "Связь с городом потеряна" : "Не удалось подключиться"), "bad"); };
+    ws.onmessage = function (ev) { if (N.ws !== ws) return; var m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m && typeof m.t === "string") got(m); }; ws.onclose = function (ev) { clearTimeout(tm); if (N.ws !== ws) return; var was = N.on, rm = N.room; leave(true); if (was && Date.now() - N.t0 > 20000) N.tries = 0; if (ev.code !== 4000 && (was || N.tries > 0) && (N.tries = (N.tries || 0) + 1) <= 6) { G.toast(TR("Связь пропала, возвращаю в город…")); back(rm); return; } N.tries = 0; G.toast(TR(ev.code === 4000 ? "Ты вошёл с другого устройства" : was ? "Связь с городом потеряна" : "Не удалось подключиться"), "bad"); };
     N.ping = setInterval(function () { if (N.ws && N.ws.readyState === 1) N.ws.send("ping"); }, 25000);
   }
-  function leave(lost) { var w = N.ws; N.ws = null; N.on = false; clearInterval(N.ping); if (w && !lost) { try { w.close(); } catch (e) { /* ничего */ } } Object.keys(N.P).forEach(gone); N.race = N.tag = null; bar.hidden = true; b.hidden = true; if (N.nav) { N.nav = false; G.navSet(null); } }
+  // связь пропала (свернул игру, сменил сеть): возвращаемся сами, когда игра снова на экране
+  function back(rm) { clearTimeout(N.bk); N.bk = setTimeout(function () { if (N.ws || !N.tries) return; if (document.hidden) { back(rm); return; } connect(rm); }, 1200 + N.tries * 900); }
+  function leave(lost) { if (!lost) { N.tries = 0; clearTimeout(N.bk); } var w = N.ws; N.ws = null; N.on = false; clearInterval(N.ping); if (w && !lost) { try { w.close(); } catch (e) { /* ничего */ } } Object.keys(N.P).forEach(gone); N.race = N.tag = null; bar.hidden = true; b.hidden = true; if (N.nav) { N.nav = false; G.navSet(null); } }
   function clean(o, d) { // чужой облик: только числа, флаги и короткие слова
     if (typeof o === "number") return isFinite(o) ? o : 0; if (typeof o === "boolean" || o === null) return o; if (typeof o === "string") return /^[a-zA-Z0-9_-]{0,20}$/.test(o) ? o : "none"; if (!o || typeof o !== "object" || d > 3) return null; if (Array.isArray(o)) return o.slice(0, 12).map(function (q) { return clean(q, d + 1); }); var r = {}, n = 0; Object.keys(o).forEach(function (k) { if (n++ < 60 && /^[a-zA-Z0-9]{1,16}$/.test(k) && !/proto|constructor/i.test(k)) r[k] = clean(o[k], d + 1); }); return r;
   }
@@ -47,7 +49,7 @@
   function hail() { if (N.lkT > 0) return; N.lkT = 2.5; send({ t: "cl", a: myOut() }); }
   function got(m) {
     var p = m.u && N.P[m.u];
-    if (m.t === "hello") { N.on = true; N.me = m.you; b.hidden = false; (m.players || []).forEach(add); N.lkT = 0; hail(); G.card(TR("Гавань с друзьями"), N.room ? TR("Код комнаты для друзей:") + " " + N.room : TR("Игроков в городе:") + " " + count(), 4); if (m.it && m.left > 0) tag(m); lab(); }
+    if (m.t === "hello") { N.on = true; N.t0 = Date.now(); N.me = m.you; b.hidden = false; (m.players || []).forEach(add); N.lkT = 0; hail(); G.card(TR("Гавань с друзьями"), N.room ? TR("Код комнаты для друзей:") + " " + N.room : TR("Игроков в городе:") + " " + count(), 4); if (m.it && m.left > 0) tag(m); lab(); }
     else if (m.t === "cj" && m.p) { add(m.p); G.toast(m.p.n + " " + TR("теперь в городе"), "good"); N.need = true; lab(); }
     else if (m.t === "l" && p) { G.toast(p.n + " " + TR("вышел из города")); gone(m.u); lab(); }
     else if (m.t === "cp" && p) { if (Math.hypot(m.x - p.x, m.z - p.z) > 45) { p.x = m.x; p.z = m.z; p.y = null; } p.tx = +m.x || 0; p.tz = +m.z || 0; p.th = +m.h || 0; p.m = m.m; p.v = +m.v || 0; p.s = +m.s || 0; p.c = m.c; p.k = m.k; p.seen = 1; }
@@ -66,7 +68,7 @@
   function noCar(p) { if (!p.D) return; var i = G.XV.indexOf(p.D); if (i >= 0) G.XV.splice(i, 1); G.dropCar(p.D); p.D = null; p.dk = ""; }
   function noMan(p) { if (!p.c0) return; S.remove(p.c0.root); try { G.HERO.dispose(p.c0); } catch (e) { /* ничего */ } p.c0 = null; }
   function gone(u) { var p = N.P[u]; if (!p) return; noCar(p); noMan(p); p.el.remove(); delete N.P[u]; if (N.fol === u) N.fol = null; }
-  function man(p) { noMan(p); p.dirty = false; var k = "gavanNet" + (++mk), l = p.lk; try { if (!l || !l.look || !l.spec) throw 0; l.spec.near = true; l.spec.texW = G.HI ? 1024 : 512; l.spec.hairK = 0.5; l.spec.hairW = 1.4; G.HERO.civ(k, l.look, l.spec); p.c0 = G.mkChar(k, true); } catch (e) { var R = G.LOOKS.filter(function (q) { return q.farOk; }); p.c0 = G.mkChar(R.length ? R[mk % R.length].far : "gavanMe", true); } p.c0.root.traverse(function (o) { if (o.isMesh) o.castShadow = G.HI; }); if (p.c0.root.parent !== S) S.add(p.c0.root); }
+  function man(p) { noMan(p); p.dirty = false; var k = "gavanNet" + (++mk), l = p.lk; try { if (!l || !l.look || !l.spec) throw 0; l.spec.near = true; l.spec.texW = G.HI ? 1024 : G.LITE ? 256 : 512; l.spec.hairK = G.LITE ? 0.2 : 0.5; l.spec.hairW = G.LITE ? 1.7 : 1.4; G.HERO.civ(k, l.look, l.spec); p.c0 = G.mkChar(k, true); } catch (e) { var R = G.LOOKS.filter(function (q) { return q.farOk; }); p.c0 = G.mkChar(R.length ? R[mk % R.length].far : "gavanMe", true); } p.c0.root.traverse(function (o) { if (o.isMesh) o.castShadow = G.HI; }); if (p.c0.root.parent !== S) S.add(p.c0.root); }
   function carOf(p) { var key = p.c + "#" + p.k; if (p.dk === key) return; noCar(p); p.dk = key; try { var md = p.c === "moped" ? null : G.MBY[p.c] || G.CM[p.c] || G.MBY.junk; if (md && md.moto) md = G.MBY.junk; var D = md ? G.makeDriver(Object.assign({}, md, p.k ? { color: p.k } : {}), false) : G.makeMoped(p.k || 0x8a4a2a, "ГАВАНЬ"); if (md) G.dressCar(D); D.bus = true; D.net = true; D.mass = 1; D.hp = 100; D.y = G.H(p.x, p.z); p.D = D; G.XV.push(D); } catch (e) { console.warn("машина игрока", e); p.D = null; } }
   var v = new THREE.Vector3();
   function step(dt, now) {
