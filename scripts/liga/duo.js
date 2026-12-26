@@ -44,11 +44,11 @@
   }
   function teamStart(a, b) {
     TEAM = null; if (!b || a.id === b.id || !player) { teamHud(); return; }
-    var q = makePlayer(b); q.c.root.visible = false; q.c.bench = true; TEAM = { p: [player, q], i: 0, cd: 0, duo: 0, D: duoOf(a.id, b.id) }; if (!PORTRAITS[a.id]) heroPortrait(a.id); if (!PORTRAITS[b.id]) heroPortrait(b.id); teamHud();
+    var q = makePlayer(b); q.c.root.visible = false; q.c.bench = true; TEAM = { p: [player, q], i: 0, cd: 0, duo: 0, D: adv && adv.ten && adv.ten.C.id === "sol" && pairKey(a.id, b.id) === "storm+virus" ? DUO_TEAL : duoOf(a.id, b.id) }; if (!PORTRAITS[a.id]) heroPortrait(a.id); if (!PORTRAITS[b.id]) heroPortrait(b.id); teamHud();
   }
   function teamEnd() { if (!TEAM) { teamHud(); return; } TEAM.p.forEach(function (q) { if (q !== player) disposeChar(q.c); }); TEAM = null; teamHud(); }
   function swapHero(force) {
-    if (!TEAM || !player || mode !== "play" || duel) return false; var q = TEAM.p[1 - TEAM.i], p = player; if (q.dead || q.hp <= 0) { if (!force) popText(p.pos.x, 3.4, p.pos.z, TR("Напарник без сил"), "#ff8a8a", false); return false; }
+    if (!TEAM || !player || mode !== "play" || duel) return false; var q = TEAM.p[1 - TEAM.i], p = player; p.pos.y = 0; if (q.dead || q.hp <= 0) { if (!force) popText(p.pos.x, 3.4, p.pos.z, TR("Напарник без сил"), "#ff8a8a", false); return false; }
     if (!force && (TEAM.cd > 0 || p.dead || p.possess || p.dash || p.held > 0 || p.kShield > 0 || p.kRise > 0 || p.dark > 0)) return false;
     if (p.ghost) setGhost(false); p.invis = 0; q.pos.set(p.pos.x, 0, p.pos.z); q.face = p.face; q.iframes = force ? 1.6 : 0.6; q.atkT = 0; TEAM.i = 1 - TEAM.i; player = q; q.c.root.visible = true; q.c.bench = false; p.c.bench = true;
     if (!force) p.c.root.visible = false; TEAM.cd = 1.1; actStart(q.c, "abil_" + q.def.id, 0.35); ringFx(q.pos.x, q.pos.z, 4.2, 0.35, q.def.accent, 0.95); burst(q.pos.x, 1.3, q.pos.z, q.def.accent, 20, 7, 0.5, 0.2, 0.8); duoFoes(q.pos.x, q.pos.z, 3.8, function (e, ux, uz) { hurtEnemy(e, 24, { kx: ux * 9 * e.kb, kz: uz * 9 * e.kb, stun: 0.25 }); });
@@ -111,7 +111,7 @@
     else if (K.fall) { var dx = fx || 0, dz = fz || 1, L = 5; for (i = 1; i <= 4; i++) { var px = x + dx * i * L / 4, pz = z + dz * i * L / 4; propShards(px, 0.3, pz, K.c, 5, 3); smokePuff(px, 0.5, pz, 0x9a948a, 2, 1.1); duoFoes(px, pz, 1.9, function (e) { if (e.propT === tAll) return; e.propT = tAll; hurtEnemy(e, K.dmg, { color: "#ffe0a0", big: true, stun: 1.3 }); }); } shake = Math.max(shake, 0.5); }
     else if (K.suck) { popText(x, 3.6, z, TR("РАЗГЕРМЕТИЗАЦИЯ"), "#bfe8ff", true); var t2 = 0; addFx(1.6, function (k, dt) { t2 -= dt; duoFoes(x, z, 9, function (e, ux, uz, d) { if (isBossE(e)) return; e.pos.x -= ux * 8 * dt; e.pos.z -= uz * 8 * dt; if (d < 1.6) propFall(e, x, z); }); for (var q = 0; q < 2; q++) { var a = Math.random() * 6.28, r = rnd(2, 7); emit(PS_GLOW, x + Math.cos(a) * r, rnd(0.5, 3), z + Math.sin(a) * r, 0xdff4ff, -Math.cos(a) * 9, 0, -Math.sin(a) * 9, 0.4, 0.2, { grav: 0, drag: 0.4 }); } }); }
     if (K.loot && player && !player.dead && Math.random() < 0.5) { player.hp = Math.min(player.maxHp, player.hp + 12); popText(x, 2.2, z, "+12", "#7dffb0", false); }
-    if (adv && adv.ten && adv.ten.onBreak) adv.ten.onBreak(o);
+    if (o.kind === "funnel" && adv && adv.ten) solDark(o);
   }
   function propFly(o, fx, fz) { // тяжёлая вещь летит во врагов
     o.dead = true; PROPS.splice(PROPS.indexOf(o), 1); var x = o.x, z = o.z, v = 19, g = o.g, hit = [], L = adv ? adv.R - 0.5 : ARENA - 0.5, done = false; buzz("heavy"); popText(x, 3, z, TR("ЛОВИ!"), "#ffd666", false);

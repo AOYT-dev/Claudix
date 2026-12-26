@@ -489,7 +489,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   <button class="btn" id="btnShield" type="button" hidden><span class="lbl">Щит</span><i class="cdfill" id="shieldFill"></i></button>
 </div>
 
-<div class="layer" id="tenOv" hidden><div class="tbox"><header><div><small>Глава 2</small><h2>Десятый</h2></div><button class="pbtn" id="tenX" type="button" aria-label="Закрыть">✕</button></header><div id="tenL"></div></div></div>
+<div class="layer" id="tenOv" hidden><div class="tbox"><header><div><small id="tenS">Глава 3</small><h2 id="tenH">Десятый</h2></div><button class="pbtn" id="tenX" type="button" aria-label="Закрыть">✕</button></header><div id="tenL"></div></div></div>
 <div id="tenCh" hidden><p>Он стоит перед тобой. Что ты сделаешь?</p><div><button id="tcA" type="button"><b>Стереть его</b><small>Город будет в безопасности</small></button><button id="tcB" type="button"><b>Дать ему имя</b><small>Ты отдашь ему коня Авы</small></button></div></div>
 <div id="duoCard" aria-hidden="true"><img id="dcA" alt=""><b id="dcN"></b><img id="dcB" alt=""></div>
 <div id="banner"><b id="banMain"></b><span id="banSub"></span></div>
@@ -697,7 +697,7 @@ Claudix.ready(function () {
         save.spd = Math.min(SPD_MAX, Math.max(0, Math.floor(+d.spd || 0)));
         save.vk = Math.max(0, Math.floor(+d.vk || 0));
         save.sk = Math.max(0, Math.floor(+d.sk || 0));
-        save.vrw = d.vrw ? 1 : 0; save.mate = save.owned.indexOf(d.mate) >= 0 && d.mate !== save.sel ? d.mate : ""; save.tk = Math.max(0, Math.min(99, Math.floor(+d.tk || 0))); save.tend = d.tend === "erase" || d.tend === "name" ? d.tend : "";
+        save.vrw = d.vrw ? 1 : 0; save.mate = save.owned.indexOf(d.mate) >= 0 && d.mate !== save.sel ? d.mate : ""; save.tk = Math.max(0, Math.min(99, Math.floor(+d.tk || 0))); save.sl = Math.max(save.sk ? 1 : 0, Math.min(99, Math.floor(+d.sl || 0))); save.tend = d.tend === "erase" || d.tend === "name" ? d.tend : "";
         if (Number.isInteger(d.myAb) && d.myAb >= 0) { save.myAb = d.myAb; save.myAbN = Math.max(0, Math.floor(+d.myAbN || 0)); }
       }
     } catch (e) { /* хранилище недоступно */ }
@@ -4833,7 +4833,7 @@ function growHair(P, F, H, cover) {
   }
   function killEnemy(e) {
     if (e.dead) return;
-    if (adv && adv.ten && (e.T.ten ? tenBossDown() : tenKneel(e))) return;
+    if (adv && adv.ten && (e.T.ten ? tenBossDown(e) : tenTame(e) || tenKneel(e))) return;
     buzz("medium");
     e.dead = true; run.kills++;
     var rew = Math.round(e.reward * (1 + 0.12 * (run.wave - 1)));
@@ -5012,7 +5012,7 @@ function growHair(P, F, H, cover) {
   }
   function updateProjs(dt) {
     for (var i = projs.length - 1; i >= 0; i--) {
-      var p = projs[i];
+      var p = projs[i]; if (!p) continue;   // бой мог кончиться от прошлого снаряда
       if (TIME_STOP > 0 && !p.friendly) { p.m.position.set(p.x, p.y, p.z); continue; }
       p.life -= dt; p.x += p.vx * dt; p.z += p.vz * dt;
       p.m.position.set(p.x, p.y, p.z); if (p.m.userData.tick) p.m.userData.tick(dt, p);
@@ -6367,7 +6367,7 @@ function growHair(P, F, H, cover) {
       color: o.color, hit: o.skip ? [o.skip] : [] });
   }
   function removeProj(i) {
-    var p = projs[i];
+    var p = projs[i]; if (!p) return;
     if (p.m.userData.sharedMat) { scene.remove(p.m); p.m.traverse(function (q) { if (q.isPoints) { q.geometry.dispose(); q.material.dispose(); } }); }
     else disposeObj(p.m);
     projs.splice(i, 1);
@@ -6504,9 +6504,9 @@ function growHair(P, F, H, cover) {
     hpTxt.textContent = Math.ceil(p.hp) + " / " + p.maxHp;
     if (adv) {
       earnEl.textContent = fmt(adv.earn);
-      waveEl.textContent = adv.ten ? TR("Десятый · ") + adv.ten.D.n : adv.sun ? adv.sun.lbl : adv.kind === "virus" ? TR("Код Вируса · ") + ROOMS[adv.room].name : ROOMS[adv.room].intro ? TR("Улица") : TR("Этаж ") + adv.floor + " · " + ROOMS[adv.room].name;
-      var bossE = null; enemies.forEach(function (e) { if (!e.dead && e.T && e.T.boss) bossE = e; });
-      foeEl.textContent = adv.dboss && adv.dboss.e && !adv.dboss.e.dead ? TR("Директор · ") + Math.ceil(100 * adv.dboss.e.hp / adv.dboss.e.maxHp) + "%" : adv.ten && bossE ? TR(bossE.name10) + " · " + Math.ceil(100 * bossE.hp / bossE.maxHp) + "%" : adv.ten && adv.ten.D.squad ? TR("Освобождено: ") + adv.ten.free + " / 8" : bossE ? TR("Тыквенный король · ") + Math.ceil(100 * (bossE.proxy ? bossE.hpF : bossE.hp / bossE.maxHp)) + "%"
+      waveEl.textContent = adv.ten ? adv.ten.C.h + " · " + adv.ten.D.n : adv.sun ? adv.sun.lbl : adv.kind === "virus" ? TR("Код Вируса · ") + ROOMS[adv.room].name : ROOMS[adv.room].intro ? TR("Улица") : TR("Этаж ") + adv.floor + " · " + ROOMS[adv.room].name;
+      var bossE = null; enemies.forEach(function (e) { if (!e.dead && e.T && e.T.boss) bossE = e; }); if (adv.ten && adv.ten.boss && !adv.ten.boss.dead) bossE = adv.ten.boss;
+      foeEl.textContent = adv.dboss && adv.dboss.e && !adv.dboss.e.dead ? TR("Директор · ") + Math.ceil(100 * adv.dboss.e.hp / adv.dboss.e.maxHp) + "%" : adv.ten && bossE ? TR(bossE.name10 || bossE.T.name) + " · " + Math.ceil(100 * bossE.hp / bossE.maxHp) + "%" : adv.ten && adv.ten.D.squad ? TR("Освобождено: ") + adv.ten.free + " / 8" : bossE ? TR("Тыквенный король · ") + Math.ceil(100 * (bossE.proxy ? bossE.hpF : bossE.hp / bossE.maxHp)) + "%"
         : adv.state === "story" || adv.state === "storyEnd" ? TR("Сцена…") : adv.state === "search" ? TR("Обыщи шкафы · открыто ") + (adv.searched || 0) + " / " + (adv.cabinets ? adv.cabinets.length : 0) : adv.state === "heroFight" ? TR("Герои · повалено ") + (adv.heroDown || 0) + " / 6 · " + Math.max(0, Math.ceil(adv.heroT)) + TR(" с") : adv.state === "gate" ? (adv.kind === "virus" ? (ROOMS[adv.room].code ? TR("Код от лифта ↑") : TR("Лифт открыт ↑")) : ROOMS[adv.room].intro ? TR("Войди в поместье ↑") : TR("Дверь открыта ↑")) : adv.state === "won" ? TR("Победа!") : TR("Врагов: ") + (aliveCount() + (adv.host ? adv.queue.length : 0));
       if (adv.mate) $("mateTxt").textContent = adv.mate.n + " · " + (adv.mate.dead ? TR("пал") : Math.ceil(adv.mate.hp) + " / " + adv.mate.mh);
       if (p.dead) hpTxt.textContent = TR("пал · ждёт следующей комнаты");
@@ -6548,7 +6548,7 @@ function growHair(P, F, H, cover) {
       if (owned) btn = '<button class="act' + (sel ? " sec" : "") + '" data-do="pick" type="button"' + (sel ? " disabled" : "") + ">" + (sel ? TR("Выбран") : TR("Выбрать")) + "</button>" +
         (sel ? "" : '<button class="act sec" data-do="mate" type="button">' + (save.mate === d.id ? TR("Напарник ✓ убрать") : TR("Взять в пару")) + "</button>" + (DUO[pairKey(save.sel, d.id)] ? '<p class="duo">' + TR("Общая ульта") + ": <b>" + DUO[pairKey(save.sel, d.id)].n + "</b>. " + DUO[pairKey(save.sel, d.id)].d + "</p>" : "")) +
         (d.mine && !window.CLAUDIX_APP ? '<button class="act tok reroll" data-do="tok" type="button">' + TR("Новая способность · ") + '<span class="cxtok-coin" aria-hidden="true"></span>' + TR("Скоро") + '</button>' : "");
-      else if (d.chap) btn = '<button class="act" type="button" disabled>' + TR("Глава 2: дай ему имя") + "</button>";
+      else if (d.chap) btn = '<button class="act" type="button" disabled>' + TR("Глава 3: дай ему имя") + "</button>";
       else if (d.roll) btn = '<button class="act" type="button" disabled>' + TR("Только из звёздной крутки") + "</button>";
       else if (d.tok) btn = '<button class="act tok" data-do="tok" type="button"><span class="cxtok-coin" aria-hidden="true"></span>' + TR("Скоро") + "</button>";
       else btn = '<button class="act" data-do="buy" type="button"' + (save.money < d.price ? " disabled" : "") + ">" + (save.money < d.price ? TR("Нужно ") + fmt(d.price) : TR("Купить за ") + fmt(d.price)) + "</button>";
@@ -7299,19 +7299,13 @@ function growHair(P, F, H, cover) {
         btn.disabled = false; btn.textContent = TR("Войти в портал"); btn.onclick = function () { startAdv({ s: 0, kind: "virus" }); };
       }
     } else if (st.id === "ten") {
-      $("lpTitle").textContent = TR("Глава 2 · Десятый"); lv.hidden = meter.hidden = true;
+      $("lpTitle").textContent = TR("Глава 3 · Десятый"); lv.hidden = meter.hidden = true;
       $("lpDesc").textContent = TR("Камеры «Тени» записывали каждый ваш бой. Теперь ясно, для кого. Шесть миссий, героев дают.") + (save.tk ? " " + TR("Пройдено: ") + Math.min(6, save.tk) + " / 6." : "");
-      btn.disabled = false; btn.textContent = TR("Выбрать миссию"); btn.onclick = function () { setTenOpen(true); };
+      btn.disabled = false; btn.textContent = TR("Выбрать миссию"); btn.onclick = function () { setTenOpen(true, "ten"); };
     } else if (st.id === "sun") {
-      $("lpTitle").textContent = TR("Тайна Солнца");
-      lv.hidden = meter.hidden = true;
-      if (save.owned.indexOf("sol") < 0) {
-        $("lpDesc").textContent = TR("Сюжет Сола: что случилось с Таларией и кто её толкнул к Солнцу. Чтобы войти, нужен Сол.");
-        btn.disabled = true; btn.textContent = TR("Нужен Сол"); btn.onclick = null;
-      } else {
-        $("lpDesc").textContent = TR("Сюжет Сола: что случилось с Таларией и кто её толкнул к Солнцу. Глава 1: полёт на Землю.") + (save.sk ? TR(" Глава 1 пройдена.") : "");
-        btn.disabled = false; btn.textContent = TR("Начать главу 1"); btn.onclick = function () { startAdv({ s: 0, kind: "sun" }); };
-      }
+      $("lpTitle").textContent = TR("Глава 2 · Тайна Солнца"); lv.hidden = meter.hidden = true;
+      $("lpDesc").textContent = TR("Кто сжёг Таларию и почему Сол пришёл за всей Землёй. По книге «Тайна Солнца», героев дают.") + (save.sl ? " " + TR("Пройдено: ") + Math.min(6, save.sl) + " / 6." : "");
+      btn.disabled = false; btn.textContent = TR("Выбрать миссию"); btn.onclick = function () { setTenOpen(true, "sol"); };
     } else if (st.id === "adv") {
       $("lpTitle").textContent = "Halloween Adventure";
       lv.hidden = meter.hidden = true;
@@ -7462,7 +7456,7 @@ function growHair(P, F, H, cover) {
     $("pauseBtn").addEventListener("click", function () { setPause(true); });
   $("resumeBtn").addEventListener("click", function () { setPause(false); });
   $("quitBtn").addEventListener("click", function () { if (adv) { $("pauseOv").hidden = true; leaveAdv(); } else if (duel) { $("pauseOv").hidden = true; netSend({ t: "dq" }); } else quitToMenu(); });
-  $("resBtn").addEventListener("click", function () { if (adv) { var tn = adv.ten ? TEN_NEXT : -1; leaveAdv(); if (tn >= 0) startTen(tn); } else if (duel) leaveDuel(); else { cleanupRun(); showLobby(); } });
+  $("resBtn").addEventListener("click", function () { if (adv) { var tn = adv.ten ? TEN_NEXT : adv.sun && save.sl === 1 ? 1 : -1; if (adv.sun) TEN_C = "sol"; leaveAdv(); if (tn >= 0) startTen(tn); } else if (duel) leaveDuel(); else { cleanupRun(); showLobby(); } });
   document.addEventListener("visibilitychange", function () { if (document.hidden) setPause(true); });
 
   // ---------- управление ----------
@@ -9242,7 +9236,7 @@ function growHair(P, F, H, cover) {
   function startAdv(m) {
     if (mode !== "lobby" || duel || adv) return;
     var vk = m.kind === "virus", sk = m.kind === "sun";
-    var tk = m.kind === "ten" ? TEN[m.mi] : null;
+    var tk = m.kind === "ten" ? CAMP[m.c || "ten"].L[m.mi] : null;
     ROOMS = tk ? [{ f: 1, R: tk.R, ten: tk, name: tk.n, waves: tk.w }] : vk ? VIRUS_ROOMS : sk ? SUN_ROOMS : HW_ROOMS;
     var def = tk ? HERO_BY_ID[tk.pair[0]] : vk ? HERO_BY_ID.virus : sk ? HERO_BY_ID.sol : HERO_BY_ID[advSel] || HERO_BY_ID[save.sel];
     heroOpen = false; $("heroOv").hidden = true; $("advOv").hidden = true; advQ = false;
@@ -9251,7 +9245,7 @@ function growHair(P, F, H, cover) {
     var myP = pwrMul(), mateP = m.o ? 1 + 0.1 * Math.max(0, Math.min(25, +m.o.p || 0)) : myP;
     adv = { host: m.s === 0, solo: !m.o && !m.bot, mateBot: !!m.bot, party: m.o || m.bot ? 2 : 1, mate: null, room: 0, floor: 1, R: 15, state: "fight", waveI: -1, queue: [],
       spawnT: 0, nextId: 1, sendT: 0, snapT: 0, earn: 0, cleared: 0, over: false, committed: false, started: false,
-      pScale: 0.6 + 0.4 * (myP + mateP) / 2, lx: 0, lz: 0, gate: null, kind: tk ? "ten" : vk ? "virus" : sk ? "sun" : "halloween", director: null, ten: tk ? { i: m.mi, D: tk, act: [], rec: 0, free: 0, ph: 0, onDuo: function () { tenDuoHook(); } } : null };
+      pScale: 0.6 + 0.4 * (myP + mateP) / 2, lx: 0, lz: 0, gate: null, kind: tk ? "ten" : vk ? "virus" : sk ? "sun" : "halloween", director: null, ten: tk ? { i: m.mi, D: tk, C: CAMP[m.c || "ten"], act: [], rec: 0, free: 0, ph: 0, onDuo: function () { tenDuoHook(); } } : null };
     setRemotesVisible(false); dungeonLook(true);
     ["zombie#0", "zombie#1", "skel#0", "ghost#0", "butcher#0", "pking#0"].forEach(function (k) { if (!CH_TPL[k] && PREWARM.indexOf(k) < 0) PREWARM.push(k); });
     player = makePlayer(def);
@@ -9294,7 +9288,7 @@ function growHair(P, F, H, cover) {
     $("resultOv").querySelectorAll("li span").forEach(function (s, i) { s.textContent = rows[i][0]; });
     RES_IDS.forEach(function (id, i) { $(id).textContent = rows[i][1]; });
     $("resultOv").querySelector("ul").style.display = "";
-    $("resBtn").textContent = ADV_OFFLINE ? TR("В лобби") : TR("Вернуться в комнату");
+    $("resBtn").textContent = win && adv.sun && save.sl === 1 ? TR("Следующая миссия") : ADV_OFFLINE ? TR("В лобби") : TR("Вернуться в комнату");
     $("hud").hidden = true; $("resultOv").hidden = false;
   }
   function cleanupAdv() {
@@ -9766,7 +9760,7 @@ function growHair(P, F, H, cover) {
     setTimeout(function () {
       if (!adv || !adv.sun) return;
       if (n === 1) sunFightStart();
-      else { sunCap(true, TR("Марс"), TR("Глава 1 пройдена")); setTimeout(function () { if (!adv || !adv.sun) return; storyPlay(STORY.sunMars, function () { if (!adv || !adv.sun) return; S.first = !save.sk; save.sk = (save.sk || 0) + 1; adv.earn += 600 + (S.first ? 3000 : 0); S.won = true; advResult(true); }); }, 900); }
+      else { sunCap(true, TR("Марс"), TR("Глава 1 пройдена")); setTimeout(function () { if (!adv || !adv.sun) return; storyPlay(STORY.sunMars, function () { if (!adv || !adv.sun) return; S.first = !save.sk; save.sk = (save.sk || 0) + 1; save.sl = Math.max(save.sl || 0, 1); adv.earn += 600 + (S.first ? 3000 : 0); S.won = true; advResult(true); }); }, 900); }
     }, 750);
     setTimeout(function () { w.hidden = true; w.classList.remove("on"); }, 1900);
   }
@@ -9877,12 +9871,12 @@ function growHair(P, F, H, cover) {
   function sunResult(win) {
     var first = win && adv.sun && adv.sun.first;
     $("sunCap").classList.remove("on"); $("sunCap").hidden = true;
-    $("resTitle").textContent = win ? TR("Тайна Солнца: глава 1 пройдена") : TR("Сол пал");
+    $("resTitle").textContent = win ? TR("Миссия пройдена: ") + TR("Талария") : TR("Сол пал");
     var rows = [[TR("Полёт на Землю"), win ? "✓" : "—"], [TR("Бой с Лигой"), TR("вспышка и побег")], [TR("Побег на Марс"), win ? "✓" : "—"], [TR("Заработано монет"), "+" + fmt(adv.earn) + (first ? TR(" · бонус за первую") : "")]];
     $("resultOv").querySelectorAll("li span").forEach(function (s, i) { s.textContent = rows[i][0]; });
     RES_IDS.forEach(function (id, i) { $(id).textContent = rows[i][1]; });
     $("resultOv").querySelector("ul").style.display = "";
-    $("resBtn").textContent = ADV_OFFLINE ? TR("В лобби") : TR("Вернуться в комнату");
+    $("resBtn").textContent = win && adv.sun && save.sl === 1 ? TR("Следующая миссия") : ADV_OFFLINE ? TR("В лобби") : TR("Вернуться в комнату");
     $("hud").hidden = true; $("resultOv").hidden = false;
   }
   function sunCleanup() {
@@ -9897,8 +9891,8 @@ function growHair(P, F, H, cover) {
     adv.sun = null;
   }
   // портал «Тайна Солнца»: золотая арка с солнечным диском
-  // кампания спрятана до выхода после 0.7: чтобы включить, поставь SUN_ON = true
-  var SUN_ON = false;
+  // глава 2 «Тайна Солнца»: пролог здесь, остальные миссии в scripts/liga/sol.js
+  var SUN_ON = true;
   (function buildSunStation() {
     var st = lobbyStation({ id: "sun", where: SUN_ON ? "solo" : "never", x: 14, z: -18, r: 3.8, solid: 1.6, color: 0xffc23a, label: TR("Тайна Солнца"), labelY: 7 });
     archGate(st, 0xffc23a, 0x5a2a00, 2.2, 4.6, false);
@@ -10056,11 +10050,11 @@ function growHair(P, F, H, cover) {
   }
   function teamStart(a, b) {
     TEAM = null; if (!b || a.id === b.id || !player) { teamHud(); return; }
-    var q = makePlayer(b); q.c.root.visible = false; q.c.bench = true; TEAM = { p: [player, q], i: 0, cd: 0, duo: 0, D: duoOf(a.id, b.id) }; if (!PORTRAITS[a.id]) heroPortrait(a.id); if (!PORTRAITS[b.id]) heroPortrait(b.id); teamHud();
+    var q = makePlayer(b); q.c.root.visible = false; q.c.bench = true; TEAM = { p: [player, q], i: 0, cd: 0, duo: 0, D: adv && adv.ten && adv.ten.C.id === "sol" && pairKey(a.id, b.id) === "storm+virus" ? DUO_TEAL : duoOf(a.id, b.id) }; if (!PORTRAITS[a.id]) heroPortrait(a.id); if (!PORTRAITS[b.id]) heroPortrait(b.id); teamHud();
   }
   function teamEnd() { if (!TEAM) { teamHud(); return; } TEAM.p.forEach(function (q) { if (q !== player) disposeChar(q.c); }); TEAM = null; teamHud(); }
   function swapHero(force) {
-    if (!TEAM || !player || mode !== "play" || duel) return false; var q = TEAM.p[1 - TEAM.i], p = player; if (q.dead || q.hp <= 0) { if (!force) popText(p.pos.x, 3.4, p.pos.z, TR("Напарник без сил"), "#ff8a8a", false); return false; }
+    if (!TEAM || !player || mode !== "play" || duel) return false; var q = TEAM.p[1 - TEAM.i], p = player; p.pos.y = 0; if (q.dead || q.hp <= 0) { if (!force) popText(p.pos.x, 3.4, p.pos.z, TR("Напарник без сил"), "#ff8a8a", false); return false; }
     if (!force && (TEAM.cd > 0 || p.dead || p.possess || p.dash || p.held > 0 || p.kShield > 0 || p.kRise > 0 || p.dark > 0)) return false;
     if (p.ghost) setGhost(false); p.invis = 0; q.pos.set(p.pos.x, 0, p.pos.z); q.face = p.face; q.iframes = force ? 1.6 : 0.6; q.atkT = 0; TEAM.i = 1 - TEAM.i; player = q; q.c.root.visible = true; q.c.bench = false; p.c.bench = true;
     if (!force) p.c.root.visible = false; TEAM.cd = 1.1; actStart(q.c, "abil_" + q.def.id, 0.35); ringFx(q.pos.x, q.pos.z, 4.2, 0.35, q.def.accent, 0.95); burst(q.pos.x, 1.3, q.pos.z, q.def.accent, 20, 7, 0.5, 0.2, 0.8); duoFoes(q.pos.x, q.pos.z, 3.8, function (e, ux, uz) { hurtEnemy(e, 24, { kx: ux * 9 * e.kb, kz: uz * 9 * e.kb, stun: 0.25 }); });
@@ -10123,7 +10117,7 @@ function growHair(P, F, H, cover) {
     else if (K.fall) { var dx = fx || 0, dz = fz || 1, L = 5; for (i = 1; i <= 4; i++) { var px = x + dx * i * L / 4, pz = z + dz * i * L / 4; propShards(px, 0.3, pz, K.c, 5, 3); smokePuff(px, 0.5, pz, 0x9a948a, 2, 1.1); duoFoes(px, pz, 1.9, function (e) { if (e.propT === tAll) return; e.propT = tAll; hurtEnemy(e, K.dmg, { color: "#ffe0a0", big: true, stun: 1.3 }); }); } shake = Math.max(shake, 0.5); }
     else if (K.suck) { popText(x, 3.6, z, TR("РАЗГЕРМЕТИЗАЦИЯ"), "#bfe8ff", true); var t2 = 0; addFx(1.6, function (k, dt) { t2 -= dt; duoFoes(x, z, 9, function (e, ux, uz, d) { if (isBossE(e)) return; e.pos.x -= ux * 8 * dt; e.pos.z -= uz * 8 * dt; if (d < 1.6) propFall(e, x, z); }); for (var q = 0; q < 2; q++) { var a = Math.random() * 6.28, r = rnd(2, 7); emit(PS_GLOW, x + Math.cos(a) * r, rnd(0.5, 3), z + Math.sin(a) * r, 0xdff4ff, -Math.cos(a) * 9, 0, -Math.sin(a) * 9, 0.4, 0.2, { grav: 0, drag: 0.4 }); } }); }
     if (K.loot && player && !player.dead && Math.random() < 0.5) { player.hp = Math.min(player.maxHp, player.hp + 12); popText(x, 2.2, z, "+12", "#7dffb0", false); }
-    if (adv && adv.ten && adv.ten.onBreak) adv.ten.onBreak(o);
+    if (o.kind === "funnel" && adv && adv.ten) solDark(o);
   }
   function propFly(o, fx, fz) { // тяжёлая вещь летит во врагов
     o.dead = true; PROPS.splice(PROPS.indexOf(o), 1); var x = o.x, z = o.z, v = 19, g = o.g, hit = [], L = adv ? adv.R - 0.5 : ARENA - 0.5, done = false; buzz("heavy"); popText(x, 3, z, TR("ЛОВИ!"), "#ffd666", false);
@@ -10153,7 +10147,7 @@ function growHair(P, F, H, cover) {
   if (window.__LG_TEST__) window.__lgx = { get p() { return player; }, get TEAM() { return TEAM; }, get PROPS() { return PROPS; }, get enemies() { return enemies; }, get run() { return run; }, get adv() { return adv; }, get mode() { return mode; }, get storyQ() { return storyQ; }, storyNext: function () { storyNext(); }, save: save, input: input, DUO: DUO, HERO: HERO_BY_ID, startRun: startRun, startAdv: function (o) { startAdv(o); }, duoCast: duoCast, swap: swapHero, hurtPlayer: hurtPlayer, hurtEnemy: hurtEnemy, spawnEnemy: spawnEnemy, propAdd: propAdd, propHurt: propHurt, teamStart: teamStart, showLobby: showLobby, quit: quitToMenu, step: function (dt, n) { for (var i = 0; i < (n || 1); i++) { var t = lastT + dt * 1000; loop(t); lastT = t; } }, render: function () { renderer.render(scene, camera); return renderer.info.render.calls; }, cam: camera, ROOMS: function () { return ROOMS; }, leaveAdv: leaveAdv, portraits: allPortraits, heroOpen: setHeroOpen };
   /*<LG:duo*/
   /*LG:ten>*/
-  // ================= ГЛАВА 2 «ДЕСЯТЫЙ» =================
+  // ================= ГЛАВА 3 «ДЕСЯТЫЙ» (и движок миссий для глав 2 и 3) =================
   // Шесть миссий. В каждой своя арена и своя пара (героев дают, даже если ты их не купил). Канон: книги «Тень-9 и Бездна» и «Противостояние».
   var C10 = 0xe8ecf4, CST = 0x35e0ff, CCO = 0x5aa0ff, CVI = 0x7dff5a, CSH = 0xb48cff, CPH = 0x7fe8ff, CFL = 0xff8a2a, CGR = 0xc79bff, CAB = 0xa050ff, CSO = 0xffc23a, CCH = 0xffd25a, CTI = 0xff7a1a, CSQ = 0x9ab4d8;
   KIND.echo = { body: "hero", style: "hero", heroScale: 1.02, head: { jaw: 1.0, chin: 1.0, brow: 0.7, cheek: 0.9, w: 0.95, h: 1.05 }, face: { skin: 0x1a1d22, brow: null, iris: 0xffffff, irisGlow: true, angry: 0, noLips: true, blush: 0, hair: null, socket: 0x050608, socketA: 0.9 }, eyeGlow: 0xffffff, hair: "none", noNose: true, noEars: true,
@@ -10166,26 +10160,26 @@ function growHair(P, F, H, cover) {
   MON.tenth = { kind: "echo", name: TR("Десятый"), hp: 2300, speed: 4.4, dmg: 17, range: 2, cd: 1.05, wind: 0.3, scale: 1.12, kb: 0.08, boss: true, ten: true };
   var SQUAD = [TR("Сержант Уэст"), TR("Коул-старший"), TR("Коул-младший"), TR("Мейсон"), TR("Дуглас"), TR("Нора"), TR("Ава"), TR("Райли")];
   var TEN = [
-    { n: TR("Мост"), pair: ["storm", "cobalt"], R: 17, th: "bridge", edge: true, w: [["runner", "runner", "runner", "agent", "agent"], ["guard", "runner", "runner", "agent", "agent", "agent"]], boss: { hp: 0.55, pow: ["storm", "cobalt"], flee: 0.12 }, d: TR("Кто-то громит город молнией Шторма. Только это не Шторм.") },
-    { n: TR("Метро"), pair: ["virus", "storm"], R: 16, th: "metro", w: [["runner", "runner", "agent", "agent", "runner", "runner"], ["metal", "metal", "agent", "agent"]], boss: { hp: 0.7, pow: ["virus", "storm", "shade"], flee: 0.12 }, d: TR("Братья впервые дерутся рядом. А в архиве лежит правда о той молнии.") },
-    { n: TR("Завод сплава"), pair: ["shade", "phantom"], R: 17, th: "factory", w: [["squad", "squad", "squad", "squad"], ["squad", "squad", "squad", "squad"]], squad: true, d: TR("Восемь бойцов из отряда Тени-9. Их не нужно побеждать. Их нужно освободить.") },
-    { n: TR("Крыши"), pair: ["flame", "graviton"], R: 16, th: "roof", edge: true, w: [["runner", "runner", "runner", "runner", "agent", "agent"], ["guard", "guard", "agent", "agent", "runner", "runner"]], boss: { hp: 0.95, pow: ["flame", "graviton", "titan"], steal: true, flee: 0.12 }, d: TR("Десятый крадёт способности прямо в бою. Не стой у края!") },
-    { n: TR("Станция «Горизонт-2»"), pair: ["abyss", "sol"], R: 16, th: "station", edge: true, space: true, w: [["agent", "agent", "runner", "runner", "runner"], ["metal", "metal", "runner", "runner", "agent"], ["guard", "guard", "metal", "metal"]], rec: true, boss: { hp: 1.05, pow: ["abyss", "titan", "graviton"], flee: 0.12 }, d: TR("Бездна возвращается туда, где хранят голоса его экипажа.") },
-    { n: TR("Башня «Тени»"), pair: ["cobalt", "chronos"], R: 18, th: "tower", w: [["metal", "metal", "guard", "agent", "agent"]], boss: { hp: 1.9, pow: ["cobalt", "storm", "flame"], fin: true }, d: TR("Вся Лига вместе. Десятый видел все ваши бои. Нужен тот, которого не было.") }
+    { n: TR("Мост"), pair: ["storm", "cobalt"], R: 17, th: "bridge", edge: true, w: [["runner", "runner", "runner", "agent", "agent"], ["guard", "runner", "runner", "agent", "agent", "agent"]], act: [["echo", 0, -3.6, 0]], boss: { hp: 0.55, pow: ["storm", "cobalt"], flee: 0.12, name: "???" }, d: TR("Кто-то громит город молнией Шторма. Только это не Шторм.") },
+    { n: TR("Метро"), pair: ["virus", "storm"], R: 16, th: "metro", w: [["runner", "runner", "agent", "agent", "runner", "runner"], ["metal", "metal", "agent", "agent"]], boss: { hp: 0.7, pow: ["virus", "storm", "shade"], flee: 0.12, name: "???" }, d: TR("Братья впервые дерутся рядом. А в архиве лежит правда о двух молниях.") },
+    { n: TR("Завод сплава"), pair: ["shade", "phantom"], R: 17, th: "factory", w: [["squad", "squad", "squad", "squad"], ["squad", "squad", "squad", "squad"]], squad: true, endAct: [["squad", -3, -1, 0], ["squad", -1, -1.6, 0], ["squad", 1.2, -1.6, 0], ["squad", 3.2, -1, 0]], d: TR("Восемь бойцов из отряда Тени-9. Их не нужно побеждать. Их нужно освободить.") },
+    { n: TR("Крыши"), pair: ["flame", "graviton"], R: 16, th: "roof", edge: true, w: [["runner", "runner", "runner", "runner", "agent", "agent"], ["guard", "guard", "agent", "agent", "runner", "runner"]], act: [["echo", 0, -3.6, 0]], boss: { hp: 0.95, pow: ["flame", "graviton", "titan"], steal: true, flee: 0.12 }, d: TR("Десятый крадёт способности прямо в бою. Не стой у края!") },
+    { n: TR("Станция «Горизонт-3»"), pair: ["abyss", "sol"], R: 16, th: "station", edge: true, space: true, w: [["agent", "agent", "runner", "runner", "runner"], ["metal", "metal", "runner", "runner", "agent"], ["guard", "guard", "metal", "metal"]], rec: true, boss: { hp: 1.05, pow: ["abyss", "titan", "graviton"], flee: 0.12 }, d: TR("Бездна возвращается туда, где хранят голоса его экипажа.") },
+    { n: TR("Башня «Тени»"), pair: ["cobalt", "chronos"], R: 18, th: "tower", w: [["metal", "metal", "guard", "agent", "agent"]], act: [["echo", 0, -3.6, 0], ["virus", -4.4, 5], ["shade", 3.4, 5.2], ["storm", -6.2, 5.8], ["titan", 6, 6]], endAct: [["virus", 2.9, 1.2], ["cobalt", 4.8, 0.2], ["storm", -4, 1], ["sol", -5.6, -0.4], ["titan", 6.4, -1.4]], boss: { hp: 1.9, pow: ["cobalt", "storm", "flame"], choice: true, ph: [{ at: 0.66, key: "ph1", pair: ["virus", "storm"], pow: ["virus", "storm", "titan", "flame"] }, { at: 0.33, key: "ph2", pair: ["shade", "virus"], pow: ["shade", "abyss", "cobalt", "graviton", "storm"], lock: true }] }, d: TR("Вся Лига вместе. Десятый видел все ваши бои. Нужен тот, которого не было.") }
   ];
   var TST = {
-    pre0: [["Кобальт", "Джей, ты опять в новостях. Голубая молния, разбитые машины, перекрытый мост.", CCO], ["Шторм-Джей", "Марк, я спал! Я даже ботинки надеть не успел!", CST], ["Кобальт", "Верю. Тогда кто там стоит?", CCO], ["???", "Оригинал прибыл. Начинаю сравнение.", C10], ["Шторм-Джей", "У него мои искры. Точь-в-точь мои.", CST]],
+    pre0: [["Кобальт", "Джей, ты опять в новостях. Голубая молния, разбитые машины, перекрытый мост.", CCO], ["Шторм-Джей", "Марк, я спал! Я даже ботинки надеть не успел!", CST], ["Кобальт", "Верю. Тогда кто там стоит?", CCO], ["???", "Оригинал прибыл. Начинаю сравнение.", C10], ["Шторм-Джей", "Моя молния прилетела с Таларии. Второй такой не бывает!", CST], ["Шторм-Джей", "А у него она есть. Точь-в-точь моя.", CST]],
     boss0: [["???", "Ты бьёшь левой, когда злишься. Записано. Бой у порта, удар сорок один.", C10], ["Шторм-Джей", "Откуда ты это знаешь?!", CST], ["???", "Я знаю всё. Мне это показывали. Каждый день.", C10]],
     end0: [["???", "Достаточно. Вы показали три новых приёма. Спасибо.", C10], ["Кобальт", "Стой! Кто ты?", CCO], ["???", "Тот, кого вы не посчитали.", C10], ["Шторм-Джей", "Марк… кажется, мне нужен брат.", CST]],
-    pre1: [["Вирус", "Мелкий. Не думал, что ты позвонишь.", CVI], ["Шторм-Джей", "Кто-то ходит с моей молнией, Алекс. Где её вообще можно взять?", CST], ["Вирус", "Там же, где взяли мою. В архиве «Тени». Он тут, под старой станцией.", CVI]],
-    boss1: [["Вирус", "Нашёл. Проект «Разряд», испытание четырнадцать. Молния в наш дом.", CVI], ["Шторм-Джей", "Подожди. Это были они? Не погода? Не случайность?", CST], ["Вирус", "Нет.", CVI], ["Шторм-Джей", "И ты знал. Почему ты мне не сказал?", CST], ["Вирус", "Ты бы полез спасать мир. А я хотел, чтобы ты просто жил.", CVI], ["Шторм-Джей", "Я и живу. Только давай дальше вместе.", CST], ["???", "Братья. По отдельности вы изучены. Вместе… нет данных.", C10]],
+    pre1: [["Вирус", "Мелкий. Не думал, что ты позвонишь.", CVI], ["Шторм-Джей", "Кто-то ходит с моей молнией, Алекс. А Талария сгорела. Откуда вторая?", CST], ["Вирус", "Её могли записать. В архиве «Тени». Он тут, под старой станцией.", CVI]],
+    boss1: [["Вирус", "Вот. Проект «Разряд»: молния, которая ударила меня. А вот магнит, который сжёг Таларию. Одна папка.", CVI], ["Шторм-Джей", "Подожди. Значит, обе наши молнии от «Тени»?", CST], ["Вирус", "Обе.", CVI], ["Шторм-Джей", "И про свою ты знал. Почему ты мне не сказал?", CST], ["Вирус", "Ты бы полез спасать мир. А я хотел, чтобы ты просто жил.", CVI], ["Шторм-Джей", "Я и живу. Только давай дальше вместе.", CST], ["???", "Братья. По отдельности вы изучены. Вместе… нет данных.", C10]],
     end1: [["???", "Данные получены. Странные данные.", C10], ["Вирус", "Он пришёл с минус седьмого. Когда подземные этажи рухнули, та дверь даже не поцарапалась.", CVI], ["Шторм-Джей", "И кто её открыл?", CST], ["Вирус", "Никто. Её вскрыли изнутри. А за ней стояла капсула с номером десять.", CVI]],
     pre2: [["Тень-9", "В отряде было девять. Я ложился последним. Я видел все капсулы.", CSH], ["Фантом", "Значит, не все. Я тоже лежал у них на столе, девятый. Там всегда есть ещё одна дверь.", CPH], ["Тень-9", "Кто там внизу?", CSH], ["Фантом", "Посмотри на бирки.", CPH], ["Тень-9", "Уэст. Коул. Коул. Мейсон… Это мой отряд. Кто-то собрал их заново.", CSH], ["Фантом", "Внутри ещё кто-то есть. Сбей их с ног и подойди. Я открою клетку.", CPH]],
     end2: [["Мейсон", "Псих… это ты? А ты постарел.", CSQ], ["Тень-9", "Мейсон.", CSH], ["Райли", "Было честью.", CSQ], ["Фантом", "Он всегда такой разговорчивый?", CPH], ["Ава", "Конь ещё у тебя?", CSQ], ["Тень-9", "Ты сказала: отдашь потом.", CSH], ["Ава", "Не мне. Есть ещё один. Он лежал за стеной и слышал нас каждый вечер. Ему даже имени не дали.", CSQ], ["Ава", "Он не злой, Лукас. Он просто один.", CSQ], ["Фантом", "Всё. Они ушли. Тихо, как после отбоя.", CPH], ["Тень-9", "Своих не бросают.", CSH]],
     pre3: [["Гравитон", "По датчикам он прямо над нами. Или под нами. Или датчик опять упал в суп.", CGR], ["Пламень", "Айзек, он вон там, на краю.", CFL], ["Десятый", "Пламень. Единственный, кто не винит «Тень». Почему?", C10], ["Пламень", "Потому что злиться горячо, а мне и так хватает.", CFL]],
     boss3: [["Десятый", "Ваши способности мне подходят. Я возьму их на время.", C10], ["Гравитон", "Эй! Это моя пушка мне в глаз попала, а не тебе!", CGR]],
     end3: [["Десятый", "Я сильнее каждого из вас. Почему вы не убегаете?", C10], ["Пламень", "Потому что нас двое, умник.", CFL], ["Десятый", "Двое. Это сила?", C10], ["Гравитон", "Он правда не понимает.", CGR], ["Десятый", "Ответ там, где всё началось. Выше.", C10]],
-    pre4: [["Бездна", "«Горизонт-2». Её построили после нас. С нашими именами на стене.", CAB], ["Сол", "Ты дрожишь, Нил.", CSO], ["Бездна", "Здесь холодно.", CAB], ["Сол", "Здесь я. Рядом со мной холодно не бывает.", CSO]],
+    pre4: [["Бездна", "«Горизонт-3». Её построили после нас. С нашими именами на стене.", CAB], ["Сол", "Третий? А где второй?", CSO], ["Бездна", "Второй я встретил на Луне. Гравитон до сих пор злится.", CAB], ["Сол", "Ты дрожишь, Нил.", CSO], ["Бездна", "Здесь холодно.", CAB], ["Сол", "Здесь я. Рядом со мной холодно не бывает.", CSO]],
     rec0: [["Запись · Оскар", "Ребята, проверьте нос корабля. Я серьёзно. Он мне не нравится.", 0x9fdcff], ["Бездна", "Он всё понял первым. А я сказал: «Потом».", CAB]],
     rec1: [["Запись · Тара", "Видели бы вы это кольцо из звёзд! Мама, я реву и ни капельки не стыжусь!", 0x9fdcff], ["Сол", "Она смеётся.", CSO], ["Бездна", "Она всегда смеялась.", CAB]],
     rec2: [["Запись · Лили", "Командир, кит передаёт привет. Он ждёт нас дома, на подоконнике.", 0x9fdcff], ["Бездна", "Он всё ещё ждёт, Лили.", CAB]],
@@ -10193,7 +10187,7 @@ function growHair(P, F, H, cover) {
     end4: [["Бездна", "Я тоже их слышу.", CAB], ["Десятый", "Тогда почему ты не сломался?", C10], ["Бездна", "Кто тебе сказал, что нет?", CAB], ["Десятый", "…", C10], ["Десятый", "Я буду в башне. Приходите все. Я хочу понять до конца.", C10]],
     pre5: [["Кобальт", "Вся Лига здесь. И даже те, кто клялся не приходить.", CCO], ["Вирус", "Я думал. Он видел все наши бои. Все приёмы и все пары.", CVI], ["Хронос", "Значит, нужен бой, которого не было.", CCH], ["Десятый", "Директор так и не договорил. «Всё это было ради…»", C10], ["Тень-9", "Ради тебя.", CSH], ["Десятый", "Ради меня. И за все годы он ни разу не открыл дверь.", C10]],
     ph1: [["Вирус", "Мелкий, наша очередь.", CVI], ["Шторм-Джей", "Наконец-то ты это сказал!", CST]],
-    ph2: [["Десятый", "Я знаю каждый удар. Кобальт и Джей. Сол и Бездна. Братья. Нет пары, которую я не видел.", C10], ["Вирус", "Девятый. Ты хоть раз дрался рядом со мной?", CVI], ["Тень-9", "Никогда.", CSH], ["Вирус", "Отлично.", CVI]],
+    ph2: [["Десятый", "Я знаю каждый удар. Кобальт и Джей. Сол и Бездна. Братья и их бирюзовая молния. Нет пары, которую я не видел.", C10], ["Вирус", "Девятый. Ты хоть раз дрался рядом со мной?", CVI], ["Тень-9", "Никогда.", CSH], ["Вирус", "Отлично.", CVI]],
     end5: [["Десятый", "Нет данных… Что это было?", C10], ["Тень-9", "Конь ходит не прямо. Он прыгает, откуда не ждут.", CSH], ["Десятый", "Я слышал, как она это говорила. Через стену. Каждый вечер.", C10], ["Вирус", "Я могу стереть его одной строчкой. Никто и не узнает.", CVI], ["Кобальт", "Решать тебе, Лукас.", CCO]],
     erase: [["Десятый", "Стирание. Понятно. Десятый закончил.", C10], ["Тень-9", "Подожди…", CSH], ["Вирус", "Готово.", CVI], ["Шторм-Джей", "Алекс. Ты даже не спросил, страшно ли ему.", CST], ["Вирус", "Я сделал так, как сделал бы Директор.", CVI], ["Вирус", "Мне нужно побыть одному.", CVI]],
     name: [["Тень-9", "Держи.", CSH], ["Десятый", "Шахматная фигура. Чёрный конь.", C10], ["Тень-9", "Её звали Ава. Она сказала: «Отдашь потом». Кажется, потом наступило.", CSH], ["Десятый", "У меня нет имени, чтобы сказать спасибо.", C10], ["Шторм-Джей", "Ты же за всеми повторяешь. Ты Эхо!", CST], ["Эхо", "Эхо. Спасибо. Это… тепло?", C10], ["Сол", "Это я рядом стою. Но да.", CSO], ["Титан", "Я ему не верю.", CTI], ["Кобальт", "Ты и мне сначала не верил.", CCO]],
@@ -10211,17 +10205,18 @@ function growHair(P, F, H, cover) {
   })();
 
   // ---------- арены ----------
-  var TEN_GEO = {}, TRAIN = null;
+  var TRAIN = null, THEMES = {};
   function tenBlock(P, w, h, d, x, y, z, c, ry) { P.push({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z, 0, ry || 0, 0), c: c }); }
   function tenRoom(D) {
     var R = D.R, P = [], E = [], B = function (w, h, d, x, y, z, c, ry) { tenBlock(P, w, h, d, x, y, z, c, ry); }, Gl = function (w, h, d, x, y, z, c) { E.push({ g: new THREE.BoxGeometry(w, h, d), m: M4(x, y, z), c: glowCol(c, 1.7) }); }, th = D.th, i, k, x, z;
     adv.edge = !!D.edge; adv.space = !!D.space; adv.gx = 0; adv.gate = null; adv.capsules = null; adv.cabinets = null; adv.vats = null; adv.decor = null; TRAIN = null; propsClear();
-    dungeonLook(true, th === "factory" || th === "metro" || th === "tower" ? "lab" : false); if (D.space) setLook("space"); advG = new THREE.Group(); scene.add(advG);
+    dungeonLook(true, th === "factory" || th === "metro" || th === "tower" ? "lab" : false); if (D.space) setLook("space"); if (D.look) setLook(D.look); advG = new THREE.Group(); scene.add(advG);
     function own(g) { advOwnGeo.push(g); return g; }
     function floor(tex, rep, c, w, d, rough, metal) { var m = new THREE.MeshStandardMaterial({ map: tex, color: col(c), roughness: rough, metalness: metal || 0 }); m.map = m.map.clone(); m.map.needsUpdate = true; m.map.wrapS = m.map.wrapT = THREE.RepeatWrapping; m.map.repeat.set(rep, rep * d / w); var q = new THREE.Mesh(own(new THREE.BoxGeometry(w, 0.6, d)), m); q.position.y = -0.27; q.receiveShadow = true; advG.add(q); return q; }
     function sign(t, w, h, x, y, z, fg, bg, ry) { var q = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), new THREE.MeshBasicMaterial({ map: canvasTex(512, Math.round(512 * h / w), function (g, W, H) { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; var f = H * 0.62; do { f -= 4; g.font = "900 " + f + "px 'Russo One', Arial Black, sans-serif"; } while (g.measureText(t).width > W * 0.92 && f > 20); g.fillText(t, W / 2, H / 2); }), side: THREE.DoubleSide })); q.position.set(x, y, z); q.rotation.y = ry || 0; advG.add(q); }
     function skyline(y0, n, r0, r1) { for (var q = 0; q < n; q++) { var a = q / n * 6.283 + (q * 7 % 5) * 0.05, r = r0 + (q * 37 % 100) / 100 * (r1 - r0), h = 14 + (q * 53 % 100) / 100 * 34, w = 6 + (q * 29 % 60) / 10; if (Math.sin(a) > 0.55) continue; B(w, h, w, Math.cos(a) * r, y0 + h / 2, -Math.abs(Math.sin(a) * r) - 4, 0x151a26); for (var f = 0; f < 9; f++) { var fy = y0 + 2 + (f * 41 + q * 13) % Math.max(4, h - 4); Gl(0.9, 1.1, 0.1, Math.cos(a) * r + ((f * 17 + q) % 5 - 2) * 1.1, fy, -Math.abs(Math.sin(a) * r) - 4 + w / 2 + 0.06, f % 3 ? 0xffc86a : 0x8ad0ff); } } }
-    if (th === "bridge") {
+    if (THEMES[th]) THEMES[th]({ B: B, Gl: Gl, floor: floor, sign: sign, own: own, sky: skyline, R: R, D: D });
+    else if (th === "bridge") {
       floor(T("asphalt") || T("concrete"), 5, 0x8a8e96, R * 2 + 1.2, R * 2 + 14, 0.8); for (z = -R - 4; z < R + 6; z += 4) [-6, 0, 6].forEach(function (x) { B(0.22, 0.02, 2, x, 0.045, z, 0xf0eee6); }); [-1, 1].forEach(function (s) { B(0.3, 0.4, R * 2 + 14, s * (R + 0.45), 0.2, 0, 0xd0a020); for (z = -R - 5; z <= R + 5; z += 5) B(0.24, 1.1, 0.24, s * (R + 0.45), 0.55, z, 0x5a616c); });
       [-1, 1].forEach(function (s) { [-R - 1, 0.01].forEach(function (z0) { B(1.8, 26, 1.8, s * (R + 2.4), 10, z0, 0x8a2f24); }); for (z = -R; z < R; z += 2.4) { var t2 = Math.abs(((z + R) % (R)) / R - 0.5) * 2, h = 4 + t2 * t2 * 17; B(0.09, h, 0.09, s * (R + 2.4), h / 2, z, 0x6a2a20); } }); B(R * 2 + 6, 1.4, 1.4, 0, 18, -R - 1, 0x8a2f24);
       var w = new THREE.Mesh(own(new THREE.PlaneGeometry(260, 260)), new THREE.MeshStandardMaterial({ color: col(0x0c1c30), roughness: 0.18, metalness: 0.5 })); w.rotation.x = -Math.PI / 2; w.position.y = -14; advG.add(w); skyline(-13, 26, 60, 95); [[-9, -8, 0.4], [8, -10, 1.9], [-6, 6, 2.6], [10, 5, 0.9], [0, -13, 1.6]].forEach(function (a) { propAdd("car", a[0], a[1], a[2]); }); [[-14, -2], [14, -4]].forEach(function (a) { propAdd("lamp", a[0], a[1], a[0] > 0 ? Math.PI : 0); }); propAdd("barrel", 4, -5); propAdd("barrel", 5.1, -4.4); propAdd("crate", -12, 11);
@@ -10252,7 +10247,7 @@ function growHair(P, F, H, cover) {
   }
 
   // ---------- ход миссии ----------
-  function tenActor(kind, x, z, face) { var c = makeChar({ kind: kind, scale: kind === "echo" ? 1.12 : 1 }); if (kind === "echo") metalize(c); c.root.position.set(x, 0, z); c.body.rotation.y = face; scene.add(c.root); adv.ten.act.push(c); return c; }
+  function tenActor(kind, x, z, face) { if (MON[kind] && MON[kind].ten) kind = MON[kind].kind; var c = makeChar({ kind: kind, scale: kind === "echo" ? 1.12 : 1 }); if (kind === "echo") metalize(c); c.root.position.set(x, 0, z); c.body.rotation.y = face; scene.add(c.root); adv.ten.act.push(c); return c; }
   function tenActorsOff() { adv.ten.act.forEach(function (c) { burst(c.root.position.x, 1.3, c.root.position.z, 0x9ab4d8, 6, 3, 0.4, 0.14, 0.6); disposeChar(c); }); adv.ten.act = []; }
   function tenScene(key, cam, done) {
     if (!TST[key]) { done(); return; } var X = adv.ten; adv.state = "story"; adv.camOvr = cam; if (TEAM) { var q = TEAM.p[1 - TEAM.i]; if (!q.dead && !adv.ten.solo) { q.c.root.position.set(player.pos.x + 1.8, 0, player.pos.z + 0.1); q.c.body.rotation.y = player.face; q.c.root.visible = true; } }
@@ -10261,9 +10256,9 @@ function growHair(P, F, H, cover) {
   function tenCam(z, w) { var R = adv.R; return { px: 1.4, py: 4.4, pz: z + (w || 10), lx: 0, ly: 1.7, lz: z, show: true }; }
   function tenAfter(ms, fn) { var X = adv.ten; setTimeout(function () { if (adv && adv.ten === X && !adv.over) fn(); }, window.__LG_TEST__ ? 0 : ms); }
   function tenBegin() {
-    var X = adv.ten, D = X.D; X.act = []; X.ph = 0; banner(TR("Глава 2 · Десятый"), D.n); player.pos.set(-0.9, 0, 4); player.face = Math.PI; adv.state = "story"; var L = X.i;
-    if (L === 0 || L === 3 || L === 5) { X.boss0 = tenActor("echo", 0, -3.6, 0); } if (L === 5) [["virus", -4.4, 5], ["shade", 3.4, 5.2], ["storm", -6.2, 5.8], ["titan", 6, 6]].forEach(function (a) { tenActor(a[0], a[1], a[2], Math.PI); }); adv.camOvr = tenCam(1, 9.5);
-    tenAfter(1500, function () { tenScene("pre" + L, tenCam(1, 9.5), function () { tenActorsOff(); adv.state = "fight"; banner(TR("Бой"), D.squad ? TR("Сбей с ног и подойди, чтобы освободить") : D.edge ? TR("Сбрасывай врагов за край") : TR("Ломай всё, что поможет")); advNextWave(); }); });
+    var X = adv.ten, D = X.D; X.act = []; X.ph = 0; banner(X.C.name, D.n); player.pos.set(-0.9, 0, 4); player.face = Math.PI; adv.state = "story"; 
+    (D.act || []).forEach(function (a) { tenActor(a[0], a[1], a[2], a[3] != null ? a[3] : Math.PI); }); adv.camOvr = tenCam(1, 9.5);
+    tenAfter(1500, function () { tenScene("pre" + D.id, tenCam(1, 9.5), function () { tenActorsOff(); adv.state = "fight"; banner(TR("Бой"), D.tip ? D.tip : D.squad ? TR("Сбей с ног и подойди, чтобы освободить") : D.edge ? TR("Сбрасывай врагов за край") : TR("Ломай всё, что поможет")); advNextWave(); }); });
   }
   function tenWaveDone() { // волна кончилась; true — дальше решаем сами
     var X = adv.ten, D = X.D; if (D.rec && X.rec < 3 && adv.waveI < 3 && X.rec <= adv.waveI) { var r = X.rec++; tenScene("rec" + r, null, function () { adv.state = "fight"; if (adv.waveI < D.w.length - 1) advNextWave(); else tenBoss(); }); return true; }
@@ -10271,8 +10266,8 @@ function growHair(P, F, H, cover) {
   }
   function tenBoss() {
     var X = adv.ten, D = X.D; X.bossOn = true; player.iframes = 2; teamHeal(0.5); player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.5); adv.state = "story"; adv.queue = [];
-    var e = X.boss = spawnMon("tenth", 0, -6, adv.nextId++); e.hp = e.maxHp = e.maxHp * D.boss.hp; metalize(e.c); e.face = 0; e.pw = D.boss.pow; e.pt = 2; e.pi = 0; e.name10 = X.i < 2 ? "???" : "Десятый"; flashFx(0, 1.4, -6, C10, 8, 0.5); ringFx(0, -6, 7, 0.6, C10, 0.9); shake = 0.4;
-    tenAfter(700, function () { var go = function () { adv.state = "fight"; banner(TR(e.name10), D.boss.steal ? TR("Он крадёт твои способности") : TR("Повторяет силы Лиги")); }; tenScene("boss" + X.i, { px: 1.2, py: 3.6, pz: 1.4, lx: 0, ly: 1.8, lz: -6, show: true }, go); });
+    if (D.boss.pair) tenSwapPair(D.boss.pair, 1); var e = X.boss = spawnMon(D.boss.mon || "tenth", 0, -6, adv.nextId++); e.hp = e.maxHp = e.maxHp * D.boss.hp; if (!D.boss.mon) metalize(e.c); (D.boss.adds || []).forEach(function (a, n) { var q = spawnMon(a[0], n ? 5 : -5, -7, adv.nextId++); q.hp = q.maxHp = q.maxHp * a[1]; q.pt = 3 + n * 1.5; }); e.face = 0; e.pw = D.boss.pow; e.pt = 2; e.pi = 0; e.name10 = D.boss.name || "Десятый"; flashFx(0, 1.4, -6, X.C.col, 8, 0.5); ringFx(0, -6, 7, 0.6, X.C.col, 0.9); shake = 0.4;
+    tenAfter(700, function () { var go = function () { adv.state = "fight"; banner(TR(e.name10), D.boss.tip ? D.boss.tip : D.boss.steal ? TR("Он крадёт твои способности") : TR("Повторяет силы Лиги")); }; tenScene("boss" + D.id, { px: 1.2, py: 3.6, pz: 1.4, lx: 0, ly: 1.8, lz: -6, show: true }, go); });
   }
   function tenHit(x, z, r, d) { if (player && !player.dead && Math.hypot(player.pos.x - x, player.pos.z - z) < r) hurtPlayer(d, x, z); PROPS.slice().forEach(function (o) { if (Math.hypot(o.x - x, o.z - z) < r + o.r * 0.5) propHurt(o, 60, 0, 0); }); }
   function tenLater(e, t, fn) { addFx(t, function () { }, function () { if (adv && adv.ten && !e.dead && adv.state === "fight") fn(); }); }
@@ -10287,24 +10282,25 @@ function growHair(P, F, H, cover) {
     abyss: function (e, t, k) { for (var r = 0; r < 2; r++) (function (r) { tenLater(e, 0.3 + r * 0.45, function () { for (var i = 0; i < 10; i++) { var a = i * 0.6283 + r * 0.314; shoot({ x: e.pos.x + Math.sin(a), z: e.pos.z + Math.cos(a), y: 1.6, dx: Math.sin(a), dz: Math.cos(a), speed: 8.5, dmg: 13 * k, life: 2.4, friendly: false, color: 0x9b4dff, size: 0.45, r: 0.4 }); } }); })(r); return 1.4; }
   };
   function tenSpecial(e, dt) {
-    var X = adv.ten, D = X.D, q = D.boss, f = e.hp / e.maxHp; if (!X || adv.state !== "fight") return true; if (e.stun > 0) e.stun = Math.min(e.stun, 0.35); if (e.liftDur > 0) return false;
-    if (q.fin) { // финал: три фазы
-      if (X.ph === 0 && f < 0.66) { X.ph = 1; e.pw = ["virus", "storm", "titan", "flame"]; tenPhase("ph1", ["virus", "storm"]); return true; }
-      if (X.ph === 1 && f < 0.33) { X.ph = 2; e.pw = ["shade", "abyss", "cobalt", "graviton", "storm"]; e.shield = 1; X.open = 0; tenPhase("ph2", ["shade", "virus"], true); return true; }
-      if (X.ph === 2) { if (X.open > 0) { X.open -= dt; if (X.open <= 0) { e.shield = 1; banner(TR("Он запомнил"), TR("Копи общую ульту ещё раз")); } } else { e.shield = 1; if (TEAM && TEAM.duo < 1) TEAM.duo = Math.min(1, TEAM.duo + dt * 0.075); if (Math.random() < dt * 8) burst(e.pos.x + rnd(-0.8, 0.8), rnd(0.4, 2.4), e.pos.z + rnd(-0.8, 0.8), C10, 1, 0.6, 0.5, 0.16, 0.6); } }
+    var X = adv.ten, D = X.D, q = D.boss || {}, f = e.hp / e.maxHp; if (!X || adv.state !== "fight") return true; if (e.stun > 0) e.stun = Math.min(e.stun, 0.35); if (e.liftDur > 0) return false;
+    if (q.ph && e === X.boss) { // фазы: выходит новая пара; на последней щит пробивает только общая ульта
+      var F = q.ph[X.ph]; if (F && f < F.at) { X.ph++; e.pw = F.pow; if (F.lock) { e.shield = 1; X.open = 0; X.lock = true; } tenPhase(F.key, F.pair, F.lock); return true; }
+      if (X.lock) { if (X.open > 0) { X.open -= dt; if (X.open <= 0) { e.shield = 1; banner(TR(q.mon ? "Свет вернулся" : "Он запомнил"), TR("Копи общую ульту ещё раз")); } } else { e.shield = 1; if (TEAM && TEAM.duo < 1) TEAM.duo = Math.min(1, TEAM.duo + dt * 0.075); if (Math.random() < dt * 8) burst(e.pos.x + rnd(-0.8, 0.8), rnd(0.4, 2.4), e.pos.z + rnd(-0.8, 0.8), X.C.col, 1, 0.6, 0.5, 0.16, 0.6); } }
     }
+    if (e.rage > 0) { e.rage -= dt; e.speed = e.T.speed * 1.9; if (Math.random() < dt * 20) burst(e.pos.x, rnd(0.4, 2), e.pos.z, 0x8a3aff, 1, 1.4, 0.5, 0.2, 0.8); if (e.rage <= 0) { e.speed = e.T.speed; starDark(e.c, false); } }
+    if (!e.pw) { e.pw = e.T.pow; e.pt = 1.6; e.pi = 0; }
     if (X.stealT > 0) { X.stealT -= dt; if (X.stealT <= 0) banner(TR("Способность вернулась"), ""); else if (player) player.abilT = Math.max(player.abilT, 0.6); }
     e.pt -= dt; if (e.busy > 0) { e.busy -= dt; animWalk(e.c, dt, 0); e.c.body.rotation.y = e.face; return true; }
     if (e.pt <= 0 && player && !player.dead) {
-      var k = 0.8 + X.i * 0.07, nm = e.pw[e.pi++ % e.pw.length], own2 = false; if (q.steal && !(X.stealT > 0) && Math.random() < 0.6 && TPOW[player.def.id]) { nm = player.def.id; own2 = true; X.stealT = 7; player.abilT = Math.max(player.abilT, 7); popText(player.pos.x, 3.6, player.pos.z, TR("СПОСОБНОСТЬ УКРАДЕНА"), "#ffffff", true); beamFx(new THREE.Vector3(player.pos.x, 1.5, player.pos.z), new THREE.Vector3(e.pos.x, 1.5, e.pos.z), player.def.accent, 0.5, 0.5); }
-      var H = HERO_BY_ID[nm]; popText(e.pos.x, 3.8, e.pos.z, TR("Копия: ") + H.name, hex(H.accent), true); burst(e.pos.x, 1.5, e.pos.z, H.accent, 18, 5, 0.6, 0.2, 0.9); actStart(e.c, "abil_" + nm, 0.8); e.wind = 0; e.busy = TPOW[nm](e, player, k) || 1.2; e.pt = (f < 0.4 ? 1.5 : 2.4) + Math.random() * 0.8; void own2; return true;
+      var k = 0.8 + X.i * 0.07 + (e.rage > 0 ? 0.35 : 0), nm = e.pw[e.pi++ % e.pw.length], own2 = false; if (q.steal && !(X.stealT > 0) && Math.random() < 0.6 && TPOW[player.def.id]) { nm = player.def.id; own2 = true; X.stealT = 7; player.abilT = Math.max(player.abilT, 7); popText(player.pos.x, 3.6, player.pos.z, TR("СПОСОБНОСТЬ УКРАДЕНА"), "#ffffff", true); beamFx(new THREE.Vector3(player.pos.x, 1.5, player.pos.z), new THREE.Vector3(e.pos.x, 1.5, e.pos.z), player.def.accent, 0.5, 0.5); }
+      var H = HERO_BY_ID["_" + nm] || HERO_BY_ID[nm]; popText(e.pos.x, 3.8, e.pos.z, e.T.kind === "echo" ? TR("Копия: ") + H.name : e.T.star ? H.abilName : e.T.name, hex(H.accent), true); burst(e.pos.x, 1.5, e.pos.z, H.accent, 18, 5, 0.6, 0.2, 0.9); actStart(e.c, "abil_" + nm, 0.8); e.wind = 0; e.busy = TPOW[nm](e, player, k) || 1.2; e.pt = (f < 0.4 ? 1.5 : 2.4) + Math.random() * 0.8; void own2; return true;
     }
     return false;
   }
-  function tenPhase(key, pair, lock) { var e = adv.ten.boss, h = player.hp / player.maxHp; e.busy = 1; while (projs.length) removeProj(projs.length - 1); ringFx(e.pos.x, e.pos.z, 9, 0.7, C10, 0.95); shake = 0.5; tenAfter(300, function () { tenSwapPair(pair, Math.max(0.75, h)); if (lock && TEAM) TEAM.duo = 0.35; tenScene(key, { px: e.pos.x + 1.4, py: 4, pz: e.pos.z + 9, lx: e.pos.x, ly: 1.7, lz: e.pos.z, show: true }, function () { adv.state = "fight"; player.iframes = 1.5; if (lock) banner(TR("Он знает все удары"), TR("Пробьёт только общая ульта")); }); }); adv.state = "story"; }
+  function tenPhase(key, pair, lock) { var e = adv.ten.boss, h = player.hp / player.maxHp; e.busy = 1; while (projs.length) removeProj(projs.length - 1); ringFx(e.pos.x, e.pos.z, 9, 0.7, adv.ten.C.col, 0.95); shake = 0.5; tenAfter(300, function () { tenSwapPair(pair, Math.max(0.75, h)); if (lock && TEAM) TEAM.duo = 0.35; tenScene(key, { px: e.pos.x + 1.4, py: 4, pz: e.pos.z + 9, lx: e.pos.x, ly: 1.7, lz: e.pos.z, show: true }, function () { adv.state = "fight"; player.iframes = 1.5; if (lock) banner(TR(adv.ten.D.boss.mon ? "Он сияет слишком ярко" : "Он знает все удары"), TR("Пробьёт только общая ульта")); }); }); adv.state = "story"; }
   // к бою выходит следующая пара
   function tenSwapPair(pair, hpK) { var p = player, x = p ? p.pos.x : 0, z = p ? p.pos.z : 4, f = p ? p.face : Math.PI; teamEnd(); if (p) disposeChar(p.c); player = makePlayer(HERO_BY_ID[pair[0]]); player.pos.set(x, 0, z); player.face = f; player.hp = player.maxHp * (hpK || 1); heroHud(player.def); teamStart(player.def, HERO_BY_ID[pair[1]]); if (TEAM) TEAM.p[1].hp *= hpK || 1; ringFx(x, z, 4, 0.4, player.def.accent, 0.9); }
-  function tenDuoHook() { var X = adv.ten; if (X.ph === 2 && X.boss && !X.boss.dead) { X.open = 9; X.boss.shield = 0; X.boss.stun = 0.3; X.boss.busy = 3; banner(TR("Нет данных!"), TR("Щит сломан. Бейте вместе!")); shake = 0.6; } }
+  function tenDuoHook() { var X = adv.ten; if (X.lock && X.boss && !X.boss.dead) { X.open = 9; X.boss.shield = 0; X.boss.stun = 0.3; X.boss.busy = 3; banner(TR(X.D.boss.mon ? "Он тускнеет!" : "Нет данных!"), TR("Щит сломан. Бейте вместе!")); shake = 0.6; } }
   // отряд: сбитый боец встаёт на колено и ждёт, пока его освободят
   function tenKneel(e) { if (!adv || !adv.ten || !adv.ten.D.squad || !e.T.squad || e.free) return false; if (e.kneel > 0) return true; e.kneel = 15; e.hp = 1; e.bar.visible = false; e.wind = 0; popText(e.pos.x, 3, e.pos.z, TR("ОСВОБОДИ!"), "#9ab4ff", true); return true; }
   function tenKneelTick(e, dt) {
@@ -10315,34 +10311,143 @@ function growHair(P, F, H, cover) {
   function tenTick(dt) { // каждый кадр боя
     var X = adv.ten, sc = adv.state !== "fight"; if (sc !== X.sc) { X.sc = sc; document.body.classList.toggle("scene", sc); } if (adv.decor) adv.decor(dt); if (adv.state !== "fight") { X.act.forEach(function (c) { animWalk(c, dt, 0); }); return; }
     if (TRAIN) { TRAIN.t -= dt; if (!TRAIN.on && TRAIN.t < 1.7 && !TRAIN.w) { TRAIN.w = true; banner(TR("ПОЕЗД!"), TR("Уйди с путей")); for (var i = -5; i <= 5; i++) warnCircle(0, i * 3, 2.2, 1.7); } if (!TRAIN.on && TRAIN.t <= 0) { TRAIN.on = true; TRAIN.z = -adv.R - 10; TRAIN.hit = []; TRAIN.g.visible = true; } if (TRAIN.on) { TRAIN.z += 46 * dt; TRAIN.g.position.set(0, 0, TRAIN.z); shake = Math.max(shake, 0.16); var a = TRAIN.z + 6, b = TRAIN.z - 30; enemies.forEach(function (e) { if (e.dead || TRAIN.hit.indexOf(e) >= 0 || Math.abs(e.pos.x) > 2.3 + e.r * 0.5 || e.pos.z > a || e.pos.z < b) return; TRAIN.hit.push(e); hurtEnemy(e, isBossE(e) ? 170 : 420, { color: "#ffd666", big: true, noDuo: true, kx: (e.pos.x < 0 ? -1 : 1) * 14 * e.kb, stun: 0.8 }); }); if (player && !player.dead && Math.abs(player.pos.x) < 2.3 && player.pos.z < a && player.pos.z > b && TRAIN.hit.indexOf(player) < 0) { TRAIN.hit.push(player); hurtPlayer(38, 0, player.pos.z); player.pos.x = player.pos.x < 0 ? -3.4 : 3.4; } if (TRAIN.z > adv.R + 42) { TRAIN.on = false; TRAIN.w = false; TRAIN.t = 9 + Math.random() * 4; TRAIN.g.visible = false; } } }
-    var B = X.boss, q = X.D.boss; if (B && q && q.flee && !B.dead && B.hp / B.maxHp < q.flee) tenWin();
+    if (X.D.tick) X.D.tick(X, dt); var B = X.boss, q = X.D.boss; if (X.D.lowg && player && !player.dead && !player.dash) { var mvl = readMove(); X.hop = Math.hypot(mvl.x, mvl.z) > 0.2 ? (X.hop || 0) + dt : 0; player.pos.y = X.hop ? Math.abs(Math.sin(X.hop * 3.2)) * 0.9 : Math.max(0, player.pos.y - dt * 3); enemies.forEach(function (e) { if (!e.lg) { e.lg = 1; e.kb *= 1.9; } }); }
+    if (B && q && q.flee && !B.dead && B.hp / B.maxHp < q.flee) tenWin();
   }
-  function tenBossDown() { if (adv.ten.over1) return true; tenWin(); return true; } // Десятого не убивают: бой кончился
+  function tenBossDown(e) { var X = adv.ten; if (e && e !== X.boss) { popText(e.pos.x, 3.4, e.pos.z, TR("ПОГАС"), hex(X.C.col), true); if (e.rage > 0) starDark(e.c, false); solNovaFx(e.pos.x, e.pos.z, 5); return false; } if (X.over1) return true; tenWin(); return true; }
+  // подчинённых героев не добивают: сбил с ног, и золото в глазах гаснет
+  function tenTame(e) { var X = adv.ten; if (!X.D.tame || !e.T.heroFoe) return false; e.dead = true; run.kills++; e.bar.visible = false; popText(e.pos.x, 3.4, e.pos.z, e.T.name + TR(X.D.lowg ? " · с него хватит" : " · пришёл в себя"), "#ffe9a0", true); burst(e.pos.x, 1.8, e.pos.z, 0xffc23a, 22, 5, 0.8, 0.18, 1.2); var c = e.c; knockDown(c); addFx(2.6, function (k) { c.root.visible = true; if (k > 0.75) charOpacity(c, 1 - (k - 0.75) * 4); }, function () { disposeChar(c); }); return true; } // Десятого не убивают: бой кончился
   function tenWin() {
     var X = adv.ten, D = X.D, B = X.boss; if (X.over1) return; X.over1 = true; adv.state = "story"; X.stealT = 0; while (projs.length) removeProj(projs.length - 1); enemies.forEach(function (e) { if (e !== B && !e.dead) { e.dead = true; e.bar.visible = false; deathAnim(e.c); } }); slowT = 0.9; shake = 0.6;
-    if (B) { B.hp = Math.max(1, B.hp); B.shield = 0; B.phased = false; charOpacity(B.c, 1); B.bar.visible = false; B.face = 0; B.pos.set(0, 0, -3); player.pos.set(-0.9, 0, 2.6); player.face = Math.PI; flashFx(0, 1.4, -3, C10, 7, 0.4); }
+    player.pos.y = 0; renderer.domElement.style.filter = ""; if (B) { if (B.rage > 0) starDark(B.c, false); B.rage = 0; B.hp = Math.max(1, B.hp); B.shield = 0; B.phased = false; charOpacity(B.c, 1); B.bar.visible = false; B.face = 0; B.pos.set(0, 0, -3); player.pos.set(-0.9, 0, 2.6); player.face = Math.PI; flashFx(0, 1.4, -3, C10, 7, 0.4); }
     if (player.dead) { player.dead = false; standUp(player.c); player.hp = player.maxHp * 0.3; }
-    if (X.i === 2) { player.pos.set(-1, 0, 4); player.face = Math.PI; [[-3, -1], [-1, -1.6], [1.2, -1.6], [3.2, -1]].forEach(function (a) { tenActor("squad", a[0], a[1], 0); }); } if (X.i === 5) [["virus", 2.9, 1.2], ["cobalt", 4.8, 0.2], ["storm", -4, 1], ["sol", -5.6, -0.4], ["titan", 6.4, -1.4]].forEach(function (a) { if (a[0] !== player.def.id && !(TEAM && TEAM.p[1 - TEAM.i].def.id === a[0])) tenActor(a[0], a[1], a[2], Math.atan2(-a[1], -3 - a[2])); });
-    tenAfter(1300, function () { tenScene("end" + X.i, { px: 1.6, py: 4, pz: 8.4, lx: 0, ly: 1.6, lz: -1, show: true }, function () { if (D.boss && D.boss.fin) { tenChoice(); return; } if (B) tenVanish(B); tenActorsOff(); tenAfter(900, function () { tenDone(""); }); }); });
+    if (!B) { player.pos.set(-1, 0, 4); player.face = Math.PI; } (D.endAct || []).forEach(function (a) { if (a[0] !== player.def.id && !(TEAM && TEAM.p[1 - TEAM.i].def.id === a[0])) tenActor(a[0], a[1], a[2], a[3] != null ? a[3] : Math.atan2(-a[1], -3 - a[2])); }); if (D.onWin) D.onWin(X, B);
+    tenAfter(D.winT || 1300, function () { tenScene("end" + D.id, { px: 1.6, py: 4, pz: 8.4, lx: 0, ly: 1.6, lz: -1, show: true }, function () { if (D.boss && D.boss.choice) { tenChoice(); return; } if (B && !B.dead) tenVanish(B); tenActorsOff(); tenAfter(900, function () { tenDone(""); }); }); });
   }
   function tenVanish(B) { B.dead = true; var c = B.c, p = c.root.position; burst(p.x, 1.4, p.z, C10, 40, 7, 0.9, 0.2, 0.7); flashFx(p.x, 1.4, p.z, C10, 7, 0.4); addFx(0.5, function (k) { charOpacity(c, 1 - k); }, function () { disposeChar(c); }); }
   function tenChoice() { adv.state = "story"; $("tenCh").hidden = false; adv.camOvr = { px: 0.6, py: 2.7, pz: 2.4, lx: 0, ly: 1.9, lz: -3, show: true }; if (window.CXPad && CXPad.focus) CXPad.focus($("tcB")); }
-  function tenPick(w) { if (!adv || !adv.ten || $("tenCh").hidden) return; $("tenCh").hidden = true; var X = adv.ten, cam = { px: 1.6, py: 4, pz: 8.4, lx: 0, ly: 1.6, lz: -1, show: true }; if (w === "erase") tenAfter(100, function () { addFx(2.4, function () { if (X.boss && Math.random() < 0.5) burst(X.boss.pos.x, rnd(0.4, 2.2), X.boss.pos.z, 0x39ff88, 3, 2, 0.7, 0.14, 1.4); }); }); tenScene(w, cam, function () { if (w === "erase") tenVanish(X.boss); tenActorsOff(); banner(w === "name" ? TR("ЭХО ТЕПЕРЬ С ЛИГОЙ") : TR("ДЕСЯТЫЙ СТЁРТ"), TR("Конец главы 2")); tenAfter(3200, function () { setLook("lab"); renderer.domElement.style.transition = "filter 2s"; renderer.domElement.style.filter = "hue-rotate(160deg) saturate(.5) brightness(.75)"; tenActor("chronos", 1.4, 1, Math.PI + 0.5); tenActor("virus", -1.2, 0.4, Math.PI - 0.4); if (w === "name" && X.boss) tenVanish(X.boss); player.c.root.visible = false; if (TEAM) TEAM.p[1 - TEAM.i].c.root.visible = false; X.solo = true; for (var i = 0; i < 9; i++) smokePuff(rnd(-6, 6), 0.4, rnd(-6, 4), 0xcfeaff, 2.4, 3); tenScene("post", { px: 0, py: 3, pz: 7, lx: 0, ly: 1.8, lz: 0, show: true }, function () { renderer.domElement.style.filter = ""; tenDone(w); }); }); }); }
+  function tenPick(w) { if (!adv || !adv.ten || $("tenCh").hidden) return; $("tenCh").hidden = true; var X = adv.ten, cam = { px: 1.6, py: 4, pz: 8.4, lx: 0, ly: 1.6, lz: -1, show: true }; if (w === "erase") tenAfter(100, function () { addFx(2.4, function () { if (X.boss && Math.random() < 0.5) burst(X.boss.pos.x, rnd(0.4, 2.2), X.boss.pos.z, 0x39ff88, 3, 2, 0.7, 0.14, 1.4); }); }); tenScene(w, cam, function () { if (w === "erase") tenVanish(X.boss); tenActorsOff(); banner(w === "name" ? TR("ЭХО ТЕПЕРЬ С ЛИГОЙ") : TR("ДЕСЯТЫЙ СТЁРТ"), TR("Конец главы 3")); tenAfter(3200, function () { setLook("lab"); renderer.domElement.style.transition = "filter 2s"; renderer.domElement.style.filter = "hue-rotate(160deg) saturate(.5) brightness(.75)"; tenActor("chronos", 1.4, 1, Math.PI + 0.5); tenActor("virus", -1.2, 0.4, Math.PI - 0.4); if (w === "name" && X.boss) tenVanish(X.boss); player.c.root.visible = false; if (TEAM) TEAM.p[1 - TEAM.i].c.root.visible = false; X.solo = true; for (var i = 0; i < 9; i++) smokePuff(rnd(-6, 6), 0.4, rnd(-6, 4), 0xcfeaff, 2.4, 3); tenScene("post", { px: 0, py: 3, pz: 7, lx: 0, ly: 1.8, lz: 0, show: true }, function () { renderer.domElement.style.filter = ""; tenDone(w); }); }); }); }
   function tenDone(w) {
-    var X = adv.ten, first = save.tk <= X.i; adv.earn += 400 + X.i * 150 + (first ? 1500 + X.i * 500 : 0); adv.sp = first ? 1 : 0; if (first) save.sp = (save.sp || 0) + 1; save.tk = Math.max(save.tk || 0, X.i + 1); if (w) { save.tend = w; if (w === "name" && save.owned.indexOf("echo") < 0) { save.owned.push("echo"); X.echo = true; } if (w === "erase" && first) adv.earn += 8000; } persist(); advResult(true);
+    var X = adv.ten, K = X.C.key, first = (save[K] || 0) <= X.i; adv.earn += 400 + X.i * 150 + (first ? 1500 + X.i * 500 : 0); adv.sp = first ? 1 : 0; if (first) save.sp = (save.sp || 0) + 1; save[K] = Math.max(save[K] || 0, X.i + 1); if (w) { save.tend = w; if (w === "name" && save.owned.indexOf("echo") < 0) { save.owned.push("echo"); X.echo = true; } if (w === "erase" && first) adv.earn += 8000; } persist(); advResult(true);
   }
   function tenResult(win) {
-    var X = adv.ten, D = X.D; $("tenCh").hidden = true; $("resTitle").textContent = win ? (X.i === 5 ? TR("Глава 2 пройдена") : TR("Миссия пройдена: ") + D.n) : TR("Пара выбыла. Ещё раз?"); var rows = [[TR("Миссия"), X.i + 1 + " / 6"], [TR("Сломано вещей"), String(run.broke || 0) + (run.fell ? TR(" · за край: ") + run.fell : "")], X.echo ? [TR("Новый герой"), TR("Эхо")] : adv.sp ? [TR("Скиллпойнты"), "+1 ★"] : [TR("Общих ульт"), String(TEAM && TEAM.casts || 0)], [TR("Заработано монет"), fmt(adv.earn)]];
-    $("resultOv").querySelectorAll("li span").forEach(function (s, i) { s.textContent = rows[i][0]; }); RES_IDS.forEach(function (id, i) { $(id).textContent = rows[i][1]; }); $("resultOv").querySelector("ul").style.display = ""; $("resBtn").textContent = win && X.i < 5 ? TR("Следующая миссия") : win ? TR("В лобби") : TR("Ещё раз"); TEN_NEXT = win ? (X.i < 5 ? X.i + 1 : -1) : X.i; $("hud").hidden = true; $("resultOv").hidden = false;
+    var X = adv.ten, D = X.D; $("tenCh").hidden = true; $("resTitle").textContent = win ? (X.i === X.C.L.length - 1 ? TR("Глава пройдена") : TR("Миссия пройдена: ") + D.n) : TR("Пара выбыла. Ещё раз?"); var rows = [[TR("Миссия"), X.i + 1 + " / " + X.C.L.length], [TR("Сломано вещей"), String(run.broke || 0) + (run.fell ? TR(" · за край: ") + run.fell : "")], X.echo ? [TR("Новый герой"), TR("Эхо")] : adv.sp ? [TR("Скиллпойнты"), "+1 ★"] : [TR("Общих ульт"), String(TEAM && TEAM.casts || 0)], [TR("Заработано монет"), fmt(adv.earn)]];
+    $("resultOv").querySelectorAll("li span").forEach(function (s, i) { s.textContent = rows[i][0]; }); RES_IDS.forEach(function (id, i) { $(id).textContent = rows[i][1]; }); $("resultOv").querySelector("ul").style.display = ""; $("resBtn").textContent = win && X.i < X.C.L.length - 1 ? TR("Следующая миссия") : win ? TR("В лобби") : TR("Ещё раз"); TEN_C = X.C.id; TEN_NEXT = win ? (X.i < X.C.L.length - 1 ? X.i + 1 : -1) : X.i; $("hud").hidden = true; $("resultOv").hidden = false;
   }
-  var TEN_NEXT = -1;
-  function startTen(i) { setTenOpen(false); startAdv({ s: 0, kind: "ten", mi: i }); }
-  function setTenOpen(on) { $("tenOv").hidden = !on; heroOpen = on; if (!on) return; allPortraits(); input.keys = {}; joyEnd(); var L = $("tenL"); L.innerHTML = ""; TEN.forEach(function (D, i) { var open = i <= (save.tk || 0), b = document.createElement("button"); b.type = "button"; b.className = "tm" + (open ? "" : " lock") + (i < save.tk ? " ok" : ""); b.disabled = !open; b.style.setProperty("--a", hex(HERO_BY_ID[D.pair[0]].accent)); b.style.setProperty("--b", hex(HERO_BY_ID[D.pair[1]].accent)); b.innerHTML = "<span class='im'></span><i></i><b></b><small></small><em></em>"; D.pair.forEach(function (id) { if (PORTRAITS[id]) { var im = document.createElement("img"); im.src = PORTRAITS[id]; im.alt = ""; b.firstChild.appendChild(im); } }); b.children[1].textContent = i + 1; b.children[2].textContent = open ? D.n : "???"; b.children[3].textContent = open ? D.d : TR("Пройди предыдущую миссию"); b.children[4].textContent = open ? D.pair.map(function (id) { return HERO_BY_ID[id].name; }).join(" + ") + (i < save.tk ? " ✓" : "") : ""; b.addEventListener("click", function () { startTen(i); }); L.appendChild(b); }); }
+  var TEN_NEXT = -1, TEN_C = "ten", CAMP = { ten: { id: "ten", key: "tk", name: TR("Глава 3 · Десятый"), sm: TR("Глава 3"), h: TR("Десятый"), col: C10, L: TEN } }; TEN.forEach(function (D, i) { D.id = i; });
+  function startTen(i, c) { var C = CAMP[c || TEN_C]; setTenOpen(false); if (C.L[i].proto) { startAdv({ s: 0, kind: "sun" }); return; } startAdv({ s: 0, kind: "ten", c: C.id, mi: i }); }
+  function setTenOpen(on, cid) { if (cid) TEN_C = cid; var C = CAMP[TEN_C], TEN = C.L; $("tenH").textContent = C.h; $("tenS").textContent = C.sm; $("tenOv").hidden = !on; heroOpen = on; if (!on) return; allPortraits(); input.keys = {}; joyEnd(); var L = $("tenL"); L.innerHTML = ""; TEN.forEach(function (D, i) { var sk = save[C.key] || 0, open = i <= sk, b = document.createElement("button"); b.type = "button"; b.className = "tm" + (open ? "" : " lock") + (i < sk ? " ok" : ""); b.disabled = !open; b.style.setProperty("--a", hex(HERO_BY_ID[D.pair[0]].accent)); b.style.setProperty("--b", hex(HERO_BY_ID[D.pair[1]].accent)); b.innerHTML = "<span class='im'></span><i></i><b></b><small></small><em></em>"; (D.proto ? [D.pair[0]] : D.pair).forEach(function (id) { if (PORTRAITS[id]) { var im = document.createElement("img"); im.src = PORTRAITS[id]; im.alt = ""; b.firstChild.appendChild(im); } }); b.children[1].textContent = i + 1; b.children[2].textContent = open ? D.n : "???"; b.children[3].textContent = open ? D.d : TR("Пройди предыдущую миссию"); b.children[4].textContent = open ? (D.proto ? [D.pair[0]] : D.pair).map(function (id) { return HERO_BY_ID[id].name; }).join(" + ") + (i < sk ? " ✓" : "") : ""; b.addEventListener("click", function () { startTen(i); }); L.appendChild(b); }); }
   $("tenX").addEventListener("click", function () { setTenOpen(false); renderPanel(); }); $("tcA").addEventListener("click", function () { tenPick("erase"); }); $("tcB").addEventListener("click", function () { tenPick("name"); }); window.addEventListener("keydown", function (e) { if (e.code === "Escape" && !$("tenOv").hidden) { e.stopImmediatePropagation(); setTenOpen(false); renderPanel(); } }, true);
-  (function () { // портал главы 2 в лобби: белая арка с разомкнутым кругом «Тени»
-    var st = lobbyStation({ id: "ten", where: "solo", x: 27, z: 3, r: 3.8, solid: 0, color: C10, label: TR("Глава 2 · Десятый"), labelY: 8 }); archGate(st, C10, 0x5a8aff, 2.6, 6.2); lobby.stations.forEach(function (q) { if (q.id === "ten") q.active = !lobby.online; });
+  (function () { // портал главы 3 в лобби: белая арка с разомкнутым кругом «Тени»
+    var st = lobbyStation({ id: "ten", where: "solo", x: 27, z: 3, r: 3.8, solid: 0, color: C10, label: TR("Глава 3 · Десятый"), labelY: 8 }); archGate(st, C10, 0x5a8aff, 2.6, 6.2); lobby.stations.forEach(function (q) { if (q.id === "ten") q.active = !lobby.online; });
   })();
   /*<LG:ten*/
+  /*LG:sol>*/
+  // ================= ГЛАВА 2 «ТАЙНА СОЛНЦА» =================
+  // По книге «Лига Улиц: Тайна Солнца». Пролог «Талария» уже был в игре, дальше пять миссий на движке из ten.js. Последняя, «Меркурий», — мостик к «Десятому».
+  var C_SI = 0x9fdcff, C_BE = 0xff6a3a, C_TAL = 0xffdc8a, C_TEAL = 0x18b8b0;
+  LOOKS.dusk = Object.assign({}, LOOKS.talaria, { top: 0x2a2450, hor: 0xe08a4a, bot: 0x3a2a20, sun: [-0.5, 0.34, -0.6], size: 0.002, sunI: 2.0, hemi: [0xffc8a0, 0x4a3a30, 0.8], exp: 1.05 });
+  MON.solb = { kind: "sol", name: TR("Сол"), hp: 1900, speed: 4.2, dmg: 17, range: 2.1, cd: 1.1, wind: 0.32, scale: 1.12, kb: 0.1, boss: true, ten: true, star: true, pow: ["sol", "dark"] };
+  MON.siriusb = { kind: "sirius", name: TR("Сириус"), hp: 1700, speed: 3.9, dmg: 14, range: 2.1, cd: 1.2, wind: 0.32, scale: 1.12, kb: 0.1, boss: true, ten: true, star: true, pow: ["sirius", "heal"] };
+  MON.betab = { kind: "beta", name: TR("Бет"), hp: 2000, speed: 3.4, dmg: 20, range: 2.4, cd: 1.35, wind: 0.45, scale: 1.4, kb: 0.06, boss: true, ten: true, star: true, pow: ["beta"] };
+  MON.warden = { kind: "metal", name: TR("Страж магнита"), hp: 2100, speed: 3.2, dmg: 21, range: 2.8, cd: 1.3, wind: 0.45, scale: 1.85, kb: 0.04, boss: true, ten: true, metal: true, pow: ["graviton", "titan", "cobalt"] };
+  var DUO_TEAL = { n: TR("Бирюзовая молния"), d: TR("Братья пускают молнии друг в друга, и там, где они сошлись, загорается новое"), c: C_TEAL, f: function (p) {
+    var a = duoAim(p, 18); addFx(0.7, function () { if (Math.random() < 0.6) { boltFx(new THREE.Vector3(p.pos.x - 1.6, 1.6, p.pos.z), new THREE.Vector3(p.pos.x, 3.4, p.pos.z), 0x39ff88, 0.14); boltFx(new THREE.Vector3(p.pos.x + 1.6, 1.6, p.pos.z), new THREE.Vector3(p.pos.x, 3.4, p.pos.z), 0x35c8ff, 0.14); flashFx(p.pos.x, 3.4, p.pos.z, C_TEAL, 3, 0.12); } }, function () {
+      duoTicks(12, 0.1, function (i) { var L = enemies.filter(function (e) { return !e.dead; }), t = L.length ? L[i % L.length] : null, x = t ? t.pos.x : a.x, z = t ? t.pos.z : a.z; for (var k = 0; k < 3; k++) boltFx(new THREE.Vector3(p.pos.x, 3.2, p.pos.z), new THREE.Vector3(x + rnd(-0.6, 0.6), 1.2, z + rnd(-0.6, 0.6)), [0x18b8b0, 0x39ff88, 0x35c8ff][k], 0.24); flashFx(x, 1, z, C_TEAL, 4, 0.2); duoHit(x, z, 3.2, 84, { color: "#5df0e0", stun: 0.5, k: 7 }); shake = Math.max(shake, 0.35); }); }); } };
+  var SOLM = [
+    { n: TR("Талария"), pair: ["sol", "sol"], proto: true, d: TR("Двенадцать лет назад у Меркурия был спутник. Сол помнит ту ночь.") },
+    { n: TR("Золотые глаза"), pair: ["virus", "phantom"], R: 17, th: "plaza", look: "city", tame: true, tip: TR("Герои под властью Сола. Ударь поглотитель света!"), w: [["hf_cobalt", "hf_flame"], ["hf_graviton", "hf_storm", "hf_titan"]], act: [["solb", 0, -3.6, 0], ["storm", -2.6, -5, 0], ["cobalt", 2.6, -5, 0], ["flame", -4.8, -6, 0], ["graviton", 4.8, -6, 0]], endAct: [["storm", -2.6, -4.4, 0], ["chronos", 3.4, 2.4]], boss: { mon: "solb", name: "Сол", hp: 0.75, pow: ["sol", "sol", "dark"], flee: 0.3, tip: TR("В темноте он в два с половиной раза быстрее") }, d: TR("Сол подчинил Лигу своим светом. Придётся драться против своих, но бить насмерть нельзя.") },
+    { n: TR("Вторая битва"), pair: ["virus", "chronos"], R: 17, th: "yard", look: "dusk", tame: true, tip: TR("Поглотитель света снова в деле"), w: [["hf_titan", "hf_graviton"], ["hf_flame", "hf_cobalt", "hf_storm"]], act: [["solb", 0, -3.6, 0], ["titan", -4, -5, 0], ["storm", 3, -5, 0]], endAct: [["titan", 3.6, 0.4], ["phantom", -3.8, 1]], boss: { mon: "solb", name: "Сол", hp: 1.05, pow: ["vine", "sol", "dark"], flee: 0.1, pair: ["storm", "virus"], tip: TR("Братья бьют вместе") }, onWin: function (X, B) { solSky(B); }, winT: 3400, d: TR("У Вируса в кармане коробочка для брата. И старый чехол с мусорки.") },
+    { n: TR("Луна"), pair: ["abyss", "phantom"], R: 18, th: "moon", look: "mercury", lowg: true, tame: true, tip: TR("Здесь всё летит вдвое дальше"), w: [["hf_graviton", "hf_flame"], ["hf_cobalt", "hf_shade"]], act: [["cobalt", -1.4, -3.6, 0], ["graviton", 1.4, -3.8, 0], ["shade", 4, -4.6, 0]], endAct: [["cobalt", 3.4, 1.6], ["shade", -3.8, 1.4]], boss: { mon: "betab", name: "Бет", hp: 1, pow: ["beta", "titan"], flee: 0.12, pair: ["titan", "virus"], adds: [["siriusb", 0.32], ["solb", 0.3]], tip: TR("Сначала погаси Сириуса: он всех лечит") }, d: TR("Засада на Луне. Свои дерутся со своими, а с неба уже летят три звезды.") },
+    { n: TR("Альфа Центавра"), pair: ["virus", "titan"], R: 18, th: "alpha", look: "talaria", tip: TR("Метеор над тобой? Беги к порталу Хроноса"), w: [["betab"], ["solb"]], act: [["siriusb", 0, -3.6, 0], ["solb", -2.8, -4.4, 0], ["betab", 3, -4.6, 0]], endAct: [["titan", 3.6, 1], ["chronos", -3.8, 1.6], ["phantom", -5.6, 0.2]], boss: { mon: "siriusb", name: "Сириус", hp: 1.7, pow: ["sirius", "sirius", "heal"], meteor: true, tip: TR("Отправляй его метеоры обратно"), ph: [{ at: 0.62, key: "sph1", pair: ["storm", "titan"], pow: ["sirius", "vine", "sirius"] }, { at: 0.3, key: "sph2", pair: ["storm", "virus"], pow: ["sirius", "sol", "vine"], lock: true }] }, tick: function (X, dt) { solMeteors(X, dt); }, d: TR("«Хочешь брата — прилетай один». Вирус прилетел. Один. Почти.") },
+    { n: TR("Меркурий"), pair: ["sol", "abyss"], R: 17, th: "mercury", look: "mercury", tip: TR("Защити таларийцев"), w: [["agent", "agent", "runner", "runner", "runner"], ["metal", "metal", "agent", "agent", "guard"]], act: [["talar", -3.4, -2.8, 0.5], ["talar", -1.2, -4, 0.2], ["talar", 1.6, -4, -0.2], ["talar", 3.6, -2.8, -0.5]], endAct: [["talar", -4, -1, 0.7], ["talar", -2.2, -2.8, 0.3], ["talar", 2.6, -2.8, -0.3], ["talar", 4.4, -1, -0.7]], boss: { mon: "warden", name: "Страж магнита", hp: 1, pow: ["graviton", "titan", "cobalt"], tip: TR("Останови его, и магнит улетит в Солнце") }, onWin: function () { if (MAGN) MAGN.go = true; }, winT: 3200, d: TR("После титров книги. К Солу приходит тот, кого он не ждал, и рассказывает правду.") }
+  ];
+  SOLM.forEach(function (D, i) { D.id = "s" + i; });
+  CAMP.sol = { id: "sol", key: "sl", name: TR("Глава 2 · Тайна Солнца"), sm: TR("Глава 2"), h: TR("Тайна Солнца"), col: C_SOL, L: SOLM };
+  Object.assign(TST, {
+    pres1: [["Сол", "Где Тень?", C_SOL], ["Вирус", "Мелкий! Ты чего встал у него за спиной?", CVI], ["Фантом", "У них глаза золотые. У всех пятерых.", CPH], ["Сол", "Они теперь со мной. Сегодня хороший день.", C_SOL], ["Вирус", "Противогазы в нос, жучки в ухо. Своих не добивать. Просто будим.", CVI]],
+    bosss1: [["Вирус", "Понял! Его власть держится на свете. Нет света, и нет власти.", CVI], ["Сол", "Темнота? Ты подарил мне её сам.", C_SOL], ["Вирус", "Отлично. Просто отлично.", CVI]],
+    ends1: [["Вирус", "Хронос! Портал на базу! Сейчас!", CVI], ["Хронос", "Мне нужно десять секунд!", CCH], ["Фантом", "Свет возвращается. Алекс, твой брат…", CPH], ["Сол", "Он останется со мной.", C_SOL], ["Вирус", "Джей! Я вернусь за тобой, слышишь?", CVI]],
+    pres2: [["Хронос", "Я был в прошлом. Талария сгорела, и с неё на Землю ушёл голубой луч. Он ударил мальчишку в песочнице.", CCH], ["Вирус", "Джея.", CVI], ["Хронос", "Его сила с родины Сола.", CCH], ["Вирус", "Никому. Сначала вернём его.", CVI], ["Хронос", "А что у тебя в кармане?", CCH], ["Вирус", "Коробочка. Для мелкого.", CVI]],
+    bosss2: [["Вирус", "Лови, мелкий!", CVI], ["Шторм-Джей", "Алекс? Что… где я?", CST], ["Вирус", "Слушай и не перебивай. Твоя молния прилетела с Таларии. С его планеты. Её сожгли.", CVI], ["Шторм-Джей", "ТЫ ЗНАЕШЬ, КАК ЭТО БОЛЬНО?!", CST], ["Вирус", "Спускаю Джея Мерфи с цепи.", CVI]],
+    ends2: [["Сол", "Что это за фигня у тебя в руке, зелёный?", C_SOL], ["Вирус", "Чехол. С мусорки подобрал!", CVI], ["Титан", "Finish Him!", CTI], ["Сол", "Одному мне вас не победить. Значит, я приду не один.", C_SOL], ["Шторм-Джей", "Он сбежал. Алекс… можно я с тобой?", CST], ["Вирус", "Пошли, мелкий.", CVI]],
+    pres3: [["Бездна", "«Горизонт-2». Они назвали корабль именем моего.", CAB], ["Гравитон", "Чтобы тебя позлить! А ты зачем нас уронил?!", CGR], ["Бездна", "Чтобы вы знали.", CAB], ["Кобальт", "Лига, вперёд! Только без злости.", CCO]],
+    bosss3: [["Вирус", "Всем замереть! Три точки в небе. Золотая, белая и красная.", CVI], ["Шторм-Джей", "Ты же сейчас не собираешься их таранить?", CST], ["Вирус", "Прощай, «Молния».", CVI], ["Сириус", "Земля это Тень. Значит, сожжём Землю.", C_SI], ["Титан", "Наконец-то кто-то моего размера.", CTI]],
+    ends3: [["Сириус", "Самый младший. Самый ценный для зелёного.", C_SI], ["Вирус", "НЕЕТ!", CVI], ["Титан", "Лианы! Держись, я рву!", CTI], ["Сириус", "Хочешь брата, прилетай к Альфе Центавра. Один.", C_SI], ["Кобальт", "Залезаем все. В один корабль. И чтобы без драк.", CCO]],
+    pres4: [["Сириус", "Один. Здесь ты один, зелёный. И беспомощен.", C_SI], ["Вирус", "Неа. Не один.", CVI], ["Титан", "В тайном отсеке, между прочим, очень тесно.", CTI]],
+    bosss4: [["Сириус", "Я подниму их снова. И снова. Свет двух солнц не кончается.", C_SI], ["Хронос", "Вирус! Я держу порталы. Заманивай метеоры!", CCH]],
+    sph1: [["Вирус", "Джей… держи. Это всё, что у меня осталось.", CVI], ["Шторм-Джей", "Алекс? Алекс, вставай!", CST], ["Титан", "Он был героем. Слышите? Антигерой или нет, мне плевать!", CTI], ["Шторм-Джей", "ТЫ ОТНЯЛ У МЕНЯ БРАТА!", CST]],
+    sph2: [["Вирус", "Ты… ты чего орёшь, каменный…", CVI], ["Шторм-Джей", "Живой! Ты живой!", CST], ["Вирус", "Поглотитель почти выпил его свет. Давай вместе. Как тогда.", CVI], ["Шторм-Джей", "Бирюзовым?", CST], ["Вирус", "Бирюзовым.", CVI]],
+    ends4: [["Сириус", "Мой свет… куда он…", C_SI], ["Хронос", "Звёзды тоже гаснут.", CCH], ["Фантом", "А где Сол? Тут была вмятина в форме Сола.", CPH], ["Шторм-Джей", "Ты в курсе, что чуть не умер?", CST], ["Вирус", "В курсе.", CVI], ["Шторм-Джей", "Больше так не делай.", CST], ["Вирус", "Ладно.", CVI]],
+    pres5: [["Талариец", "Мы спаслись тогда, Сол. Нас мало, но мы здесь.", C_TAL], ["Сол", "Двенадцать лет я думал, что остался один.", C_SOL], ["Бездна", "Я тоже так думал.", CAB], ["Сол", "Ты! Пришёл добить?", C_SOL], ["Бездна", "Пришёл рассказать. «Тень» это не Земля. Это компания. Башня. Один человек с тихим голосом.", CAB], ["Бездна", "Он подписал приказ, и мой экипаж не вернулся. Он подписал другой, и сгорел твой дом.", CAB], ["Сол", "Значит, все эти люди на площади…", C_SOL], ["Бездна", "Даже не знали, что ты есть.", CAB], ["Талариец", "Сол! В небе точка! Она растёт!", C_TAL]],
+    bosss5: [["Сол", "Второй магнит. Такой же.", C_SOL], ["Бездна", "Директора больше нет, а его машины всё ещё летят. Никто не отменил приказ.", CAB], ["Сол", "Тогда отменим мы.", C_SOL]],
+    ends5: [["Сол", "Он ушёл в Солнце. Пустой. Без единого человека.", C_SOL], ["Талариец", "Ты улыбаешься, Сол.", C_TAL], ["Сол", "Я напал на тех, кто ни в чём не виноват. Как мне им это сказать?", C_SOL], ["Бездна", "Начни с «простите». Мне говорили, это работает.", CAB], ["Сол", "Смотри. На обломке что-то ещё, совсем мелко. Не буквы.", C_SOL], ["Бездна", "Цифра. Десять.", CAB]]
+  });
+
+  // ---------- силы звёзд ----------
+  Object.assign(TPOW, {
+    sol: function (e, t, k) { warnCircle(e.pos.x, e.pos.z, 6.8, 1.15); starFlash(e, 0xffc23a); tenLater(e, 1.15, function () { solNovaFx(e.pos.x, e.pos.z, 7); tenHit(e.pos.x, e.pos.z, 6.8, 22 * k); }); return 1.6; },
+    dark: function (e) { e.rage = 5.5; starDark(e.c, true); smokePuff(e.pos.x, 1.4, e.pos.z, 0x1b0a2a, 3, 1); ringFx(e.pos.x, e.pos.z, 6, 0.5, 0x8a3aff, 0.9); banner(TR("ТЕМНОТА"), TR("Он ускорился. Уворачивайся!")); return 0.6; },
+    vine: function (e, t, k) { for (var i = 0; i < 6; i++) (function (i) { var a = i * 1.047, x = t.pos.x + Math.cos(a) * (i ? 2.6 : 0), z = t.pos.z + Math.sin(a) * (i ? 2.6 : 0); warnCircle(x, z, 1.5, 0.8 + i * 0.05); tenLater(e, 0.8 + i * 0.05, function () { vineFx(x, z); tenHit(x, z, 1.5, 11 * k); }); })(i); return 1.5; },
+    sirius: function (e, t, k) { var b = Math.atan2(t.pos.x - e.pos.x, t.pos.z - e.pos.z); e.face = b; [-0.42, 0, 0.42].forEach(function (s, n) { var fx = Math.sin(b + s), fz = Math.cos(b + s); for (var i = 1; i < 7; i++) warnCircle(e.pos.x + fx * i * 2.3, e.pos.z + fz * i * 2.3, 1.1, 0.85 + n * 0.12); tenLater(e, 0.85 + n * 0.12, function () { beamFx(new THREE.Vector3(e.pos.x, 1.7, e.pos.z), new THREE.Vector3(e.pos.x + fx * 15, 0.8, e.pos.z + fz * 15), 0x9fdcff, 0.8, 0.35); for (var q = 1, done = false; q < 7; q++) { var x = e.pos.x + fx * q * 2.3, z = e.pos.z + fz * q * 2.3; if (!done && player && Math.hypot(player.pos.x - x, player.pos.z - z) < 1.3) { done = true; tenHit(x, z, 1.3, 15 * k); } } }); }); return 1.8; },
+    heal: function (e) { var L = enemies.filter(function (q) { return !q.dead && q !== e && q.hp < q.maxHp * 0.95; }); if (!L.length) L = e.hp < e.maxHp * 0.95 && adv.ten.boss !== e ? [e] : []; L.forEach(function (q) { q.hp = Math.min(q.maxHp, q.hp + q.maxHp * 0.09); beamFx(new THREE.Vector3(e.pos.x, 2, e.pos.z), new THREE.Vector3(q.pos.x, 1.6, q.pos.z), 0xdff4ff, 0.4, 0.5); popText(q.pos.x, 3.6, q.pos.z, "+", "#9fdcff", true); }); return 1; },
+    beta: function (e, t, k) { flashFx(e.pos.x, 1.2, e.pos.z, 0xff4a1a, 5, 0.25); e.phased = true; charOpacity(e.c, 0.15); tenLater(e, 0.7, function () { var f = player.face; e.pos.x = player.pos.x - Math.sin(f) * 2.4; e.pos.z = player.pos.z - Math.cos(f) * 2.4; clampPos(e.pos); e.phased = false; charOpacity(e.c, 1); warnCircle(e.pos.x, e.pos.z, 4.4, 0.75); tenLater(e, 0.75, function () { betaEruptFx(e.pos.x, e.pos.z, 4.6); shake = Math.max(shake, 0.4); tenHit(e.pos.x, e.pos.z, 4.4, 24 * k); }); }); return 2.1; }
+  });
+  ["dark", "vine", "heal"].forEach(function (k, i) { HERO_BY_ID["_" + k] = { name: "", abilName: [TR("Темнота"), TR("Лианы"), TR("Лечение")][i], accent: [0x8a3aff, 0x35c8ff, 0xdff4ff][i] }; });
+  function starFlash(e, c) { burst(e.pos.x, 1.6, e.pos.z, c, 26, 5, 0.9, 0.2, 1); }
+  function vineFx(x, z) { var g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: glowCol(0x35c8ff, 1.5) }); for (var i = 0; i < 4; i++) { var a = i * 1.57 + Math.random(), P = []; for (var q = 0; q < 6; q++) P.push(new THREE.Vector3(Math.cos(a + q * 0.7) * (0.9 - q * 0.12), q * 0.5, Math.sin(a + q * 0.7) * (0.9 - q * 0.12))); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 10, 0.07, 5), m)); } g.position.set(x, -2.6, z); scene.add(g); burst(x, 0.4, z, 0x35c8ff, 10, 4, 0.5, 0.16, 1); addFx(1, function (k) { g.position.y = k < 0.15 ? -2.6 * (1 - k / 0.15) : k > 0.6 ? -2.6 * (k - 0.6) / 0.4 : 0; }, function () { scene.remove(g); g.children.forEach(function (o) { o.geometry.dispose(); }); m.dispose(); }); }
+  // чехол с мусорки: Сол улетает в небо, хлыст возвращает его в асфальт
+  function solSky(B) { if (!B) return; var p = B.c.root.position; boltFx(new THREE.Vector3(player.pos.x, 1.6, player.pos.z), new THREE.Vector3(p.x, 1.4, p.z), C_TEAL, 0.4); addFx(1.9, function (k) { p.y = k < 0.55 ? Math.sin(k / 0.55 * Math.PI / 2) * 15 : 15 * (1 - Math.pow((k - 0.55) / 0.45, 3)); B.c.body.rotation.x = k * 12; if (k > 0.5 && Math.random() < 0.5) beamFx(new THREE.Vector3(player.pos.x, 1.6, player.pos.z), new THREE.Vector3(p.x, p.y + 1, p.z), 0x39ff88, 0.3, 0.12); if (k < 0.5 && Math.random() < 0.5) boltFx(new THREE.Vector3(p.x, 0, p.z), new THREE.Vector3(p.x, p.y, p.z), 0x5df0e0, 0.15); }, function () { p.y = 0; B.c.body.rotation.x = 0; quakeFx(p.x, p.z, 6); shake = 0.9; }); }
+
+  // ---------- поглотитель света ----------
+  PROP_K.funnel = { r: 0.9, hp: 1, c: 0x39ff88, shock: 0.1, dmg: 0 };
+  PROP_G.funnel0 = (function () { var P = [{ g: new THREE.CylinderGeometry(0.95, 0.22, 1.1, 24, 1, true), m: M4(0, 2, 0), c: 0x24303a }, { g: new THREE.TorusGeometry(0.95, 0.07, 8, 28), m: M4(0, 2.55, 0, Math.PI / 2), c: 0x39ff88 }, { g: new THREE.CylinderGeometry(0.16, 0.2, 0.6, 14), m: M4(0, 1.2, 0), c: 0x39ff88 }]; for (var i = 0; i < 3; i++) { var a = i * 2.094; P.push({ g: new THREE.CylinderGeometry(0.05, 0.05, 1.3, 8), m: M4(Math.cos(a) * 0.4, 0.55, Math.sin(a) * 0.4, Math.sin(a) * 0.55, 0, -Math.cos(a) * -0.55), c: 0x5a646e }); } var g = mergeParts(P); g.userData.keep = true; return g; })();
+  function solDark(o) { var X = adv.ten; X.dark = 6.5; X.fn = 13; var el = renderer.domElement; el.style.transition = "filter .4s"; el.style.filter = "brightness(.42) saturate(.7)"; banner(TR("СВЕТ ПОГАС"), TR("Героев отпустило!")); ringFx(o.x, o.z, 16, 0.9, 0x39ff88, 0.8); enemies.slice().forEach(function (e) { if (e.dead) return; if (e.T.heroFoe) { if (e.hp < e.maxHp * 0.55) tenTame(e); else { e.stun = Math.max(e.stun, 5); popText(e.pos.x, 3.2, e.pos.z, "?", "#ffffff", true); } } else if (e.T.kind === "sol") { e.rage = 6; starDark(e.c, true); } }); }
+  function solLight(X, dt) { // поглотитель возвращается, темнота проходит
+    enemies.forEach(function (e) { if (e.T.heroFoe && !e.gold && !e.dead) { e.gold = 1; glowPoints(e.c.eyes || e.c.head, [[-0.066, 0, 0.18], [0.066, 0, 0.18]], 0xffc23a, 0.3); } });
+    if (X.dark > 0) { X.dark -= dt; if (X.dark <= 0) renderer.domElement.style.filter = ""; } if (X.fn > 0) { X.fn -= dt; if (X.fn <= 0 && adv.state === "fight") { var a = Math.random() * 6.28, o = propAdd("funnel", Math.cos(a) * 7, Math.sin(a) * 7); flashFx(o.x, 2, o.z, 0x39ff88, 4, 0.3); popText(o.x, 3.6, o.z, TR("ПОГЛОТИТЕЛЬ ГОТОВ"), "#39ff88", true); } }
+  }
+  [1, 2].forEach(function (i) { SOLM[i].tick = solLight; });
+  // ---------- метеоры и порталы Хроноса ----------
+  var PORT = [], MAGN = null;
+  function solMeteors(X, dt) {
+    if (!X.bossOn || !X.boss || X.boss.dead) return; X.mt = (X.mt == null ? 2 : X.mt) - dt; PORT.forEach(function (q) { q.m.uniforms.time.value = tAll; q.r.rotation.z += dt * 1.6; }); if (X.mt > 0) return; X.mt = X.lock ? 3.4 : 2.7;
+    var x = player.pos.x, z = player.pos.z, q = PORT.filter(function (o) { return Math.hypot(o.x - x, o.z - z) < 3.6; })[0]; warnCircle(x, z, 2.6, 1.15);
+    tenLater(X.boss, 0.55, function () { var g = new THREE.Mesh(pgeo("rock", function () { return new THREE.IcosahedronGeometry(1.1, 0); }), new THREE.MeshStandardMaterial({ color: col(0x4a3428), roughness: 0.9, emissive: col(0xff5a14), emissiveIntensity: 0.8 })); scene.add(g); var hy = q ? 3 : 0.4; addFx(0.6, function (k) { g.position.set(x - 8 * (1 - k), 22 + (hy - 22) * k, z - 5 * (1 - k)); g.rotation.x += 0.2; emit(PS_GLOW, g.position.x, g.position.y, g.position.z, 0xff7a1a, 0, 1, 0, 0.5, 1.1, { grav: 0, drag: 2 }); }, function () { scene.remove(g); g.material.dispose(); if (q && player && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 5) { flashFx(q.x, 2.4, q.z, 0xffd25a, 7, 0.3); var B = X.boss; if (B.dead) return; popText(q.x, 4, q.z, TR("В ПОРТАЛ!"), "#ffd25a", true); boltFx(new THREE.Vector3(B.pos.x + 4, 12, B.pos.z), new THREE.Vector3(B.pos.x, 1, B.pos.z), 0xff7a1a, 0.3); explode({ x: B.pos.x, z: B.pos.z, splash: 3, color: 0xff7a1a, dmg: 10, burn: 2 }); var sh = B.shield; B.shield = 0; hurtEnemy(B, B.maxHp * (sh ? 0.015 : 0.055), { raw: true, noDuo: true, color: "#ffd25a", big: true, stun: 0.6 }); B.shield = sh; duoGain(160); } else { ringFx(x, z, 3, 0.35, 0xff7a1a, 0.9); burst(x, 0.6, z, 0xff7a1a, 18, 7, 0.6, 0.24, 1); smokePuff(x, 0.6, z, 0x3a2a24, 2, 1); shake = Math.max(shake, 0.35); tenHit(x, z, 2.6, 19); } }); });
+  }
+
+  // ---------- арены ----------
+  function solCrater(H, x, z, r, c, d) { for (var i = 0; i < 16; i++) { var a = i / 16 * 6.283; H.B(r * 0.42, 0.24 + (i % 3) * 0.1, r * 0.3, x + Math.cos(a) * r, 0.1, z + Math.sin(a) * r, i % 2 ? c : d, -a); } }
+  THEMES.plaza = function (H) { // центральная площадь после падения Сола
+    var R = H.R, B = H.B, i; H.floor(T("cobble") || T("concrete"), 7, 0xc4c0b6, R * 2 + 1.2, R * 2 + 1.2, 0.8); solCrater(H, 0, -9, 3.2, 0x6a5e52, 0x4a4038); H.Gl(2.4, 0.03, 2.4, 0, 0.05, -9, 0xff8a2a);
+    for (i = 0; i < 9; i++) { var x = -R - 1 + i * (R * 2 + 2) / 8; B(4.6, 13 + (i * 5) % 8, 6, x, 6, -R - 5, [0xb8a890, 0x9a7a62, 0xa8b0b8][i % 3]); for (var q = 0; q < 8; q++) B(0.8, 1.3, 0.1, x - 1.3 + (q % 3) * 1.3, 3.4 + (q / 3 | 0) * 2.8, -R - 1.95, 0x2a3848); B(4, 2, 0.2, x, 1.2, -R - 1.9, [0x2f6fa8, 0xb03a2a, 0x3a8a4a][i % 3]); }
+    [-1, 1].forEach(function (s) { for (var k = 0; k < 5; k++) { B(6, 11 + (k * 7) % 9, 6.4, s * (R + 5), 5, -R + 4 + k * 7.6, [0xa8967c, 0xb0a898][k % 2]); } }); [[-10, -4, 0.6], [10, -5, 2.2], [-8, 9, 1.2]].forEach(function (a) { propAdd("car", a[0], a[1], a[2]); }); [[-14, -13], [14, -13], [-14, 13], [14, 13]].forEach(function (a) { propAdd("lamp", a[0], a[1]); }); [[-5, 13], [6, 12]].forEach(function (a) { propAdd("bench", a[0], a[1], Math.PI); }); propAdd("crate", 13, 4); propAdd("funnel", 5, 3); adv.decor = function () { if (Math.random() < 0.25) smokePuff(rnd(-2, 2), 0.4, -9 + rnd(-2, 2), 0x5a5048, 2, 1.6); };
+  };
+  THEMES.yard = function (H) { // старая промзона
+    var R = H.R, B = H.B, i, z; H.floor(T("asphalt") || T("concrete"), 6, 0xb0aca4, R * 2 + 1.2, R * 2 + 1.2, 0.9); B(R * 2 + 4, 9, 6, 0, 4.5, -R - 4, 0x7a4a34); for (i = 0; i < 7; i++) { B(3, 2.6, 0.2, -15 + i * 5, 5.6, -R - 0.9, 0x20262c); H.Gl(1.2, 1, 0.1, -15 + i * 5, 5.6, -R - 0.78, i % 3 ? 0x3a4a56 : 0xffb04a); } [-1, 1].forEach(function (s) { B(3.4, 26, 3.4, s * 11, 12, -R - 9, 0x8a5038); B(3.6, 1.4, 3.6, s * 11, 22, -R - 9, 0xd8d0c4); for (z = -R; z < R; z += 3) B(0.16, 2.6, 0.16, s * (R + 0.6), 1.3, z, 0x4a5058); B(0.08, 0.1, R * 2, s * (R + 0.6), 2.5, 0, 0x4a5058); B(0.08, 0.1, R * 2, s * (R + 0.6), 1.3, 0, 0x4a5058); });
+    [[-9, -9], [9, -8], [-11, 6]].forEach(function (a) { propAdd("vat", a[0], a[1]); }); [[-4, -12], [12, 3], [12.9, 4.4], [-13, -2]].forEach(function (a) { propAdd("crate", a[0], a[1], a[0]); }); [[8, 10], [9.2, 10.6], [-7, 11]].forEach(function (a) { propAdd("barrel", a[0], a[1]); }); propAdd("panel", 14, -13, -0.7); propAdd("car", -2, 10, 1.4); propAdd("funnel", -5, 3); addLight(-9, 5, -9, 0xffa050, 2, 20); addLight(9, 5, 4, 0xffc890, 1.8, 20); adv.decor = function () { if (Math.random() < 0.2) smokePuff(Math.random() < 0.5 ? -11 : 11, 25, -R - 9, 0x4a4540, 4, 3); };
+  };
+  function solRocks(H, n, c1, c2, r0) { for (var i = 0; i < n; i++) { var a = i / n * 6.283, r = r0 + (i * 37 % 20), h = 2 + (i * 53 % 9); H.B(5 + i % 4, h, 5 + i % 3, Math.cos(a) * r, h / 2 - 1.2, Math.sin(a) * r * (Math.sin(a) > 0 ? 1.5 : 1), i % 2 ? c1 : c2, a * 3); } }
+  THEMES.moon = function (H) {
+    var R = H.R; H.floor(T("concrete"), 9, 0xb4b4b8, 130, 130, 1); solRocks(H, 26, 0x6a6a70, 0x7c7c82, R + 8); [[-9, -9, 3], [10, 4, 2.4], [-6, 10, 2], [6, -13, 2.6]].forEach(function (c) { solCrater(H, c[0], c[1], c[2], 0x84848a, 0x6c6c72); });
+    H.B(9, 3, 4, -15, 1.2, -R - 4, 0x5a6470, 0.5); H.B(3, 5, 1, -18, 2.4, -R - 5, 0xc87a2a, 0.3); H.sign("ГОРИЗОНТ-2", 6, 1, -13.6, 2.2, -R - 1.4, "#ffffff", "#39424c", 0.5); H.B(7, 1.6, 3, 15, 0.9, -R - 3, 0x123a2c, -0.5); H.Gl(6, 0.12, 0.12, 15, 1.7, -R - 1.4, 0x39ff88);
+    var ea = new THREE.Mesh(H.own(new THREE.SphereGeometry(13, 40, 28)), new THREE.MeshStandardMaterial({ color: col(0x2a6ab8), roughness: 0.6, emissive: col(0x0a2a50), emissiveIntensity: 0.6 })); ea.position.set(26, 30, -95); advG.add(ea); [[-12, -2], [12, -8], [0, 12], [-13, 12]].forEach(function (a) { propAdd("vent", a[0], a[1], a[0]); }); propAdd("panel", -14, -13, 0.7); propAdd("crate", 13, 11); propAdd("crate", 4, -9); propAdd("barrel", -4, -12);
+  };
+  THEMES.alpha = function (H) {
+    var R = H.R; H.floor(T("concrete"), 9, 0xa86a48, 130, 130, 1); solRocks(H, 30, 0x6a3a26, 0x844a30, R + 7); [[0xffe08a, -40, 34, 11], [0xff9a4a, 22, 26, 7]].forEach(function (s) { var m = new THREE.Mesh(H.own(new THREE.SphereGeometry(s[3], 32, 22)), new THREE.MeshBasicMaterial({ color: glowCol(s[0], 1.7), fog: false })); m.position.set(s[1], s[2], -130); advG.add(m); var h = new THREE.Sprite(new THREE.SpriteMaterial({ map: T("glow"), color: glowCol(s[0], 1), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); h.scale.setScalar(s[3] * 5); h.position.copy(m.position); advG.add(h); });
+    [[-12, -9], [11, -11], [-13, 8], [13, 8]].forEach(function (a) { propAdd("column", a[0], a[1]); }); [[-5, 12], [6, 11], [0, -14]].forEach(function (a) { propAdd("vent", a[0], a[1], a[0]); });
+    PORT = [[-8, 1], [8, 1]].map(function (a) { var g = new THREE.Group(), pm = portalMat(0xffd25a, 0x3ad87a), d = new THREE.Mesh(H.own(new THREE.CircleGeometry(1.7, 32)), pm), r = new THREE.Mesh(H.own(new THREE.TorusGeometry(1.8, 0.12, 8, 40)), new THREE.MeshBasicMaterial({ color: glowCol(0xffd25a, 1.6) })), pd = new THREE.Mesh(H.own(new THREE.RingGeometry(3.3, 3.5, 48)), new THREE.MeshBasicMaterial({ color: glowCol(0xffd25a, 1.2), transparent: true, opacity: 0.7, side: THREE.DoubleSide })); d.position.y = r.position.y = 3.2; d.rotation.x = r.rotation.x = -0.5; pd.rotation.x = -Math.PI / 2; pd.position.y = 0.07; g.add(d); g.add(r); g.add(pd); g.position.set(a[0], 0, a[1]); advG.add(g); return { x: a[0], z: a[1], m: pm, r: r }; });
+  };
+  THEMES.mercury = function (H) {
+    var R = H.R; H.floor(T("concrete"), 9, 0x8a7a70, 130, 130, 1); solRocks(H, 28, 0x4a403a, 0x5e5048, R + 7); [[-8, -10, 2.6], [10, -4, 2.2], [-11, 7, 2]].forEach(function (c) { solCrater(H, c[0], c[1], c[2], 0x6e6058, 0x584c46); });
+    var s = new THREE.Mesh(H.own(new THREE.SphereGeometry(34, 40, 28)), new THREE.MeshBasicMaterial({ color: glowCol(0xffc860, 1.8), fog: false })); s.position.set(-46, 26, -150); advG.add(s); var h = new THREE.Sprite(new THREE.SpriteMaterial({ map: T("glow"), color: glowCol(0xffa030, 1), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); h.scale.setScalar(170); h.position.copy(s.position); advG.add(h);
+    [[-4, R - 1], [0, R - 2], [4, R - 1]].forEach(function (a) { H.B(3, 1.8, 2.6, a[0], 0.9, a[1] + 3, 0xb08a4a, 0.2); H.Gl(0.8, 1, 0.1, a[0], 0.7, a[1] + 1.66, 0xffd98a); });
+    // второй магнит: гора с надписью, растёт над горизонтом
+    var g = new THREE.Group(), mm = new THREE.MeshStandardMaterial({ color: col(0x1a1d22), roughness: 0.35, metalness: 0.7 }), b1 = new THREE.Mesh(H.own(new THREE.TorusGeometry(11, 4, 14, 40, Math.PI)), mm); b1.rotation.z = Math.PI; g.add(b1); [-1, 1].forEach(function (k) { var q = new THREE.Mesh(H.own(new THREE.CylinderGeometry(4, 4, 9, 20)), mm), w = new THREE.Mesh(H.own(new THREE.CylinderGeometry(4.1, 4.1, 3, 20)), new THREE.MeshBasicMaterial({ color: glowCol(0xff4a3a, 1.1) })); q.position.set(k * 11, 4.5, 0); w.position.set(k * 11, 9, 0); g.add(q); g.add(w); }); var tx = new THREE.Mesh(H.own(new THREE.PlaneGeometry(20, 3.6)), new THREE.MeshBasicMaterial({ map: canvasTex(1024, 184, function (c, W, Hh) { c.clearRect(0, 0, W, Hh); c.fillStyle = "#e8ecf4"; c.font = "900 120px 'Russo One', Arial Black, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(TR("ЗЕМЛЯ — ТЕНЬ"), W / 2, Hh / 2); }), transparent: true, fog: false })); tx.position.set(0, -11, 4.6); g.add(tx); g.position.set(30, 44, -150); advG.add(g); MAGN = { g: g, t: 0, go: false };
+    [[-13, -8], [13, -11], [12, 9]].forEach(function (a) { propAdd("column", a[0], a[1]); }); [[-6, -13], [7, 8], [-13, 2]].forEach(function (a) { propAdd("vent", a[0], a[1], a[0]); }); propAdd("barrel", 5, -11); propAdd("panel", -14, -13, 0.7);
+    adv.decor = function (dt) { if (!MAGN) return; MAGN.t += dt; if (MAGN.go) { var p = MAGN.g.position; p.x += (-46 - p.x) * dt * 0.9; p.y += (26 - p.y) * dt * 0.9; MAGN.g.scale.multiplyScalar(Math.max(0.2, 1 - dt * 0.9)); MAGN.g.rotation.z += dt * 2; } else { var k = Math.min(1, MAGN.t / 90); MAGN.g.position.set(30 - k * 12, 44 - k * 10, -150 + k * 74); MAGN.g.rotation.y = Math.sin(MAGN.t * 0.3) * 0.25; } };
+  };
+  /*<LG:sol*/
   // ---------- главный цикл ----------
   var lastT = performance.now();
   function loop(now) {

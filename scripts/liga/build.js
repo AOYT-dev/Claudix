@@ -3,7 +3,7 @@
 "use strict";
 const fs = require("fs"), path = require("path"), F = path.join(__dirname, "../../public/liga.html");
 let s = fs.readFileSync(F, "utf8");
-for (const n of ["duo", "ten"]) {
+for (const n of ["duo", "ten", "sol"]) {
   const p = path.join(__dirname, n + ".js"); if (!fs.existsSync(p)) continue;
   const a = `/*LG:${n}>*/`, b = `/*<LG:${n}*/`, i = s.indexOf(a), j = s.indexOf(b); if (i < 0 || j < 0) throw new Error("нет меток " + n);
   s = s.slice(0, i + a.length) + "\n" + fs.readFileSync(p, "utf8") + "  " + s.slice(j);
