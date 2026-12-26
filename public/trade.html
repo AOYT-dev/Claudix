@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Трейд Деда Мороза | Claudix</title>
+<meta name="description" content="Меняй монеты одной игры Claudix на монеты другой. Дед Мороз берёт комиссию и дарит подарок каждый день. До 1 февраля 2027.">
+<meta name="theme-color" content="#2a120e">
+<link rel="canonical" href="https://claudix.aoyt.workers.dev/trade.html">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@500;700&display=swap">
+<style>
+:root{--ink:#3a120c;--paper:#fff3dc;--red:#c0202c;--gold:#ffc23a;--green:#1f7a4e;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:#2a120e;color:#fff;font:500 16px/1.4 Onest,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;left:0;top:0;display:block}button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#top{position:fixed;left:calc(12px + var(--sl));right:calc(12px + var(--sr));top:calc(8px + var(--st));display:flex;gap:8px;align-items:center;z-index:4}#top .sp{flex:1}
+.chip{color:#fff;background:#1c0a08c0;border:0;border-radius:999px;padding:10px 15px;font-weight:700;text-decoration:none;min-height:44px}
+#say{position:fixed;z-index:3;max-width:min(300px,64vw);background:var(--paper);color:var(--ink);font-weight:700;padding:12px 16px;border-radius:18px;box-shadow:0 8px 24px #0006;transition:opacity .25s,transform .25s;pointer-events:none;overflow-wrap:break-word;min-width:150px}#say.off{opacity:0;transform:translateY(8px)}
+#say::after{content:"";position:absolute;left:-10px;bottom:16px;border:10px solid #0000;border-right-color:var(--paper);border-left:0}
+#p{position:fixed;z-index:2;right:0;top:0;bottom:0;width:min(440px,46vw);overflow:auto;background:var(--paper);color:var(--ink);padding:calc(66px + var(--st)) calc(22px + var(--sr)) calc(20px + var(--sb)) 22px;display:flex;flex-direction:column;gap:14px;touch-action:pan-y}
+h1{margin:0;font:800 clamp(22px,2.6vw,30px)/1.08 Unbounded,sans-serif;text-wrap:balance}
+.lb{font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px}.lb span:last-child{font-weight:500;opacity:.8}
+.cur{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cur button{position:relative;border:2px solid #0000;border-radius:14px;background:#f3dfba;color:var(--ink);padding:8px 2px 7px;min-height:74px;font-weight:700;font-size:13px;line-height:1.15}.cur button svg{display:block;margin:0 auto 4px;width:30px;height:30px}.cur button.on{background:#fff;border-color:var(--red)}.cur button:disabled{opacity:.35;cursor:default}.cur i{position:absolute;right:-3px;top:-7px;background:var(--green);color:#fff;font:700 12px Onest,sans-serif;border-radius:8px;padding:2px 6px}
+#am{display:flex;gap:8px}#n{flex:1;min-height:54px;border-radius:14px;border:2px solid #d9bd8a;background:#fff;color:var(--ink);font:800 24px Unbounded,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}#am button{border:0;border-radius:14px;background:#f3dfba;color:var(--ink);font-weight:700;padding:0 14px;min-height:54px}
+#out{background:var(--red);color:#fff;border-radius:20px;padding:14px 18px;display:grid;gap:4px}#got{font:800 clamp(28px,3.4vw,40px)/1.1 Unbounded,sans-serif;display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#got svg{flex:none;width:34px;height:34px}#fee{opacity:.95}#fee b{color:var(--gold)}
+#go{font:800 20px Unbounded,sans-serif;border:0;border-radius:18px;min-height:62px;background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #b57c00;padding:0 18px}#go:active{transform:translateY(3px);box-shadow:0 2px 0 #b57c00}#go:disabled{background:#d8c39a;box-shadow:none;color:#6a5030;transform:none;cursor:default}
+#gift{display:flex;align-items:center;gap:12px;border:0;border-radius:18px;background:var(--green);color:#fff;font-weight:700;text-align:left;padding:12px 16px;min-height:62px}#gift svg{flex:none;width:36px;height:36px}#gift small{display:block;font-weight:500;font-size:14px}#gift:disabled{background:#e6d3ab;color:#6a5030;cursor:default}
+#lim div{height:9px;border-radius:9px;background:#ecd8b0;overflow:hidden}#lim i{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .4s}
+#msg{min-height:1.4em;font-weight:700;color:var(--red)}
+details{border-top:2px solid #ecd8b0;padding-top:10px}summary{font-weight:700;cursor:pointer;min-height:32px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:6px 2px;text-align:right;border-bottom:1px solid #ecd8b0}th:first-child,td:first-child{text-align:left;font-weight:700}
+#gate{display:grid;gap:10px;background:#fff;border-radius:18px;padding:16px}#gate a{display:block;text-align:center;text-decoration:none;font:800 18px/56px Unbounded,sans-serif;border-radius:16px;background:var(--gold);color:var(--ink)}
+#load{position:fixed;inset:0;z-index:9;background:#2a120e;display:grid;place-content:center;font:800 24px Unbounded,sans-serif;text-align:center;transition:opacity .4s}#load.off{opacity:0;pointer-events:none}
+@media(max-width:760px) and (orientation:portrait){#p{left:0;right:0;width:auto;top:42dvh;padding:18px calc(16px + var(--sr)) calc(18px + var(--sb)) calc(16px + var(--sl));border-radius:24px 24px 0 0;gap:12px}h1{font-size:21px}}
+@media(max-height:480px) and (orientation:landscape){#p{padding-top:calc(58px + var(--st));gap:10px}.cur button{min-height:62px}#say{max-width:34vw;font-size:14px}}
+@media(prefers-reduced-motion:reduce){#say,#lim i{transition:none}}
+</style>
+</head>
+<body>
+<div id="top"><a class="chip" href="./">← Claudix</a><span class="sp"></span><button class="chip" id="snd" type="button"></button><span class="cx-lang-slot"></span></div>
+<div id="say" class="off" role="status"></div>
+<div id="p">
+  <h1>Трейд Деда Мороза</h1>
+  <div id="gate" hidden><span>Монеты разных игр лежат в твоём аккаунте. Войди, и Дед Мороз увидит, что у тебя есть.</span><a href="./#login">Войти в аккаунт</a></div>
+  <button id="gift" type="button"></button>
+  <div><div class="lb"><span>Отдаёшь</span><span id="hA"></span></div><div class="cur" id="cA"></div></div>
+  <div id="am"><input id="n" type="text" inputmode="numeric" autocomplete="off" maxlength="7" aria-label="Сколько отдаёшь"><button id="hf" type="button">Половину</button><button id="mx" type="button">Всё</button></div>
+  <div><div class="lb"><span>Получаешь</span><span id="hB"></span></div><div class="cur" id="cB"></div></div>
+  <div id="out"><div id="got"></div><div id="fee"></div></div>
+  <button id="go" type="button">Меняемся!</button>
+  <div id="msg" role="status"></div>
+  <div id="lim"><div class="lb"><span>Лимит на сегодня</span><span id="lt"></span></div><div><i></i></div></div>
+  <details><summary>Все курсы</summary><div id="tb"></div></details>
+  <div id="bye"></div>
+</div>
+<div id="load">Дед Мороз надевает варежки…</div>
+<script src="lang.js"></script>
+<script src="claudix.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="ded3d.js"></script>
+<script src="trade.js"></script>
+</body>
+</html>

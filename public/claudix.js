@@ -271,7 +271,36 @@
     d.textContent = a.length === EGGS.length ? t("Все пасхалки найдены! Ты легенда Claudix") : t("Пасхалка найдена!") + " " + a.length + " / " + EGGS.length; document.body.appendChild(d); setTimeout(function () { d.style.opacity = 0; }, 3600); setTimeout(function () { d.remove(); }, 4100); return true;
   }
 
+  // ---------- друзья: общие запросы и уведомление сверху о новой заявке ----------
+  function call(path, method, body) { return api(path, method, body).then(function (r) { var d = r.data || {}; d.ok = r.status === 200; d.status = r.status; if (!d.ok) d.code = d.error || "server"; return d; }, function () { return { ok: false, code: "network", status: 0 }; }); }
+  var friends = {
+    list: function () { return call("/api/friends"); }, fresh: function () { return call("/api/friends/new"); }, blocked: function () { return call("/api/friends/blocked"); },
+    act: function (what, who) { return call("/api/friends/" + what, "POST", { name: who }).then(function (d) { if (d.ok) document.dispatchEvent(new CustomEvent("cx-friends")); return d; }); }
+  };
+  var FKEY = "cx-fr-seen", frBox = null, frTimer = null;
+  function frSeen(k) { var a = []; try { a = JSON.parse(lsGet(FKEY) || "[]"); } catch (e) { a = []; } if (!Array.isArray(a)) a = []; if (k) { a.push(k); lsSet(FKEY, JSON.stringify(a.slice(-60))); } return a; }
+  function frToast(f) {
+    if (frBox) return; var t = window.TR || function (q) { return q; }, home = /^\/(index\.html)?$/.test(location.pathname), d = frBox = document.createElement("div"); d.id = "cxFr"; d.setAttribute("role", "status");
+    d.style.cssText = "position:fixed;z-index:9998;left:50%;top:calc(" + (home ? 10 : 56) + "px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);display:flex;align-items:center;gap:8px;max-width:min(460px,calc(100vw - 20px));padding:8px 8px 8px 16px;border-radius:18px;background:#14264a;color:#fff;font:600 15px/1.25 system-ui,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,1.2,.4,1)";
+    var x = document.createElement("span"), b = document.createElement("b"); x.style.cssText = "min-width:0;overflow-wrap:anywhere"; b.textContent = f.n; x.appendChild(b); x.appendChild(document.createTextNode(" " + t("хочет дружить"))); d.appendChild(x);
+    function close() { if (!frBox) return; frBox = null; d.style.transform = "translate(-50%,-160%)"; setTimeout(function () { d.remove(); }, 380); }
+    function btn(txt, bg, c, what) { var q = document.createElement("button"); q.type = "button"; q.textContent = t(txt); q.style.cssText = "flex:none;min-height:44px;padding:0 14px;border:0;border-radius:12px;cursor:pointer;font:700 14px system-ui,Arial,sans-serif;background:" + bg + ";color:" + c; q.addEventListener("click", function (e) { e.stopPropagation(); close(); friends.act(what, f.u); }); q.addEventListener("pointerdown", function (e) { e.stopPropagation(); }); d.appendChild(q); }
+    btn("Принять", "#6dffa0", "#06301a", "accept"); btn("Нет", "rgba(255,255,255,.16)", "#fff", "remove");
+    document.body.appendChild(d); requestAnimationFrame(function () { requestAnimationFrame(function () { d.style.transform = "translate(-50%,0)"; }); }); frSeen(f.u + ":" + f.t); buzz("light"); setTimeout(close, home ? 14000 : 9000);
+  }
+  function frCheck() { if (!session() || document.hidden || navigator.onLine === false) return; friends.fresh().then(function (d) { if (!d.ok) return; document.dispatchEvent(new CustomEvent("cx-friends-new", { detail: d.list })); var seen = frSeen(), f = d.list.filter(function (q) { return seen.indexOf(q.u + ":" + q.t) < 0; })[0]; if (f) frToast(f); }); }
+  if (!window.CLAUDIX_NOFR) { setTimeout(frCheck, 3500); frTimer = setInterval(frCheck, 90000); document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(frCheck, 1500); }); }
+
+  // ---------- Трейд Деда Мороза: сервер меняет сохранения, поэтому сначала досылаем свои, потом забираем новые ----------
+  function trade(from, to, n) {
+    Object.keys(timers).forEach(function (g) { if (timers[g]) { clearTimeout(timers[g]); timers[g] = null; } });
+    return Promise.all([from, to].map(function (g) { return GAMES[g] ? flush(g) : null; })).then(function () { return call("/api/trade", "POST", { from: from, to: to, n: n }); }).then(function (d) { return pullAll().then(function () { return d; }); });
+  }
+
   window.Claudix = {
+    friends: friends, friendsCheck: frCheck, trade: trade, tradeInfo: function () { return call("/api/trade"); }, tradeGift: function () { return Promise.all(["liga", "viraj", "nitro"].map(function (g) { return flush(g); })).then(function () { return call("/api/trade/gift", "POST", {}); }).then(function (d) { return pullAll().then(function () { return d; }); }); },
+    rename: function (name) { return call("/api/rename", "POST", { name: name }).then(function (d) { var s = session(); if (d.ok && s) { s.name = d.name; lsSet(SES, JSON.stringify(s)); } return d; }); },
+    newPassword: function (old, pw) { return call("/api/password", "POST", { old: old, password: pw }).then(function (d) { if (d.ok) startSession(d); return d; }); },
     egg: egg, eggs: eggs, EGGS: EGGS.length,
     buzz: buzz, sound: sound, api: api,
     session: session, saveKey: saveKey, GAMES: GAMES,

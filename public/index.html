@@ -257,6 +257,28 @@ footer { color: var(--muted); font-size: 0.82rem; }
   #dNew { width: min(720px, calc(100vw - 24px)); } #dNew[open] { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
   #dNew img { height: 100%; aspect-ratio: auto; } #dNew .nb { padding: 14px 16px; align-content: center; } #dNew p { font-size: .9rem; }
 }
+/* ---------- шапка, аккаунт и друзья ---------- */
+.hr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.chip[hidden], .frb[hidden], .lgn[hidden], .ded[hidden] { display: none; }
+.chip { font-weight: 700; } .avatar { width: 38px; height: 38px; object-fit: cover; background: var(--surface-2); }
+.lgn { font: 700 1rem var(--font-body); min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); cursor: pointer; box-shadow: 0 3px 0 var(--accent-edge); }
+.frb { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--fg); font: 700 .95rem var(--font-body); cursor: pointer; } .frb svg { width: 22px; height: 22px; }
+.frb i { position: absolute; right: -4px; top: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #e0283c; color: #fff; font: 700 .8rem/22px var(--font-body); text-align: center; font-style: normal; } .frb i[hidden] { display: none; }
+.dlg { width: min(460px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 20px); padding: 20px; border: 0; border-radius: 24px; background: var(--surface); color: var(--fg); overflow: hidden auto; box-shadow: 0 24px 80px rgba(0,0,0,.45); } .dlg::backdrop { background: rgba(4,12,16,.66); }
+.dh { display: flex; align-items: center; justify-content: space-between; } .dh h2 { font-size: 1.35rem; font-weight: 800; } .dx { width: 46px; height: 46px; margin: -8px -8px -8px 0; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--fg); font-size: 1rem; cursor: pointer; }
+.who { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; } .apic img { display: block; width: 128px; height: 128px; border-radius: 28px; object-fit: cover; background: var(--surface-2); }
+.wh { display: grid; justify-items: start; gap: 2px; } .big-name { font-size: 1.5rem; line-height: 1.1; }
+.tip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--accent-text); font: 700 1rem var(--font-body); text-decoration: none; cursor: pointer; text-align: left; } .tip span { text-decoration: underline; text-underline-offset: 3px; } .arr { width: 34px; height: 22px; flex: none; } .tip:last-child .arr { transform: scaleY(-1); }
+.arow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--well); color: var(--fg); font: 500 1rem var(--font-body); cursor: pointer; text-align: left; } .arow span { color: var(--muted); overflow-wrap: anywhere; text-align: right; } .arow.new span { color: #fff; background: #e0283c; border-radius: 10px; padding: 3px 10px; font-weight: 700; }
+.box { background: var(--well); border-radius: 16px; padding: 14px; }
+.fadd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .frow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--well); border-radius: 14px; padding: 8px 8px 8px 14px; } .frow b { flex: 1 1 110px; overflow-wrap: anywhere; } .frow small { display: block; font-weight: 500; color: var(--muted); } .frow.req { background: var(--me-bg); outline: 1px solid var(--me-line); }
+.frow button { min-height: 44px; padding: 0 13px; border: 0; border-radius: 11px; background: var(--surface-2); color: var(--fg); font: 700 .92rem var(--font-body); cursor: pointer; } .frow button.ok { background: var(--accent); color: var(--on-accent); } .frow button.no { color: var(--bad); } #frList h3 { margin: 4px 0 0; font-size: 1rem; }
+/* ---------- баннер Деда Мороза и главная игра ---------- */
+.ded { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 22px; min-height: 168px; padding: 0 26px 0 14px; border-radius: 24px; background: #b3121f linear-gradient(100deg, #8e0c18, #c8202c); color: #fff; text-decoration: none; overflow: hidden; }
+.ded img { width: 184px; height: 184px; object-fit: contain; align-self: end; margin: 6px 0 0; } .dt { display: grid; gap: 6px; padding: 18px 0; } .dt b { font: 800 clamp(1.25rem, 3.6vw, 2.1rem)/1.08 var(--font-display); text-wrap: balance; } .dt span { font-size: 1.02rem; } .dt em { font-style: normal; font-weight: 700; color: #ffd873; }
+@media (max-width: 560px) { .ded { padding-right: 16px; gap: 6px 10px; } .ded img { width: 128px; height: 150px; object-fit: cover; object-position: 50% 0; margin: 0; } .dt { padding: 14px 0; } .dt span { font-size: .93rem; } header .brand { width: 100%; justify-content: space-between; } .hr { width: 100%; justify-content: space-between; } .chip { flex: 0 1 auto; } }
+@media (min-width: 720px) { .game.main { grid-column: 1 / -1; flex-direction: row; } .game.main .cover { flex: 1.25; aspect-ratio: auto; min-height: 310px; } .game.main .gbody { flex: 1; padding: 26px; justify-content: center; gap: 14px; } .game.main h3 { font-size: 2.2rem; } .game.main p { font-size: 1.08rem; } .game.main .stat { margin-top: 0; } }
+@media (orientation: landscape) and (max-height: 520px) { .game.main .cover { min-height: 170px; } .game.main .gbody { padding: 14px; gap: 8px; } .game.main h3 { font-size: 1.5rem; } .game.main p { font-size: .88rem; } .ded { min-height: 110px; } .ded img { width: 120px; height: 120px; } .hr { width: auto; } }
 </style>
 
 <style>
@@ -295,7 +317,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
       <div class="wm" aria-label="Claudix">Claudi<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 L20 20 M20 4 L4 20" style="stroke:var(--accent)" stroke-width="5" stroke-linecap="round" fill="none"/></svg></div>
       <span class="alpha">АЛЬФА 0.7</span>
     </div>
-    <div style="display:flex;align-items:center;gap:10px"><span class="cx-lang-slot"></span><a class="tokchip" id="tokChip" href="#shop" hidden aria-label="Токены"><span class="tok" aria-hidden="true"></span><b id="tokChipN">0</b></a><button class="chip" id="chip" type="button" aria-label="Аккаунт"><div class="avatar" id="avatar">Г</div><span id="chipName">Гость</span></button></div>
+    <div class="hr"><span class="cx-lang-slot"></span><a class="tokchip" id="tokChip" href="#shop" hidden aria-label="Токены"><span class="tok" aria-hidden="true"></span><b id="tokChipN">0</b></a><button class="frb" id="frBtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4" fill="currentColor"/><path d="M1.500 20c0-4.500 3.300-7 7.500-7s7.500 2.500 7.500 7z" fill="currentColor"/><path d="M16 4.300a4 4 0 0 1 0 7.400M18.500 13.700c2.500 1 4 3.200 4 6.300" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg><span>Друзья</span><i id="frN" hidden></i></button><button class="chip" id="chip" type="button" aria-label="Мой аккаунт" hidden><img class="avatar" id="avatar" alt="" width="36" height="36"><span id="chipName"></span></button><button class="lgn" id="loginBtn" type="button">Войти в аккаунт</button></div>
   </header>
 
   <section class="intro">
@@ -304,44 +326,13 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     <div class="nrow"><button class="nbtn" id="newOpen" type="button">Что нового в 0.7.0</button><span class="eggn" id="eggN" hidden></span></div>
   </section>
 
+  <a class="ded" id="dedB" href="trade.html" hidden><img src="/new/ded.webp" alt="" width="420" height="420"><span class="dt"><b>Трейд Деда Мороза</b><span>Меняй монеты одной игры на монеты другой. И подарок каждый день!</span><em id="dedT"></em></span></a>
+
   <section class="sec" aria-labelledby="gh">
     <h2 id="gh">Игры</h2>
     <div class="games">
 
-      <article class="game">
-        <a class="cover" href="lemon.html" tabindex="-1" aria-hidden="true">
-          <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <radialGradient id="bgL" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#4a8f2c"/><stop offset="1" stop-color="#0d2a15"/></radialGradient>
-              <radialGradient id="lemG" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff07a"/><stop offset="0.55" stop-color="#f7d81f"/><stop offset="1" stop-color="#d4a800"/></radialGradient>
-            </defs>
-            <rect width="320" height="180" fill="url(#bgL)"/>
-            <g stroke="#fff3a0" stroke-width="3" opacity="0.16" stroke-linecap="round">
-              <path d="M160 92 L-20 -10 M160 92 L90 -30 M160 92 L230 -30 M160 92 L340 -10 M160 92 L-30 120 M160 92 L350 120 M160 92 L60 220 M160 92 L260 220"/>
-            </g>
-            <g font-family="Unbounded, Arial Black, sans-serif" font-weight="800" fill="#fff07a">
-              <text x="20" y="52" font-size="26" opacity="0.9" transform="rotate(-8 20 52)">×2</text>
-              <text x="236" y="46" font-size="22" opacity="0.8" transform="rotate(7 236 46)">×10</text>
-              <text x="18" y="160" font-size="20" opacity="0.7" transform="rotate(6 18 160)">×50</text>
-              <text x="212" y="158" font-size="30" opacity="0.95" transform="rotate(-6 212 158)">×1000</text>
-            </g>
-            <g transform="translate(160 92) rotate(-18) scale(0.62) translate(-120 -128)">
-              <path d="M26 128 C26 128 34 118 46 116 C58 70 92 50 120 50 C148 50 182 70 194 116 C206 118 214 128 214 128 C214 128 206 138 194 140 C182 186 148 206 120 206 C92 206 58 186 46 140 C34 138 26 128 26 128 Z" fill="url(#lemG)" stroke="#d4a800" stroke-width="3" stroke-linejoin="round"/>
-              <ellipse cx="88" cy="90" rx="28" ry="14" transform="rotate(-35 88 90)" fill="#fff" opacity="0.35"/>
-              <path d="M122 52 C130 28 160 18 184 24 C180 50 152 64 124 56 Z" fill="#2c7a3a"/>
-            </g>
-          </svg>
-        </a>
-        <div class="gbody">
-          <div class="tags"><span class="tag">Кликер</span><span class="tag">Иксы</span></div>
-          <h3>Лимонный Икс</h3>
-          <p>Жми на лимон, копи и покупай иксы, которые множат всё. Есть автокликер и очень дорогое ускорение.</p>
-          <div class="stat" id="statLemon">Ты ещё не играл. Начни с первого лимона.</div>
-          <a class="play" href="lemon.html">Играть</a>
-        </div>
-      </article>
-
-      <article class="game">
+      <article class="game main">
         <a class="cover" href="liga.html" tabindex="-1" aria-hidden="true">
           <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
             <defs>
@@ -373,37 +364,6 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
           <p>Две новые главы сюжета: «Тайна Солнца» и «Десятый». Бери двух героев сразу, меняй их на ходу и бей общей ультой. А ещё волны, дуэли и 13 героев.</p>
           <div class="stat" id="statLiga">Ты ещё не играл. Первый герой уже ждёт.</div>
           <a class="play" href="liga.html">Играть</a>
-        </div>
-      </article>
-
-      <article class="game">
-        <a class="cover" href="viraj.html" tabindex="-1" aria-hidden="true">
-          <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <linearGradient id="skyV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a4a"/><stop offset="0.55" stop-color="#d1553a"/><stop offset="1" stop-color="#ffb057"/></linearGradient>
-              <linearGradient id="roadV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d47"/><stop offset="1" stop-color="#1c1e24"/></linearGradient>
-            </defs>
-            <rect width="320" height="180" fill="url(#skyV)"/>
-            <circle cx="160" cy="92" r="30" fill="#ffd27a" opacity="0.85"/>
-            <path d="M0 100 L60 82 L110 96 L170 76 L230 94 L280 80 L320 92 L320 110 L0 110Z" fill="#3b1f3d"/>
-            <path d="M138 104 L182 104 L320 180 L0 180Z" fill="url(#roadV)"/>
-            <path d="M158 108 L162 108 L166 124 L154 124Z M151 134 L169 134 L175 160 L145 160Z" fill="#ffd27a" opacity="0.8"/>
-            <path d="M138 104 L0 170 L0 180 L10 180 L142 104Z M182 104 L320 170 L320 180 L310 180 L178 104Z" fill="#e23b3b"/>
-            <g transform="translate(160 150)">
-              <path d="M-34 0 L-30 -16 L-18 -26 L18 -26 L30 -16 L34 0Z" fill="#ff7a2f"/>
-              <path d="M-16 -24 L16 -24 L22 -15 L-22 -15Z" fill="#1a2230"/>
-              <rect x="-36" y="-30" width="72" height="5" rx="2" fill="#15161a"/>
-              <rect x="-30" y="-8" width="12" height="5" rx="2" fill="#cc2222"/><rect x="18" y="-8" width="12" height="5" rx="2" fill="#cc2222"/>
-              <path d="M-14 2 L-20 22 L-8 22Z M14 2 L20 22 L8 22Z" fill="#39d3ff" opacity="0.85"/>
-            </g>
-          </svg>
-        </a>
-        <div class="gbody">
-          <div class="tags"><span class="tag">Гонки</span><span class="tag">3D</span></div>
-          <h3>Вираж-9</h3>
-          <p>Кампания из восьми заездов против злеющих соперников. Начинаешь на развалюхе, копишь на тюнинг и новые тачки.</p>
-          <div class="stat" id="statViraj">Ты ещё не гонял. Развалюха уже прогрета.</div>
-          <a class="play" href="viraj.html">Играть</a>
         </div>
       </article>
 
@@ -441,71 +401,33 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
       </article>
 
       <article class="game">
-        <a class="cover" href="avatar.html" tabindex="-1" aria-hidden="true">
+        <a class="cover" href="viraj.html" tabindex="-1" aria-hidden="true">
           <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
             <defs>
-              <radialGradient id="bgA" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2a3040"/><stop offset="1" stop-color="#0f1014"/></radialGradient>
+              <linearGradient id="skyV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a4a"/><stop offset="0.55" stop-color="#d1553a"/><stop offset="1" stop-color="#ffb057"/></linearGradient>
+              <linearGradient id="roadV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d47"/><stop offset="1" stop-color="#1c1e24"/></linearGradient>
             </defs>
-            <rect width="320" height="180" fill="url(#bgA)"/>
-            <path d="M110 180 C112 140 136 126 160 126 C184 126 208 140 210 180Z" fill="#16171b"/>
-            <path d="M146 126 L160 146 L174 126Z" fill="#39ff88"/>
-            <ellipse cx="160" cy="84" rx="30" ry="36" fill="#e8b48a"/>
-            <path d="M128 78 C126 46 150 38 162 40 C184 40 196 54 192 78 C186 62 172 58 160 60 C148 58 134 64 128 78Z" fill="#0b0d0c"/>
-            <path d="M150 42 L156 30 L162 42 L170 32 L172 46Z" fill="#39ff88"/>
-            <circle cx="149" cy="86" r="3.5" fill="#2a1c12"/><circle cx="171" cy="86" r="3.5" fill="#2a1c12"/>
-            <path d="M150 104 C156 108 166 108 172 102" stroke="#8a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M124 84 C124 40 196 40 196 84" stroke="#16171b" stroke-width="6" fill="none"/>
-            <rect x="116" y="78" width="14" height="24" rx="6" fill="#16171b"/><rect x="190" y="78" width="14" height="24" rx="6" fill="#16171b"/>
-            <rect x="119" y="84" width="8" height="12" rx="3" fill="#39ff88"/><rect x="193" y="84" width="8" height="12" rx="3" fill="#39ff88"/>
+            <rect width="320" height="180" fill="url(#skyV)"/>
+            <circle cx="160" cy="92" r="30" fill="#ffd27a" opacity="0.85"/>
+            <path d="M0 100 L60 82 L110 96 L170 76 L230 94 L280 80 L320 92 L320 110 L0 110Z" fill="#3b1f3d"/>
+            <path d="M138 104 L182 104 L320 180 L0 180Z" fill="url(#roadV)"/>
+            <path d="M158 108 L162 108 L166 124 L154 124Z M151 134 L169 134 L175 160 L145 160Z" fill="#ffd27a" opacity="0.8"/>
+            <path d="M138 104 L0 170 L0 180 L10 180 L142 104Z M182 104 L320 170 L320 180 L310 180 L178 104Z" fill="#e23b3b"/>
+            <g transform="translate(160 150)">
+              <path d="M-34 0 L-30 -16 L-18 -26 L18 -26 L30 -16 L34 0Z" fill="#ff7a2f"/>
+              <path d="M-16 -24 L16 -24 L22 -15 L-22 -15Z" fill="#1a2230"/>
+              <rect x="-36" y="-30" width="72" height="5" rx="2" fill="#15161a"/>
+              <rect x="-30" y="-8" width="12" height="5" rx="2" fill="#cc2222"/><rect x="18" y="-8" width="12" height="5" rx="2" fill="#cc2222"/>
+              <path d="M-14 2 L-20 22 L-8 22Z M14 2 L20 22 L8 22Z" fill="#39d3ff" opacity="0.85"/>
+            </g>
           </svg>
         </a>
         <div class="gbody">
-          <div class="tags"><span class="tag">Свой стиль</span><span class="tag">3D</span></div>
-          <h3>Аватар</h3>
-          <p>Собери себя: лицо, причёска, одежда и аксессуары. Твой аватар становится героем в Лиге Улиц и стоит у ворот в гараже Виража.</p>
-          <a class="play" href="avatar.html">Собрать</a>
-        </div>
-      </article>
-
-      <article class="game">
-        <a class="cover" href="books.html" tabindex="-1" aria-hidden="true">
-          <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <linearGradient id="bkWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3a4a"/><stop offset="1" stop-color="#0a2430"/></linearGradient>
-              <radialGradient id="bkLamp" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#ffe7a3" stop-opacity="0.5"/><stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/></radialGradient>
-            </defs>
-            <rect width="320" height="180" fill="url(#bkWall)"/>
-            <rect width="320" height="180" fill="url(#bkLamp)"/>
-            <!-- полка -->
-            <rect x="24" y="146" width="272" height="10" rx="2" fill="#8a5a33"/>
-            <rect x="24" y="156" width="272" height="5" fill="#5e3b20"/>
-            <!-- корешки -->
-            <rect x="44" y="70" width="26" height="76" rx="3" fill="#1f5fe0"/>
-            <polyline points="60,80 51,100 59,100 50,120" fill="none" stroke="#9fe6ff" stroke-width="3" stroke-linejoin="round"/>
-            <rect x="72" y="80" width="22" height="66" rx="3" fill="#2d7bf0"/>
-            <rect x="77" y="88" width="12" height="3" fill="#cfe9ff"/><rect x="77" y="134" width="12" height="3" fill="#cfe9ff"/>
-            <rect x="96" y="64" width="28" height="82" rx="3" fill="#3a1f6a"/>
-            <circle cx="110" cy="100" r="8" fill="#0a0612" stroke="#b07cff" stroke-width="2.5"/>
-            <rect x="126" y="76" width="16" height="70" rx="3" fill="#d23b4f"/>
-            <rect x="144" y="76" width="16" height="70" rx="3" fill="#2f56d9"/>
-            <rect x="162" y="86" width="20" height="60" rx="3" fill="#1a7a3a"/>
-            <text x="172" y="128" font-family="monospace" font-size="9" fill="#7dffa8" text-anchor="middle">01</text>
-            <rect x="184" y="90" width="18" height="56" rx="3" fill="#e8722a"/>
-            <rect x="204" y="82" width="18" height="64" rx="3" fill="#6b7a86"/>
-            <!-- наклонённая книга -->
-            <g transform="rotate(14 236 146)"><rect x="226" y="74" width="22" height="72" rx="3" fill="#c79a2c"/><circle cx="237" cy="104" r="7" fill="none" stroke="#fff2c4" stroke-width="2"/><path d="M237 99 L237 104 L241 106" stroke="#fff2c4" stroke-width="2" fill="none" stroke-linecap="round"/></g>
-            <!-- блик на корешках -->
-            <g fill="#ffffff" opacity="0.14"><rect x="46" y="70" width="4" height="76"/><rect x="74" y="80" width="3" height="66"/><rect x="98" y="64" width="4" height="82"/><rect x="128" y="76" width="3" height="70"/><rect x="146" y="76" width="3" height="70"/><rect x="164" y="86" width="3" height="60"/><rect x="186" y="90" width="3" height="56"/><rect x="206" y="82" width="3" height="64"/></g>
-            <!-- закладка -->
-            <path d="M101 64 L101 50 L107 55 L113 50 L113 64Z" fill="#ff5a8c"/>
-          </svg>
-        </a>
-        <div class="gbody">
-          <div class="tags"><span class="tag">Книги</span><span class="tag">Вселенная</span></div>
-          <h3>Claudix Книги</h3>
-          <p>Вся вселенная AOYT в книгах: трилогия «Импульс», «Тень-9 и Бездна», «Противостояние» и досье героев Лиги Улиц. Листаешь как в настоящей книге.</p>
-          <div class="stat">Импульс 1–3 · Лига Улиц · досье героев</div>
-          <a class="play" href="books.html">Читать</a>
+          <div class="tags"><span class="tag">Гонки</span><span class="tag">3D</span></div>
+          <h3>Вираж-9</h3>
+          <p>Кампания из восьми заездов против злеющих соперников. Начинаешь на развалюхе, копишь на тюнинг и новые тачки.</p>
+          <div class="stat" id="statViraj">Ты ещё не гонял. Развалюха уже прогрета.</div>
+          <a class="play" href="viraj.html">Играть</a>
         </div>
       </article>
 
@@ -565,6 +487,81 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
         </div>
       </article>
 
+      <article class="game">
+        <a class="cover" href="books.html" tabindex="-1" aria-hidden="true">
+          <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="bkWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3a4a"/><stop offset="1" stop-color="#0a2430"/></linearGradient>
+              <radialGradient id="bkLamp" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#ffe7a3" stop-opacity="0.5"/><stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="320" height="180" fill="url(#bkWall)"/>
+            <rect width="320" height="180" fill="url(#bkLamp)"/>
+            <!-- полка -->
+            <rect x="24" y="146" width="272" height="10" rx="2" fill="#8a5a33"/>
+            <rect x="24" y="156" width="272" height="5" fill="#5e3b20"/>
+            <!-- корешки -->
+            <rect x="44" y="70" width="26" height="76" rx="3" fill="#1f5fe0"/>
+            <polyline points="60,80 51,100 59,100 50,120" fill="none" stroke="#9fe6ff" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="72" y="80" width="22" height="66" rx="3" fill="#2d7bf0"/>
+            <rect x="77" y="88" width="12" height="3" fill="#cfe9ff"/><rect x="77" y="134" width="12" height="3" fill="#cfe9ff"/>
+            <rect x="96" y="64" width="28" height="82" rx="3" fill="#3a1f6a"/>
+            <circle cx="110" cy="100" r="8" fill="#0a0612" stroke="#b07cff" stroke-width="2.5"/>
+            <rect x="126" y="76" width="16" height="70" rx="3" fill="#d23b4f"/>
+            <rect x="144" y="76" width="16" height="70" rx="3" fill="#2f56d9"/>
+            <rect x="162" y="86" width="20" height="60" rx="3" fill="#1a7a3a"/>
+            <text x="172" y="128" font-family="monospace" font-size="9" fill="#7dffa8" text-anchor="middle">01</text>
+            <rect x="184" y="90" width="18" height="56" rx="3" fill="#e8722a"/>
+            <rect x="204" y="82" width="18" height="64" rx="3" fill="#6b7a86"/>
+            <!-- наклонённая книга -->
+            <g transform="rotate(14 236 146)"><rect x="226" y="74" width="22" height="72" rx="3" fill="#c79a2c"/><circle cx="237" cy="104" r="7" fill="none" stroke="#fff2c4" stroke-width="2"/><path d="M237 99 L237 104 L241 106" stroke="#fff2c4" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+            <!-- блик на корешках -->
+            <g fill="#ffffff" opacity="0.14"><rect x="46" y="70" width="4" height="76"/><rect x="74" y="80" width="3" height="66"/><rect x="98" y="64" width="4" height="82"/><rect x="128" y="76" width="3" height="70"/><rect x="146" y="76" width="3" height="70"/><rect x="164" y="86" width="3" height="60"/><rect x="186" y="90" width="3" height="56"/><rect x="206" y="82" width="3" height="64"/></g>
+            <!-- закладка -->
+            <path d="M101 64 L101 50 L107 55 L113 50 L113 64Z" fill="#ff5a8c"/>
+          </svg>
+        </a>
+        <div class="gbody">
+          <div class="tags"><span class="tag">Книги</span><span class="tag">Вселенная</span></div>
+          <h3>Claudix Книги</h3>
+          <p>Вся вселенная AOYT в книгах: трилогия «Импульс», «Тень-9 и Бездна», «Противостояние» и досье героев Лиги Улиц. Листаешь как в настоящей книге.</p>
+          <div class="stat">Импульс 1–3 · Лига Улиц · досье героев</div>
+          <a class="play" href="books.html">Читать</a>
+        </div>
+      </article>
+
+      <article class="game">
+        <a class="cover" href="lemon.html" tabindex="-1" aria-hidden="true">
+          <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="bgL" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#4a8f2c"/><stop offset="1" stop-color="#0d2a15"/></radialGradient>
+              <radialGradient id="lemG" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff07a"/><stop offset="0.55" stop-color="#f7d81f"/><stop offset="1" stop-color="#d4a800"/></radialGradient>
+            </defs>
+            <rect width="320" height="180" fill="url(#bgL)"/>
+            <g stroke="#fff3a0" stroke-width="3" opacity="0.16" stroke-linecap="round">
+              <path d="M160 92 L-20 -10 M160 92 L90 -30 M160 92 L230 -30 M160 92 L340 -10 M160 92 L-30 120 M160 92 L350 120 M160 92 L60 220 M160 92 L260 220"/>
+            </g>
+            <g font-family="Unbounded, Arial Black, sans-serif" font-weight="800" fill="#fff07a">
+              <text x="20" y="52" font-size="26" opacity="0.9" transform="rotate(-8 20 52)">×2</text>
+              <text x="236" y="46" font-size="22" opacity="0.8" transform="rotate(7 236 46)">×10</text>
+              <text x="18" y="160" font-size="20" opacity="0.7" transform="rotate(6 18 160)">×50</text>
+              <text x="212" y="158" font-size="30" opacity="0.95" transform="rotate(-6 212 158)">×1000</text>
+            </g>
+            <g transform="translate(160 92) rotate(-18) scale(0.62) translate(-120 -128)">
+              <path d="M26 128 C26 128 34 118 46 116 C58 70 92 50 120 50 C148 50 182 70 194 116 C206 118 214 128 214 128 C214 128 206 138 194 140 C182 186 148 206 120 206 C92 206 58 186 46 140 C34 138 26 128 26 128 Z" fill="url(#lemG)" stroke="#d4a800" stroke-width="3" stroke-linejoin="round"/>
+              <ellipse cx="88" cy="90" rx="28" ry="14" transform="rotate(-35 88 90)" fill="#fff" opacity="0.35"/>
+              <path d="M122 52 C130 28 160 18 184 24 C180 50 152 64 124 56 Z" fill="#2c7a3a"/>
+            </g>
+          </svg>
+        </a>
+        <div class="gbody">
+          <div class="tags"><span class="tag">Кликер</span><span class="tag">Иксы</span></div>
+          <h3>Лимонный Икс</h3>
+          <p>Жми на лимон, копи и покупай иксы, которые множат всё. Есть автокликер и очень дорогое ускорение.</p>
+          <div class="stat" id="statLemon">Ты ещё не играл. Начни с первого лимона.</div>
+          <a class="play" href="lemon.html">Играть</a>
+        </div>
+      </article>
+
       <article class="game soon">
         <h3>Следующая игра</h3>
         <p>Здесь будет новая игра. Какая, решим вместе.</p>
@@ -583,11 +580,11 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     <h2>Таблица лидеров</h2>
     <div class="panel">
       <div class="tabs" role="tablist" aria-label="Игра">
-        <button class="tab" id="tbLemon" role="tab" type="button" aria-selected="true">Лимонный Икс</button>
         <button class="tab" id="tbLiga" role="tab" type="button" aria-selected="false">Лига Улиц</button>
         <button class="tab" id="tbViraj" role="tab" type="button" aria-selected="false">Вираж-9</button>
         <button class="tab" id="tbNitro" role="tab" type="button" aria-selected="false">Нитро-Кола</button>
         <button class="tab" id="tbTower" role="tab" type="button" aria-selected="false">Башня</button>
+        <button class="tab" id="tbLemon" role="tab" type="button" aria-selected="false">Лимонный Икс</button>
       </div>
       <p class="hint" id="boardNote">Лимонный Икс: у кого больше общий икс.</p>
       <ol class="board" id="board" aria-live="polite"></ol>
@@ -595,9 +592,21 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     </div>
   </section>
 
-  <section class="two">
-    <div class="panel" id="acctPanel">
-      <h2>Аккаунт</h2>
+  <section>
+    <div class="panel">
+      <h2>В планах</h2>
+      <ul class="road">
+        <li><i></i><div><b>Больше игр</b><span>Новые игры будут появляться на площадке.</span></div></li>
+        <li><i></i><div><b>Свои игры</b><span>Конструктор, в котором можно собрать игру и выложить её сюда.</span></div></li>
+        <li><i></i><div><b>Друзья</b><span>Профили друзей и вызовы на рекорд.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Claudix · альфа 0.7.0 · <a href="privacy.html" style="color:inherit">Политика конфиденциальности</a> · <a href="support.html" style="color:inherit">Поддержка</a> · © 2026 <b>AO Studio</b></footer>
+</div>
+
+<dialog class="dlg" id="dAcc" aria-labelledby="accH"><div id="acctPanel" class="stack"><div class="dh"><h2 id="accH">Аккаунт</h2><button class="dx" type="button" aria-label="Закрыть">✕</button></div>
 
       <div class="stack" id="viewGuest">
         <div class="tabs" role="tablist" aria-label="Вход или регистрация">
@@ -633,9 +642,13 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
       </div>
 
       <div class="stack" id="viewIn" hidden>
-        <div><p class="hint" style="margin:0">Ты вошёл как</p><div class="big-name" id="inName"></div></div>
-        <p class="hint">Прогресс в играх сохраняется в этом аккаунте.</p>
-        <div class="row" style="justify-content:space-between;flex-wrap:wrap"><span>Почта: <b id="emShow">не указана</b></span><button class="devlink" id="emEdit" type="button">Добавить почту</button></div>
+        <div class="who"><a class="apic" href="avatar.html" aria-label="Настроить аватар"><img id="apImg" alt="" width="128" height="128"></a>
+          <div class="wh"><a class="tip" href="avatar.html"><svg class="arr" viewBox="0 0 64 40" aria-hidden="true"><path d="M60 6C44 2 22 8 8 28M8 28l3-15M8 28l15-4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Настроить аватар</span></a><div class="big-name" id="inName"></div><button class="tip" id="nkEdit" type="button"><svg class="arr" viewBox="0 0 64 40" aria-hidden="true"><path d="M60 6C44 2 22 8 8 28M8 28l3-15M8 28l15-4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Поменять ник</span></button></div></div>
+        <div class="stack box" id="nkBox" hidden><div class="field"><label for="nkNew">Новый ник</label><input type="text" id="nkNew" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"></div><p class="msg" id="nkErr" role="alert"></p><p class="hint">Прогресс, друзья и рекорды останутся. Входить потом надо с новым ником. Менять можно раз в неделю. Лучше без фамилии, города и года рождения.</p><button class="go2" id="nkSave" type="button">Сохранить ник</button><button class="btn2" id="nkCancel" type="button">Отмена</button></div>
+        <button class="arow" id="acFr" type="button"><b>Друзья</b><span id="acFrN"></span></button>
+        <button class="arow" id="pwEdit" type="button"><b>Пароль</b><span>Изменить</span></button>
+        <div class="stack box" id="pwBox" hidden><div class="field"><label for="pwO">Старый пароль</label><input type="password" id="pwO" maxlength="64" autocomplete="current-password"></div><div class="field"><label for="pwA">Новый пароль</label><input type="password" id="pwA" maxlength="64" autocomplete="new-password" placeholder="от 4 символов"></div><div class="field"><label for="pwB">Новый пароль ещё раз</label><input type="password" id="pwB" maxlength="64" autocomplete="new-password"></div><p class="msg" id="pwErr" role="alert"></p><button class="go2" id="pwSave" type="button">Сохранить пароль</button><button class="btn2" id="pwCancel" type="button">Отмена</button></div>
+        <button class="arow" id="emEdit0" type="button"><b>Почта</b><span id="emShow">не указана</span></button><button id="emEdit" type="button" hidden></button>
         <div class="stack" id="emBox" hidden>
           <div class="field"><label for="emNew">Почта</label><input type="email" id="emNew" maxlength="254" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
           <div class="field"><label for="emPw">Пароль от аккаунта</label><input type="password" id="emPw" maxlength="64" autocomplete="current-password"></div>
@@ -645,6 +658,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
           <button class="btn2" id="emDel" type="button" hidden>Убрать почту</button>
           <button class="btn2" id="emCancel" type="button">Отмена</button>
         </div>
+        <button class="arow" id="hap" type="button"><b>Вибрация</b><span></span></button>
         <button class="btn2" id="logout" type="button">Выйти</button>
         <button class="btn2 danger" id="delStart" type="button">Удалить аккаунт</button>
         <div class="stack" id="delBox" hidden>
@@ -688,24 +702,15 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
           <button class="btn2" id="devOut" type="button">Закрыть окно разработчика</button>
         </div>
       </div>
-    </div>
-    <div class="panel">
-      <h2>В планах</h2>
-      <ul class="road">
-        <li><i></i><div><b>Больше игр</b><span>Новые игры будут появляться на площадке.</span></div></li>
-        <li><i></i><div><b>Свои игры</b><span>Конструктор, в котором можно собрать игру и выложить её сюда.</span></div></li>
-        <li><i></i><div><b>Друзья</b><span>Профили друзей и вызовы на рекорд.</span></div></li>
-      </ul>
-    </div>
-  </section>
-
-  <footer>Claudix · альфа 0.7.0 · <a href="privacy.html" style="color:inherit">Политика конфиденциальности</a> · <a href="support.html" style="color:inherit">Поддержка</a> · © 2026 <b>AO Studio</b></footer>
-</div>
-
+</div></dialog>
+<dialog class="dlg" id="dFr" aria-labelledby="frH"><div class="stack"><div class="dh"><h2 id="frH">Друзья</h2><button class="dx" type="button" aria-label="Закрыть">✕</button></div>
+  <form id="frAdd" class="fadd"><input type="text" id="frNick" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ник друга" aria-label="Ник друга"><button class="go2" type="submit">Позвать</button></form><p class="msg" id="frMsg" role="status"></p><div id="frList" class="stack"></div><p class="hint">Добавляй тех, кого знаешь в жизни. На дуэль зови друга в лобби Лиги Улиц.</p></div></dialog>
 <dialog id="dNew" aria-labelledby="nH"><img id="nI" alt="" width="720" height="405"><div class="nb"><div class="nt">Обновление 0.7.0</div><h2 id="nH"></h2><p id="nP"></p><div class="nf"><button id="nSkip" type="button">Закрыть</button><div class="nd" id="nD" aria-hidden="true"></div><button id="nNext" type="button">Листай</button></div></div></dialog>
 <script src="lang.js"></script>
 <script src="claudix.js"></script>
 <script src="tokshop.js"></script>
+<script src="avaface.js"></script>
+<script src="home.js"></script>
 <script>/*i18n*/
 (function () {
   "use strict";
@@ -778,18 +783,20 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   // ---------- что нового: один раз после обновления, потом по кнопке ----------
   (function () {
     var N = [
+      ["trade", "Трейд Деда Мороза", "Меняй монеты Лиги, Виража, Гавани и крышки Нитро-Колы друг на друга. Дед берёт комиссию, зато дарит подарок каждый день. До 1 февраля."],
       ["sol", "Лига Улиц: «Тайна Солнца»", "Кто такой Сол и почему у него золотые глаза? Шесть миссий по книге: от площади до Луны и Меркурия."],
       ["ten", "Лига Улиц: «Десятый»", "Ещё шесть миссий и выбор в конце. Теперь ты берёшь двух героев сразу: меняй их на ходу и бей общей ультой. Арены можно ломать."],
       ["gavan", "Ржавая Гавань", "Целый город: сюжет из 12 заданий с двумя концовками, угон тачек, погони, подработки, магазины и квартиры. Гуляй один или с друзьями."],
       ["battle", "Гавань: Баттл", "Позови друга в город и включите Баттл оба. Кулаки, пушки, гранаты и наезды. Кто не включил, того не тронуть."],
       ["viraj", "Новый Вираж-9", "Гараж с твоими тачками, тюнинг, радио с ведущим и гонки онлайн. На телефоне теперь руль под пальцем и автогаз."],
       ["avatar", "Твой аватар", "Собери себя: лицо, причёска, одежда. Аватар стоит в гараже Виража, гуляет по Ржавой Гавани, и друзья видят его в онлайне."],
+      ["menu", "Новое меню", "Твой аватар теперь прямо в шапке. Нажми на него: там ник, пароль, почта и друзья. Пришла заявка в друзья, увидишь её сверху экрана."],
       ["duel", "Друзья и дуэли", "Добавляй друзей по нику, смотри, кто в сети, и зови на дуэль прямо из лобби Лиги Улиц."],
       ["nitro", "Нитро-Кола: Взлёт", "Пацан, ментос и бутылка, которая улетает на своей пене. Город, завод, море, облака и космос. Новые вкусы, прокачка и задания дня."],
       ["snow", "Новая игра: «Снежки»", "Бой во дворе у ёлки. Прячься за крепостями, кидай, лепи соперников в снеговиков. Против ботов или с друзьями по коду."],
       ["tower", "Новая игра: «Лимонная башня»", "Одна кнопка и ящики с лимонами. Чем выше башня, тем больше очков: причал, облака, космос. Рекорды в таблице лидеров."],
       ["egg", "Шесть пасхалок", "Игры спрятались друг в друге. Найди автомат с Нитро-Колой, афиши и лимон там, где его не ждут. Сколько нашёл, видно на главной."]
-    ], KEY = "claudix-new-070b", d = $("dNew"), at = 0, ne = C.eggs ? C.eggs().length : 0;
+    ], KEY = "claudix-new-070c", d = $("dNew"), at = 0, ne = C.eggs ? C.eggs().length : 0;
     if (ne) { $("eggN").hidden = false; $("eggN").textContent = TR("Пасхалок найдено: ") + ne + " / " + C.EGGS; }
     if (!d.showModal) { $("newOpen").hidden = true; return; }
     function paint() { $("nI").src = "/new/" + N[at][0] + ".webp"; $("nH").textContent = TR(N[at][1]); $("nP").textContent = TR(N[at][2]); $("nNext").textContent = TR(at === N.length - 1 ? "Играть" : "Листай"); $("nD").textContent = (at + 1) + " / " + N.length; }
@@ -817,11 +824,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   };
   function errText(res) { return ERR[res.code] || ERR.server; }
   function setMsg(el, text, kind) { el.textContent = text || ""; el.className = "msg" + (kind ? " " + kind : ""); }
-  function paintChip() {
-    var s = session(), name = s ? s.name : TR("Гость");
-    $("chipName").textContent = name;
-    $("avatar").textContent = name.charAt(0).toUpperCase();
-  }
+  function paintChip() { document.dispatchEvent(new CustomEvent("cx-acct")); }
   function paintView() {
     var s = session();
     $("viewGuest").hidden = !!s; $("viewIn").hidden = !s;
@@ -866,11 +869,6 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   $("tabLogin").addEventListener("click", function () { setMode("login"); });
   $("tabReg").addEventListener("click", function () { setMode("reg"); });
   $("au").addEventListener("input", checkName);
-  $("chip").addEventListener("click", function () {
-    var p = $("acctPanel"); p.scrollIntoView({ behavior: "smooth", block: "center" });
-    var f = session() ? $("logout") : $("au"); setTimeout(function () { f.focus({ preventScroll: true }); }, 350);
-  });
-
   var busy = false;
   $("authForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -883,7 +881,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     if (reg && pw !== $("ap2").value) { setMsg(err, TR("Пароли не совпадают."), "bad"); return; }
     busy = true; $("asubmit").disabled = true; setMsg(err, reg ? TR("Создаю аккаунт…") : TR("Вхожу…"));
     var em = reg ? $("aem").value.trim() : "";
-    if (em && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) { setMsg(err, ERR.bad_email, "bad"); return; }
+    if (em && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) { setMsg(err, ERR.bad_email, "bad"); busy = false; $("asubmit").disabled = false; return; }
     var job = reg ? C.register(name, pw, $("atr").checked && !$("rowTransfer").hidden, em) : C.login(name, pw);
     job.then(function (res) {
       if (!res.ok) { setMsg(err, errText(res), "bad"); return; }
@@ -913,8 +911,8 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     $("emShow").textContent = curEmail || TR("не указана"); $("emEdit").textContent = curEmail ? TR("Изменить") : TR("Добавить почту"); $("emDel").hidden = !curEmail;
     if (C.me) C.me().then(function (r) { if (!r) return; curEmail = r.email; $("emShow").textContent = curEmail || TR("не указана"); $("emEdit").textContent = curEmail ? TR("Изменить") : TR("Добавить почту"); $("emDel").hidden = !curEmail; });
   }
-  $("emEdit").addEventListener("click", function () { $("emBox").hidden = false; $("emEdit").hidden = true; $("emNew").value = ""; $("emPw").value = ""; setMsg($("emErr"), ""); $("emNew").focus(); });
-  $("emCancel").addEventListener("click", function () { $("emBox").hidden = true; $("emEdit").hidden = false; });
+  $("emEdit0").addEventListener("click", function () { if (!$("emBox").hidden) { $("emBox").hidden = true; return; } $("emBox").hidden = false; $("emNew").value = ""; $("emPw").value = ""; setMsg($("emErr"), ""); $("emNew").focus(); });
+  $("emCancel").addEventListener("click", function () { $("emBox").hidden = true; });
   function emSend(email) {
     var e = $("emErr");
     if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { setMsg(e, ERR.bad_email, "bad"); return; }
@@ -923,7 +921,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     C.setEmail(email, $("emPw").value).then(function (r) {
       $("emSave").disabled = $("emDel").disabled = false;
       if (!r.ok) { setMsg(e, r.code === "bad_login" ? TR("Пароль не подходит.") : errText(r), "bad"); return; }
-      curEmail = r.email; $("emBox").hidden = true; $("emEdit").hidden = false; paintEmail();
+      curEmail = r.email; $("emBox").hidden = true; paintEmail();
     });
   }
   $("emSave").addEventListener("click", function () { emSend($("emNew").value.trim()); });
@@ -944,7 +942,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   var resetToken = (/^#reset=([\w-]{20,80})$/.exec(location.hash) || [])[1];
   if (resetToken && !session()) {
     $("authForm").hidden = true; $("forgotOpen").hidden = true; $("resetBox").hidden = false;
-    setTimeout(function () { $("acctPanel").scrollIntoView({ block: "center" }); $("rp1").focus(); }, 300);
+    setTimeout(function () { if (window.__openAcc) window.__openAcc(); $("rp1").focus(); }, 300);
   }
   $("rgo").addEventListener("click", function () {
     var e = $("rerr"), a = $("rp1").value;
@@ -961,7 +959,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   });
 
   // ---------- таблица лидеров ----------
-  var boardGame = "lemon";
+  var boardGame = "liga";
   function lapFmt(t) { var m = Math.floor(t / 60), s = t - m * 60; return m + ":" + (s < 10 ? "0" : "") + s.toFixed(2).replace(".", CLX.DEC); }
   function fmtScore(game, v) { return game === "lemon" ? "×" + big(v) : game === "viraj" ? lapFmt(100000 / v) : game === "nitro" || game === "tower" ? big(Math.floor(v)) : TR("волна ") + Math.floor(v); }
   function paintBoard() {
@@ -1002,7 +1000,7 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
 
   if (!storageOk()) setMsg($("aerr"), TR("Браузер не даёт сохранять данные, аккаунты работать не будут."), "bad");
   window.__boardReady = true;
-  setBoard("lemon");
+  setBoard("liga");
   paintView();
   // проверяем сессию на сервере и подтягиваем свежие сохранения с других устройств
   if (session()) C.validate().then(function (ok) { return ok ? C.pullAll() : false; }).then(paintView);

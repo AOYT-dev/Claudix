@@ -18,7 +18,11 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS tlog (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, delta INTEGER NOT NULL, what TEXT NOT NULL, t INTEGER NOT NULL)",
   // друзья: по строке в обе стороны. st 0 — мне пришла заявка, 1 — я отправил заявку, 2 — друзья
   "CREATE TABLE IF NOT EXISTS friends (uid TEXT NOT NULL, fid TEXT NOT NULL, st INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (uid, fid))",
+  "CREATE TABLE IF NOT EXISTS blocks (uid TEXT NOT NULL, fid TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (uid, fid))",
+  // Трейд Деда Мороза: сколько обменял за день (в монетах Лиги) и какой подарок взял
+  "CREATE TABLE IF NOT EXISTS trades (uid TEXT NOT NULL, day INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0, gift TEXT, PRIMARY KEY (uid, day))",
 ];
+const RENAME_MS = 7 * 24 * 3600 * 1000;
 const FRIENDS_MAX = 100;
 const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
 const RESET_MS = 3600 * 1000;
@@ -40,6 +44,11 @@ async function migrate(env) {
   const ucols = await env.DB.prepare("PRAGMA table_info(users)").all();
   if (!(ucols.results || []).some((c) => c.name === "email")) await env.DB.prepare("ALTER TABLE users ADD COLUMN email TEXT").run();
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS users_email ON users (email)").run();
+  // смена ника: uid остаётся прежним навсегда (на нём висят сохранения и друзья), а входят по login — нынешнему нику маленькими буквами
+  if (!(ucols.results || []).some((c) => c.name === "login")) await env.DB.prepare("ALTER TABLE users ADD COLUMN login TEXT").run();
+  if (!(ucols.results || []).some((c) => c.name === "named")) await env.DB.prepare("ALTER TABLE users ADD COLUMN named INTEGER NOT NULL DEFAULT 0").run();
+  await env.DB.prepare("UPDATE users SET login = uid WHERE login IS NULL").run();
+  await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS users_login ON users (login)").run();
 }
 function init(env) {
   if (!ready) ready = migrate(env).catch((e) => { ready = null; throw e; });
@@ -91,6 +100,9 @@ async function bump(env, key, windowMs) {
 const clearFails = (env, key) => env.DB.prepare("DELETE FROM fails WHERE k = ?1").bind(key).run();
 
 // ---- почта ----
+// ник → uid: по нынешнему нику, а если такого нет — по прежнему (старый ник остаётся за хозяином)
+async function uidOf(env, name) { const k = name.toLowerCase(), r = await env.DB.prepare("SELECT uid FROM users WHERE login = ?1 OR uid = ?1 ORDER BY login = ?1 DESC LIMIT 1").bind(k).first(); return r ? r.uid : null; }
+async function nameBusy(env, name, me) { const r = await env.DB.prepare("SELECT uid FROM users WHERE (login = ?1 OR uid = ?1) AND uid <> ?2 LIMIT 1").bind(name.toLowerCase(), me || "").first(); return !!r; }
 function cleanEmail(v) { const e = typeof v === "string" ? v.trim().toLowerCase() : ""; return e && EMAIL_RE.test(e) && e.length <= 254 ? e : null; }
 function maskEmail(e) { if (!e) return null; const [a, d] = e.split("@"); return (a.length <= 2 ? a[0] + "*" : a[0] + "***" + a[a.length - 1]) + "@" + d; }
 const mailOn = (env) => !!(env.RESEND_API_KEY && env.MAIL_FROM);
@@ -193,7 +205,7 @@ async function tokensOf(env, uid) {
 async function tokensTo(env, b) {
   const name = typeof b.name === "string" ? b.name.trim() : "";
   if (!NAME_RE.test(name)) return fail("bad_name", 400);
-  const uid = name.toLowerCase();
+  const uid = b.uid || (await uidOf(env, name)) || name.toLowerCase();
   const u = await env.DB.prepare("SELECT name FROM users WHERE uid = ?1").bind(uid).first();
   if (!u) return fail("no_user", 404);
   const amount = Math.trunc(+b.amount || 0);
@@ -218,7 +230,7 @@ async function buyItem(env, me, id) {
   if (it.mineRoll && !(Array.isArray(o.owned) && o.owned.includes("mine"))) return fail("not_owned", 409);
   const r = await env.DB.prepare("UPDATE wallets SET tokens = tokens - ?2 WHERE uid = ?1 AND tokens >= ?2").bind(me.uid, it.price).run();
   if (r.meta.changes !== 1) return fail("no_tokens", 402);
-  const g = await giftTo(env, Object.assign({ name: me.name }, it));
+  const g = await giftTo(env, Object.assign({ name: me.name }, it, { uid: me.uid }));
   if (g.status !== 200) {
     await env.DB.prepare("UPDATE wallets SET tokens = tokens + ?2 WHERE uid = ?1").bind(me.uid, it.price).run();
     return g;
@@ -229,7 +241,7 @@ async function buyItem(env, me, id) {
 async function giftTo(env, b) {
   const name = typeof b.name === "string" ? b.name.trim() : "";
   if (!NAME_RE.test(name)) return fail("bad_name", 400);
-  const uid = name.toLowerCase();
+  const uid = b.uid || (await uidOf(env, name)) || name.toLowerCase();
   const u = await env.DB.prepare("SELECT name FROM users WHERE uid = ?1").bind(uid).first();
   if (!u) return fail("no_user", 404);
   const game = typeof b.game === "string" ? b.game : "liga";
@@ -301,6 +313,55 @@ async function giftTo(env, b) {
 }
 
 // ---- маршруты ----
+// ---------- Трейд Деда Мороза ----------
+// w — сколько монет Лиги стоит одна единица; key — где валюта лежит в сохранении игры.
+// Деньги Гавани живут на устройстве (открытый мир), их списывает и зачисляет сама страница, сервер считает курс и лимит.
+const TRADE = { liga: { w: 1, key: "money" }, viraj: { w: 1.25, key: "coins" }, gavan: { w: 1, key: null }, nitro: { w: 5, key: "caps" } };
+const TRADE_IDS = Object.keys(TRADE), TRADE_FEE = 40, TRADE_FEE_DAY = 20, TRADE_LIMIT = 5000, TRADE_END = Date.UTC(2027, 1, 1, 22, 0, 0); // до конца 1 февраля 2027 (UTC+2)
+const tradeDay = (now) => Math.floor((now + 2 * 3600e3) / 864e5), tradeStar = (day) => ["gavan", "viraj", "nitro", "liga"][day % 4];
+export function tradeCount(from, to, n, day) { const fee = tradeStar(day) === to ? TRADE_FEE_DAY : TRADE_FEE; return { fee, got: Math.floor(n * TRADE[from].w * (100 - fee) / 100 / TRADE[to].w + 1e-9) }; }
+async function trade(env, me, req, path) {
+  const now = Date.now(), day = tradeDay(now), row = await env.DB.prepare("SELECT used, gift FROM trades WHERE uid = ?1 AND day = ?2").bind(me.uid, day).first();
+  const used = row ? row.used : 0, info = { end: TRADE_END, day, star: tradeStar(day), fee: TRADE_FEE, feeDay: TRADE_FEE_DAY, limit: TRADE_LIMIT, left: Math.max(0, TRADE_LIMIT - used), gift: row && row.gift ? row.gift : null, next: (day + 1) * 864e5 - 2 * 3600e3 - now, w: Object.fromEntries(TRADE_IDS.map((k) => [k, TRADE[k].w])) };
+  if (req.method === "GET") return json(info);
+  if (now >= TRADE_END) return fail("closed", 410);
+  if (await blocked(env, "td:" + me.uid, 40, 60e3)) return fail("slow_down", 429);
+  await bump(env, "td:" + me.uid, 60e3);
+  const saveOf = async (g) => { const r = await env.DB.prepare("SELECT data, updated FROM saves WHERE uid = ?1 AND game = ?2").bind(me.uid, g).first(); if (!r) return null; try { const o = JSON.parse(r.data); return o && typeof o === "object" ? { o, t: r.updated } : null; } catch (e) { return null; } };
+  const have = (S, g) => Math.max(0, Math.floor(+S.o[TRADE[g].key] || 0));
+  const put = (S, g, v) => { S.o[TRADE[g].key] = v; const d = JSON.stringify(S.o); return env.DB.prepare("UPDATE saves SET data = ?3, updated = ?4, score = ?5 WHERE uid = ?1 AND game = ?2 AND updated = ?6").bind(me.uid, g, d, Math.max(now, S.t + 1), scoreOf(g, d), S.t); };
+  if (path === "/api/trade/gift") { // раз в день: 100–300 монет Лиги в случайной валюте
+    if (info.gift) return fail("taken", 409);
+    const can = ["gavan"], S = {}; for (const g of ["liga", "viraj", "nitro"]) if ((S[g] = await saveOf(g))) can.push(g);
+    const rnd = crypto.getRandomValues(new Uint32Array(2)), g = can[rnd[0] % can.length], n = Math.max(1, Math.round((100 + rnd[1] % 201) / TRADE[g].w)), tag = g + ":" + n;
+    const r = await env.DB.prepare("INSERT INTO trades (uid, day, used, gift) VALUES (?1, ?2, 0, ?3) ON CONFLICT(uid, day) DO UPDATE SET gift = ?3 WHERE gift IS NULL").bind(me.uid, day, tag).run();
+    if (r.meta.changes !== 1) return fail("taken", 409);
+    if (g !== "gavan") { const q = await put(S[g], g, have(S[g], g) + n).run(); if (q.meta.changes !== 1) { await env.DB.prepare("UPDATE trades SET gift = NULL WHERE uid = ?1 AND day = ?2").bind(me.uid, day).run(); return fail("conflict", 409); } }
+    return json({ ok: true, to: g, got: n });
+  }
+  if (req.method !== "POST") return fail("not_found", 404);
+  const b = await body(req, 1000), from = b.from, to = b.to, n = b.n;
+  if (!TRADE_IDS.includes(from) || !TRADE_IDS.includes(to) || from === to || !Number.isInteger(n) || n < 1 || n > 1e6) return fail("bad_trade", 400);
+  const { fee, got } = tradeCount(from, to, n, day), worth = Math.ceil(got * TRADE[to].w); if (got < 1) return fail("too_small", 400);
+  if (worth > info.left) return json({ error: "limit", left: info.left }, 400);
+  const A = from === "gavan" ? null : await saveOf(from), Z = to === "gavan" ? null : await saveOf(to);
+  if (from !== "gavan" && !A) return fail("no_money", 402); if (to !== "gavan" && !Z) return json({ error: "no_save", game: to }, 409);
+  if (A && have(A, from) < n) return fail("no_money", 402);
+  // сначала занимаем лимит, потом меняем обе игры; не вышло — возвращаем
+  await env.DB.prepare("INSERT OR IGNORE INTO trades (uid, day, used) VALUES (?1, ?2, 0)").bind(me.uid, day).run();
+  const lim2 = await env.DB.prepare("UPDATE trades SET used = used + ?3 WHERE uid = ?1 AND day = ?2 AND used + ?3 <= ?4").bind(me.uid, day, worth, TRADE_LIMIT).run(); if (lim2.meta.changes !== 1) return json({ error: "limit", left: info.left }, 400);
+  const back = () => env.DB.prepare("UPDATE trades SET used = MAX(0, used - ?3) WHERE uid = ?1 AND day = ?2").bind(me.uid, day, worth).run();
+  if (A) { const r = await put(A, from, have(A, from) - n).run(); if (r.meta.changes !== 1) { await back(); return fail("conflict", 409); } }
+  if (Z) {
+    const r = await put(Z, to, have(Z, to) + got).run();
+    if (r.meta.changes !== 1) { // получатель успел сохраниться с другого устройства: возвращаем взятое
+      if (A) { const A2 = await saveOf(from); if (A2) await put(A2, from, have(A2, from) + n).run(); }
+      await back(); return fail("conflict", 409);
+    }
+  }
+  return json({ ok: true, from, to, n, got, fee, left: info.left - worth });
+}
+
 async function route(req, env) {
   const url = new URL(req.url);
   const path = url.pathname;
@@ -309,8 +370,8 @@ async function route(req, env) {
   if (req.method === "GET" && path === "/api/name") {
     const n = (url.searchParams.get("n") || "").trim();
     if (!NAME_RE.test(n)) return json({ valid: false, free: false });
-    const r = await env.DB.prepare("SELECT 1 AS x FROM users WHERE uid = ?1").bind(n.toLowerCase()).first();
-    return json({ valid: true, free: !r });
+    const who = await auth(env, req); // свой прежний ник можно вернуть
+    return json({ valid: true, free: !(await nameBusy(env, n, who && who.uid)) });
   }
 
   const mt = /^\/api\/top\/([a-z]+)$/.exec(path);
@@ -342,12 +403,12 @@ async function route(req, env) {
     if (b.email && !email) return fail("bad_email", 400);
     if (await blocked(env, "r:" + ip, 10, 3600e3)) return fail("slow_down", 429);
     const uid = name.toLowerCase();
-    if (await env.DB.prepare("SELECT 1 AS x FROM users WHERE uid = ?1").bind(uid).first()) return fail("taken", 409);
+    if (await nameBusy(env, name)) return fail("taken", 409);
     const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
     const hash = await hashPw(pw, salt);
     const now = Date.now();
     try {
-      await env.DB.prepare("INSERT INTO users (uid, name, salt, hash, created, email) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(uid, name, salt, hash, now, email).run();
+      await env.DB.prepare("INSERT INTO users (uid, name, salt, hash, created, email, login) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?1)").bind(uid, name, salt, hash, now, email).run();
     } catch (e) {
       if (/UNIQUE|constraint/i.test(String(e && e.message))) return fail("taken", 409);
       throw e;
@@ -365,7 +426,7 @@ async function route(req, env) {
     const name = typeof b.name === "string" ? b.name.trim() : "";
     const pw = typeof b.password === "string" ? b.password : "";
     if (!NAME_RE.test(name) || pw.length < 1 || pw.length > 64) return fail("bad_login", 401);
-    const uid = name.toLowerCase();
+    const login = name.toLowerCase(), uid = (await uidOf(env, name)) || login;
     if ((await blocked(env, "l:" + uid, 10, 600e3)) || (await blocked(env, "li:" + ip, 40, 600e3))) return fail("slow_down", 429);
     const u = await env.DB.prepare("SELECT name, salt, hash FROM users WHERE uid = ?1").bind(uid).first();
     // Для несуществующего ника считаем такой же хеш, чтобы ответ шёл за то же время.
@@ -389,7 +450,7 @@ async function route(req, env) {
     const em = cleanEmail(who);
     const rows = em
       ? (await env.DB.prepare("SELECT uid, name, email FROM users WHERE email = ?1 LIMIT 5").bind(em).all()).results || []
-      : [await env.DB.prepare("SELECT uid, name, email FROM users WHERE uid = ?1").bind(who.toLowerCase()).first()].filter(Boolean);
+      : [await env.DB.prepare("SELECT uid, name, email FROM users WHERE uid = ?1").bind((await uidOf(env, who)) || "").first()].filter(Boolean);
     for (const u of rows) {
       if (!u.email) continue;
       const token = newToken();
@@ -424,9 +485,9 @@ async function route(req, env) {
     const name = typeof b.name === "string" ? b.name.trim() : "", pw = typeof b.password === "string" ? b.password : "";
     if (!NAME_RE.test(name)) return fail("bad_name", 400);
     if (pw.length < 4 || pw.length > 64) return fail("bad_password", 400);
-    const u = await env.DB.prepare("SELECT name FROM users WHERE uid = ?1").bind(name.toLowerCase()).first();
+    const uid = await uidOf(env, name), u = uid && await env.DB.prepare("SELECT name FROM users WHERE uid = ?1").bind(uid).first();
     if (!u) return fail("no_user", 404);
-    await setPassword(env, name.toLowerCase(), pw);
+    await setPassword(env, uid, pw);
     return json({ ok: true, name: u.name });
   }
 
@@ -484,7 +545,8 @@ async function route(req, env) {
 
   if (req.method === "GET" && path === "/api/me") {
     const u = await env.DB.prepare("SELECT email FROM users WHERE uid = ?1").bind(me.uid).first();
-    return json({ user: me.uid, name: me.name, email: u && u.email ? maskEmail(u.email) : null, mail: mailOn(env) });
+    const rn = await env.DB.prepare("SELECT named FROM users WHERE uid = ?1").bind(me.uid).first();
+    return json({ user: me.uid, name: me.name, rename: Math.max(0, ((rn && rn.named) || 0) + RENAME_MS - Date.now()), email: u && u.email ? maskEmail(u.email) : null, mail: mailOn(env) });
   }
   // добавить, поменять или убрать почту (нужен пароль)
   if (req.method === "POST" && path === "/api/email") {
@@ -498,6 +560,35 @@ async function route(req, env) {
     await env.DB.prepare("UPDATE users SET email = ?2 WHERE uid = ?1").bind(me.uid, email).run();
     return json({ ok: true, email: maskEmail(email) });
   }
+
+  // новый ник: раз в неделю. Прогресс, друзья и рекорды привязаны к uid и остаются
+  if (req.method === "POST" && path === "/api/rename") {
+    const b = await body(req, 2000), name = typeof b.name === "string" ? b.name.trim() : "";
+    if (!NAME_RE.test(name)) return fail("bad_name", 400);
+    if (await blocked(env, "rn:" + me.uid, 20, 600e3)) return fail("slow_down", 429);
+    await bump(env, "rn:" + me.uid, 600e3);
+    const u = await env.DB.prepare("SELECT name, named FROM users WHERE uid = ?1").bind(me.uid).first();
+    if (!u) return fail("unauthorized", 401);
+    if (u.name === name) return json({ ok: true, name });
+    const sameLogin = u.name.toLowerCase() === name.toLowerCase(), now = Date.now(); // поменять только большие буквы можно всегда
+    if (!sameLogin && u.named + RENAME_MS > now) return json({ error: "too_soon", left: u.named + RENAME_MS - now }, 429);
+    if (await nameBusy(env, name, me.uid)) return fail("taken", 409);
+    try { await env.DB.prepare("UPDATE users SET name = ?2, login = ?3, named = ?4 WHERE uid = ?1").bind(me.uid, name, name.toLowerCase(), sameLogin ? u.named : now).run(); }
+    catch (e) { if (/UNIQUE|constraint/i.test(String(e && e.message))) return fail("taken", 409); throw e; }
+    return json({ ok: true, name });
+  }
+  // новый пароль: нужен старый. Остальные устройства выходят из аккаунта
+  if (req.method === "POST" && path === "/api/password") {
+    const b = await body(req, 2000), old = typeof b.old === "string" ? b.old : "", pw = typeof b.password === "string" ? b.password : "";
+    if (pw.length < 4 || pw.length > 64) return fail("bad_password", 400);
+    if (await blocked(env, "l:" + me.uid, 10, 600e3)) return fail("slow_down", 429);
+    const u = await env.DB.prepare("SELECT salt, hash FROM users WHERE uid = ?1").bind(me.uid).first();
+    if (!u || !same(await hashPw(old, u.salt), u.hash)) { await bump(env, "l:" + me.uid, 600e3); return fail("bad_login", 401); }
+    await setPassword(env, me.uid, pw);
+    return json({ ok: true, token: await startSession(env, me.uid), user: me.uid, name: me.name });
+  }
+  // ---- Трейд Деда Мороза ----
+  if (path === "/api/trade" || path === "/api/trade/gift") return trade(env, me, req, path);
 
   if (req.method === "POST" && path === "/api/logout") {
     await env.DB.prepare("DELETE FROM sessions WHERE th = ?1").bind(me.th).run();
@@ -530,12 +621,23 @@ async function route(req, env) {
     }
     return json({ list: rows.map((r) => ({ u: r.fid, n: r.name, st: r.st, on: r.st === 2 ? on[r.fid] || 0 : 0 })) });
   }
-  if (req.method === "POST" && /^\/api\/friends\/(add|accept|remove)$/.test(path)) {
+  // только новые заявки: лёгкий запрос для уведомления сверху
+  if (req.method === "GET" && path === "/api/friends/new") {
+    const rows = (await env.DB.prepare("SELECT f.fid, f.t, u.name FROM friends f JOIN users u ON u.uid = f.fid WHERE f.uid = ?1 AND f.st = 0 ORDER BY f.t DESC LIMIT 20").bind(me.uid).all()).results || [];
+    return json({ list: rows.map((r) => ({ u: r.fid, n: r.name, t: r.t })) });
+  }
+  if (req.method === "GET" && path === "/api/friends/blocked") {
+    const rows = (await env.DB.prepare("SELECT b.fid, u.name FROM blocks b JOIN users u ON u.uid = b.fid WHERE b.uid = ?1 ORDER BY b.t DESC LIMIT 200").bind(me.uid).all()).results || [];
+    return json({ list: rows.map((r) => ({ u: r.fid, n: r.name })) });
+  }
+  if (req.method === "POST" && /^\/api\/friends\/(add|accept|remove|block|unblock)$/.test(path)) {
     if (await blocked(env, "fr:" + me.uid, 60, 60e3)) return fail("slow_down", 429);
     await bump(env, "fr:" + me.uid, 60e3);
     const b = await body(req, 2000);
-    const fid = typeof b.name === "string" ? b.name.trim().toLowerCase() : "";
-    if (!NAME_RE.test(fid)) return fail("bad_name", 400);
+    const nick = typeof b.name === "string" ? b.name.trim() : "";
+    if (!NAME_RE.test(nick)) return fail("bad_name", 400);
+    // add ищет по нику, остальное приходит со списком и там уже uid
+    const fid = path.endsWith("/add") ? (await uidOf(env, nick)) || nick.toLowerCase() : nick.toLowerCase();
     if (fid === me.uid) return fail("self", 400);
     const now = Date.now();
     const mine = await env.DB.prepare("SELECT st FROM friends WHERE uid = ?1 AND fid = ?2").bind(me.uid, fid).first();
@@ -545,6 +647,17 @@ async function route(req, env) {
     ]);
     if (path.endsWith("/remove")) {
       await env.DB.batch([
+        env.DB.prepare("DELETE FROM friends WHERE uid = ?1 AND fid = ?2").bind(me.uid, fid),
+        env.DB.prepare("DELETE FROM friends WHERE uid = ?1 AND fid = ?2").bind(fid, me.uid),
+      ]);
+      return json({ ok: true });
+    }
+    if (path.endsWith("/unblock")) { await env.DB.prepare("DELETE FROM blocks WHERE uid = ?1 AND fid = ?2").bind(me.uid, fid).run(); return json({ ok: true }); }
+    if (path.endsWith("/block")) {
+      if (!(await env.DB.prepare("SELECT 1 AS x FROM users WHERE uid = ?1").bind(fid).first())) return fail("no_user", 404);
+      const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM blocks WHERE uid = ?1").bind(me.uid).first(); if (n && n.n >= 200) return fail("too_many", 400);
+      await env.DB.batch([
+        env.DB.prepare("INSERT OR REPLACE INTO blocks (uid, fid, t) VALUES (?1, ?2, ?3)").bind(me.uid, fid, now),
         env.DB.prepare("DELETE FROM friends WHERE uid = ?1 AND fid = ?2").bind(me.uid, fid),
         env.DB.prepare("DELETE FROM friends WHERE uid = ?1 AND fid = ?2").bind(fid, me.uid),
       ]);
@@ -561,6 +674,9 @@ async function route(req, env) {
     if (mine && mine.st === 1) return json({ ok: true, st: 1 });
     const u = await env.DB.prepare("SELECT uid FROM users WHERE uid = ?1").bind(fid).first();
     if (!u) return fail("no_user", 404);
+    // он меня заблокировал: заявка не доходит, но и не говорим об этом. Я его заблокировал и зову сам — снимаю блок
+    if (await env.DB.prepare("SELECT 1 AS x FROM blocks WHERE uid = ?1 AND fid = ?2").bind(fid, me.uid).first()) return json({ ok: true, st: 1 });
+    await env.DB.prepare("DELETE FROM blocks WHERE uid = ?1 AND fid = ?2").bind(me.uid, fid).run();
     const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE uid = ?1").bind(me.uid).first();
     if (cnt && cnt.n >= FRIENDS_MAX) return fail("too_many", 400);
     const his = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE uid = ?1 AND st = 0").bind(fid).first();
@@ -609,6 +725,8 @@ async function route(req, env) {
       env.DB.prepare("DELETE FROM wallets WHERE uid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM tlog WHERE uid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM friends WHERE uid = ?1 OR fid = ?1").bind(me.uid),
+      env.DB.prepare("DELETE FROM blocks WHERE uid = ?1 OR fid = ?1").bind(me.uid),
+      env.DB.prepare("DELETE FROM trades WHERE uid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM users WHERE uid = ?1").bind(me.uid),
     ]);
     return json({ ok: true });
