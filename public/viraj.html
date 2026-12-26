@@ -961,7 +961,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
 
   // ---------- трассы ----------
   var KERB = 2.4, STEP = 6, W = 24, WALL = W / 2 + KERB;
-  var RLINE = null, TR = [], TOTAL = 0, LENGTH = 0, SL = null, trackGroup = null, curTrack = -1, sunBase = 0.95, ghosts = [], startLights = [], waterTex = null;
+  var EGGV = null, RLINE = null, TR = [], TOTAL = 0, LENGTH = 0, SL = null, trackGroup = null, curTrack = -1, sunBase = 0.95, ghosts = [], startLights = [], waterTex = null;
   var TRACKS = [
     { name: "Закат", sky: 0xf2a46e, night: false, base: 270, harm: [[2, 95, 0.6], [3, 55, 1.3]], w: 24, K: 12, ground: 0x5b6a50 },
     { name: "Дельта", sky: 0x8ec5f0, night: false, base: 330, harm: [[2, 80, 2.0], [3, 60, 0.4], [5, 22, 1.0]], w: 28, K: 16, ground: 0x6a7f5a },
@@ -1359,6 +1359,12 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
       var backP = new THREE.Mesh(new THREE.BoxGeometry(10.3, 2.8, 0.2), std(0x2a2d34, 0.6, 0.4)); backP.position.set(0, 3.2, -0.12); backP.castShadow = true; bb.add(backP);
       [-4, 4].forEach(function (x) { var lg2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 0.2), postM); lg2.position.set(x, 1.1, -0.15); bb.add(lg2); });
     }
+    // пасхалка: автомат с Нитро-Колой за барьером, чуть дальше старта
+    (function () {
+      var vi = Math.min(TOTAL - 1, Math.round(70 / STEP)), vp = TR[vi], vs = -outSign(vi), vo = vs * (WALL + 1.5), g = new THREE.Group(); g.position.set(vp.x + vp.nx * vo, 0, vp.z + vp.nz * vo); g.rotation.y = Math.atan2(-vp.nx * vs, -vp.nz * vs); tg.add(g);
+      var ft = canvasTex(256, 512, function (c, w, h) { c.fillStyle = "#c4142a"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff4e6"; c.font = "900 50px 'Barlow Condensed', Arial Narrow, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(window.TR ? window.TR("НИТРО-КОЛА") : "НИТРО-КОЛА", w / 2, 48, w - 24); c.fillStyle = "#1a0d10"; c.fillRect(16, 88, 170, 316); for (var r = 0; r < 3; r++) { c.fillStyle = "#ffe9c4"; c.fillRect(16, 94 + r * 104, 170, 5); for (var i = 0; i < 4; i++) { var x = 25 + i * 42, y = 116 + r * 104; c.fillStyle = "#4a120a"; c.fillRect(x + 7, y - 8, 12, 20); c.fillRect(x, y + 10, 26, 64); c.fillStyle = "#e01a30"; c.fillRect(x, y + 28, 26, 20); c.fillStyle = "#ffd23f"; c.fillRect(x + 6, y - 13, 14, 7); } } c.fillStyle = "#23262c"; c.fillRect(196, 120, 44, 170); c.fillStyle = "#5affa0"; c.fillRect(202, 130, 32, 20); c.fillStyle = "#0e0a0c"; c.fillRect(40, 430, 122, 48); });
+      var bx = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.9, 1.1), std(0xa80d1f, 0.45, 0.3)); bx.position.y = 1.45; bx.castShadow = true; g.add(bx); var fr = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 2.8), std(0xffffff, 0.4, 0, { map: ft, emissive: col(0xffffff), emissiveMap: ft, emissiveIntensity: night ? 0.8 : 0.25 })); fr.position.set(0, 1.45, 0.56); g.add(fr); EGGV = g.position;
+    })();
     // деревья (или кактусы) одним инстансом
     var treeKinds = L.trees === "mix" ? ["pine", "broad"] : L.trees === "none" ? [] : [L.trees];
     treeKinds.forEach(function (kind, kIdx) {
@@ -5172,6 +5178,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     updateCars(dt); updateCamera(dt); updateMenuView(dt, now / 1000); updateStartLights(); updateFx(dt); updateWeather(dt); updateHud(dt); updateAudio(dt); radioTick(dt); padFeel(dt);
     var gt = now / 1000; ghosts.forEach(function (g) { g.g.position.y = g.y + Math.sin(gt * 1.6 + g.ph) * 0.6; g.g.rotation.z = Math.sin(gt + g.ph) * 0.12; });
     WIND.value = gt % 1000; if (skyMesh.material.uniforms && skyMesh.material.uniforms.time) skyMesh.material.uniforms.time.value = gt % 10000;
+    if (EGGV && player && state === "race" && Math.abs(player.vf || 0) < 5 && Math.hypot(player.x - EGGV.x, player.z - EGGV.z) < 11 && window.Claudix && Claudix.egg) { Claudix.egg("viraj-cola"); EGGV = null; }
     perfWatch(raw);
     if (!window.__NO_RENDER__) renderFrame(); // для автотестов: логика без отрисовки
   }
