@@ -979,6 +979,7 @@ window.CX_TV_PR = function (w, h) { return Math.max(0.5, Math.min(window.deviceP
 "Ого-го! Да ты богач!": "Whoa! You're rich!",
 "Ух ты! Мешок аж затрещал!": "Wow! The sack is bursting!",
 "«Десятый» вдвоём": "“The Tenth” for two", "Проходи главу 3 с другом. У каждого свой герой, а общую ульту бьёте вместе. Сначала оба пройдите «Код Вируса» и «Тайну Солнца».": "Play chapter 3 with a friend. Each has their own hero, and you cast the shared ult together. First you both need to finish “Virus Code” and “Secret of the Sun”.",
+    "Бои в Лиге Улиц": "Battles in Street League", "Команды от 2 на 2 до 7 на 7 или каждый сам за себя. Собери отряд из друзей, а пустые места займут боты. Все герои открыты.": "Teams from 2 vs 2 to 7 vs 7, or free-for-all. Build a squad of friends, and bots will fill the empty spots. All heroes are open.",
     "Меняй монеты Лиги, Виража, Гавани и крышки Нитро-Колы друг на друга. Дед берёт комиссию, зато дарит подарок каждый день. До 1 февраля.": "Swap League, Viraj and Harbor coins and Nitro-Cola caps for one another. Ded takes a fee but gives you a gift every day. Until February 1.",
 "Новое меню": "New menu",
 "Твой аватар теперь прямо в шапке. Нажми на него: там ник, пароль, почта и друзья. Пришла заявка в друзья, увидишь её сверху экрана.": "Your avatar now sits right in the header. Tap it for your nickname, password, email and friends. A friend request shows up at the top of the screen.",
