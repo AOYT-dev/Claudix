@@ -3581,9 +3581,11 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       if (meBlocked(me.x, me.z)) { var c = Math.cos(car.h), s = Math.sin(car.h); me.x = car.x - c * car.seat.door; me.z = car.z + s * car.seat.door; }
       me.mode = "foot"; me.A.m = "idle"; me.A.act = null; me.c.root.visible = true; CF.yaw = car.h; CF.init = false;
     }
+    // баттл с другими игроками: NETP — те, с кем сейчас можно драться, NB — связь с gavan-online.js
+    var NETP = [], NB = null;
     function meTarget(r) {
       var best = null, bd = r, fx = Math.sin(me.h), fz = Math.cos(me.h);
-      PEDS.concat(OFF).forEach(function (p) { if (p.st === "down" || p.st === "fly" || p.st === "off") return; var dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz); if (d < bd && (dx * fx + dz * fz) / (d || 1) > -0.2) { bd = d; best = p; } });
+      PEDS.concat(OFF, NETP).forEach(function (p) { if (p.st === "down" || p.st === "fly" || p.st === "off") return; var dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz); if (d < bd && (dx * fx + dz * fz) / (d || 1) > -0.2) { bd = d; best = p; } });
       return best;
     }
     function meAttack() {
@@ -3603,6 +3605,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         n++; pedHit(p, D.dmg * (0.85 + Math.random() * 0.3), dx / d, dz / d, D, a.k, now);
       });
       OFF.forEach(function (p) { if (/down|fly/.test(p.st)) return; var dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz); if (d > D.reach + 0.3 || d < 0.01 || (dx * fx + dz * fz) / d < 0.3) return; n++; offHurt(p, D.dmg * 1.25, dx / d, dz / d, me, now, { melee: D.push }); });
+      NETP.forEach(function (p) { var dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz); if (d > D.reach + 0.45 || d < 0.01 || (dx * fx + dz * fz) / d < 0.3) return; n++; NB.hit(p, D.dmg * (0.85 + Math.random() * 0.3), dx / d, dz / d, "hand"); });
       if (n) { shake = Math.max(shake, a.k === "upper" ? 0.2 : 0.11); if (AU) AU.punch(a.k === "upper" || a.k === "hook" ? 1 : 0.6); } else if (AU) AU.swoosh();
     }
     function pedHit(p, dmg, nx, nz, D, k, now) {
@@ -4232,6 +4235,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       seen.forEach(function (V) { var tp = vehTop(V), w = V.wid / 2; boxHit(V, ox, oy, oz, dx, dy, dz, best, 0.22, tp * 0.66, V.len / 2, w, 0); boxHit(V, ox, oy, oz, dx, dy, dz, best, tp * 0.6, tp, V.len * 0.27, w * 0.8, -V.len * 0.06); });
       PEDS.forEach(function (p) { if (p !== who && p.st !== "off" && p.st !== "down" && p.st !== "fly") bodyHit(p, ox, oy, oz, dx, dy, dz, R, best, "ped", p.st === "sit" ? 1.3 : 1.76); });
       OFF.forEach(function (p) { if (p !== who && p.st !== "down" && p.st !== "fly") bodyHit(p, ox, oy, oz, dx, dy, dz, R, best, "off", 1.8 - (p.A.crouch || 0) * 0.45); });
+      if (who === me) NETP.forEach(function (p) { bodyHit(p, ox, oy, oz, dx, dy, dz, R, best, "net", 1.76); });
       if (me && who !== me && me.mode === "foot") bodyHit(me, ox, oy, oz, dx, dy, dz, R, best, "me", 1.76);
       best.x = ox + dx * best.d; best.y = oy + dy * best.d; best.z = oz + dz * best.d; return best;
     }
@@ -4246,7 +4250,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       if (W.proj) { PROJ.push({ k: W.proj, x: o[0], y: o[1], z: o[2], vx: d[0] * 27, vy: d[1] * 27 + 2.2, vz: d[2] * 27, t: 0, who: who, m: projMesh(W.proj) }); return; }
       for (var i = 0; i < (W.pel || 1); i++) {
         var a = (Math.random() + Math.random() - 1) * spread, b = (Math.random() + Math.random() - 1) * spread, l = Math.hypot(d[0], d[2]) || 1, dx = d[0] + d[2] / l * a, dz = d[2] - d[0] / l * a, dy = d[1] + b, n = Math.hypot(dx, dy, dz); dx /= n; dy /= n; dz /= n;
-        var h = rayHit(o[0], o[1], o[2], dx, dy, dz, W.rng, who); tracer(o[0], o[1], o[2], h.x, h.y, h.z, W.stun ? col(0x5ad0ff) : null); shotLand(W, h, dx, dy, dz, who, now);
+        var h = rayHit(o[0], o[1], o[2], dx, dy, dz, W.rng, who); tracer(o[0], o[1], o[2], h.x, h.y, h.z, W.stun ? col(0x5ad0ff) : null); if (who === me && NB && !i) NB.shot(W.id, h.x, h.y, h.z); shotLand(W, h, dx, dy, dz, who, now);
       }
       if (who === me) gunNoise(now);
     }
@@ -4256,11 +4260,12 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       else if (h.t === "veh") { for (i = 0; i < 4; i++) puff(h.x, h.y, h.z, -dx * 3 + (Math.random() - 0.5) * 4, 1 + Math.random() * 2, -dz * 3 + (Math.random() - 0.5) * 4, SPK, 1, 0.08, 0.03, 0.22, -9); vehDmg(h.o, dmg * (who === me ? 1 : 0.35), who); if (h.o === car && me && me.mode === "car" && who !== me) meShot(W.dmg * 0.22, dx, dz, now); if (who === me && h.o.drv && h.o.st) scareDriver(h.o); }
       else if (h.t === "ped") { if (W.stun) stunMan(h.o, W.stun, dx, dz, now); else shotPed(h.o, dmg, dx, dz, who, now, h); }
       else if (h.t === "off") { if (W.stun) stunMan(h.o, W.stun, dx, dz, now); else offHurt(h.o, dmg, dx, dz, who, now, h); }
+      else if (h.t === "net") NB.hit(h.o, W.stun ? 12 : dmg, dx, dz, "gun");
       else if (h.t === "me") meShot(dmg, dx, dz, now);
     }
     // выстрелы слышно: люди вокруг разбегаются, кто-то звонит, патруль едет сюда
     function gunNoise(now) {
-      if (now - (W.gunT || -9) < 1.2) return; W.gunT = now; panicAround(me.x, me.z, 42, null); crime(me.x, me.z, 2, now); if (W.stars === 0 && policeSee(me.x, me.z)) addStar(2, TR("Стрельба у полиции на глазах"));
+      if (NB && NB.near()) return; if (now - (W.gunT || -9) < 1.2) return; W.gunT = now; panicAround(me.x, me.z, 42, null); crime(me.x, me.z, 2, now); if (W.stars === 0 && policeSee(me.x, me.z)) addStar(2, TR("Стрельба у полиции на глазах"));
       TRAF.forEach(function (V) { if (V.st === "drive" && Math.hypot(V.x - me.x, V.z - me.z) < 34 && Math.random() < 0.7) { V.panic = 7; } });
     }
     function scareDriver(V) { if (V.st !== "drive" && V.st !== "join" && V.st !== "free") return; if (V.v < 3 && Math.random() < 0.5 && V.id !== "cpolice") { driverOut(V, null, now0); var p = PEDS[PEDS.length - 1]; PEDS.forEach(function (q) { if (q.st === "call" && Math.hypot(q.x - V.x, q.z - V.z) < 3) p = q; }); if (p && p.st === "call") pedFlee(p, 12); } else V.panic = 9; }
@@ -4279,7 +4284,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     var hurtT = 0; function hurtFx(nx, nz) { hurtT = 0.55; var e = $("dHurt"), a = Math.atan2(nx, nz) - CF.yaw; e.style.setProperty("--a", (180 - a * 57.3) + "deg"); }
 
     // ---------- машины бьются, дымят, горят и взрываются ----------
-    function vehDmg(V, dmg, who) { if (V.boom) return; if (V.story) { if (V.rammed) V.hp -= dmg * 0.3; return; } V.hp = (V.hp == null ? 120 : V.hp) - dmg; if (V.hp <= 0 && !V.fireT) { V.fireT = 3.2; if (V === car && me && me.mode === "car") toast(TR("Машина горит! Вылезай!"), "bad"); if (V.drv && V.st && V.st !== "held" && V.id !== "cpolice") { V.v = 0; driverOut(V, null, now0); PEDS.forEach(function (q) { if (q.st === "call" && Math.hypot(q.x - V.x, q.z - V.z) < 3) pedFlee(q, 14); }); } V.fireBy = who; if (BURN.indexOf(V) < 0) BURN.push(V); } else if (V.hp < 55 && BURN.indexOf(V) < 0) BURN.push(V); }
+    function vehDmg(V, dmg, who) { if (V.net) { if (who === me && NB) NB.car(V, dmg); return; } if (V.boom) return; if (V.story) { if (V.rammed) V.hp -= dmg * 0.3; return; } V.hp = (V.hp == null ? 120 : V.hp) - dmg; if (V.hp <= 0 && !V.fireT) { V.fireT = 3.2; if (V === car && me && me.mode === "car") toast(TR("Машина горит! Вылезай!"), "bad"); if (V.drv && V.st && V.st !== "held" && V.id !== "cpolice") { V.v = 0; driverOut(V, null, now0); PEDS.forEach(function (q) { if (q.st === "call" && Math.hypot(q.x - V.x, q.z - V.z) < 3) pedFlee(q, 14); }); } V.fireBy = who; if (BURN.indexOf(V) < 0) BURN.push(V); } else if (V.hp < 55 && BURN.indexOf(V) < 0) BURN.push(V); }
     var BURN = [];
     function burnStep(dt, now) {
       for (var i = BURN.length - 1; i >= 0; i--) { var V = BURN[i], gone = V.gone || (V.m && V !== car && LEFT.indexOf(V) < 0 && COPS.indexOf(V) < 0); if (gone && !V.next) { BURN.splice(i, 1); continue; }
@@ -4297,9 +4302,11 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       var i, r; for (i = 0; i < (GFX_HI ? 26 : 14); i++) { r = Math.random() * 6.28; puff(x, y, z, Math.cos(r) * (2 + Math.random() * 6), 1 + Math.random() * 5, Math.sin(r) * (2 + Math.random() * 6), i % 3 ? FIR : SPK, 1, 2.2, 5 * Math.random() + 1.6, 0.45 + Math.random() * 0.45, 2); } puff(x, y + 0.6, z, 0, 0.5, 0, [1, 0.9, 0.65], 1, 7, 3, 0.16);
       for (i = 0; i < (GFX_HI ? 18 : 9); i++) { r = Math.random() * 6.28; puff(x, y + 0.3, z, Math.cos(r) * (1 + Math.random() * 3), 1 + Math.random() * 3, Math.sin(r) * (1 + Math.random() * 3), BLK, 0.75, 2.4, 7.5, 1.9 + Math.random() * 1.6, 0.8); }
       flashL.position.set(x, y + 1, z); flashT = 0.3; var sp = srcPan(x, z); if (AU) AU.boom(sp[0], Math.max(0.12, Math.min(1, sp[1] * 6))); if (me) shake = Math.max(shake, clamp(1.4 - Math.hypot(x - me.x, z - me.z) / 22, 0, 0.9));
+      if (who === "net") return; if (who === me && NB) NB.boom(x, y, z);
       function push(o, f) { var dx = o.x - x, dz = o.z - z, d = Math.hypot(dx, dz) || 0.1; if (d < 6.2) f(d, dx / d, dz / d, 1 - d / 6.2); }
       PEDS.forEach(function (p) { if (p.st === "off" || p.st === "fly") return; push(p, function (d, nx, nz, k) { if (p.ord && p.ord.keep) { p.hp = Math.max(1, p.hp - 45 * k); return; } leave(p); p.st = "fly"; p.A.m = "fly"; p.A.act = null; p.vx = nx * 7 * k; p.vz = nz * 7 * k; p.vy = 3 + 4 * k; p.spin = 4; p.A.tilt = p.A.roll = 0; p.ko = true; if (who === me) { if (!p.ord && now - (W.koT || -9) > 3) { W.koT = now; addStar(1, TR("Взрыв")); } } }); });
       OFF.slice().forEach(function (p) { if (p.st !== "fly") push(p, function (d, nx, nz, k) { offHurt(p, 130 * k + 25, nx, nz, who, now, { boom: k }); }); });
+      if (who === me) NETP.slice().forEach(function (p) { push(p, function (d, nx, nz, k) { NB.hit(p, 95 * k, nx, nz, "boom"); }); });
       if (me) push(me, function (d, nx, nz, k) { if (me.mode === "foot") { meShot(95 * k, nx, nz, now); me.vx += nx * 6 * k; me.vz += nz * 6 * k; if (me.mode === "foot" && k > 0.25) me.A.act = { k: "hitH", t: 0, d: 0.62, side: 1 }; } else if (src === car) { me.hp = 0; meToDoor(); meKO(nx, nz); } });
       var hitV = []; eachVeh(x, z, 7, function (V) { if (V !== src) hitV.push(V); }); COPS.forEach(function (C) { if (C !== src) hitV.push(C); }); hitV.forEach(function (V) { push(V, function (d, nx, nz, k) { if (V.st) hitVeh(V, 8 * k, false); V.vx += nx * 7 * k; V.vz += nz * 7 * k; V.w = (V.w || 0) + (Math.random() - 0.5) * 3 * k; vehDmg(V, 110 * k, who); }); });
       if (who === me) { panicAround(x, z, 60, null); crime(x, z, 2, now); } if (src && who === me && W.stars < 2) addStar(1, TR("Взорвал машину"));
@@ -4311,7 +4318,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         var p = PROJ[i]; p.t += dt; p.vy -= 11 * dt; var nx = p.x + p.vx * dt, ny = p.y + p.vy * dt, nz = p.z + p.vz * dt, g = H(nx, nz) + (cell(nx, nz) === 1 ? 0.24 : 0.07), hit = false;
         if (cell(nx, nz) === 2 || (ny < H(nx, nz) + 1.2 && obsAt(nx, nz, 0.05))) { hit = true; if (cell(nx, p.z) === 2 || cell(p.x, nz) !== 2) p.vx *= -0.35; if (cell(p.x, nz) === 2) p.vz *= -0.35; nx = p.x; nz = p.z; }
         if (ny < g) { hit = true; ny = g; p.vy = Math.abs(p.vy) * 0.32; p.vx *= 0.6; p.vz *= 0.6; if (Math.abs(p.vy) > 0.6 && AU) { var s = srcPan(nx, nz); AU.clink(s[0], s[1]); } }
-        if (p.k === "shell" && !hit) { eachVeh(nx, nz, 4, function (V) { if (inVeh(V, nx, nz, 0.05) && ny < V.y + 1.5) hit = true; }); COPS.forEach(function (C) { if (inVeh(C, nx, nz, 0.05) && ny < C.y + 1.5) hit = true; }); OFF.concat(PEDS).forEach(function (o) { if (o.st !== "off" && o !== p.who && Math.hypot(o.x - nx, o.z - nz) < 0.45 && ny < o.y + 1.8) hit = true; }); }
+        if (p.k === "shell" && !hit) { eachVeh(nx, nz, 4, function (V) { if (inVeh(V, nx, nz, 0.05) && ny < V.y + 1.5) hit = true; }); COPS.forEach(function (C) { if (inVeh(C, nx, nz, 0.05) && ny < C.y + 1.5) hit = true; }); OFF.concat(PEDS, NETP).forEach(function (o) { if (o.st !== "off" && o !== p.who && Math.hypot(o.x - nx, o.z - nz) < 0.45 && ny < o.y + 1.8) hit = true; }); }
         p.x = nx; p.y = ny; p.z = nz; p.m.position.set(nx, ny, nz); p.m.rotation.x += dt * 9 * Math.min(1, Math.hypot(p.vx, p.vz)); p.m.rotation.y += dt * 4;
         if (p.k === "shell" && Math.random() < 0.7) puff(p.x, p.y, p.z, 0, 0.2, 0, SMC, 0.35, 0.1, 0.4, 0.5);
         if ((p.k === "shell" && (hit || p.t > 4)) || (p.k === "boom" && p.t > 2.1)) { explode(p.x, p.y + 0.15, p.z, p.who, now, null); } else if (p.k === "smoke" && p.t > 1.5) { SMOKES.push({ x: p.x, y: p.y, z: p.z, t: 13, r: 0.5, e: 0 }); if (AU) AU.hiss(); } else continue;
@@ -4397,7 +4404,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function aimAt(dt) {
       camera.getWorldDirection(aimDir); var cx = camera.position.x, cy = camera.position.y, cz = camera.position.z, W = curW(), thr = (ctl.mouse ? 0.035 : 0.13) * (me.ads > 0.5 ? 0.6 : 1), best = null, bs = thr;
       function tryT(o, cop, h) { var dx = o.x - cx, dy = o.y + h - cy, dz = o.z - cz, d = Math.hypot(dx, dy, dz), md = Math.hypot(o.x - me.x, o.z - me.z); if (d > W.rng || md < 0.6) return; var c = (dx * aimDir.x + dy * aimDir.y + dz * aimDir.z) / d, a = Math.acos(clamp(c, -1, 1)), lim = cop ? thr : thr * 0.35; if (a > lim) return; var sc = a * (cop ? 1 : 2.5) + d * 0.0006; if (sc < bs && seeWall(me.x, me.z, o.x, o.z)) { bs = sc; best = [o, h]; } }
-      OFF.forEach(function (o) { if (o.st !== "down" && o.st !== "fly") tryT(o, true, 1.2 - (o.A.crouch || 0) * 0.35); }); PEDS.forEach(function (o) { if (!/off|down|fly/.test(o.st) && o.cd < 70) tryT(o, o.st === "fight", 1.2); });
+      OFF.forEach(function (o) { if (o.st !== "down" && o.st !== "fly") tryT(o, true, 1.2 - (o.A.crouch || 0) * 0.35); }); PEDS.forEach(function (o) { if (!/off|down|fly/.test(o.st) && o.cd < 70) tryT(o, o.st === "fight", 1.2); }); NETP.forEach(function (o) { tryT(o, true, 1.2); });
       aimTgt = best ? best[0] : null; if (best) AIMP.set(best[0].x, best[0].y + best[1], best[0].z);
       else { var skip = Math.max(0, (me.x - cx) * aimDir.x + (me.z - cz) * aimDir.z) + 0.4, h = rayHit(cx + aimDir.x * skip, cy + aimDir.y * skip, cz + aimDir.z * skip, aimDir.x, aimDir.y, aimDir.z, Math.min(W.rng || 60, 120), me); AIMP.set(h.x, h.y, h.z); if (Math.hypot(h.x - me.x, h.z - me.z) < 1.4) AIMP.set(me.x + aimDir.x * 12, me.y + 1.36 + aimDir.y * 12, me.z + aimDir.z * 12); }
       void dt;
@@ -4440,6 +4447,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       function can(p) { var dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz); return d < W0.reach + 0.3 && d > 0.01 && (dx * fx + dz * fz) / d > 0.15 ? [dx / d, dz / d] : null; }
       PEDS.forEach(function (p) { if (/down|fly|off/.test(p.st)) return; var q = can(p); if (q) { n++; pedHit(p, W0.dmg * (0.85 + Math.random() * 0.3), q[0], q[1], { push: W0.push, knock: 1 }, "hook", now); if (p.st === "down") p.ko = true; } });
       OFF.forEach(function (p) { if (/down|fly/.test(p.st)) return; var q = can(p); if (q) { n++; offHurt(p, W0.dmg * 1.3, q[0], q[1], me, now, { melee: W0.push }); } });
+      NETP.forEach(function (p) { var q = can(p); if (q) { n++; NB.hit(p, W0.dmg * (0.85 + Math.random() * 0.3), q[0], q[1], "hand"); } });
       if (!n) eachVeh(me.x + fx * 1.2, me.z + fz * 1.2, 4, function (V) { if (n || !inVeh(V, me.x + fx * 1.1, me.z + fz * 1.1, 0.2)) return; n = 1; vehDmg(V, W0.dmg * 0.4, me); for (var i = 0; i < 4; i++) puff(me.x + fx, me.y + 1.1, me.z + fz, (Math.random() - 0.5) * 4, 1.5, (Math.random() - 0.5) * 4, SPK, 1, 0.07, 0.03, 0.2, -9); if (V.st === "park" && !(V.alarm > 0) && Math.random() < 0.5) V.alarm = 8; if (V.drv) scareDriver(V); });
       if (n) { shake = Math.max(shake, 0.16); if (AU) { if (W0.snd === "bong") AU.bong(); else AU.punch(1); } }
     }
@@ -5951,7 +5959,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function signFree() { var p = SPT.vint; if (p && p.sign) { p.sign.material.map = boardTex("ВИНТ И КО", "#ffd23f", "#1a1208"); p.sign.material.needsUpdate = true; } } if (STORY.end === "free") signFree();
 
     // ================= ДОБАВКИ ИЗ ОТДЕЛЬНЫХ ФАЙЛОВ: автобус, живая гавань, погода, радио =================
-    var GX = { scene: scene, camera: camera, renderer: renderer, HI: GFX_HI, LITE: LITE, TEST: TEST, $: $, TR: TR, col: col, clamp: clamp, smooth: smooth, tex: tex, canvas: canvas, grain: grain, angD: angD, H: H, gY: gY, cell: cell, state: state, applyTime: applyTime, XL: XL, ZL: ZL, node: node, district: district, DISTRICTS: DISTRICTS, QUAY: QUAY, HS: HS, GLOW: GLOW, LAMPS: LAMPS, drawNow: function () { draw(true); }, STOPS: STOPS, SPT: SPT, SCN: SCN, CF: CF, CH: CH, FP: FP, W: W, keys: keys, joy: joy, taps: taps, ctl: ctl, PEDS: PEDS, LOOKS: LOOKS, TRAF: TRAF, PK: PK, COPS: COPS, OFF: OFF, trafGone: trafGone, XV: XV, bump: bump, SIGNALS: SIGNALS, sigState: sigState, eachVeh: eachVeh, pkHide: function (V) { if (V.gone) return; pkTake(V); V.gone = true; boxShow(V, false); shDirty = true; }, mkChar: mkChar, animMan: animMan, HERO: HERO, toast: toast, card: card, route: route, navSet: navSet, NAV: NAV, money: money, pay: pay, fmt: fmt, WAL: WAL, curbSpot: curbSpot, meBlocked: meBlocked, putMe: putMe, putCar: putCar, lightsAt: lightsAt, fade: fade, srcPan: srcPan, inView: inView, puff: puff, audioOn: audioOn, skyU: skyU, sun: sun, moon: moon, hemi: hemi, sea: sea, rain: rain, MAT: MAT, MESH: MESH, M_ASPH: M_ASPH, M_WALK: M_WALK, SAVE: SAVE, saveSave: saveSave, STORY: STORY, QN: QST.length, OPEN: OPEN, modeGo: modeGo, askNew: askNew, storyStart: storyStart, nextRoute: nextRoute, storyAsk: storyAsk, seeWall: seeWall, SMC: SMC, FOUNT: FOUNT, BUILDINGS: BUILDINGS, LPOOL: LPOOL, makeDriver: makeDriver, makeMoped: makeMoped, dressCar: dressCar, pose: pose, mopedLean: mopedLean, dropCar: dropCar, CM: CM, MBY: MBY, myLook: myLook, HSK: HS, DISTR: DISTRICTS, closeWork: closeWork, facePlace: facePlace, XSOLID: function (x, z, r) { ROUND.push([x, z, r]); sbAdd({ x: x, z: z, hl: r * 0.8, hw: r * 0.8, c: 1, s: 0, h: 4 }, x - r - 0.6, z - r - 0.6, x + r + 0.6, z + r + 0.6); },
+    var GX = { scene: scene, camera: camera, renderer: renderer, NETP: NETP, setNet: function (o) { NB = o; }, meShot: meShot, meDamage: meDamage, tracer: tracer, muzzle: muzzle, shotSound: shotSound, explode: explode, vehDmg: vehDmg, WEAP: WEAP, INV: INV, HI: GFX_HI, LITE: LITE, TEST: TEST, $: $, TR: TR, col: col, clamp: clamp, smooth: smooth, tex: tex, canvas: canvas, grain: grain, angD: angD, H: H, gY: gY, cell: cell, state: state, applyTime: applyTime, XL: XL, ZL: ZL, node: node, district: district, DISTRICTS: DISTRICTS, QUAY: QUAY, HS: HS, GLOW: GLOW, LAMPS: LAMPS, drawNow: function () { draw(true); }, STOPS: STOPS, SPT: SPT, SCN: SCN, CF: CF, CH: CH, FP: FP, W: W, keys: keys, joy: joy, taps: taps, ctl: ctl, PEDS: PEDS, LOOKS: LOOKS, TRAF: TRAF, PK: PK, COPS: COPS, OFF: OFF, trafGone: trafGone, XV: XV, bump: bump, SIGNALS: SIGNALS, sigState: sigState, eachVeh: eachVeh, pkHide: function (V) { if (V.gone) return; pkTake(V); V.gone = true; boxShow(V, false); shDirty = true; }, mkChar: mkChar, animMan: animMan, HERO: HERO, toast: toast, card: card, route: route, navSet: navSet, NAV: NAV, money: money, pay: pay, fmt: fmt, WAL: WAL, curbSpot: curbSpot, meBlocked: meBlocked, putMe: putMe, putCar: putCar, lightsAt: lightsAt, fade: fade, srcPan: srcPan, inView: inView, puff: puff, audioOn: audioOn, skyU: skyU, sun: sun, moon: moon, hemi: hemi, sea: sea, rain: rain, MAT: MAT, MESH: MESH, M_ASPH: M_ASPH, M_WALK: M_WALK, SAVE: SAVE, saveSave: saveSave, STORY: STORY, QN: QST.length, OPEN: OPEN, modeGo: modeGo, askNew: askNew, storyStart: storyStart, nextRoute: nextRoute, storyAsk: storyAsk, seeWall: seeWall, SMC: SMC, FOUNT: FOUNT, BUILDINGS: BUILDINGS, LPOOL: LPOOL, makeDriver: makeDriver, makeMoped: makeMoped, dressCar: dressCar, pose: pose, mopedLean: mopedLean, dropCar: dropCar, CM: CM, MBY: MBY, myLook: myLook, HSK: HS, DISTR: DISTRICTS, closeWork: closeWork, facePlace: facePlace, XSOLID: function (x, z, r) { ROUND.push([x, z, r]); sbAdd({ x: x, z: z, hl: r * 0.8, hw: r * 0.8, c: 1, s: 0, h: 4 }, x - r - 0.6, z - r - 0.6, x + r + 0.6, z + r + 0.6); },
       get me() { return me; }, get car() { return car; }, get player() { return player; }, get AU() { return AU; }, get night() { return NIGHT; }, get menu() { return menuOpen; }, set menu(v) { menuOpen = v; }, get STO() { return STO; }, get JOB() { return JOB; }, get ORD() { return ORD; }, get ROOM() { return ROOM; }, get VR() { return typeof VR === "undefined" ? null : VR; }, get fpEye() { return FP.e0 || 1.55; } };
     var GXS = (window.GVX || []).map(function (f) { try { return f(GX); } catch (e) { console.error("добавка", e); return null; } }).filter(Boolean);
     function gxStep(dt, now) { for (var i = 0; i < GXS.length; i++) if (GXS[i].step) GXS[i].step(dt, now); }
