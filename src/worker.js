@@ -2,7 +2,7 @@
 // Пароли хранятся только как PBKDF2-хеш с солью. Сессия живёт 60 дней.
 
 const NAME_RE = /^[A-Za-zА-Яа-яЁё0-9_-]{3,16}$/;
-const GAMES = ["lemon", "liga", "viraj", "books", "nitro"]; // books — прогресс чтения и отметки «прочитано», в таблицу лидеров не идёт
+const GAMES = ["lemon", "liga", "viraj", "books", "nitro", "tower", "snow"]; // books — прогресс чтения и отметки «прочитано», в таблицу лидеров не идёт
 const MAX_SAVE = 200000;
 const SESSION_MS = 60 * 24 * 3600 * 1000;
 const PBKDF2_ITER = 100000; // максимум, который разрешает Workers
@@ -143,6 +143,7 @@ function scoreOf(game, str) {
       return m <= 1 ? 0 : (Number.isFinite(m) ? m : 1e300); // без иксов в таблицу не попадаешь
     }
     if (game === "liga") return Math.min(Math.max(0, Math.floor(+o.best || 0)), 1e6);
+    if (game === "tower") return Math.min(Math.max(0, Math.floor(+o.best || 0)), 5000); // Лимонная башня: больше всего ящиков
     if (game === "nitro") return Math.min(Math.max(0, Math.floor(+o.best || 0)), 1e6); // Нитро-Кола: лучший забег в метрах
     if (game === "viraj") {
       // Вираж-9: лучший круг на трассе «Закат». Таблица сортирует по убыванию, поэтому храним 100000 / секунды.
@@ -467,6 +468,17 @@ async function route(req, env) {
     return fail("full", 503);
   }
 
+  // Снежки: комната друзей по коду, до 6 человек
+  if (path === "/api/snow") {
+    if (req.headers.get("upgrade") !== "websocket") return fail("expected_websocket", 426);
+    const proto = (req.headers.get("sec-websocket-protocol") || "").split(",")[0].trim();
+    const who = await authToken(env, proto);
+    if (!who) return fail("unauthorized", 401);
+    const code = (new URL(req.url).searchParams.get("r") || "").toUpperCase();
+    if (!/^[A-Z2-9]{4}$/.test(code)) return fail("bad_code", 400);
+    return env.ROOM.get(env.ROOM.idFromName("snow:" + code)).fetch("https://room.internal/ws", { headers: { upgrade: "websocket", "x-uid": who.uid, "x-name": who.name, "x-proto": proto, "x-mode": "snow" } });
+  }
+
   const me = await auth(env, req);
   if (!me) return fail("unauthorized", 401);
 
@@ -607,7 +619,8 @@ async function route(req, env) {
 
 // ---- онлайн-лобби: одна общая комната на всех (Durable Object, WebSocket) ----
 const HERO_IDS = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta", "keeper", "mine", "echo"];
-const ROOM_MAX = 24, CITY_MAX = 12;
+const ROOM_MAX = 24, CITY_MAX = 12, SNOW_MAX = 6, SNOW_MS = 120e3;
+const snowPub = (a) => ({ u: a.u, n: a.n, x: a.x, z: a.z, f: a.f, v: a.v, hp: a.hp, d: a.d });
 const ADV_RELAY = ["ap", "ae", "ah", "ax", "aa", "ar"];
 // Halloween Adventure пока на проверке: в очередь пускаем только этих игроков (uid). Пустой список = всех.
 const ADV_ALLOW = [];
@@ -766,7 +779,8 @@ export class Room {
     }
     const others = this.live();
     const cityMode = req.headers.get("x-mode") === "city";
-    if (others.length >= (cityMode ? CITY_MAX : ROOM_MAX)) return new Response("full", { status: 503 });
+    const snowMode = req.headers.get("x-mode") === "snow";
+    if (others.length >= (snowMode ? SNOW_MAX : cityMode ? CITY_MAX : ROOM_MAX)) return new Response("full", { status: 503 });
     const pair = new WebSocketPair();
     const client = pair[0], server = pair[1];
     this.ctx.acceptWebSocket(server);
@@ -775,6 +789,12 @@ export class Room {
       server.serializeAttachment(c);
       server.send(JSON.stringify({ t: "hello", you: uid, players: others.map((w) => w.deserializeAttachment()).map(cityPub), it: this.tag ? this.tag.it : "", left: this.tag ? Math.max(0, this.tag.end - Date.now()) : 0 }));
       this.broadcast({ t: "cj", p: cityPub(c) }, uid);
+      return new Response(null, { status: 101, webSocket: client, headers: proto ? { "Sec-WebSocket-Protocol": proto } : {} });
+    }
+    if (snowMode) {
+      const c = { g: "snow", u: uid, n: name, j: Date.now(), x: 0, z: 0, f: 0, v: 0, hp: 3, d: 0, ts: 0, tt: 0 }; server.serializeAttachment(c);
+      server.send(JSON.stringify({ t: "hello", you: uid, players: others.map((w) => w.deserializeAttachment()).map(snowPub), host: this.snowHost(), m: this.snowState() }));
+      this.broadcast({ t: "sj", p: snowPub(c), host: this.snowHost() }, uid);
       return new Response(null, { status: 101, webSocket: client, headers: proto ? { "Sec-WebSocket-Protocol": proto } : {} });
     }
     if (raceMode) {
@@ -796,6 +816,7 @@ export class Room {
     if (!a || a.dead || !m || typeof m.t !== "string") return;
     if (a.g === "race") { this.raceMsg(ws, a, m, data); return; }
     if (a.g === "city") { this.cityMsg(ws, a, m, data); return; }
+    if (a.g === "snow") { this.snowMsg(ws, a, m, data); return; }
     if (ADV_RELAY.includes(m.t)) {
       // внутри пати пересылаем как есть, позицию и снимок врагов не чаще ~20 раз в секунду
       if (!a.a || a.a === "@") return;
@@ -910,6 +931,35 @@ export class Room {
     for (const w of this.raceSockets(a.mm)) if (w !== ws && w.deserializeAttachment().mt === a.mt) this.sendTo(w, { t: "rx", u: a.u });
     a.mt = ""; a.mm = []; ws.serializeAttachment(a);
   }
+  // ---- снежки: положение, броски и попадания. Ведущий — кто зашёл раньше всех: он запускает матч и водит ботов ----
+  snowHost() { let h = null; for (const w of this.live()) { const a = w.deserializeAttachment(); if (a.g === "snow" && (!h || a.j < h.j || (a.j === h.j && a.u < h.u))) h = a; } return h ? h.u : ""; }
+  snowState() { const M = this.snow, now = Date.now(); return M && now < M.end ? { go: M.go - now, left: M.end - now, mode: M.mode, bots: M.bots, lvl: M.lvl, s: M.s } : null; }
+  snowMsg(ws, a, m, data) {
+    const now = Date.now(), bot = (u) => typeof u === "string" && /^b[0-4]$/.test(u), host = () => this.snowHost() === a.u;
+    if (m.t === "sp") {
+      if (now - a.ts < 60) return; a.ts = now; a.x = r2(lim(m.x, 20)); a.z = r2(lim(m.z, 20)); a.f = r2(lim(m.f, 10)); a.v = r2(lim(m.v, 9)); a.hp = [0, 1, 2, 3].includes(m.hp) ? m.hp : 3; a.d = m.d ? 1 : 0;
+      ws.serializeAttachment(a); this.broadcast({ t: "sp", ...snowPub(a), n: undefined }, a.u); return;
+    }
+    if (m.t === "sb" && Array.isArray(m.a) && m.a.length <= 5) { // боты ведущего
+      if (now - (this.snB || 0) < 60 || !host()) return; this.snB = now;
+      this.broadcast({ t: "sb", a: m.a.filter((q) => Array.isArray(q) && bot(q[0])).map((q) => [q[0], r2(lim(q[1], 20)), r2(lim(q[2], 20)), r2(lim(q[3], 10)), r2(lim(q[4], 9)), [0, 1, 2, 3].includes(q[5]) ? q[5] : 3, q[6] ? 1 : 0]) }, a.u); return;
+    }
+    if (data.length > 220) return;
+    if (m.t === "st") { // бросок
+      const o = bot(m.o) && host() ? m.o : a.u; if (o === a.u) { if (now - a.tt < 220) return; a.tt = now; ws.serializeAttachment(a); }
+      this.broadcast({ t: "st", o, x: r2(lim(m.x, 20)), z: r2(lim(m.z, 20)), vx: r2(lim(m.vx, 22)), vy: r2(lim(m.vy, 12)), vz: r2(lim(m.vz, 22)) }, a.u); return;
+    }
+    if (m.t === "sh") { // попали в меня (или в моего бота)
+      const M = this.snow, v = bot(m.v) && host() ? m.v : a.u, by = bot(m.by) || this.sockOf(m.by) ? m.by : ""; if (!M || now < M.go || now > M.end + 1500 || !by || by === v) return;
+      const L = (M.h = M.h || {}); if (now - (L[v] || 0) < 250) return; L[v] = now; M.s[by] = Math.min(999, (M.s[by] || 0) + (m.ko ? 2 : 1));
+      this.broadcast({ t: "sh", v, by, ko: m.ko ? 1 : 0, s: M.s }); return;
+    }
+    if (m.t === "sm") { // ведущий начинает матч
+      if (!host() || (this.snow && now < this.snow.end)) return;
+      this.snow = { go: now + 3500, end: now + 3500 + SNOW_MS, mode: m.mode === "team" ? "team" : "ffa", bots: [0, 1, 2, 3, 4, 5].includes(m.bots) ? m.bots : 0, lvl: [0, 1, 2].includes(m.lvl) ? m.lvl : 1, s: {} };
+      this.broadcast({ t: "sm", m: this.snowState() }); return;
+    }
+  }
   citySave() { this.ctx.storage.put("city", { race: this.cityRace || null, tag: this.tag || null }); }
   // ---- город: положение игроков, облик, готовые фразы, гонка и догонялки ----
   cityMsg(ws, a, m, data) {
@@ -994,6 +1044,7 @@ export class Room {
   }
   drop(ws) {
     const a = ws.deserializeAttachment();
+    if (a && a.g === "snow") { if (a.dead) return; ws.serializeAttachment({ ...a, dead: true }); this.broadcast({ t: "sl", u: a.u, host: this.snowHost() }, a.u); return; }
     if (a && a.g === "city") { if (a.dead) return; ws.serializeAttachment({ ...a, dead: true }); this.cityLeave(a); return; }
     if (a && a.g === "race") { const n = a.rq; this.raceLeave(ws); ws.serializeAttachment({ ...ws.deserializeAttachment(), dead: true, rq: 0 }); if (n) this.raceQueueInfo(n); return; }
     if (a && !a.dead && a.a) { this.endAdv(ws, false); ws.serializeAttachment({ ...ws.deserializeAttachment(), dead: true }); this.broadcast({ t: "l", u: a.u }, a.u); return; }
