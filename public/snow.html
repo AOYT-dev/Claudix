@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Снежки | Claudix</title>
+<meta name="description" content="Бой снежками во дворе Ржавой Гавани: против ботов или с друзьями по коду. Три попадания, и ты снеговик.">
+<meta name="theme-color" content="#24386a">
+<link rel="canonical" href="https://claudix.aoyt.workers.dev/snow.html">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@500;700&display=swap">
+<style>
+:root{--ink:#14264a;--ice:#bfe6ff;--hot:#ff5a4a;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:#24386a;color:#fff;font:500 16px/1.4 Onest,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,input{font:inherit}button{touch-action:manipulation;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#top{position:fixed;left:calc(12px + var(--sl));right:calc(12px + var(--sr));top:calc(8px + var(--st));display:flex;gap:8px;align-items:center;z-index:6}
+.chip{color:#fff;background:#14264acc;border:0;border-radius:999px;padding:10px 15px;font-weight:700;text-decoration:none;min-height:44px}#top .sp{flex:1}
+#time{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + var(--st));font:800 30px/44px Unbounded,sans-serif;pointer-events:none;z-index:5;text-shadow:0 2px 0 #0005;font-variant-numeric:tabular-nums}#time.low{color:#ffd23f}
+#score{position:fixed;left:calc(12px + var(--sl));top:calc(62px + var(--st));display:grid;gap:3px;pointer-events:none;z-index:4;font-size:14px}#score div{display:flex;align-items:center;gap:7px;background:#14264a99;border-radius:9px;padding:3px 10px 3px 7px}#score i{width:11px;height:11px;border-radius:50%}#score b{margin-left:auto;padding-left:10px;font-variant-numeric:tabular-nums}#score .me{background:#fff;color:var(--ink);font-weight:700}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}#tags div{position:absolute;left:0;top:0;text-align:center;font-weight:700;font-size:13px;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 2px #000}#tags span{display:block;font-size:12px;letter-spacing:1px}
+#big{position:fixed;left:0;right:0;top:34%;text-align:center;font:800 clamp(34px,9vw,80px)/1.05 Unbounded,sans-serif;pointer-events:none;opacity:0;z-index:4;text-shadow:0 4px 0 #0004}#big.on{animation:big .9s ease-out both}@keyframes big{0%{opacity:0;transform:scale(1.5)}20%,70%{opacity:1;transform:none}100%{opacity:0}}
+#feed{position:fixed;right:calc(12px + var(--sr));top:calc(62px + var(--st));display:grid;gap:4px;justify-items:end;pointer-events:none;z-index:4;font-size:14px;font-weight:700}#feed div{background:#14264a99;border-radius:9px;padding:4px 10px}
+#joy{position:fixed;width:124px;height:124px;border-radius:50%;border:3px solid #ffffff55;background:#ffffff14;left:calc(26px + var(--sl));bottom:calc(26px + var(--sb));z-index:3;pointer-events:none}#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#ffffffb0}
+#thr{position:fixed;right:calc(26px + var(--sr));bottom:calc(30px + var(--sb));width:112px;height:112px;border-radius:50%;border:0;z-index:4;background:#fff;color:var(--ink);font:800 14px Unbounded,sans-serif;box-shadow:inset -10px -12px 0 #cfe2f4,0 6px 18px #0006;touch-action:none}#thr:active{transform:scale(.94)}#thr.no{opacity:.5}#thr em{display:block;font-style:normal;font-size:20px;letter-spacing:3px;margin-top:3px;line-height:1}
+@media(hover:hover) and (pointer:fine){#joy{display:none}}
+#menu{position:fixed;inset:0;z-index:5;overflow:auto;touch-action:pan-y;display:grid;place-items:center;padding:calc(66px + var(--st)) calc(18px + var(--sr)) calc(18px + var(--sb)) calc(18px + var(--sl));background:linear-gradient(#24386a55,#14264ae0)}
+.in{width:min(480px,100%);display:grid;gap:12px}
+h1{margin:0;font:800 clamp(40px,12vw,76px)/1 Unbounded,sans-serif;letter-spacing:-.03em;text-shadow:0 5px 0 #0003}.in p{margin:0;font-size:17px}.in small{font-size:14px;opacity:.85}
+.big{font:800 20px Unbounded,sans-serif;border:0;border-radius:18px;min-height:62px;padding:0 24px;background:var(--hot);color:#fff;box-shadow:0 5px 0 #a82a1e}.big:active{transform:translateY(3px);box-shadow:0 2px 0 #a82a1e}.big[disabled]{background:#5a6a8a;box-shadow:none}.big.ice{background:var(--ice);color:var(--ink);box-shadow:0 5px 0 #6fa8cf}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#0c1a36aa;padding:4px;border-radius:14px}.seg button{border:0;border-radius:11px;min-height:44px;background:none;color:#fff;font-weight:700;padding:4px 6px;line-height:1.15}.seg button.on{background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>label{flex:1 1 90px;font-weight:700}.row .seg{flex:3 1 230px}
+#code{width:7.4em;flex:1;min-height:50px;border-radius:14px;border:2px solid #ffffff55;background:#0c1a36;color:#fff;font-weight:700;font-size:22px;letter-spacing:.2em;text-align:center;text-transform:uppercase}.btn{border:0;border-radius:14px;min-height:50px;padding:0 20px;background:#ffffff26;color:#fff;font-weight:700}
+#who{display:grid;gap:5px}#who div{background:#0c1a36aa;border-radius:11px;padding:9px 13px;font-weight:700}#rc{font:800 44px/1 Unbounded,sans-serif;letter-spacing:.12em;color:var(--ice)}
+#tab{display:grid;gap:4px}#tab div{display:flex;gap:10px;background:#0c1a36aa;border-radius:11px;padding:9px 13px;font-weight:700}#tab div.me{background:#fff;color:var(--ink)}#tab b{margin-left:auto}
+#msg{min-height:1.4em;color:#ffd23f;font-weight:700}
+@media(orientation:portrait){#time{top:calc(58px + var(--st))}#feed{top:calc(104px + var(--st))}.chip{padding:10px 12px;font-size:15px}}
+@media(orientation:landscape) and (max-height:480px){#menu{padding-top:calc(58px + var(--st))}.in{width:min(620px,100%);gap:8px}h1{font-size:36px}.big{min-height:52px}#joy{width:108px;height:108px}#thr{width:98px;height:98px}#score{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="top"><a class="chip" href="./">← Claudix</a><button class="chip" id="quit" type="button" hidden>Закончить</button><span class="sp"></span><button class="chip" id="snd" type="button"></button><span class="cx-lang-slot"></span></div>
+<div id="time" hidden></div><div id="score" hidden></div><div id="tags"></div><div id="feed" aria-live="polite"></div><div id="big"></div>
+<div id="joy" hidden><i></i></div><button id="thr" type="button" hidden><span>Бросок</span><em id="am"></em></button>
+<div id="menu">
+  <div class="in" id="mMain"><h1>Снежки</h1><p>Три попадания, и соперник превращается в снеговика. Прячься за крепостями и не стой на месте.</p>
+    <div class="row"><label>Боты</label><div class="seg" id="sLvl"><button data-v="0" type="button">Лёгкие</button><button data-v="1" type="button">Обычные</button><button data-v="2" type="button">Злые</button></div></div>
+    <button class="big" id="goBot" type="button">Играть с ботами</button><button class="big ice" id="goNet" type="button">Играть с другом</button><small id="rec"></small></div>
+  <div class="in" id="mNet" hidden><h1>С другом</h1><p id="netP">Создай комнату и скажи другу код. Или впиши код, который дал он.</p><button class="big" id="mk" type="button">Создать комнату</button><div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="КОД" aria-label="Код комнаты"><button class="btn" id="join" type="button">Зайти</button></div><div id="msg" role="status"></div><button class="btn" id="back" type="button">Назад</button></div>
+  <div class="in" id="mRoom" hidden><p>Код комнаты:</p><div id="rc"></div><div id="who"></div>
+    <div id="hostBox" class="in"><div class="row"><label>Режим</label><div class="seg" id="sMode"><button data-v="ffa" type="button">Каждый за себя</button><button data-v="team" type="button">Вместе против ботов</button></div></div><div class="row"><label>Боты</label><div class="seg" id="sBots"><button data-v="0" type="button">0</button><button data-v="1" type="button">1</button><button data-v="2" type="button">2</button><button data-v="3" type="button">3</button><button data-v="4" type="button">4</button></div></div><div class="row"><label>Сила ботов</label><div class="seg" id="sLvl2"><button data-v="0" type="button">Лёгкие</button><button data-v="1" type="button">Обычные</button><button data-v="2" type="button">Злые</button></div></div><button class="big" id="run" type="button">Начать бой</button></div>
+    <p id="wait" hidden></p><button class="btn" id="leave" type="button">Выйти из комнаты</button></div>
+  <div class="in" id="mEnd" hidden><h1 id="eT"></h1><div id="tab"></div><button class="big" id="again" type="button">Ещё бой</button><button class="btn" id="home" type="button">В меню</button></div>
+</div>
+<script src="lang.js"></script>
+<script src="claudix.js"></script>
+<script src="gamepad.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="snow.js"></script>
+</body>
+</html>
