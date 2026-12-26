@@ -317,7 +317,7 @@ async function giftTo(env, b) {
 // w — сколько монет Лиги стоит одна единица; key — где валюта лежит в сохранении игры.
 // Деньги Гавани живут на устройстве (открытый мир), их списывает и зачисляет сама страница, сервер считает курс и лимит.
 const TRADE = { liga: { w: 1, key: "money" }, viraj: { w: 1.25, key: "coins" }, gavan: { w: 1, key: null }, nitro: { w: 5, key: "caps" } };
-const TRADE_IDS = Object.keys(TRADE), TRADE_FEE = 40, TRADE_FEE_DAY = 20, TRADE_LIMIT = 5000, TRADE_END = Date.UTC(2027, 1, 1, 22, 0, 0); // до конца 1 февраля 2027 (UTC+2)
+const TRADE_IDS = Object.keys(TRADE), TRADE_FEE = 40, TRADE_FEE_DAY = 20, TRADE_LIMIT = 20000, TRADE_END = Date.UTC(2027, 1, 1, 22, 0, 0); // до конца 1 февраля 2027 (UTC+2)
 const tradeDay = (now) => Math.floor((now + 2 * 3600e3) / 864e5), tradeStar = (day) => ["gavan", "viraj", "nitro", "liga"][day % 4];
 export function tradeCount(from, to, n, day) { const fee = tradeStar(day) === to ? TRADE_FEE_DAY : TRADE_FEE; return { fee, got: Math.floor(n * TRADE[from].w * (100 - fee) / 100 / TRADE[to].w + 1e-9) }; }
 async function trade(env, me, req, path) {
@@ -742,6 +742,7 @@ const snowPub = (a) => ({ u: a.u, n: a.n, x: a.x, z: a.z, f: a.f, v: a.v, hp: a.
 const ADV_RELAY = ["ap", "ae", "ah", "ax", "aa", "ar"];
 // Halloween Adventure пока на проверке: в очередь пускаем только этих игроков (uid). Пустой список = всех.
 const ADV_ALLOW = [];
+const power = (v) => Math.max(0, Math.min(25, Math.floor(+v || 0)));
 const lim = (v, l) => (Number.isFinite(v) ? Math.max(-l, Math.min(l, v)) : 0);
 const r2 = (v) => Math.round(v * 100) / 100;
 const cityPub = (a) => ({ u: a.u, n: a.n, x: a.x, z: a.z, h: a.h, m: a.m, v: a.v, s: a.s, c: a.c, k: a.k, ...(a.b ? { b: 1, w: a.w || "", g: a.g2 | 0, hp: a.hp == null ? 100 : a.hp } : {}) });
@@ -826,6 +827,14 @@ export class Room {
     this.sendTo(ws, { t: "ds", s: 0, o: { u: b.u, n: b.n, h: b.dh }, fr: a.fr ? 1 : 0 });
     this.sendTo(w, { t: "ds", s: 1, o: { u: a.u, n: a.n, h: a.dh }, fr: a.fr ? 1 : 0 });
   }
+  // «Десятый» вдвоём: та же пара, что в приключении, но у обоих одна миссия
+  pairTen(ws, a, w, b, mi) {
+    a.aq = b.aq = a.q = b.q = a.tq = b.tq = 0; a.iv = b.iv = ""; a.a = b.u; b.a = a.u;
+    ws.serializeAttachment(a); w.serializeAttachment(b);
+    this.broadcast({ t: "l", u: a.u }); this.broadcast({ t: "l", u: b.u });
+    this.sendTo(ws, { t: "as", s: 0, kind: "ten", c: "ten", mi, o: { u: b.u, n: b.n, p: b.ap } });
+    this.sendTo(w, { t: "as", s: 1, kind: "ten", c: "ten", mi, o: { u: a.u, n: a.n, p: a.ap } });
+  }
   // приглашения друзей: только тем, кто в друзьях (st 2) и сейчас в комнате
   async friendMsg(ws, m) {
     let a = ws.deserializeAttachment();
@@ -834,7 +843,7 @@ export class Room {
     if (m.t === "fi") {
       if (!HERO_IDS.includes(m.id) || a.d || a.a) return;
       const now = Date.now();
-      if (now - (a.ivs || 0) < 1500) return;
+      if (now - (a.ivs || 0) < 1500) { this.sendTo(ws, { t: "fx", u: to, r: "fast" }); return; }
       const fr = await this.env.DB.prepare("SELECT st FROM friends WHERE uid = ?1 AND fid = ?2").bind(a.u, to).first();
       a = ws.deserializeAttachment();
       if (!a || a.dead || a.d || a.a) return;
@@ -844,9 +853,10 @@ export class Room {
       const b = o.deserializeAttachment();
       if (b.d || b.a) { this.sendTo(ws, { t: "fx", u: to, r: "busy" }); return; }
       if (a.q) a.q = 0;
-      a.iv = to; a.ivt = now; a.ivs = now; a.dh = m.id;
+      const mi = Math.max(0, Math.min(5, m.mi | 0));
+      a.iv = to; a.ivt = now; a.ivs = now; a.dh = m.id; a.tq = 0; a.ivg = m.g === "ten" ? mi + 1 : 0; if (a.ivg) a.ap = power(m.p);
       ws.serializeAttachment(a);
-      this.sendTo(o, { t: "fi", u: a.u, n: a.n, h: m.id });
+      this.sendTo(o, a.ivg ? { t: "fi", u: a.u, n: a.n, h: m.id, g: "ten", mi } : { t: "fi", u: a.u, n: a.n, h: m.id });
       this.sendTo(ws, { t: "fw", u: to });
       return;
     }
@@ -860,13 +870,14 @@ export class Room {
     // ответ на приглашение от to
     const fresh = b && b.iv === a.u && Date.now() - (b.ivt || 0) < 90e3;
     if (m.t === "fn") {
-      if (fresh) { b.iv = ""; o.serializeAttachment(b); this.sendTo(o, { t: "fx", u: a.u, r: "no" }); }
+      if (fresh) { b.iv = ""; o.serializeAttachment(b); this.sendTo(o, { t: "fx", u: a.u, r: ["vk", "sl", "mi"].includes(m.r) ? m.r : "no" }); }
       return;
     }
     if (m.t === "fa") {
       if (!HERO_IDS.includes(m.id)) return;
       if (!fresh || b.d || b.a) { this.sendTo(ws, { t: "fx", u: to, r: "gone" }); return; }
       if (a.d || a.a) return;
+      if (b.ivg) { a.ap = power(m.p); this.pairTen(o, b, ws, a, b.ivg - 1); return; }
       a.dh = m.id; b.fr = 1; a.fr = 1;
       this.pairDuel(o, b, ws, a);
     }
@@ -951,7 +962,7 @@ export class Room {
     if (m.t === "fi" || m.t === "fa" || m.t === "fn" || m.t === "fic") return this.friendMsg(ws, m);
     if (m.t === "aq" && HERO_IDS.includes(m.id)) {
       if (a.d || a.a || (ADV_ALLOW.length && !ADV_ALLOW.includes(a.u))) return;
-      a.ah = m.id; a.ap = Math.max(0, Math.min(25, Math.floor(+m.p || 0)));
+      a.ah = m.id; a.ap = power(m.p); a.tq = 0;
       if (m.solo) {
         a.a = "@"; a.aq = 0; ws.serializeAttachment(a);
         this.broadcast({ t: "l", u: a.u }, a.u);
@@ -959,6 +970,13 @@ export class Room {
       } else { a.aq = 1; ws.serializeAttachment(a); this.tryMatchAdv(ws); }
       return;
     }
+    if (m.t === "tq") { // ищу напарника в «Десятый»: миссия та, что открыта у обоих
+      if (a.d || a.a) return;
+      const mi = Math.max(0, Math.min(5, m.mi | 0)); a.ap = power(m.p); a.q = 0; a.aq = 0;
+      for (const w of this.live()) { const b = w.deserializeAttachment(); if (b.u !== a.u && b.tq && !b.d && !b.a) { this.pairTen(w, b, ws, a, Math.min(mi, b.tq - 1)); return; } }
+      a.tq = mi + 1; ws.serializeAttachment(a); return;
+    }
+    if (m.t === "tqc") { if (a.tq) { a.tq = 0; ws.serializeAttachment(a); } return; }
     if (m.t === "aqc") { if (a.aq) { a.aq = 0; ws.serializeAttachment(a); } return; }
     if (m.t === "aend") { this.endAdv(ws, true); return; }
     if (a.a) return; // в подземелье общая комната игрока не видит
@@ -983,7 +1001,7 @@ export class Room {
       this.broadcast({ t: "h", u: a.u, h: a.h }, a.u);
     } else if (m.t === "q" && HERO_IDS.includes(m.id)) {
       if (a.d || a.a) return;
-      a.q = 1; a.dh = m.id;
+      a.q = 1; a.tq = 0; a.dh = m.id;
       ws.serializeAttachment(a);
       this.tryMatch(ws);
     } else if (m.t === "qc") {
