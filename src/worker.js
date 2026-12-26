@@ -985,11 +985,22 @@ export class Room {
   webSocketError(ws) { this.drop(ws); }
 }
 
+const VR_MARK = "59058b6e8951d1e0837c984207fd6bb109059b77342f67e32e9913847dd902a2";
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     // подтверждение сайта для Google Search Console: отдаём ровно по этому адресу, без перенаправления на адрес без .html
     if (url.pathname === "/google5897fb2d02140506.html") return new Response("google-site-verification: google5897fb2d02140506.html", { headers: { "content-type": "text/html; charset=utf-8" } });
+    // Гавань VR открывается только по секретному адресу. Здесь лежит его отпечаток: сам адрес по нему не узнать.
+    if (/^\/gavan-vr(\.html)?\/?$/i.test(url.pathname)) return new Response("Not found", { status: 404 });
+    if (/^\/vr-[a-z0-9-]{20,40}$/.test(url.pathname) && req.method === "GET") {
+      const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("claudix-vr|" + url.pathname));
+      if ([...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("") === VR_MARK) {
+        const r = await env.ASSETS.fetch(new Request(new URL("/gavan-vr", url), { headers: { accept: "text/html" } }));
+        return new Response(r.body, { status: r.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer" } });
+      }
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     try {
       await init(env);
