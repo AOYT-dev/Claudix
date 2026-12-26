@@ -742,6 +742,10 @@ const snowPub = (a) => ({ u: a.u, n: a.n, x: a.x, z: a.z, f: a.f, v: a.v, hp: a.
 const ADV_RELAY = ["ap", "ae", "ah", "ax", "aa", "ar"];
 // Halloween Adventure пока на проверке: в очередь пускаем только этих игроков (uid). Пустой список = всех.
 const ADV_ALLOW = [];
+// бои: t2…t7 — команды, f3…f5 — каждый сам за себя. Врагов нет, пустые места занимают боты, их и счёт ведёт хост (первый из живых игроков)
+const BT_MODE = /^(t[2-7]|f[3-5])$/, btSize = (md) => (md[0] === "t" ? 2 : 1) * +md[1];
+const BT_BOTS = ["cobalt", "storm", "shade", "graviton", "flame", "abyss", "virus", "phantom", "titan", "chronos", "sol", "sirius", "beta"], BT_HOST = ["bs", "sc", "end"];
+const btHero = (id) => (HERO_IDS.includes(id) && id !== "keeper" ? id : "cobalt");
 const power = (v) => Math.max(0, Math.min(25, Math.floor(+v || 0)));
 const lim = (v, l) => (Number.isFinite(v) ? Math.max(-l, Math.min(l, v)) : 0);
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -801,6 +805,7 @@ export class Room {
   endAdv(ws, back) {
     const a = ws.deserializeAttachment();
     if (!a || !a.a) return;
+    if (a.b) { const id = a.b, L = this.battle(id).filter((q) => q.a.u !== a.u); for (const q of L) this.sendTo(q.ws, { t: "bx", u: a.u, host: L[0].a.u }); a.b = ""; }
     const mate = a.a !== "@" ? this.sockOf(a.a) : null;
     a.a = ""; a.aq = 0; ws.serializeAttachment(a);
     if (back) this.broadcast({ t: "j", p: pub(a) }, a.u);
@@ -819,7 +824,7 @@ export class Room {
     }
   }
   pairDuel(ws, a, w, b) {
-    a.q = 0; b.q = 0; a.iv = ""; b.iv = ""; a.d = b.u; b.d = a.u; a.dl = Date.now(); b.dl = a.dl;
+    a.bq = b.bq = ""; a.q = 0; b.q = 0; a.iv = ""; b.iv = ""; a.d = b.u; b.d = a.u; a.dl = Date.now(); b.dl = a.dl;
     ws.serializeAttachment(a); w.serializeAttachment(b);
     // обоих убираем из общей комнаты
     this.broadcast({ t: "l", u: a.u });
@@ -827,9 +832,52 @@ export class Room {
     this.sendTo(ws, { t: "ds", s: 0, o: { u: b.u, n: b.n, h: b.dh }, fr: a.fr ? 1 : 0 });
     this.sendTo(w, { t: "ds", s: 1, o: { u: a.u, n: a.n, h: a.dh }, fr: a.fr ? 1 : 0 });
   }
+  // ---- отряд друзей и бои ----
+  atts() { return this.live().map((ws) => ({ ws, a: ws.deserializeAttachment() })); }
+  squad(uid) { return this.atts().filter((q) => q.a.sq && q.a.sq === uid); }
+  squadSay(uid) {
+    const L = this.squad(uid); if (L.length === 1) { L[0].a.sq = ""; L[0].ws.serializeAttachment(L[0].a); this.sendTo(L[0].ws, { t: "sq", l: "", m: [] }); return; }
+    for (const q of L) this.sendTo(q.ws, { t: "sq", l: uid, m: L.map((x) => ({ u: x.a.u, n: x.a.n, h: x.a.bh || "cobalt" })) });
+  }
+  squadLeave(ws) {
+    const a = ws.deserializeAttachment(); if (!a || !a.sq) return; const id = a.sq; this.queueStop(a); const b = ws.deserializeAttachment(); b.sq = ""; ws.serializeAttachment(b); this.sendTo(ws, { t: "sq", l: "", m: [] });
+    if (id === a.u) { for (const q of this.squad(id)) { q.a.sq = ""; q.ws.serializeAttachment(q.a); this.sendTo(q.ws, { t: "sq", l: "", m: [] }); } } else this.squadSay(id);
+  }
+  // снять с поиска всю группу игрока
+  queueStop(a) {
+    if (!a.bq) return; const md = a.bq, g = a.bg; for (const q of this.atts()) if (q.a.bq && q.a.bg === g) { q.a.bq = ""; q.ws.serializeAttachment(q.a); this.sendTo(q.ws, { t: "bqn", n: 0, of: 0 }); } this.queueSay(md);
+  }
+  queueSay(md) { const L = this.atts().filter((q) => q.a.bq === md && !q.a.a && !q.a.d); for (const q of L) this.sendTo(q.ws, { t: "bqn", n: L.length, of: btSize(md), md }); return L; }
+  battleGo(md, only) { // only — группа играет без чужих
+    const max = btSize(md), G = new Map(); for (const q of this.atts()) { if (q.a.bq !== md || q.a.a || q.a.d || (only && q.a.bg !== only)) continue; if (!G.has(q.a.bg)) G.set(q.a.bg, []); G.get(q.a.bg).push(q); }
+    const pick = []; for (const g of G.values()) if (pick.reduce((n, x) => n + x.length, 0) + g.length <= max) pick.push(g); if (!pick.length) return; pick.sort((x, y) => y.length - x.length); for (const g of pick) g.sort((x, y) => (y.a.u === y.a.bg) - (x.a.u === x.a.bg));
+    const ffa = md[0] === "f", N = +md[1], T = ffa ? [] : [[], []], L = []; for (const g of pick) for (const q of g) { let tm; if (ffa) tm = L.length; else { const home = T[0].some((x) => x.a.bg === q.a.bg) ? 0 : T[1].some((x) => x.a.bg === q.a.bg) ? 1 : -1; tm = home >= 0 && T[home].length < N ? home : T[0].length <= T[1].length ? 0 : 1; if (T[tm].length >= N) tm = 1 - tm; T[tm].push(q); } L.push({ q, tm }); }
+    const used = {}, free = (tm) => { const u = used[tm] || (used[tm] = new Set()), P = BT_BOTS.filter((h) => !u.has(h)); return P[Math.floor(Math.random() * P.length)]; };
+    const id = Math.random().toString(36).slice(2, 10), roster = [], k = (tm) => (ffa ? 0 : tm);
+    L.forEach(({ q, tm }) => { const u = used[k(tm)] || (used[k(tm)] = new Set()); let h = btHero(q.a.bh); if (!ffa && u.has(h)) h = free(k(tm)); u.add(h); roster.push({ u: q.a.u, n: q.a.n, h, tm }); });
+    let b = 0; const bot = (tm) => { const h = free(k(tm)); used[k(tm)].add(h); roster.push({ u: "*" + ++b, n: "", h, tm, b: 1 }); }; if (ffa) for (let i = L.length; i < N; i++) bot(i); else for (const tm of [0, 1]) for (let i = T[tm].length; i < N; i++) bot(tm);
+    L.forEach(({ q }, i) => { const a = q.a; a.bq = ""; a.q = a.aq = a.tq = 0; a.iv = ""; a.a = "@"; a.b = id; a.bi = i; q.ws.serializeAttachment(a); }); for (const { q } of L) { this.broadcast({ t: "l", u: q.a.u }); this.sendTo(q.ws, { t: "bt", md, host: L[0].q.a.u, L: roster }); } this.queueSay(md);
+  }
+  battle(id) { return this.atts().filter((q) => q.a.b === id).sort((x, y) => x.a.bi - y.a.bi); }
+  battleMsg(ws, a, m, data) {
+    const k = m.k, now = Date.now(), key = a.u + "b" + (k === "p" || k === "bs" ? k : "x"), W = this.rl.get(key);
+    if (k === "p" || k === "bs") { if (now - (W || 0) < 45) return; this.rl.set(key, now); } else { const w = W && now - W[0] < 1000 ? W : [now, 0]; if (++w[1] > 120) return; this.rl.set(key, w); }
+    const L = this.battle(a.b), host = L[0].a.u; if ((BT_HOST.includes(k) || m.b) && host !== a.u) return; data = data.trim(); const out = data.slice(0, -1) + ',"u":"' + a.u + '"}';
+    if (k === "h") { const to = L.find((q) => q.a.u === m.to) || L[0]; if (to.ws !== ws) try { to.ws.send(out); } catch (e) { /* закрыт */ } return; }
+    for (const q of L) if (q.ws !== ws) try { q.ws.send(out); } catch (e) { /* закрыт */ }
+  }
+  battleAsk(ws, a, m) {
+    if (m.t === "bhero") { a.bh = btHero(m.id); ws.serializeAttachment(a); if (a.sq) this.squadSay(a.sq); return; }
+    if (m.t === "sqx") { this.squadLeave(ws); return; } if (m.t === "bqc") { this.queueStop(a); return; }
+    if (m.t === "bh") { if (!a.b) return; a.bi += 100; ws.serializeAttachment(a); const L = this.battle(a.b); for (const q of L) this.sendTo(q.ws, { t: "bx", u: "", host: L[0].a.u }); return; }
+    if (a.d || a.a) return; if (m.t === "bgo") { if (a.bq) this.battleGo(a.bq); return; }
+    if (m.t !== "bq" || !BT_MODE.test(m.md) || (a.sq && a.sq !== a.u)) return; a.bh = btHero(m.id); a.bg = a.u; ws.serializeAttachment(a);
+    const G = (a.sq ? this.squad(a.u) : [{ ws, a }]).filter((q) => !q.a.a && !q.a.d); if (G.length > btSize(m.md)) { this.sendTo(ws, { t: "bqn", n: -1, of: btSize(m.md) }); return; }
+    for (const q of G) { if (q.a.u === a.u) q.a = a; q.a.bq = m.md; q.a.bg = a.u; q.a.q = q.a.aq = q.a.tq = 0; q.ws.serializeAttachment(q.a); } if (!m.pub) { this.battleGo(m.md, a.u); return; } if (this.queueSay(m.md).length >= btSize(m.md)) this.battleGo(m.md);
+  }
   // «Десятый» вдвоём: та же пара, что в приключении, но у обоих одна миссия
   pairTen(ws, a, w, b, mi) {
-    a.aq = b.aq = a.q = b.q = a.tq = b.tq = 0; a.iv = b.iv = ""; a.a = b.u; b.a = a.u;
+    a.bq = b.bq = ""; a.aq = b.aq = a.q = b.q = a.tq = b.tq = 0; a.iv = b.iv = ""; a.a = b.u; b.a = a.u;
     ws.serializeAttachment(a); w.serializeAttachment(b);
     this.broadcast({ t: "l", u: a.u }); this.broadcast({ t: "l", u: b.u });
     this.sendTo(ws, { t: "as", s: 0, kind: "ten", c: "ten", mi, o: { u: b.u, n: b.n, p: b.ap } });
@@ -854,9 +902,9 @@ export class Room {
       if (b.d || b.a) { this.sendTo(ws, { t: "fx", u: to, r: "busy" }); return; }
       if (a.q) a.q = 0;
       const mi = Math.max(0, Math.min(5, m.mi | 0));
-      a.iv = to; a.ivt = now; a.ivs = now; a.dh = m.id; a.tq = 0; a.ivg = m.g === "ten" ? mi + 1 : 0; if (a.ivg) a.ap = power(m.p);
+      a.iv = to; a.ivt = now; a.ivs = now; a.dh = m.id; a.tq = 0; a.ivg = m.g === "ten" ? mi + 1 : m.g === "bt" && BT_MODE.test(m.md) ? m.md : 0; if (a.ivg) a.ap = power(m.p); if (typeof a.ivg === "string") a.bh = btHero(m.id);
       ws.serializeAttachment(a);
-      this.sendTo(o, a.ivg ? { t: "fi", u: a.u, n: a.n, h: m.id, g: "ten", mi } : { t: "fi", u: a.u, n: a.n, h: m.id });
+      this.sendTo(o, typeof a.ivg === "string" ? { t: "fi", u: a.u, n: a.n, h: m.id, g: "bt", md: a.ivg } : a.ivg ? { t: "fi", u: a.u, n: a.n, h: m.id, g: "ten", mi } : { t: "fi", u: a.u, n: a.n, h: m.id });
       this.sendTo(ws, { t: "fw", u: to });
       return;
     }
@@ -877,6 +925,10 @@ export class Room {
       if (!HERO_IDS.includes(m.id)) return;
       if (!fresh || b.d || b.a) { this.sendTo(ws, { t: "fx", u: to, r: "gone" }); return; }
       if (a.d || a.a) return;
+      if (typeof b.ivg === "string") { // в отряд
+        this.squadLeave(ws); a = ws.deserializeAttachment(); this.queueStop(b); const b2 = o.deserializeAttachment(), id = b2.sq || b2.u; if (this.squad(id).length >= 14) { this.sendTo(ws, { t: "fx", u: to, r: "gone" }); return; }
+        b2.sq = id; b2.iv = ""; o.serializeAttachment(b2); a.sq = id; a.bh = btHero(m.id); a.q = a.aq = a.tq = 0; ws.serializeAttachment(a); this.squadSay(id); return;
+      }
       if (b.ivg) { a.ap = power(m.p); this.pairTen(o, b, ws, a, b.ivg - 1); return; }
       a.dh = m.id; b.fr = 1; a.fr = 1;
       this.pairDuel(o, b, ws, a);
@@ -904,7 +956,7 @@ export class Room {
     // тот же аккаунт открыл вторую вкладку: старую выкидываем
     for (const w of this.ctx.getWebSockets()) {
       const a = w.deserializeAttachment();
-      if (a && a.u === uid && !a.dead) { w.serializeAttachment({ ...a, dead: true }); try { w.close(4000, "replaced"); } catch (e) { /* ничего */ } }
+      if (a && a.u === uid && !a.dead) { if (!a.g && (a.a || a.sq || a.bq)) { this.queueStop(a); this.squadLeave(w); this.endAdv(w, false); } w.serializeAttachment({ ...a, dead: true }); try { w.close(4000, "replaced"); } catch (e) { /* ничего */ } }
     }
     const others = this.live();
     const cityMode = req.headers.get("x-mode") === "city";
@@ -958,7 +1010,9 @@ export class Room {
       if (o && o.deserializeAttachment().a === a.u) { try { o.send(data); } catch (e) { /* сокет уже закрыт */ } }
       return;
     }
+    if (m.t === "bm") { if (a.b) this.battleMsg(ws, a, m, data); return; }
     if (data.length > 300) return;
+    if (["bhero", "sqx", "bq", "bqc", "bgo", "bh"].includes(m.t)) { this.battleAsk(ws, a, m); return; }
     if (m.t === "fi" || m.t === "fa" || m.t === "fn" || m.t === "fic") return this.friendMsg(ws, m);
     if (m.t === "aq" && HERO_IDS.includes(m.id)) {
       if (a.d || a.a || (ADV_ALLOW.length && !ADV_ALLOW.includes(a.u))) return;
@@ -1183,6 +1237,7 @@ export class Room {
     if (a && a.g === "snow") { if (a.dead) return; ws.serializeAttachment({ ...a, dead: true }); this.broadcast({ t: "sl", u: a.u, host: this.snowHost() }, a.u); return; }
     if (a && a.g === "city") { if (a.dead) return; ws.serializeAttachment({ ...a, dead: true }); this.cityLeave(a); return; }
     if (a && a.g === "race") { const n = a.rq; this.raceLeave(ws); ws.serializeAttachment({ ...ws.deserializeAttachment(), dead: true, rq: 0 }); if (n) this.raceQueueInfo(n); return; }
+    if (a && !a.dead && (a.sq || a.bq)) { this.queueStop(a); this.squadLeave(ws); }
     if (a && !a.dead && a.a) { this.endAdv(ws, false); ws.serializeAttachment({ ...ws.deserializeAttachment(), dead: true }); this.broadcast({ t: "l", u: a.u }, a.u); return; }
     if (a && !a.dead) {
       if (a.d) {

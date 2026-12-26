@@ -136,6 +136,7 @@ body.team #btnRapid { bottom: 300px; } body.team #btnShield { bottom: 304px; }
 #duoCard { position: absolute; z-index: 30; left: 0; right: 0; top: 50%; height: 34vh; margin-top: -17vh; display: flex; align-items: center; justify-content: center; gap: 2vw; pointer-events: none; opacity: 0; overflow: hidden; background: linear-gradient(90deg, transparent, var(--hc, #ffc933) 18%, #0b0f1c 34%, #0b0f1c 66%, var(--hc, #ffc933) 82%, transparent); clip-path: polygon(0 22%, 100% 0, 100% 78%, 0 100%); } #duoCard b { font: 900 clamp(1.4rem, 5vw, 3.6rem)/1 var(--font-display); color: #fff; text-transform: uppercase; text-align: center; text-shadow: 0 0 24px var(--hc, #ffc933), 0 4px 0 #000; } #duoCard img { height: 135%; object-fit: contain; } #duoCard.on { animation: duoC 1.05s ease-out; } #duoCard.on #dcA { animation: duoA 1.05s ease-out; } #duoCard.on #dcB { animation: duoB 1.05s ease-out; } @keyframes duoC { 0% { opacity: 0; } 12%, 78% { opacity: 1; } 100% { opacity: 0; } } @keyframes duoA { 0% { transform: translateX(-60vw); } 22% { transform: none; } } @keyframes duoB { 0% { transform: translateX(60vw); } 22% { transform: none; } }
 #tenOv { z-index: 40; background: rgba(4,6,12,.86); display: flex; align-items: center; justify-content: center; padding: 12px; } #tenOv[hidden] { display: none; } #tenOv .tbox { width: min(1080px, 100%); max-height: 100%; overflow: auto; } #tenOv header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; } #tenOv header small { color: #9fb0d0; } #tenOv h2 { margin: 0; font: 900 clamp(1.8rem, 5vw, 3.2rem)/1 var(--font-display); color: #f2f5fb; } #tenL { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 #tenF { position: sticky; bottom: 0; z-index: 3; margin-top: 14px; box-shadow: 0 -10px 24px rgba(4,6,12,.8); padding: 14px; border-radius: 14px; background: rgba(16,22,38,.92); display: grid; grid-template-columns: 1fr auto; gap: 10px 14px; align-items: center; } #tenF[hidden] { display: none; } #tenF p { margin: 0; color: #dfe7f6; } #tenF .act { margin: 0; } #tfL { grid-column: 1 / -1; display: grid; gap: 8px; } #tfL:empty { display: none; } .tm.on { border-color: #ffc933; box-shadow: 0 0 0 2px #ffc933; } #btnDuo.call { animation: duoP .32s ease-in-out infinite alternate; box-shadow: 0 0 34px #fff; } #tenCh button.on { box-shadow: 0 0 0 3px #ffc933; }
+#btM { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; } #btM .act { margin: 0; padding: 9px 4px; font-size: .95rem; } #btM small { grid-column: 1 / -1; color: #9fb0d0; text-align: left; } #btM .act.on { outline: 3px solid #ffc933; } #btL { display: grid; gap: 6px; text-align: left; } #btL:empty { display: none; } #btL h4 { margin: 4px 0 0; font-size: .85rem; color: #9fb0d0; } #btFeed { position: absolute; z-index: 6; right: calc(var(--gutter-r, 10px) + 8px); top: 66px; display: grid; gap: 4px; justify-items: end; pointer-events: none; font: 700 .8rem var(--font-display); color: #fff; } body.bt .earn .coin { display: none; } body.bt #foeEl, body.bt #hpTxt { color: #fff; text-shadow: 0 1px 4px #000, 0 0 2px #000; } #btGo { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -8px 18px rgba(8,12,22,.9); } #btFeed div { padding: 3px 9px; border-radius: 9px; background: rgba(8,12,22,.66); } #btFeed b { font-weight: 700; }
 body.scene .btn, body.scene #joyzone { visibility: hidden; }
 .tm { position: relative; min-height: 196px; padding: 14px 14px 12px; text-align: left; border: 1px solid rgba(255,255,255,.18); border-radius: 14px; overflow: hidden; color: #fff; font: inherit; cursor: pointer; background: linear-gradient(120deg, color-mix(in srgb, var(--a) 34%, #0a0e18), #0a0e18 55%, color-mix(in srgb, var(--b) 34%, #0a0e18)); display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; } .tm .im { position: absolute; right: -6px; top: -6px; display: flex; opacity: .92; } .tm .im img { height: 112px; margin-left: -30px; } .tm::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, #0a0e18 42%); } .tm > b, .tm > small, .tm > em { z-index: 1; } .tm > i { position: absolute; left: 12px; top: 6px; font: 900 2.6rem/1 var(--font-display); font-style: normal; opacity: .35; } .tm b { font: 700 1.2rem/1.1 var(--font-display); position: relative; } .tm small { color: #c6d0e4; font-size: .84rem; line-height: 1.25; position: relative; } .tm em { font-style: normal; font-size: .8rem; color: #ffd98a; position: relative; } .tm.lock { filter: grayscale(1); opacity: .5; cursor: default; } .tm.lock .im { display: none; } .tm.ok { border-color: #4be07a; } .tm:not(.lock):hover, .tm:focus-visible { border-color: #fff; outline: none; transform: translateY(-2px); }
 #tenCh { position: absolute; z-index: 45; left: 0; right: 0; bottom: 7vh; display: grid; gap: 12px; justify-items: center; padding: 0 14px; } #tenCh[hidden] { display: none; } #tenCh p { margin: 0; font: 700 1.2rem var(--font-display); color: #fff; text-shadow: 0 2px 12px #000; } #tenCh div { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; } #tenCh button { min-width: 230px; padding: 14px 18px; border-radius: 14px; border: 2px solid #39ff88; background: rgba(6,18,12,.9); color: #fff; text-align: left; cursor: pointer; font: inherit; } #tenCh button + button { border-color: #e8ecf4; background: rgba(20,22,34,.92); } #tenCh b { display: block; font: 700 1.2rem var(--font-display); } #tenCh small { color: #c6d0e4; }
@@ -549,6 +550,20 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
     <button class="act sec" id="dClose" type="button">Закрыть</button>
   </div>
 </div>
+
+<div class="layer scrim" id="btOv" hidden>
+  <div class="ddlg">
+    <h2>Бои</h2>
+    <p id="btS"></p>
+    <div id="btM"></div>
+    <div class="dgrid" id="btH"></div>
+    <div id="btL"></div>
+    <button class="act sec" id="btPub" type="button"></button>
+    <button class="act" id="btGo" type="button"></button>
+    <button class="act sec" id="btX" type="button">Закрыть</button>
+  </div>
+</div>
+<div id="btFeed" aria-hidden="true"></div>
 
 <div class="layer scrim" id="frOv" hidden>
   <div class="ddlg frdlg">
@@ -4867,12 +4882,12 @@ function growHair(P, F, H, cover) {
       e.flash = 0.12; e.c.hitT = 0.2;
       popText(e.pos.x, e.pos.y + 2.8, e.pos.z, String(dd), o.color || "#ffffff", o.big);
       burst(e.pos.x, e.pos.y + 1.5, e.pos.z, 0xffffff, 3, 4, 0.25, 0.14, 0.6);
-      if (player) netSend({ t: "dx", d: dd, x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) });
+      if (duel.bt) btHit(e, dd); else if (player) netSend({ t: "dx", d: dd, x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) });
       if (o.burn) {
         e.visBurn = Math.max(e.visBurn || 0, o.burn);
         if (!(e.burnLeft > 0)) {
           var bt = 0.5, bd = Math.max(1, Math.round((o.burnDps || 6) * 0.5));
-          addFx(o.burn, function (k, dt) { bt -= dt; if (bt > 0) return; bt = 0.5; if (duel && !duel.over && player) { popText(e.pos.x, e.pos.y + 2.6, e.pos.z, String(bd), "#ff9a3a", false); netSend({ t: "dx", d: bd, x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) }); } }, function () { e.burnLeft = 0; });
+          addFx(o.burn, function (k, dt) { bt -= dt; if (bt > 0) return; bt = 0.5; if (duel && !duel.over && player && !e.dead) { popText(e.pos.x, e.pos.y + 2.6, e.pos.z, String(bd), "#ff9a3a", false); if (duel.bt) btHit(e, bd); else netSend({ t: "dx", d: bd, x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) }); } }, function () { e.burnLeft = 0; });
         }
         e.burnLeft = o.burn;
       }
@@ -4985,7 +5000,7 @@ function growHair(P, F, H, cover) {
     }
   }
   function clampPos(v) {
-    var L = duel ? 13 : adv ? adv.R - 0.6 : ARENA - 0.5;
+    var L = duel ? duel.R || 13 : adv ? adv.R - 0.6 : ARENA - 0.5;
     if (v.x > L) v.x = L; else if (v.x < -L) v.x = -L;
     if (adv && adv.vats) for (var vi = 0; vi < adv.vats.length; vi++) { var vt = adv.vats[vi], vx = v.x - vt.position.x, vz = v.z - vt.position.z, vd = Math.hypot(vx, vz), vr = 1.75; if (vd < vr) { if (vd < 0.001) { vx = 1; vz = 0; vd = 1; } v.x = vt.position.x + vx / vd * vr; v.z = vt.position.z + vz / vd * vr; } }
     if (v.z > L) v.z = L; else if (v.z < -L) v.z = -L;
@@ -5067,7 +5082,7 @@ function growHair(P, F, H, cover) {
     if (p.kShield > 0) { if (Math.random() < 0.3) popText(p.pos.x, 3.2, p.pos.z, TR("щит"), "#39ff88", false); return; }
     if (p.rsT > 0 && !duel) { rwRicochet(p, d, fx == null ? p.pos.x : fx, fz == null ? p.pos.z : fz); return; }
     if (adv && adv.sun) d = Math.min(d, Math.max(0, p.hp - 1));
-    p.hp -= d; p.iframes = 0.25; buzz(p.hp <= 0 ? "warning" : "heavy");
+    p.hp -= d; p.iframes = duel && duel.bt ? 0.05 : 0.25; buzz(p.hp <= 0 ? "warning" : "heavy");
     popText(p.pos.x, 3.2, p.pos.z, "-" + Math.round(d), "#ff6b7a", false);
     burst(p.pos.x, 1.6, p.pos.z, 0xff4a5c, 6, 5, 0.35, 0.18, 0.8);
     shake = Math.max(shake, 0.3);
@@ -5083,6 +5098,7 @@ function growHair(P, F, H, cover) {
       banner(TR("Ты пал"), adv.mate && !adv.mate.dead ? (co() ? TR("Напарник может подойти и поднять тебя") : TR("Напарник ещё бьётся. В следующей комнате ты вернёшься")) : "");
       return;
     }
+    if (p.hp <= 0 && duel && duel.bt) { btDown(); return; }
     if (p.hp <= 0) { p.hp = 0; p.dead = true; mode = "dead"; deadT = duel ? 1e9 : 1.3; if (duel) netSend({ t: "dd" }); setGhost(false); burst(p.pos.x, 1.5, p.pos.z, p.def.accent, 14, 5, 0.8, 0.25, 1); knockDown(p.c); }
   }
   function nearest(x, z, maxD) {
@@ -5356,7 +5372,7 @@ function growHair(P, F, H, cover) {
       });
     },
     abyss: function (p) {
-      var L = (adv ? adv.R : duel ? 13 : ARENA) - 3;
+      var L = (adv ? adv.R : duel ? duel.R || 13 : ARENA) - 3;
       var hx = Math.max(-L, Math.min(L, p.pos.x + Math.sin(p.face) * 6)), hz = Math.max(-L, Math.min(L, p.pos.z + Math.cos(p.face) * 6));
       var tick = 0, DUR = 3.5, R = 11 * rm(), RC = 3 * rm(), RB = 4 * rm();
       var vis = blackHoleFx(hx, hz, R, p, DUR);
@@ -5389,7 +5405,7 @@ function growHair(P, F, H, cover) {
   var ABIL_DUR = { cobalt: 0.45, storm: 0.62, shade: 0.42, graviton: 0.75, flame: 0.72, abyss: 0.9, virus: 0.7, phantom: 0.5, titan: 0.85, chronos: 0.6, sol: 0.7, sirius: 0.6, beta: 0.5 };
   // чёрная дыра напарника или соперника: только картинка, урон считает он сам
   function holeVisual(x, z, f) {
-    var L = (adv ? adv.R : duel ? 13 : ARENA) - 3, hx = Math.max(-L, Math.min(L, x + Math.sin(f) * 6)), hz = Math.max(-L, Math.min(L, z + Math.cos(f) * 6));
+    var L = (adv ? adv.R : duel ? duel.R || 13 : ARENA) - 3, hx = Math.max(-L, Math.min(L, x + Math.sin(f) * 6)), hz = Math.max(-L, Math.min(L, z + Math.cos(f) * 6));
     var vis = blackHoleFx(hx, hz, 11, { pos: { x: x, z: z }, face: f }, 3.5);
     addFx(3.5, function (k, dt) { vis.tick(k, dt); }, function () { vis.done(); });
   }
@@ -5704,7 +5720,7 @@ function growHair(P, F, H, cover) {
   }
   // те же картинки у соперника и напарника (урон присылает сам Хранитель)
   function keeperVis(k, x, z, fa, who) {
-    var p = player, near = function (r) { return p && !p.dead && Math.hypot(p.pos.x - x, p.pos.z - z) <= r; };
+    var p = duel && duel.bt ? duel.me : player, near = function (r) { return p && !p.dead && Math.hypot(p.pos.x - x, p.pos.z - z) <= r; };
     if (k === 1) { flashFx(x, 1.6, z, KG, 5, 0.35); ringFx(x, z, 6, 0.5, KG, 0.9); if (duel && near(40)) vaporFx(p.pos.x, p.pos.y, p.pos.z, 1); }
     else if (k === 2) {
       flashFx(x, 1.6, z, KG, 4, 0.3);
@@ -6186,7 +6202,7 @@ function growHair(P, F, H, cover) {
   // удар или способность соперника в дуэли: та же картинка, что видит он сам.
   // Урон считает атакующий (приходит сообщением dx), а тут — эффекты и то, что делают с тобой: притяжение дыры, подъём Гравитона.
   function duelFoeFx(m) {
-    var f = duel.foe, id = duel.opp.def.id, p = player;
+    var f = duel.foe, id = duel.opp.def.id, p = duel.bt ? duel.me : player;
     var x = m.x != null ? +m.x : f.pos.x, z = m.z != null ? +m.z : f.pos.z, fa = m.f != null ? +m.f : f.face;
     var sx = Math.sin(fa), sz = Math.cos(fa);
     f.atk = 0.25; f.tf = fa; actStart(f.c, (m.k ? "abil_" : "atk_") + id, m.k ? ABIL_DUR[id] : ATK_DUR[id]);
@@ -6231,7 +6247,7 @@ function growHair(P, F, H, cover) {
     if (m.k === 2) { abil2Vis(id, x, z, fa); return; }
     if (id === "abyss") {
       // чёрная дыра соперника: картинка + тянет тебя к центру
-      var L = 10, hx = Math.max(-L, Math.min(L, x + sx * 6)), hz = Math.max(-L, Math.min(L, z + sz * 6));
+      var L = (duel.R || 13) - 3, hx = Math.max(-L, Math.min(L, x + sx * 6)), hz = Math.max(-L, Math.min(L, z + sz * 6));
       var vis = blackHoleFx(hx, hz, 11, { pos: { x: x, z: z }, face: fa }, 3.5);
       addFx(3.5, function (k, dt) {
         vis.tick(k, dt);
@@ -6296,7 +6312,7 @@ function growHair(P, F, H, cover) {
       flashFx(x, 1.4, z, 0xff6a2a, 6, 0.3); ringFx(x, z, 4, 0.45, 0xff4a1a, 0.9); burst(x, 1.2, z, 0xff7a1a, 34, 9, 0.7, 0.28, 0.6); shake = Math.max(shake, 0.3);
     } else if (id === "virus") {
       ringFx(x, z, 7, 0.5, 0x39ff88, 0.8); burst(x, 1.6, z, 0x39ff88, 20, 6, 0.6, 0.14, 0.5);
-      if (near(7) || p.infT > 0) {
+      if (near(7) || (p && p.infT > 0)) {
         // взлом: у тебя на 3 секунды перевёрнуто управление
         beamFx(new THREE.Vector3(x, 1.6, z), new THREE.Vector3(p.pos.x, p.pos.y + 1.5, p.pos.z), 0x39ff88, 0.14, 0.3);
         p.glitch = 3; popText(p.pos.x, 3.4, p.pos.z, TR("ВЗЛОМ: управление сбито"), "#39ff88", true); shake = Math.max(shake, 0.25);
@@ -6422,19 +6438,19 @@ function growHair(P, F, H, cover) {
     var wantAtk = input.btnAtk || input.keys.Space || input.keys.KeyJ;
     if (wantAtk && p.atkT <= 0 && !p.dash && !(p.held > 0)) {
       ATK[def.id](p); if (p.rapid > 0) rwCount(p); p.atkT = def.atkCd / (p.dark > 0 ? 2.5 : 1) * (p.rapid > 0 ? 0.75 : 1); p.atkAnim = 0.22; actStart(p.c, "atk_" + def.id, ATK_DUR[def.id]);
-      if (duel) netSend({ t: "da", k: 0, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
+      if (duel) duelAct({ t: "da", k: 0, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
       else if (adv && adv.mate && !adv.mate.bot) netSend({ t: "aa", k: 0, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
     }
     if (input.abil && adv && adv.dboss && dbossAbil()) input.abil = false;
     if (input.abil) {
       input.abil = false;
-      if (p.abilT <= 0 && !p.dash && !(p.held > 0) && ABIL[def.id](p) !== false) { p.abilT = def.cd; if (PROPS.length) propArea(p.pos.x, p.pos.z, 5 * rm(), 60); p.atkAnim = 0.25; actStart(p.c, "abil_" + def.id, ABIL_DUR[def.id]); if (duel) netSend({ t: "da", k: 1, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) }); else if (adv && adv.mate && !adv.mate.bot) netSend({ t: "aa", k: 1, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) }); }
+      if (p.abilT <= 0 && !p.dash && !(p.held > 0) && ABIL[def.id](p) !== false) { p.abilT = def.cd; if (PROPS.length) propArea(p.pos.x, p.pos.z, 5 * rm(), 60); p.atkAnim = 0.25; actStart(p.c, "abil_" + def.id, ABIL_DUR[def.id]); if (duel) duelAct({ t: "da", k: 1, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) }); else if (adv && adv.mate && !adv.mate.bot) netSend({ t: "aa", k: 1, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) }); }
     }
     if (input.abil2) {
       input.abil2 = false;
       if (def.abil2 && !(p.abil2T > 0) && !p.dash && !(p.held > 0) && ABIL2[def.id](p) !== false) {
         p.abil2T = def.cd2; p.atkAnim = 0.25; actStart(p.c, "abil_" + def.id, ABIL_DUR[def.id]);
-        if (duel) netSend({ t: "da", k: 2, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
+        if (duel) duelAct({ t: "da", k: 2, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
         else if (adv && adv.mate && !adv.mate.bot) netSend({ t: "aa", k: 2, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
       }
     }
@@ -6443,7 +6459,7 @@ function growHair(P, F, H, cover) {
       var A = n === 3 ? ABIL3 : ABIL4;
       if (!def[key] || !A[def.id] || p[key + "T"] > 0 || p.dash || p.held > 0 || A[def.id](p) === false) return;
       p[key + "T"] = def["cd" + n]; p.atkAnim = 0.25; actStart(p.c, "abil_" + def.id, ABIL_DUR[def.id]);
-      if (duel) netSend({ t: "da", k: n, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
+      if (duel) duelAct({ t: "da", k: n, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
       else if (adv && adv.mate && !adv.mate.bot) netSend({ t: "aa", k: n, f: +p.face.toFixed(2), x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) });
     });
     p.c.root.rotation.y = 0; p.c.body.rotation.y = p.face;
@@ -6513,7 +6529,7 @@ function growHair(P, F, H, cover) {
       if (adv.mate) $("mateTxt").textContent = adv.mate.n + " · " + (adv.mate.dead ? TR("пал") : Math.ceil(adv.mate.hp) + " / " + adv.mate.mh);
       if (p.dead) hpTxt.textContent = co() ? TR("пал · ждёт напарника") : TR("пал · ждёт следующей комнаты");
       if (adv.sun) sunHud();
-    } else if (duel) {
+    } else if (duel && duel.bt) btHud(); else if (duel) {
       earnEl.textContent = "—"; waveEl.textContent = TR("Дуэль");
       foeEl.textContent = duel.opp.n + " · " + Math.ceil(duel.fhp) + " / " + duel.opp.def.hp * DUEL_HP;
     } else {
@@ -6924,6 +6940,7 @@ function growHair(P, F, H, cover) {
     else if (m.t === "aa" && adv) mateAttackFx(m);
     else if (m.t === "ar" && adv) advOnEvent(m);
     else if (m.t === "aend" && adv) advMateLeft();
+    else if (m.t === "bt" || m.t === "bm" || m.t === "bx" || m.t === "sq" || m.t === "bqn") btNet(m);
     else if (m.t === "ds" && m.o) { dq = false; $("duelOv").hidden = true; frDuelStart(m); startDuel(m); }
     else if (m.t === "fi" || m.t === "fw" || m.t === "fx" || m.t === "fc") frNet(m);
     else if (m.t === "dp" && duel) { var f = duel.foe; f.tx = m.x; f.tz = m.z; f.tf = m.f; f.mv = m.m; f.ty = +m.y || 0; duel.fhp = m.hp; }
@@ -6958,7 +6975,7 @@ function growHair(P, F, H, cover) {
     frPopHide(); if (fr.wait) frWaitEnd();
     CO = null; $("resBtn2").hidden = true; if (adv) { commitAdv(); cleanupAdv(); showLobby(); } if (!$("tenOv").hidden) { TEN2 = false; setTenOpen(false); }
     advQ = false; $("advOv").hidden = true;
-    if (duel) { duel = null; cleanupRun(); resetResultDlg(); showLobby(); }
+    if (duel) { if (duel.bt) btClean(); duel = null; cleanupRun(); resetResultDlg(); showLobby(); } btReset();
     dq = false; $("duelOv").hidden = true;
     var ws = net.ws; net.ws = null; net.ready = false;
     if (ws) { try { ws.close(); } catch (e) { /* ничего */ } }
@@ -7029,7 +7046,7 @@ function growHair(P, F, H, cover) {
     if (!frOk()) return Promise.resolve();
     return frApi("/api/friends").then(function (d) {
       if (!d || !Array.isArray(d.list)) return;
-      fr.list = d.list; frBadge(); if (fr.open) frRender(); if (TEN2) coUi();
+      fr.list = d.list; frBadge(); if (fr.open) frRender(); if (TEN2) coUi(); if (BT.open) btUi();
     });
   }
   function frBadge() {
@@ -7093,7 +7110,7 @@ function growHair(P, F, H, cover) {
     if (on) { input.keys = {}; joyEnd(); frRender(); frLoad(); fr.poll = setInterval(frLoad, 6000); }
     renderPanel();
   }
-  function frWaitEnd() { fr.wait = ""; clearTimeout(fr.waitT); if (fr.open) frRender(); if (TEN2) coUi(); }
+  function frWaitEnd() { fr.wait = ""; clearTimeout(fr.waitT); if (fr.open) frRender(); if (TEN2) coUi(); if (BT.open) btUi(); }
   function frInvite(u) {
     if (!frCanInvite() || fr.wait) return;
     if (dq) { dq = false; netSend({ t: "qc" }); }
@@ -7108,7 +7125,7 @@ function growHair(P, F, H, cover) {
     if (m.t === "fx") {
       if (fr.wait === m.u) frWaitEnd();
       var why = TR(FR_WHY[m.r] || FR_WHY.gone);
-      if (fr.open) frSay(why); else if (TEN2) coUi(why); else banner(TR("Друзья"), why);
+      if (fr.open) frSay(why); else if (TEN2) coUi(why); else if (BT.open) btUi(why); else banner(TR("Друзья"), why);
       return;
     }
     if (m.t === "fc") { if (fr.inv && fr.inv.u === m.u) frPopHide(); return; }
@@ -7116,7 +7133,7 @@ function growHair(P, F, H, cover) {
       if (duel || adv || mode !== "lobby" || fr.inv) { netSend({ t: "fn", u: m.u }); return; }
       if (m.g === "ten") { var lk = coLack() || ((save.tk || 0) < m.mi ? "mi" : ""); if (lk) { netSend({ t: "fn", u: m.u, r: lk }); banner(m.n + TR(" зовёт в «Десятый»"), TR(CO_LACK[lk])); return; } }
       fr.inv = m;
-      if (m.g === "ten") $("fiTxt").textContent = m.n + TR(" зовёт пройти «Десятый» вдвоём. Миссия ") + (m.mi + 1) + ": " + TEN[m.mi].n; else {
+      if (m.g === "bt") $("fiTxt").textContent = m.n + TR(" зовёт в отряд на бой: ") + btName(m.md); else if (m.g === "ten") $("fiTxt").textContent = m.n + TR(" зовёт пройти «Десятый» вдвоём. Миссия ") + (m.mi + 1) + ": " + TEN[m.mi].n; else {
       var hd = HERO_BY_ID[m.h];
       $("fiTxt").textContent = m.n + TR(" зовёт тебя на дуэль") + (hd ? " (" + hd.name + ")" : "") + ". " + TR("Ты будешь за: ") + (HERO_BY_ID[save.sel] || HEROES[0]).name; }
       $("fiPop").hidden = false;
@@ -7194,6 +7211,7 @@ function growHair(P, F, H, cover) {
     updateHud();
   }
   function updateDuel(dt) {
+    if (duel.bt) { btTick(dt); return; }
     var f = duel.foe, k = 1 - Math.exp(-dt * 12), p = player;
     f.pos.x += (f.tx - f.pos.x) * k; f.pos.z += (f.tz - f.pos.z) * k;
     f.face = turn(f.face, f.tf, dt * 14);
@@ -7233,10 +7251,10 @@ function growHair(P, F, H, cover) {
     $("resultOv").querySelector("ul").style.display = "";
     $("resBtn").textContent = TR("В меню");
     $("quitBtn").textContent = TR("Выйти в меню");
-    $("resultOv").hidden = true; $("pauseOv").hidden = true;
+    $("resultOv").hidden = true; $("pauseOv").hidden = true; $("resBtn2").hidden = true;
   }
   function leaveDuel() {
-    cleanupRun(); duel = null; resetResultDlg();
+    var wasBt = duel && duel.bt; if (wasBt) { btClean(); netSend({ t: "aend" }); } cleanupRun(); duel = null; resetResultDlg();
     showLobby();
     if (cityG) cityG.visible = !lobby.online;
     setRemotesVisible(true);
@@ -7292,6 +7310,10 @@ function growHair(P, F, H, cover) {
       $("lpDesc").textContent = ADV_OFFLINE ? "В тесте без сервера соперников нет." : TR("Бой 1 на 1 с живым игроком. Герой любой, даже некупленный.");
       lv.hidden = meter.hidden = true;
       btn.disabled = false; btn.textContent = TR("Выбрать героя"); btn.onclick = function () { setDuelOpen(true); };
+    } else if (st.id === "bt") {
+      $("lpTitle").textContent = TR("Бои"); lv.hidden = meter.hidden = true;
+      $("lpDesc").textContent = TR("Команды от 2 на 2 до 7 на 7 или каждый сам за себя. Зови друзей, а пустые места займут боты.");
+      btn.disabled = false; btn.textContent = TR("Выбрать бой"); btn.onclick = function () { setBt(true); };
     } else if (st.id === "virus") {
       $("lpTitle").textContent = TR("Код Вируса");
       lv.hidden = meter.hidden = true;
@@ -7463,8 +7485,8 @@ function growHair(P, F, H, cover) {
   }
     $("pauseBtn").addEventListener("click", function () { setPause(true); });
   $("resumeBtn").addEventListener("click", function () { setPause(false); });
-  $("quitBtn").addEventListener("click", function () { if (adv) { $("pauseOv").hidden = true; leaveAdv(); } else if (duel) { $("pauseOv").hidden = true; netSend({ t: "dq" }); } else quitToMenu(); });
-  $("resBtn2").addEventListener("click", function () { leaveAdv(); }); $("resBtn").addEventListener("click", function () { if (CO) { coAgain(); return; } if (adv) { var tn = adv.ten ? TEN_NEXT : adv.sun && save.sl === 1 ? 1 : -1; if (adv.sun) TEN_C = "sol"; leaveAdv(); if (tn >= 0) startTen(tn); } else if (duel) leaveDuel(); else { cleanupRun(); showLobby(); } });
+  $("quitBtn").addEventListener("click", function () { if (adv) { $("pauseOv").hidden = true; leaveAdv(); } else if (duel && duel.bt) { $("pauseOv").hidden = true; leaveDuel(); } else if (duel) { $("pauseOv").hidden = true; netSend({ t: "dq" }); } else quitToMenu(); });
+  $("resBtn2").addEventListener("click", function () { if (duel && duel.bt) { leaveDuel(); setBt(true); return; } leaveAdv(); }); $("resBtn").addEventListener("click", function () { if (CO) { coAgain(); return; } if (adv) { var tn = adv.ten ? TEN_NEXT : adv.sun && save.sl === 1 ? 1 : -1; if (adv.sun) TEN_C = "sol"; leaveAdv(); if (tn >= 0) startTen(tn); } else if (duel) leaveDuel(); else { cleanupRun(); showLobby(); } });
   document.addEventListener("visibilitychange", function () { if (document.hidden) setPause(true); });
 
   // ---------- управление ----------
@@ -7514,7 +7536,7 @@ function growHair(P, F, H, cover) {
   window.addEventListener("keydown", function (e) {
     if (mode === "lobby") {
       var kl = e.code;
-      if (kl === "Escape" && heroOpen) { if (!$("frOv").hidden) setFrOpen(false); else if (!$("duelOv").hidden) setDuelOpen(false); else if (!$("advOv").hidden) setAdvOpen(false); else setHeroOpen(false); return; }
+      if (kl === "Escape" && heroOpen) { if (!$("frOv").hidden) setFrOpen(false); else if (!$("duelOv").hidden) setDuelOpen(false); else if (!$("btOv").hidden) setBt(false); else if (!$("advOv").hidden) setAdvOpen(false); else setHeroOpen(false); return; }
       if (heroOpen) return;
       if (kl === "ArrowUp" || kl === "ArrowDown" || kl === "ArrowLeft" || kl === "ArrowRight" || kl === "Space") e.preventDefault();
       if (kl === "KeyE" || kl === "Enter") { var b = $("lpBtn"); if (!$("lpanel").hidden && !b.disabled) b.click(); return; }
@@ -7560,6 +7582,7 @@ function growHair(P, F, H, cover) {
   function desiredCam() {
     var k = camScale(), x = player ? player.pos.x : 0, z = player ? player.pos.z : 0;
     if (adv && player && player.dead && adv.mate && !adv.mate.dead) { x = adv.mate.pos.x; z = adv.mate.pos.z; }
+    if (duel && duel.bt && player && player.dead && duel.spec && !duel.spec.dead) { x = duel.spec.pos.x; z = duel.spec.pos.z; }
     var st = lobby.near;
     if (adv && adv.camOvr) return adv.camOvr;
     if (adv && adv.killCam && adv.killCam.t > 0) { var kc = adv.killCam; return { px: kc.x + 1.2, py: 4.6, pz: kc.z + 2.6, lx: kc.x, ly: 1.6, lz: kc.z, show: true }; }
@@ -10477,6 +10500,171 @@ function growHair(P, F, H, cover) {
     adv.decor = function (dt) { if (!MAGN) return; MAGN.t += dt; if (MAGN.go) { var p = MAGN.g.position; p.x += (-46 - p.x) * dt * 0.9; p.y += (26 - p.y) * dt * 0.9; MAGN.g.scale.multiplyScalar(Math.max(0.2, 1 - dt * 0.9)); MAGN.g.rotation.z += dt * 2; } else { var k = Math.min(1, MAGN.t / 90); MAGN.g.position.set(30 - k * 12, 44 - k * 10, -150 + k * 74); MAGN.g.rotation.y = Math.sin(MAGN.t * 0.3) * 0.25; } };
   };
   /*<LG:sol*/
+  /*LG:bt>*/
+  // ================= БОИ: команды 2 на 2 … 7 на 7 и «каждый сам за себя» до 5 игроков =================
+  // Каждый считает здоровье себе. Хост (первый из живых игроков) водит ботов и ведёт счёт. Вышел хост — ведёт следующий.
+  var BT = { open: false, md: "t2", pub: true, hero: null, sq: [], lead: "", q: 0, of: 0, qt: 0 }, BT_BACK = 5;
+  var BT_DMG = { cobalt: 20, storm: 14, shade: 18, graviton: 12, flame: 22, abyss: 26, virus: 26, phantom: 22, titan: 40, chronos: 24, sol: 32, sirius: 30, beta: 32, echo: 20, mine: 20 }, BT_RNG = { storm: 11, flame: 10, abyss: 12, virus: 11, phantom: 6.5, titan: 5.5, chronos: 10, sol: 11, sirius: 11, beta: 9 };
+  var BT_BLUE = 0x4aa8ff, BT_RED = 0xff4a5c, BT_FFA = 0xffb02a;
+  function btFfa(md) { return md[0] === "f"; }
+  function btName(md) { var n = +md[1]; return btFfa(md) ? Array(n).fill("1").join(TR(" на ")) : n + TR(" на ") + n; }
+  function duelAct(o) { if (duel.bt) { if (!duel.over) btSend({ k: "a", n: o.k, f: o.f, x: o.x, z: o.z }); } else netSend(o); }
+  function btSend(o) { netSend(Object.assign({ t: "bm" }, o)); }
+  function btFoe(a, b) { return duel.ffa ? a !== b : a !== b; }
+  function btWho(id) { return id === net.you ? duel.self : duel.F[id]; }
+  function btNick(q) { return q === duel.self ? TR("Ты") : q.bot ? TR("Бот ") + q.def.name : q.n; }
+  function btCol(q) { return q === duel.self || (!duel.ffa && q.tm === duel.self.tm) ? BT_BLUE : duel.ffa ? BT_FFA : BT_RED; }
+
+  // табличка с ником и здоровьем над головой, под ногами круг цвета команды
+  function btTag(q) {
+    var cv = document.createElement("canvas"); cv.width = 256; cv.height = 72; var tx = new THREE.CanvasTexture(cv), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true, toneMapped: false })); sp.scale.set(3.3, 0.93, 1); sp.position.y = 3.5; sp.renderOrder = 12; q.tag = { cv: cv, tx: tx, sp: sp, hp: -1 };
+    var rg = new THREE.Mesh(PLANE1, new THREE.MeshBasicMaterial({ map: T("pad"), color: glowCol(btCol(q), 1.3), transparent: true, opacity: 0.75, depthWrite: false, toneMapped: false })); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.08; rg.scale.setScalar(1.15); q.ring = rg; scene.add(sp); scene.add(rg);
+  }
+  function btTagDraw(q) {
+    var t = q.tag, h = Math.max(0, Math.round(q.hp / q.maxHp * 60)); if (!t || t.hp === h && t.b === q.bot) return; t.hp = h; t.b = q.bot; var g = t.cv.getContext("2d"), c = hex(btCol(q)), n = btNick(q); g.clearRect(0, 0, 256, 72); var f = 27; do { g.font = "700 " + f + "px Rubik, Arial, sans-serif"; f--; } while (f > 14 && g.measureText(n).width > 246); g.textAlign = "center"; g.lineWidth = 6; g.strokeStyle = "rgba(0,0,0,.8)"; g.strokeText(n, 128, 32); g.fillStyle = "#fff"; g.fillText(n, 128, 32); g.fillStyle = "rgba(0,0,0,.7)"; g.fillRect(38, 46, 180, 15); g.fillStyle = c; g.fillRect(41, 49, 174 * h / 60, 9); t.tx.needsUpdate = true;
+  }
+  function btUntag(q) { if (q.tag) { scene.remove(q.tag.sp); q.tag.tx.dispose(); q.tag.sp.material.dispose(); q.tag = null; } if (q.ring) { scene.remove(q.ring); q.ring.material.dispose(); q.ring = null; } }
+
+  function btSpot(tm, i, n) { var R = duel.R; if (duel.ffa) { var a = tm / duel.N * 6.283; return { x: Math.sin(a) * (R - 3), z: Math.cos(a) * (R - 3), f: a + Math.PI }; } var s = tm ? 1 : -1; return { x: s * (R - 3), z: (i - (n - 1) / 2) * Math.min(3.2, (R * 1.6) / Math.max(1, n)), f: s > 0 ? -Math.PI / 2 : Math.PI / 2 }; }
+  function startBattle(m) {
+    if (mode !== "lobby" || duel || adv) { netSend({ t: "aend" }); return; } var me = m.L.filter(function (q) { return q.u === net.you; })[0]; if (!me) { netSend({ t: "aend" }); return; }
+    setBt(false); frDuelStart(); ["duelOv", "advOv", "tenOv", "frOv", "heroOv"].forEach(function (id) { $(id).hidden = true; }); dq = advQ = false; TEN2 = false; heroOpen = false; BT.q = 0; $("fiPop").hidden = true;
+    lobby.group.visible = false; $("slabels").hidden = true; $("lpanel").hidden = true; lobby.near = null; if (player) { disposeChar(player.c); player = null; } setRemotesVisible(false); if (cityG) cityG.visible = true;
+    var ffa = btFfa(m.md), n = +m.md[1], def = HERO_BY_ID[me.h] || HERO_BY_ID.cobalt; player = makePlayer(def); var HPK = ffa ? 6 : 3.5; player.hp = player.maxHp = Math.round(def.hp * HPK);
+    duel = { bt: true, md: m.md, ffa: ffa, N: n, R: Math.min(26, ffa ? 13 + n : 11.5 + n * 1.7), F: {}, me: player, opp: { def: def }, foe: null, over: false, host: m.host === net.you, wait: 3.2, t: 240, goal: n * 5, sc: [0, 0], kl: {}, dt: {}, sendT: 0, botT: 0, scT: 0, lx: 0, lz: 0, last: null, rt: 0, ccT: 0, hum: 0, zone: 0 };
+    duel.self = { id: net.you, n: SESSION ? SESSION.name : "", tm: me.tm, def: def, get pos() { return player.pos; }, get hp() { return player.hp; }, get maxHp() { return player.maxHp; }, get dead() { return player.dead; }, get invis() { return player.invis; } };
+    var at = [0, 0], cnt = [0, 0]; m.L.forEach(function (q) { cnt[ffa ? 0 : q.tm]++; });
+    m.L.forEach(function (q) {
+      var s = btSpot(q.tm, ffa ? 0 : at[q.tm]++, cnt[q.tm] || 1); duel.kl[q.u] = 0; duel.dt[q.u] = 0; if (q === me) { player.pos.set(s.x, 0, s.z); player.face = s.f; return; }
+      if (!q.b) duel.hum++; var d = HERO_BY_ID[q.h] || HERO_BY_ID.cobalt, c = heroChar(d, true); scene.add(c.root); c.root.position.set(s.x, 0, s.z);
+      var e = duel.F[q.u] = { duel: true, type: "duel", id: q.u, n: q.n, def: d, tm: q.tm, bot: !!q.b, c: c, root: c.root, pos: c.root.position, scale: 1, r: 0.6, hp: Math.round(d.hp * HPK), maxHp: Math.round(d.hp * HPK), kb: 0, face: s.f, kv: { x: 0, z: 0 }, flash: 0, stun: 0, burn: 0, burnDps: 0, liftT: 0, liftDur: 0, dead: false, tx: s.x, tz: s.z, tf: s.f, mv: 0, atk: 0, foe: q.tm !== me.tm };
+      btTag(e); if (e.foe) enemies.push(e);
+    });
+    btTag(duel.self); duel.self.tag.sp.visible = false; if (!PORTRAITS[def.id]) heroPortrait(def.id);
+    run = { wave: 0, state: "duel", timer: 0, queue: [], spawnT: 0, earn: 0, kills: 0, cap: 0, committed: true }; mode = "play"; paused = false; document.body.classList.add("bt"); input.jx = input.jy = 0; input.btnAtk = false; input.abil = false; input.keys = {}; heroHud(def); teamHud();
+    $("quitBtn").textContent = TR("Выйти из боя"); $("lobby").hidden = true; $("hud").hidden = false; $("hud").classList.remove("lobby"); $("resultOv").hidden = true; $("pauseOv").hidden = true; $("btFeed").innerHTML = ""; resetJoy(); snapCamera();
+    banner(btName(m.md), (ffa ? TR("Каждый сам за себя. Побеждает последний") : TR("Кто первым наберёт побед: ") + duel.goal) + (me.h !== BT.hero && BT.hero ? " · " + TR("Твой герой: ") + def.name : "")); updateHud();
+  }
+  function btClean() { if (!duel || !duel.bt) return; document.body.classList.remove("bt"); Object.keys(duel.F).forEach(function (k) { var e = duel.F[k]; btUntag(e); if (!e.gone) disposeChar(e.c); e.dead = true; }); btUntag(duel.self); enemies.length = 0; if (duel.zm) { scene.remove(duel.zm); duel.zm.material.dispose(); duel.zm = null; } $("btFeed").innerHTML = ""; }
+
+  // ---------- удары ----------
+  function btHit(e, d, by) { // мой удар по живому сопернику или боту
+    if (!duel || duel.over || duel.wait > 0 || e.dead) return; d = Math.min(110, Math.round(d)); e.hp = Math.max(1, e.hp - d); if (e.bot && duel.host) btHurtBot(e, d, net.you); else btSend({ k: "h", to: e.id, d: d, x: +player.pos.x.toFixed(1), z: +player.pos.z.toFixed(1) });
+  }
+  function btHurtBot(e, d, by) { if (e.dead || duel.over || e.safe > 0) return; e.real = (e.real == null ? e.maxHp : e.real) - d; e.hp = Math.max(0, e.real); e.flash = 0.12; e.last = by; if (e.real <= 0) { e.hp = 0; btSend({ k: "die", b: e.id, by: by }); btFell(e, by); } }
+  function btTake(d, by, x, z) { if (!player || player.dead || duel.over || duel.wait > 0 || player.iframes > 0) return; duel.last = { by: by, t: tAll }; hurtPlayer(Math.max(0, Math.min(110, d)), x, z); }
+  function btDown() {
+    var p = player, by = duel.last && tAll - duel.last.t < 8 ? duel.last.by : ""; p.hp = 0; p.dead = true; p.dash = null; p.held = 0; p.pos.y = 0; if (p.possess) possessEnd(p); setGhost(false); burst(p.pos.x, 1.5, p.pos.z, p.def.accent, 14, 5, 0.8, 0.25, 1); knockDown(p.c); input.btnAtk = false; duel.last = null;
+    btSend({ k: "die", by: by }); duel.rt = BT_BACK; btCount(duel.self, by); var w = btWho(by); duel.spec = w && w !== duel.self ? w : null; banner(TR("Ты пал"), duel.ffa ? TR("Досмотри, кто победит, или выходи") : TR("Вернёшься через 5 секунд"));
+  }
+  // кто-то упал: соперник или союзник
+  function btFell(e, by) { if (e.dead) return; e.dead = true; e.hp = 0; e.back = BT_BACK; burst(e.pos.x, 1.5, e.pos.z, e.def.accent, 14, 5, 0.8, 0.25, 1); knockDown(e.c); if (e.invis > 0) { e.invis = 0; charOpacity(e.c, 1); } if (by === net.you) { run.kills++; buzz("success"); popText(e.pos.x, 3.4, e.pos.z, TR("СБИТ!"), "#ffd666", true); } btCount(e, by); }
+  function btCount(q, by) {
+    var w = by ? btWho(by) : null; if (w === q) w = null; var row = document.createElement("div"), a = document.createElement("b"), b = document.createElement("b"); if (w) { a.textContent = btNick(w); a.style.color = hex(btCol(w)); row.appendChild(a); row.appendChild(document.createTextNode(" ⚔ ")); } b.textContent = btNick(q); b.style.color = hex(btCol(q)); row.appendChild(b); $("btFeed").appendChild(row); while ($("btFeed").children.length > 4) $("btFeed").firstChild.remove(); setTimeout(function () { row.remove(); }, 4500);
+    if (!duel.host || duel.over) return; duel.dt[q.id] = (duel.dt[q.id] || 0) + 1; if (w && (duel.ffa || w.tm !== q.tm)) duel.kl[w.id] = (duel.kl[w.id] || 0) + 1; if (!duel.ffa) duel.sc[1 - q.tm]++; btScore(); btCheck();
+  }
+  function btUp(e, x, z) { e.dead = false; standUp(e.c); if (x != null) { e.pos.set(x, 0, z); e.tx = x; e.tz = z; } if (e.foe && enemies.indexOf(e) < 0) enemies.push(e); ringFx(e.pos.x, e.pos.z, 3, 0.5, btCol(e), 0.9); }
+  function btScore() { duel.scT = 1; btSend({ k: "sc", s: duel.sc, kl: duel.kl, dt: duel.dt, tm: Math.round(duel.t) }); }
+  function btAll() { return [duel.self].concat(Object.keys(duel.F).map(function (k) { return duel.F[k]; }).filter(function (e) { return !e.gone; })); }
+  function btCheck() {
+    if (!duel.host || duel.over) return; var w = null; if (duel.ffa) { var L = btAll().filter(function (q) { return !q.dead; }); if (L.length <= 1) w = L[0] ? L[0].id : "-"; else if (duel.t <= 0) w = L.sort(function (a, b) { return b.hp / b.maxHp - a.hp / a.maxHp; })[0].id; } else if (duel.sc[0] >= duel.goal || duel.sc[1] >= duel.goal || duel.t <= 0) w = duel.sc[0] === duel.sc[1] ? "-" : duel.sc[0] > duel.sc[1] ? "0" : "1";
+    if (w != null) { btScore(); btSend({ k: "end", w: w }); btEnd(w); }
+  }
+
+  // ---------- боты (считает хост) ----------
+  function btBot(e, dt) {
+    e.safe = Math.max(0, (e.safe || 0) - dt); if (e.dead) { if (duel.ffa) return; e.back -= dt; if (e.back <= 0) { var s = btSpot(e.tm, Math.random() * duel.N | 0, duel.N); e.real = e.hp = e.maxHp; e.safe = 1.5; btUp(e, s.x, s.z); btSend({ k: "up", b: e.id, x: +s.x.toFixed(1), z: +s.z.toFixed(1) }); } return; }
+    if (e.real == null) e.real = e.hp > 0 ? e.hp : e.maxHp; e.cdA = (e.cdA || 0) - dt; e.cdB = (e.cdB == null ? 4 + Math.random() * 6 : e.cdB) - dt; e.think = (e.think || 0) - dt; e.hold = Math.max(0, (e.hold || 0) - dt);
+    if (e.think <= 0 || !e.tgt || e.tgt.dead || e.tgt.gone) { e.think = 0.7 + Math.random() * 0.6; e.strafe = Math.random() < 0.5 ? 1 : -1; var best = null, bs = 1e9, all = btAll(); all.forEach(function (q) { if (q === e || q.dead || (!duel.ffa && q.tm === e.tm) || q.invis > 0) return; var on = 0; all.forEach(function (o) { if (o !== e && o.tgt === q) on++; }); var v = Math.hypot(q.pos.x - e.pos.x, q.pos.z - e.pos.z) + on * 3.5; if (v < bs) { bs = v; best = q; } }); e.tgt = best; }
+    var id = e.def.id, rng = BT_RNG[id] || 2.3, t = e.tgt, mx = 0, mz = 0, sp = e.def.speed * 0.78; e.mv = 0;
+    if (t) {
+      var dx = t.pos.x - e.pos.x, dz = t.pos.z - e.pos.z, d = Math.hypot(dx, dz) || 0.01; e.tf = Math.atan2(dx, dz); if (d > rng * 0.85) { mx = dx / d; mz = dz / d; } else { if (BT_RNG[id] && d < rng * 0.45) { mx = -dx / d; mz = -dz / d; } mx += -dz / d * 0.6 * e.strafe; mz += dx / d * 0.6 * e.strafe; if (!BT_RNG[id]) { mx *= 0.5; mz *= 0.5; } }
+      if (e.cdA <= 0 && d < rng + 0.4 && !(duel.wait > 0)) { e.cdA = e.def.atkCd * 1.5 + 0.25 + Math.random() * 0.3; btBotAct(e, 0); if (Math.random() < 0.72) btBotHit(e, t, BT_DMG[id] || 18); }
+      if (e.cdB <= 0 && d < 6.5 && !(duel.wait > 0)) { e.cdB = e.def.cd * 1.7 + Math.random() * 4; btBotAct(e, 1); btAll().forEach(function (q) { if (q !== e && !q.dead && (duel.ffa || q.tm !== e.tm) && Math.hypot(q.pos.x - e.pos.x, q.pos.z - e.pos.z) < 6.5) btBotHit(e, q, 38); }); }
+    }
+    if (duel.zone > 0 && Math.hypot(e.pos.x, e.pos.z) > duel.zone - 1.5) { var l = Math.hypot(e.pos.x, e.pos.z) || 1; mx = -e.pos.x / l; mz = -e.pos.z / l; } Object.keys(duel.F).forEach(function (k) { var o = duel.F[k]; if (o === e || o.dead) return; var ax = e.pos.x - o.pos.x, az = e.pos.z - o.pos.z, q = Math.hypot(ax, az); if (q < 1.3 && q > 0.01) { mx += ax / q * 0.8; mz += az / q * 0.8; } });
+    var m = Math.hypot(mx, mz); if (m > 0.1) { m = Math.max(1, m); e.tx = e.pos.x + mx / m * sp * dt; e.tz = e.pos.z + mz / m * sp * dt; _btv.x = e.tx; _btv.z = e.tz; clampPos(_btv); e.tx = _btv.x; e.tz = _btv.z; e.pos.x = e.tx; e.pos.z = e.tz; e.mv = 1; } else { e.tx = e.pos.x; e.tz = e.pos.z; }
+  }
+  var _btv = { x: 0, z: 0 };
+  function btBotAct(e, n) { btFx(e, { k: n, f: e.tf, x: e.pos.x, z: e.pos.z }); btSend({ k: "a", b: e.id, n: n, f: +e.tf.toFixed(2), x: +e.pos.x.toFixed(1), z: +e.pos.z.toFixed(1) }); }
+  function btBotHit(e, q, d) { d = Math.round(d * (0.8 + Math.random() * 0.4)); if (q === duel.self) btTake(d, e.id, e.pos.x, e.pos.z); else if (q.bot) btHurtBot(q, d, e.id); else btSend({ k: "h", to: q.id, d: d, b: e.id, x: +e.pos.x.toFixed(1), z: +e.pos.z.toFixed(1) }); }
+  // картинка чужого удара. Союзник тебе не мешает; после заморозки или захвата 5 секунд защиты от новых
+  function btFx(e, m) { if (e.dead || !player) return; duel.foe = e; duel.opp = { def: e.def }; duel.me = e.foe && !player.dead && !(duel.wait > 0) && !(player.held > 0) && tAll > duel.ccT && !(player.iframes > 0.3) ? player : null; var g = player.glitch || 0; duelFoeFx(m); if (duel.me && (player.held > 0 || player.glitch > g)) { if (player.held > 1.8) player.held = 1.8; duel.ccT = tAll + Math.max(player.held || 0, player.glitch || 0) + 5; } }
+
+  // ---------- каждый кадр ----------
+  function btTick(dt) {
+    var p = player, k = 1 - Math.exp(-dt * 12), W = duel; if (!p) return; if (W.wait > 0) { var w0 = Math.ceil(W.wait); W.wait -= dt; if (W.wait <= 0) banner(TR("БОЙ!"), ""); else if (Math.ceil(W.wait) !== w0) { banner(String(Math.ceil(W.wait)), ""); } }
+    Object.keys(W.F).forEach(function (id) {
+      var f = W.F[id]; if (f.gone) return; if (f.bot && W.host && !W.over) btBot(f, dt); else { f.pos.x += (f.tx - f.pos.x) * k; f.pos.z += (f.tz - f.pos.z) * k; }
+      f.face = turn(f.face, f.tf, dt * 14); var fy = f.ty || 0; f.pos.y += (fy - f.pos.y) * k; f.c.shadow.position.y = -f.pos.y + 0.03; f.flash = Math.max(0, f.flash - dt); f.atk = Math.max(0, f.atk - dt); if (f.invis > 0) { f.invis -= dt; if (f.invis <= 0) { f.invis = 0; charOpacity(f.c, 1); } }
+      if (!f.dead) { bhRelax(f, dt); f.c.body.rotation.z = f.pos.y > 0.2 ? Math.sin(tAll * 4) * 0.25 : 0; flashChar(f.c, f.flash > 0 ? 0.9 : 0); f.c.root.rotation.y = 0; f.c.body.rotation.y = f.face; f.c.armBusy = f.atk > 0; animWalk(f.c, dt, (f.bot && W.host ? f.mv : Math.hypot(f.tx - f.pos.x, f.tz - f.pos.z) > 0.08 || f.mv) ? 7 : 0); if (f.atk > 0) { var a = Math.sin((1 - f.atk / 0.25) * Math.PI); f.c.armR.rotation.x = -1.7 * a; f.c.armL.rotation.x = -0.6 * a; } }
+      btTagDraw(f); var see = !f.dead && !(f.invis > 0 && f.foe); f.tag.sp.visible = see; f.tag.sp.position.set(f.pos.x, f.pos.y + 3.5, f.pos.z); f.ring.visible = see; f.ring.position.set(f.pos.x, 0.08, f.pos.z);
+    });
+    W.self.ring.position.set(p.pos.x, 0.08, p.pos.z); W.self.ring.visible = !p.dead; if (W.over) return; W.t = Math.max(0, W.t - (W.wait > 0 ? 0 : dt));
+    if (p.dead) { if (!W.ffa) { W.rt -= dt; if (W.rt <= 0) { var s = btSpot(W.self.tm, Math.random() * W.N | 0, W.N); p.dead = false; standUp(p.c); p.hp = p.maxHp; p.iframes = 2; p.pos.set(s.x, 0, s.z); p.face = s.f; W.spec = null; W.ccT = 0; p.glitch = 0; p.infT = 0; btSend({ k: "up", x: +s.x.toFixed(1), z: +s.z.toFixed(1) }); ringFx(s.x, s.z, 3, 0.5, BT_BLUE, 0.9); snapCamera(); } } else if (!W.spec || W.spec.dead || W.spec.gone) W.spec = btAll().filter(function (q) { return q !== W.self && !q.dead; })[0] || null; }
+    if (W.ffa) btZone(dt); W.sendT += dt; if (W.sendT >= 0.1) { W.sendT = 0; var mv = Math.hypot(p.pos.x - W.lx, p.pos.z - W.lz) > 0.05 ? 1 : 0; W.lx = p.pos.x; W.lz = p.pos.z; if (W.hum) btSend({ k: "p", x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2), f: +p.face.toFixed(2), y: +p.pos.y.toFixed(1), m: mv, h: Math.max(0, Math.round(p.hp)), i: p.invis > 0 ? 1 : 0 }); }
+    if (W.host) { W.botT += dt; if (W.botT >= 0.1 && W.hum) { W.botT = 0; var B = []; Object.keys(W.F).forEach(function (id) { var f = W.F[id]; if (f.bot && !f.gone) B.push([id, Math.round(f.pos.x * 10), Math.round(f.pos.z * 10), Math.round(f.tf * 100), Math.round(f.hp), f.mv]); }); if (B.length) btSend({ k: "bs", l: B }); } W.scT -= dt; if (W.scT <= 0) { btScore(); btCheck(); } }
+  }
+  // «каждый сам за себя»: через минуту круг начинает сжиматься, снаружи больно
+  function btZone(dt) {
+    var W = duel, el = 240 - W.t; if (el < 60) { W.zone = 0; return; } W.zone = Math.max(3.5, W.R * 1.3 - (el - 60) / 80 * (W.R * 1.3 - 3.5)); if (!W.zm) { W.zm = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 96), new THREE.MeshBasicMaterial({ color: glowCol(0xff3a4a, 2), transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })); W.zm.rotation.x = -Math.PI / 2; W.zm.position.y = 0.12; scene.add(W.zm); banner(TR("Круг сжимается!"), TR("Держись внутри")); } W.zm.scale.setScalar(W.zone);
+    W.zt = (W.zt || 0) - dt; if (W.zt <= 0) { W.zt = 0.5; if (!player.dead && Math.hypot(player.pos.x, player.pos.z) > W.zone) { player.iframes = 0; hurtPlayer(player.maxHp * 0.04, player.pos.x, player.pos.z); } if (W.host) Object.keys(W.F).forEach(function (id) { var f = W.F[id]; if (f.bot && !f.dead && Math.hypot(f.pos.x, f.pos.z) > W.zone) btHurtBot(f, f.maxHp * 0.04, f.last || ""); }); }
+  }
+  function btHud() {
+    var W = duel, me = W.self.tm, s = Math.ceil(W.t), clock = Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); earnEl.textContent = "⚔ " + (W.kl[net.you] || 0); if (W.ffa) { waveEl.textContent = TR("В строю: ") + btAll().filter(function (q) { return !q.dead; }).length + " / " + W.N; foeEl.textContent = clock; } else { waveEl.textContent = TR("Мы ") + W.sc[me] + " : " + W.sc[1 - me] + TR(" Они"); foeEl.textContent = TR("до ") + W.goal + " · " + clock; } if (player.dead) hpTxt.textContent = W.ffa ? TR("выбыл") : TR("вернёшься через ") + Math.max(1, Math.ceil(W.rt));
+  }
+
+  // ---------- сеть ----------
+  function btNet(m) {
+    if (m.t === "bt") { startBattle(m); return; }
+    if (m.t === "sq") { BT.sq = Array.isArray(m.m) ? m.m : []; BT.lead = m.l || ""; if (fr.wait && BT.sq.some(function (q) { return q.u === fr.wait; })) frWaitEnd(); if (BT.sq.length && !BT.open && mode === "lobby" && !duel && !adv) { frPopHide(); setBt(true); } if (BT.open) btUi(); return; }
+    if (m.t === "bqn") { if (m.n < 0) { BT.q = 0; btUi(TR("В отряде больше людей, чем мест в этом бою")); return; } if (m.n && !BT.q) BT.qt = Date.now(); if (m.md) BT.md = m.md; BT.q = m.n | 0; BT.of = m.of | 0; if (BT.open) btUi(); return; }
+    if (!duel || !duel.bt) return; var W = duel, f;
+    if (m.t === "bx") { f = W.F[m.u]; if (f && !W.over) { W.hum--; if (W.ffa) { f.dead = true; f.gone = true; btUntag(f); disposeChar(f.c); var ix = enemies.indexOf(f); if (ix >= 0) enemies.splice(ix, 1); } else { f.bot = true; f.real = f.hp; } banner(f.n + TR(" вышел"), W.ffa ? "" : TR("Его место занял бот")); } var was = W.host; W.host = m.host === net.you; if (W.host && !was) Object.keys(W.F).forEach(function (id) { var b = W.F[id]; if (b.bot && !b.gone) { b.real = b.hp; if (b.dead) b.back = 2; } }); if (W.host) btCheck(); return; }
+    var k = m.k; if (k === "h") { f = m.to === net.you ? null : W.F[m.to]; var by = m.b || m.u; if (m.to === net.you) btTake(+m.d || 0, by, +m.x || 0, +m.z || 0); else if (f && f.bot && W.host && !(W.wait > 0)) btHurtBot(f, Math.max(0, Math.min(110, +m.d || 0)), m.u); return; }
+    if (k === "p") { f = W.F[m.u]; if (!f || f.gone) return; f.tx = lim2(m.x); f.tz = lim2(m.z); f.tf = +m.f || 0; f.ty = Math.max(0, Math.min(6, +m.y || 0)); f.mv = m.m ? 1 : 0; f.hp = Math.max(0, Math.min(f.maxHp, +m.h || 0)); if (f.dead && f.hp > 0) btUp(f, f.tx, f.tz); return; }
+    if (k === "bs") { if (W.host || !Array.isArray(m.l)) return; m.l.slice(0, 14).forEach(function (r) { var b = W.F[r[0]]; if (!b || !b.bot || b.gone) return; b.tx = lim2(r[1] / 10); b.tz = lim2(r[2] / 10); b.tf = r[3] / 100 || 0; b.hp = Math.max(0, +r[4] || 0); b.mv = r[5]; if (b.dead && b.hp > 0) btUp(b, b.tx, b.tz); }); return; }
+    if (k === "a") { f = W.F[m.b || m.u]; if (f && !f.gone) btFx(f, { k: [1, 2, 3, 4].indexOf(m.n) >= 0 ? m.n : 0, f: +m.f || 0, x: lim2(m.x), z: lim2(m.z) }); return; }
+    if (k === "die") { f = W.F[m.b || m.u]; if (f) btFell(f, String(m.by || "")); return; } if (k === "up") { f = W.F[m.b || m.u]; if (f && !f.gone) { f.hp = f.maxHp; btUp(f, lim2(m.x), lim2(m.z)); } return; }
+    if (k === "sc" && !W.over) { if (Array.isArray(m.s)) W.sc = [m.s[0] | 0, m.s[1] | 0]; W.kl = m.kl || {}; W.dt = m.dt || {}; if (Math.abs(W.t - m.tm) > 1.5) W.t = Math.max(0, Math.min(240, +m.tm || 0)); return; } if (k === "end") btEnd(String(m.w));
+  }
+  function lim2(v) { v = +v || 0; return Math.max(-30, Math.min(30, v)); }
+
+  function btEnd(w) {
+    var W = duel; if (W.over) return; W.over = true; var draw = w === "-", win = !draw && (W.ffa ? w === net.you : +w === W.self.tm), kills = W.kl[net.you] || 0, real = W.hum > 0, coin = Math.round(((win ? 250 : draw ? 150 : 80) + Math.min(kills, 20) * 15) * (real ? 1 : 0.5)); W.coin = coin; save.money += coin; persist(); renderMoney();
+    var best = btAll().slice().sort(function (a, b) { return (W.kl[b.id] || 0) - (W.kl[a.id] || 0); })[0], wn = W.ffa && !draw ? btWho(w) : null; setTimeout(function () {
+      if (duel !== W) return; mode = "dead"; deadT = 1e9; input.btnAtk = false; input.keys = {}; joyEnd(); $("pauseOv").hidden = true; $("resTitle").textContent = draw ? TR("Ничья") : win ? TR("Победа!") : W.ffa && wn ? TR("Победил: ") + btNick(wn) : TR("Поражение");
+      var rows = [[TR("Бой"), btName(W.md) + (W.ffa ? "" : " · " + W.sc[W.self.tm] + " : " + W.sc[1 - W.self.tm])], [TR("Сбил / упал"), kills + " / " + (W.dt[net.you] || 0)], [TR("Лучший"), btNick(best) + " · " + (W.kl[best.id] || 0)], [TR("Заработано монет"), fmt(coin)]]; $("resultOv").querySelectorAll("li span").forEach(function (s, i) { s.textContent = rows[i][0]; }); RES_IDS.forEach(function (id, i) { $(id).textContent = rows[i][1]; }); $("resultOv").querySelector("ul").style.display = ""; $("resBtn").textContent = TR("Вернуться в комнату"); $("resBtn2").textContent = TR("Ещё бой"); $("resBtn2").hidden = false; $("hud").hidden = true; $("resultOv").hidden = false;
+    }, window.__LG_TEST__ ? 0 : 1600); banner(draw ? TR("Ничья") : win ? TR("Победа!") : TR("Бой окончен"), ""); slowT = 0.6;
+  }
+  // свернул игру: пусть ботов и счёт ведёт другой
+  document.addEventListener("visibilitychange", function () { if (document.hidden && duel && duel.bt && duel.host && duel.hum && !duel.over) netSend({ t: "bh" }); });
+
+  // ---------- окно выбора ----------
+  function btReset() { BT.sq = []; BT.lead = ""; BT.q = 0; if (BT.open) setBt(false); }
+  function setBt(on) { if (on && !(lobby.online && mode === "lobby" && !duel && !adv)) return; if (!on && BT.open && BT.q && !duel) netSend({ t: "bqc" }); BT.open = on; heroOpen = on; $("btOv").hidden = !on; if (on) { input.keys = {}; joyEnd(); allPortraits(); if (!BT.hero) BT.hero = save.sel === "keeper" ? "cobalt" : save.sel; netSend({ t: "bhero", id: BT.hero }); btUi(); frLoad(); } else renderPanel(); }
+  function btUi(msg) {
+    if (!BT.open) return; var boss = !BT.lead || BT.lead === net.you, wait = BT.q ? Math.floor((Date.now() - BT.qt) / 1000) : 0, L = BT.q || !boss ? " disabled" : "";
+    $("btS").textContent = msg || (BT.q ? TR("Ищем игроков: ") + BT.q + " / " + BT.of + TR(". Через ") + Math.max(0, 15 - wait) + TR(" с пустые места займут боты") : !boss ? TR("Бой выбирает командир отряда. Ты выбери героя.") : TR("Все герои открыты, прокачка не считается. В команде герои не повторяются."));
+    var btnM = function (md) { return '<button class="act sec' + (BT.md === md ? " on" : "") + '" data-md="' + md + '" type="button"' + L + ">" + (btFfa(md) ? md[1] : md[1] + TR(" на ") + md[1]) + "</button>"; }; $("btM").innerHTML = "<small>" + TR("Команды") + "</small>" + ["t2", "t3", "t4", "t5", "t6", "t7"].map(btnM).join("") + "<small>" + TR("Каждый сам за себя, игроков:") + "</small>" + ["f3", "f4", "f5"].map(btnM).join("");
+    $("btH").innerHTML = HEROES.filter(function (d) { return d.id !== "keeper"; }).map(function (d) { return '<button class="act sec' + (BT.hero === d.id ? " on" : "") + '" data-id="' + d.id + '" type="button"' + (BT.q ? " disabled" : "") + ">" + figSvg(d) + "<span>" + d.name + "</span></button>"; }).join("");
+    var h = ""; if (BT.sq.length) { h += "<h4>" + TR("Отряд") + " · " + BT.sq.length + "</h4>" + BT.sq.map(function (q) { return frRow({ n: q.n }, q.u === net.you ? '<button class="act x" data-a="out" type="button">' + TR("Выйти") + "</button>" : "", (HERO_BY_ID[q.h] || {}).name + (q.u === BT.lead ? " · " + TR("командир") : "")); }).join(""); }
+    var fs = fr.list.filter(function (x) { return x.st === 2 && x.on === 1 && !BT.sq.some(function (q) { return q.u === x.u; }); }); if (fs.length && !BT.q) h += "<h4>" + TR("Друзья в комнате") + "</h4>" + fs.map(function (x) { return frRow(x, '<button class="act' + (fr.wait === x.u ? " sec" : "") + '" data-u="' + frEsc(x.u) + '" type="button"' + (fr.wait && fr.wait !== x.u ? " disabled" : "") + ">" + (fr.wait === x.u ? TR("Отмена") : TR("Позвать")) + "</button>", TR("в онлайне"), " on"); }).join(""); if ($("btL").dataset.h !== h) { $("btL").dataset.h = h; $("btL").innerHTML = h; }
+    $("btPub").hidden = !boss || !!BT.q; $("btPub").textContent = BT.pub ? TR("Соперники: все игроки комнаты и боты") : TR("Соперники: только боты и мой отряд"); $("btGo").hidden = !boss; $("btGo").textContent = BT.q ? TR("Начать сейчас с ботами") : BT.pub ? TR("Искать бой") : TR("В бой"); $("btX").textContent = BT.q && boss ? TR("Отменить поиск") : TR("Закрыть");
+  }
+  $("btM").addEventListener("click", function (e) { var b = e.target.closest("button[data-md]"); if (!b || b.disabled) return; BT.md = b.getAttribute("data-md"); btUi(); });
+  $("btH").addEventListener("click", function (e) { var b = e.target.closest("button[data-id]"); if (!b || b.disabled) return; BT.hero = b.getAttribute("data-id"); netSend({ t: "bhero", id: BT.hero }); btUi(); });
+  $("btPub").addEventListener("click", function () { BT.pub = !BT.pub; btUi(); });
+  $("btGo").addEventListener("click", function () { if (BT.q) netSend({ t: "bgo" }); else netSend({ t: "bq", md: BT.md, id: BT.hero, pub: BT.pub ? 1 : 0 }); });
+  $("btX").addEventListener("click", function () { if (BT.q && (!BT.lead || BT.lead === net.you)) { BT.q = 0; netSend({ t: "bqc" }); btUi(); } else setBt(false); });
+  $("btL").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return; if (b.getAttribute("data-a") === "out") { netSend({ t: "sqx" }); return; } var u = b.getAttribute("data-u"); if (!u) return; if (fr.wait === u) { netSend({ t: "fic", u: u }); frWaitEnd(); return; } if (!frCanInvite() || fr.wait) return;
+    fr.wait = u; netSend({ t: "fi", u: u, id: BT.hero, g: "bt", md: BT.md }); clearTimeout(fr.waitT); fr.waitT = setTimeout(function () { if (fr.wait === u) { netSend({ t: "fic", u: u }); frWaitEnd(); btUi(TR("Друг не ответил")); } }, 60000); btUi();
+  });
+  setInterval(function () { if (!BT.open) return; BT.n = (BT.n || 0) + 1; if (BT.n % 6 === 0) frLoad(); if (BT.q) { btUi(); if (Date.now() - BT.qt > 15000 && (!BT.lead || BT.lead === net.you)) { BT.qt = Date.now(); netSend({ t: "bgo" }); } } }, 1000);
+  (function () { var st = lobbyStation({ id: "bt", where: "online", x: -17, z: -8, r: 3.8, solid: 0, color: 0xff5a3a, label: TR("Бои"), labelY: 8 }); archGate(st, 0xff5a3a, 0x4aa8ff, 2.6, 6.2); lobby.stations.forEach(function (q) { if (q.id === "bt") q.active = lobby.online; }); })();
+  if (window.__LG_TEST__) window.__btx = { get D() { return duel; }, BT: BT, setBt: setBt, net: net, online: goOnline, leave: leaveDuel, foes: function () { return enemies; } };
+  /*<LG:bt*/
   /*LG:co>*/
   // ================= «ДЕСЯТЫЙ» ВДВОЁМ =================
   // Оба телефона проходят один и тот же сценарий миссии. Врагов и босса считает хост, гость получает снимки и события.
@@ -10636,7 +10824,7 @@ function growHair(P, F, H, cover) {
       if (mode === "lobby") {
         updateLobby(dt);
       } else if (mode === "play") {
-        if (!(adv && player.dead) && !(adv && (adv.state === "story" || adv.state === "storyEnd"))) updatePlayer(dt); else if (adv && player && !player.dead) animWalk(player.c, dt, 0);
+        if (!((adv || (duel && duel.bt)) && player.dead) && !(adv && (adv.state === "story" || adv.state === "storyEnd"))) updatePlayer(dt); else if (adv && player && !player.dead) animWalk(player.c, dt, 0);
         if (mode === "play") updateRun(dt);
         var still = adv && (adv.state === "story" || adv.state === "storyEnd");
         for (var i = 0; i < enemies.length; i++) if (!enemies[i].dead && !enemies[i].duel && !enemies[i].proxy) { if (still) { if (!(enemies[i].c.spawnT > 0)) animWalk(enemies[i].c, dt, 0); enemies[i].c.body.rotation.y = enemies[i].face; } else updateMonster(enemies[i], dt); }
