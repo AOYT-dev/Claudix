@@ -613,7 +613,8 @@ const ADV_RELAY = ["ap", "ae", "ah", "ax", "aa", "ar"];
 const ADV_ALLOW = [];
 const lim = (v, l) => (Number.isFinite(v) ? Math.max(-l, Math.min(l, v)) : 0);
 const r2 = (v) => Math.round(v * 100) / 100;
-const cityPub = (a) => ({ u: a.u, n: a.n, x: a.x, z: a.z, h: a.h, m: a.m, v: a.v, s: a.s, c: a.c, k: a.k });
+const cityPub = (a) => ({ u: a.u, n: a.n, x: a.x, z: a.z, h: a.h, m: a.m, v: a.v, s: a.s, c: a.c, k: a.k, ...(a.b ? { b: 1, w: a.w || "", g: a.g2 | 0, hp: a.hp == null ? 100 : a.hp } : {}) });
+const BATTLE_ACT = /^(jab|cross|hook|upper|swing|throw|shot|boom)$/;
 const pub = (a) => ({ u: a.u, n: a.n, h: a.h, x: a.x, z: a.z, f: a.f, m: a.m });
 
 export class Room {
@@ -917,6 +918,7 @@ export class Room {
       if (now - a.ts < 70) return; // не чаще ~14 раз в секунду
       a.ts = now; a.x = r2(lim(m.x, 330)); a.z = r2(lim(m.z, 330)); a.h = r2(lim(m.h, 10)); a.m = [0, 1, 2].includes(m.m) ? m.m : 0; a.v = r2(lim(m.v, 90)); a.s = r2(lim(m.s, 1));
       a.c = /^[a-z0-9]{1,10}$/.test(m.c || "") ? m.c : ""; a.k = Number.isInteger(m.k) && m.k >= 0 && m.k <= 0xffffff ? m.k : 0;
+      if (a.b) { a.w = /^[a-z]{1,10}$/.test(m.w || "") ? m.w : ""; a.g2 = m.g ? 1 : 0; a.hp = Math.round(Math.max(0, Math.min(100, Number.isFinite(m.hp) ? m.hp : 100))); }
       ws.serializeAttachment(a);
       this.broadcast({ t: "cp", ...cityPub(a), n: undefined }, a.u);
       return;
@@ -931,6 +933,31 @@ export class Room {
     if (m.t === "ce" && Number.isInteger(m.e) && m.e >= 0 && m.e < 10) {
       if (now - a.te < 900) return;
       a.te = now; ws.serializeAttachment(a); this.broadcast({ t: "ce", u: a.u, e: m.e }); return;
+    }
+    // ---- баттл: урон проходит, только если режим включён у обоих ----
+    const B = (this.bat = this.bat || new Map()), rec = (u) => { let r = B.get(u); if (!r) B.set(u, r = { pool: 220, t: now, last: 0, by: "", down: 0, act: 0, tog: 0 }); return r; };
+    if (m.t === "cb") {
+      const r = rec(a.u); if (now - r.tog < 600) return; r.tog = now;
+      if (!m.on && a.b && now - r.last < 8e3) { this.sendTo(ws, { t: "cbn" }); return; } // посреди драки не выключить
+      a.b = m.on ? 1 : 0; a.ko = 0; ws.serializeAttachment(a); this.broadcast({ t: "cb", u: a.u, n: a.n, on: a.b }); return;
+    }
+    if (m.t === "ch" && typeof m.u === "string") { // попал
+      if (!a.b || m.u === a.u || !Number.isFinite(m.d) || m.d <= 0) return;
+      const o = this.sockOf(m.u), b = o && o.deserializeAttachment(); if (!b || b.g !== "city" || !b.b || b.m === 2) return;
+      const k = ["hand", "gun", "boom", "car", "veh"].includes(m.k) ? m.k : "hand", far = Math.hypot(a.x - b.x, a.z - b.z); if (far > (k === "hand" ? 7 : k === "car" ? 16 : 230)) return;
+      const r = rec(a.u), v = rec(b.u); if (now < v.down || now < r.down) return;
+      r.pool = Math.min(220, r.pool + (now - r.t) * 0.18); r.t = now; const d = Math.min(100, m.d, r.pool); if (d < 1) return; r.pool -= d;
+      r.last = v.last = now; v.by = a.u; v.byT = now; const l = Math.hypot(lim(m.nx, 1), lim(m.nz, 1)) || 1;
+      this.sendTo(o, { t: "ch", u: a.u, d: r2(d), k, nx: r2(lim(m.nx, 1) / l), nz: r2(lim(m.nz, 1) / l) }); return;
+    }
+    if (m.t === "ck") { // меня уложили: кто — помнит сервер
+      const v = rec(a.u); if (!a.b || now < v.down || !v.by || now - v.byT > 12e3) return; v.down = now + 6500;
+      const o = this.sockOf(v.by), b = o && o.deserializeAttachment(); v.by = ""; v.last = 0; if (b) { b.ko = (b.ko | 0) + 1; o.serializeAttachment(b); }
+      this.broadcast({ t: "ck", u: a.u, n: a.n, by: b ? b.u : "", bn: b ? b.n : "", s: b ? b.ko : 0 }); return;
+    }
+    if (m.t === "ca" && a.b && BATTLE_ACT.test(m.k || "")) { // чужие удары, выстрелы и взрывы: только картинка
+      const r = rec(a.u); if (now - r.act < 70) return; r.act = now;
+      this.broadcast({ t: "ca", u: a.u, k: m.k, ...(m.k === "shot" || m.k === "boom" ? { w: /^[a-z]{1,10}$/.test(m.w || "") ? m.w : "", x: r2(lim(m.x, 400)), y: r2(lim(m.y, 200)), z: r2(lim(m.z, 400)) } : {}) }, a.u); return;
     }
     if (m.t === "cr") { // зову на гонку: старт через 12 секунд
       if (this.cityRace && now < this.cityRace.end) return;
@@ -959,6 +986,7 @@ export class Room {
     }
   }
   cityLeave(a) {
+    if (this.bat) this.bat.delete(a.u);
     this.broadcast({ t: "l", u: a.u }, a.u); const T = this.tag, R = this.cityRace, rest = this.live().map((w) => w.deserializeAttachment()).filter((b) => b.u !== a.u);
     if (R) { R.in = R.in.filter((u) => u !== a.u); if (!R.in.length || R.fin.length >= R.in.length) this.cityRace = null; }
     if (T && T.it === a.u) { if (rest.length < 2) { this.tag = null; this.broadcast({ t: "ct", it: "", left: 0 }, a.u); } else { const b = rest[Math.floor(Math.random() * rest.length)]; T.it = b.u; T.safe = Date.now() + 4e3; this.broadcast({ t: "ct", it: b.u, n: b.n, left: T.end - Date.now() }, a.u); } }
