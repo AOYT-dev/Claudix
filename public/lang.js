@@ -874,7 +874,7 @@ window.CX_TV_PR = function (w, h) { return Math.max(0.5, Math.min(window.deviceP
 "Гавань: Баттл": "Harbor: Battle",
 "Позови друга в город и включите Баттл оба. Кулаки, пушки, гранаты и наезды. Кто не включил, того не тронуть.": "Invite a friend to the city and both turn Battle on. Fists, guns, grenades and ramming. Anyone who didn't turn it on can't be hurt.",
 "Новый Вираж-9": "The new Viraj-9",
-"Гараж с твоими тачками, тюнинг, радио с ведущим и гонки онлайн. На телефоне теперь руль под пальцем и автогаз.": "A garage with your cars, tuning, a radio with a host and online races. On phones: a steering slider and auto throttle.",
+"Гараж с твоими тачками, тюнинг, радио с ведущим и гонки онлайн.": "A garage with your cars, tuning, a radio with a host and online races.",
 "Собери себя: лицо, причёска, одежда. Аватар стоит в гараже Виража, гуляет по Ржавой Гавани, и друзья видят его в онлайне.": "Build yourself: face, hair, clothes. Your avatar stands in the Viraj garage, walks around Rusty Harbor, and friends see it online.",
 "Друзья и дуэли": "Friends and duels",
 "Добавляй друзей по нику, смотри, кто в сети, и зови на дуэль прямо из лобби Лиги Улиц.": "Add friends by nickname, see who is online and challenge them to a duel right from the Street League lobby.",

@@ -1,3 +1,13 @@
+// Зум страницы выключен во всех играх разом: ни щипком, ни двойным тапом. iPhone не слушает user-scalable=no, поэтому гасим жесты сами.
+// Работает там, где в viewport стоит user-scalable=no: страницы для чтения увеличивать можно.
+(function () {
+  var m = document.querySelector('meta[name="viewport"]'); if (!m || !/user-scalable\s*=\s*no/.test(m.content)) return;
+  var o = { passive: false }, stop = function (e) { if (e.cancelable) e.preventDefault(); };
+  ["gesturestart", "gesturechange", "gestureend", "dblclick"].forEach(function (t) { document.addEventListener(t, stop, o); });
+  document.addEventListener("touchmove", function (e) { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) stop(e); }, o);
+  window.addEventListener("wheel", function (e) { if (e.ctrlKey) stop(e); }, o); // щипок на тачпаде
+  var s = document.createElement("style"); s.textContent = "html, body { touch-action: manipulation; }"; document.head.insertBefore(s, document.head.firstChild);
+})();
 // Claudix: общий клиент аккаунтов и облачных сохранений.
 (function () {
   "use strict";
