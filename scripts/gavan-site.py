@@ -13,14 +13,16 @@ s,n=re.subn(r'<svg class="bus".*?</svg>','',s,flags=re.S); assert n==1
 s,n=re.subn(r'\n#load \.bus \{[^\n]*','',s); assert n==1
 R(', body:not(.more) #bPhoto','')
 # --- на сайте акты 1 и 2 (квесты 1–8), дальше история продолжается в приложении ---
-i=s.index('      { n: "Собрать команду"'); j=s.index('\n    ];\n    function signFree()'); s=s[:i].rstrip().rstrip(',')+s[j:]
-R('// ---------- 12 квестов ----------','// ---------- 8 квестов: продолжение в приложении ----------')
-R('["vint", "Вот поэтому я с тобой и дружу. Ты чокнутый."]]);','["vint", "Вот поэтому я с тобой и дружу. Ты чокнутый."]]); yield credits("part");')
-R('TR(end === "king" ? "Концовка: Хозяин"','TR(end === "part" ? "Продолжение следует" : end === "king" ? "Концовка: Хозяин"')
-R('[end === "king" ? "Город твой.','[end === "part" ? "Винт спасён, но Барон всё ещё на Холме. Чем закончится война, узнаешь в приложении Claudix." : end === "king" ? "Город твой.')
-R('done ? TR("Сюжет пройден")','done ? TR("Первая часть пройдена")')
-R('"Можно пройти заново и выбрать другую концовку. Сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся."','"Война с Бароном продолжается в приложении Claudix. Можно пройти заново, но сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся."')
-R('Сюжет на 12 квестов.','Сюжет на 8 квестов.')
+CUT='--full' not in sys.argv   # --full: оставить все 12 квестов
+if CUT:
+    i=s.index('      { n: "Собрать команду"'); j=s.index('\n    ];\n    function signFree()'); s=s[:i].rstrip().rstrip(',')+s[j:]
+    R('// ---------- 12 квестов ----------','// ---------- 8 квестов: продолжение в приложении ----------')
+    R('["vint", "Вот поэтому я с тобой и дружу. Ты чокнутый."]]);','["vint", "Вот поэтому я с тобой и дружу. Ты чокнутый."]]); yield credits("part");')
+    R('TR(end === "king" ? "Концовка: Хозяин"','TR(end === "part" ? "Продолжение следует" : end === "king" ? "Концовка: Хозяин"')
+    R('[end === "king" ? "Город твой.','[end === "part" ? "Винт спасён, но Барон всё ещё на Холме. Чем закончится война, узнаешь в приложении Claudix." : end === "king" ? "Город твой.')
+    R('done ? TR("Сюжет пройден")','done ? TR("Первая часть пройдена")')
+    R('"Можно пройти заново и выбрать другую концовку. Сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся."','"Война с Бароном продолжается в приложении Claudix. Можно пройти заново, но сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся."')
+    R('Сюжет на 12 квестов.','Сюжет на 8 квестов.')
 page=s
 s=open(B+'gavan-gfx.js').read()
 i=s.index('  // ================= НОЧЬ ПРОЛЕТАЕТ'); j=s.index('  G.sleep = sleep; '); s=s[:i]+s[j:]
@@ -34,7 +36,7 @@ L8="""
 "Война с Бароном продолжается в приложении Claudix. Можно пройти заново, но сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся.": "The war with Baron continues in the Claudix app. You can replay, but the story starts from zero: money, weapons, cars and apartments will be reset.",
 "Сюжет на 8 квестов."""
 ln=open(B+'lang-gavan.js').read(); a='\n"Сюжет на 12 квестов.'; assert ln.count(a)==1 and ln.count('A story of 12 quests')==1
-new=ln.replace(a,L8).replace('A story of 12 quests','A story of 8 quests').split('\n'); old=open(O+'lang-gavan.js').read(); al=page+gfx+life+menu+net+eggs; out=[]; drop=[]
+new=(ln.replace(a,L8).replace('A story of 12 quests','A story of 8 quests') if CUT else ln).split('\n'); old=open(O+'lang-gavan.js').read(); al=page+gfx+life+menu+net+eggs; out=[]; drop=[]
 for l in new:
     ks=re.findall(r'"((?:[^"\\]|\\.)*)"\s*:\s*"(?:[^"\\]|\\.)*"',l)
     if ks and l.strip() not in old and not any(('"%s"'%k) in old for k in ks) and not any(k in al for k in ks): drop.append(ks[0]); continue
@@ -48,5 +50,6 @@ def F(f,L):
     for a,b in L:
         assert t.count(a)+t.count(b)>=1,(f,a[:60]); t=t.replace(a,b)
     open(O+f,'w').write(t)
-C=[('Пройди сюжет из 12 заданий с двумя концовками или','Пройди сюжет из 8 заданий или'),('сюжет из 12 заданий с двумя концовками','сюжет из 8 заданий')]
-F('index.html',C); F('lang.js',C+[('Play a 12-quest story with two endings','Play an 8-quest story'),('a 12-quest story with two endings','an 8-quest story')] )
+if CUT:
+    C=[('Пройди сюжет из 12 заданий с двумя концовками или','Пройди сюжет из 8 заданий или'),('сюжет из 12 заданий с двумя концовками','сюжет из 8 заданий')]
+    F('index.html',C); F('lang.js',C+[('Play a 12-quest story with two endings','Play an 8-quest story'),('a 12-quest story with two endings','an 8-quest story')] )
