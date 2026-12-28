@@ -2456,8 +2456,8 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     var root = new THREE.Group(), body = new THREE.Group(), helmetP = []; root.add(body); if (S.scale) root.scale.setScalar(S.scale);
     function part(g, m, x, y, z, sh) { var o = new THREE.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); if (sh !== false) o.castShadow = true; body.add(o); return o; }
     part(geo.paint, paint).receiveShadow = true;
-    part(geo.glass, S.open ? mats.black : mats.glass, 0, 0, 0, false);
-    part(geo.trim, mats.black);
+    part(geo.glass, S.open ? mats.black : mats.glass, 0, 0, 0, false).userData.fpHide = !!S.open;
+    part(geo.trim, mats.black).userData.fpHide = !S.open;
     // колёсные ниши: тёмный полукруглый тоннель над каждым колесом и стенка изнутри
     var rA = S.wR + 0.06;
     if (!S.open) [S.axF, S.axR].forEach(function (ax) {
@@ -2545,9 +2545,9 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
       var hz = (S.cab[1] + S.cab[2]) / 2 - 0.05, hy = F.top(hz) + 0.05;
       var helm = part(new THREE.SphereGeometry(0.15, 20, 14), std(0xf4f4f2, 0.25, 0.1), 0, hy, hz); helm.scale.set(1, 0.95, 1.1);
       var vis = part(new THREE.SphereGeometry(0.152, 20, 10, Math.PI / 2 - 1.0, 2.0, 1.25, 0.45), std(0x08090c, 0.05, 0.6, { envMapIntensity: 2 }), 0, hy, hz, false); vis.scale.copy(helm.scale); helmetP.push(helm, vis);
-      part(new THREE.BoxGeometry(0.06, 0.03, 0.3), paint, 0, hy + 0.14, hz);
+      var fin = part(new THREE.BoxGeometry(0.06, 0.03, 0.3), paint, 0, hy + 0.14, hz); fin.userData.solo = true; helmetP.push(fin);
       var halo = part(new THREE.TorusGeometry(0.3, 0.025, 8, 24, Math.PI), mats.carbon, 0, F.top(hz) + 0.12, hz + 0.05); halo.rotation.x = -Math.PI / 2; halo.rotation.z = 0;
-      part(new THREE.CylinderGeometry(0.02, 0.025, 0.26, 8), mats.carbon, 0, F.top(hz + 0.3) + 0.1, hz + 0.33).rotation.x = -0.4;
+      var strut = part(new THREE.CylinderGeometry(0.02, 0.025, 0.26, 8), mats.carbon, 0, F.top(hz + 0.3) + 0.1, hz + 0.33); strut.rotation.x = -0.4; halo.userData.fpHide = strut.userData.fpHide = true;
     }
     // салон: сиденья с подголовниками, торпедо и руль — видно через стёкла
     if (hi && !S.open) {
@@ -2621,12 +2621,13 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     body.traverse(function (o) {
       if (!o.isMesh || o.material.transparent) return;
       var skip = false, q = o; while (q && q !== body) { if (flames.indexOf(q) >= 0) skip = true; q = q.parent; }
-      if (skip) return;
-      var key = o.material.uuid; (groups[key] = groups[key] || { m: o.material, list: [] }).list.push(o); victims.push(o);
+      if (skip || o.userData.solo) return;
+      var key = o.material.uuid + (o.userData.fpHide ? "-fp" : ""); // что прячется из глаз, склеиваем отдельно
+      (groups[key] = groups[key] || { m: o.material, list: [] }).list.push(o); victims.push(o);
     });
     Object.keys(groups).forEach(function (k) {
       var G = groups[k]; if (G.list.length < 2) return;
-      var pos = [], nor = [];
+      var pos = [], nor = [], fp = !!G.list[0].userData.fpHide;
       G.list.forEach(function (o) {
         var g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
         g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
@@ -2636,7 +2637,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
         o.parent.remove(o); if (!o.geometry.userData.keep) o.geometry.dispose();
       });
       var mg = new THREE.BufferGeometry(); mg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-      var mesh = new THREE.Mesh(mg, G.m); mesh.castShadow = true; mesh.receiveShadow = true; body.add(mesh);
+      var mesh = new THREE.Mesh(mg, G.m); mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.fpHide = fp; body.add(mesh);
     });
     void glows; void victims;
   }
@@ -4538,10 +4539,10 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     var add = function (geo, mat, x, y, z, parent) { var o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); (parent || G).add(o); return o; };
     if (m.bike) {
       m.piv.children[0].add(G);
-      K.e0 = new THREE.Vector3(0, 1.2, 0.36); K.pitch = -0.12;
+      K.e0 = new THREE.Vector3(0, 1.24, -0.04); K.pitch = -0.12;
       // цветной экран над рулём
       K.cv = ownTex(512, 256);
-      var dp = add(new THREE.PlaneGeometry(0.17, 0.085), new THREE.MeshBasicMaterial({ map: K.cv }), 0, 1.0, 0.68); faceTo(dp, K.e0);
+      var dp = add(new THREE.PlaneGeometry(0.17, 0.085), new THREE.MeshBasicMaterial({ map: K.cv }), 0, 1.07, 0.52); faceTo(dp, K.e0);
       var nrm = K.e0.clone().sub(dp.position).normalize();
       var bk = add(new THREE.BoxGeometry(0.19, 0.105, 0.03), std(0x141519, 0.5, 0.3), 0, 0, 0); bk.position.copy(dp.position).addScaledVector(nrm, -0.017); bk.quaternion.copy(dp.quaternion);
       if (m.rider) K.hide.push(m.rider);
@@ -4551,10 +4552,11 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
       m.body.add(G);
       var ez = C.open ? (cab[1] + cab[2]) / 2 + 0.01 : Math.min(cab[1] - 0.3, cab[0] - 0.75), xd = C.open ? 0 : F.half(ez) * 0.42;
       if (C.eye) { ez += C.eye[0]; xd *= C.eye[1]; }
-      var ey = C.open ? F.top(ez) + 0.2 : Math.min(F.top(ez) - 0.085, Math.max(F.belt(ez) + 0.2, F.top(ez) - 0.1));
+      var ey = C.open ? F.top(ez) + 0.27 : Math.min(F.top(ez) - 0.085, Math.max(F.belt(ez) + 0.2, F.top(ez) - 0.1));
       K.e0 = new THREE.Vector3(xd, ey, ez); K.pitch = C.eye ? C.eye[2] : C.open ? -0.1 : -0.05;
       // простой салон из makeCar (кресла, коробка торпедо, бублик руля) и шлем пилота прячем — их заменяет настоящий
       m.body.children.forEach(function (o) { if (o.isMesh && (o.material === mats.seat || o.material === mats.cabin)) K.hide.push(o); });
+      m.body.traverse(function (o) { if (o.userData.fpHide) K.hide.push(o); });
       if (m.helmet) m.helmet.forEach(function (o) { K.hide.push(o); });
       if (C.open) buildF1(K, m, C, ey, ez, accM);
       else buildCabin(K, m, md, C, xd, ey, ez, add, accM);
@@ -4568,6 +4570,10 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     var geo = carBody(CAR_STYLE[md.id] ? md.id : "x");
     var linerM = std(C.liner, 0.92, 0, { side: THREE.BackSide });
     add(innerShell(geo), linerM, 0, 0, 0);
+    // второй слой ровно по кузову закрывает щели на стыках стоек
+    var seamM = std(C.liner, 0.95, 0, { side: THREE.BackSide }); [geo.paint, geo.trim].forEach(function (g) { var q = g.clone(); q.userData = {}; add(q, seamM, 0, 0, 0); }); var tg = geo.trim.clone(); tg.userData = {}; add(tg, std(0x0c0d10, 0.6, 0.1), 0, 0, 0);   // чёрный кант виден только снаружи
+    // рамы дверей изнутри: обивка поверх, чтобы не просвечивали стыки
+    if (m.doors) m.doors.forEach(function (d) { d.inn.children.slice().forEach(function (o) { if (o.material !== mats.black) return; var g = o.geometry.clone(); g.userData = {}; var p = g.attributes.position, n = g.attributes.normal; for (var v = 0; v < p.count; v++) p.setXYZ(v, p.getX(v) - n.getX(v) * 0.012, p.getY(v) - n.getY(v) * 0.012, p.getZ(v) - n.getZ(v) * 0.012); d.inn.add(new THREE.Mesh(g, std(C.liner, 0.92, 0, { side: THREE.BackSide }))); }); });
     var dashM = std(C.dash, C.carbon ? 0.4 : 0.72, C.carbon ? 0.45 : 0.04), topM = std(C.top, 0.88, 0), darkM = std(0x111214, 0.6, 0.2), chromeM = std(0xe8ebef, 0.08, 1);
     var zW = cab[0], yW = F.top(zW), zD = Math.min(ez + 0.6, zW - 0.28), yD = Math.min(yW - 0.025, ey - 0.235), zF = zW + 0.05, hw = F.half(zD) * 0.93;
     // торпедо: профиль сбоку, вытянутый на всю ширину салона
@@ -4578,10 +4584,11 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     var dash = add(dg, dashM, 0, 0, 0); dash.userData.rs = true;
     // антибликовая верхняя панель
     var tp = add(new THREE.BoxGeometry(hw * 2 * 0.985, 0.006, zF - zD - 0.07), topM, 0, yD + 0.001, (zF + zD + 0.07) / 2); tp.userData.rs = true;
+    if (yW - yD > 0.03) add(new THREE.BoxGeometry(hw * 2 * 1.02, yW - yD + 0.01, 0.02), topM, 0, (yW + yD) / 2 - 0.008, zW - 0.015);
     // строчка по краю
     add(new THREE.BoxGeometry(hw * 2 * 0.97, 0.003, 0.004), std(C.acc, 0.6, 0), 0, yD - 0.006, zD - 0.004);
     // руль и колонка
-    var wz = Math.min(ez + 0.4, zD - 0.14), wy = ey - 0.33, R = { old: 0.2, sport: 0.175, muscle: 0.19, flat: 0.17, big: 0.2, ev: 0.18, yoke: 0.17 }[C.wheel] || 0.18;
+    var wz = Math.min(ez + 0.4, zD - 0.14), wy = ey - (C.wheel === "yoke" ? 0.27 : 0.33), R = { old: 0.2, sport: 0.175, muscle: 0.19, flat: 0.17, big: 0.2, ev: 0.18, yoke: 0.17 }[C.wheel] || 0.18;
     var rimM = std(C.rim, C.wheel === "muscle" ? 0.42 : C.wheel === "old" ? 0.35 : 0.8, 0), hubM = std(C.hub, 0.45, C.wheel === "muscle" ? 0.9 : 0.25);
     var wg = new THREE.Group(); wg.position.set(xd, wy, wz); wg.rotation.x = 0.4; G.add(wg);
     K.spin = wheelMesh(C.wheel, R, rimM, hubM, accM, chromeM); wg.add(K.spin);
@@ -4591,25 +4598,27 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     var cw = C.gauge === "ev" ? 0.24 : C.gauge === "hud" ? 0.27 : 0.34, ch = C.gauge === "ev" ? 0.1 : C.gauge === "hud" ? 0.085 : 0.17;
     K.cv = ownTex(512, Math.round(512 * ch / cw));
     var cy = C.gauge === "hud" ? yD + 0.05 : C.gauge === "ev" ? yD - 0.03 : yD - 0.05, cz = C.gauge === "hud" ? zD + 0.03 : zD - 0.035;
+    var up = C.gauge === "hud" ? 0 : Math.max(0, ey - (C.gauge === "old" ? 0.56 : 0.51) * (cz - ez) - cy); cy += up;   // высокая посадка: щиток поднимаем, чтобы его было видно
     var clu = add(new THREE.PlaneGeometry(cw, ch), new THREE.MeshBasicMaterial({ map: K.cv }), xd, cy, cz); faceTo(clu, K.e0);
     var nrm = K.e0.clone().sub(clu.position).normalize();
     var back = add(new THREE.BoxGeometry(cw + 0.025, ch + 0.02, 0.035), C.gauge === "hud" ? topM : darkM, 0, 0, 0); back.position.copy(clu.position).addScaledVector(nrm, -0.019); back.quaternion.copy(clu.quaternion);
-    if (C.gauge !== "hud" && C.gauge !== "ev") add(new THREE.BoxGeometry(cw + 0.1, 0.035, 0.17), topM, xd, yD + 0.05, zD + 0.02);
+    if (C.gauge !== "hud" && C.gauge !== "ev") add(new THREE.BoxGeometry(cw + 0.06, up > 0.02 ? 0.02 : 0.035, up > 0.02 ? 0.12 : 0.17), topM, xd, yD + 0.05 + up, zD + (up > 0.02 ? 0.005 : 0.02));
+    if (up > 0.02) add(new THREE.BoxGeometry(cw + 0.06, ch + up + 0.02, 0.12), topM, xd, yD + 0.045 + up / 2 - ch / 2, zD + 0.06);
     if (C.chrome) [-1, 1].forEach(function (sd) { var rg = add(new THREE.TorusGeometry(ch * 0.47, 0.006, 6, 32), chromeM, 0, 0, 0); rg.position.copy(clu.position).addScaledVector(nrm, 0.002); rg.position.x += sd * cw * 0.25; rg.quaternion.copy(clu.quaternion); });
     // проекция на лобовом у Призрака-X
     if (C.gauge === "hud") {
       K.hcv = ownTex(512, 192);
-      var hud = add(new THREE.PlaneGeometry(0.2, 0.075), new THREE.MeshBasicMaterial({ map: K.hcv, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), xd, ey - 0.05, ez + 0.36);
+      var hud = add(new THREE.PlaneGeometry(0.2, 0.075), new THREE.MeshBasicMaterial({ map: K.hcv, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), xd, ey - 0.03, ez + 0.5);
       faceTo(hud, K.e0); hud.renderOrder = 5;
     }
     // центральная консоль: экран у электрокаров, у остальных — магнитола с названием станции
     K.rcv = ownTex(512, 160);
     if (C.screen) {
-      var sw = C.gauge === "hud" ? 0.34 : 0.3, shh = 0.19;
-      var scr = add(new THREE.PlaneGeometry(sw, shh), new THREE.MeshBasicMaterial({ map: K.rcv }), 0.02, yD + 0.1, zD + 0.06); faceTo(scr, K.e0);
+      var sw = 0.26, shh = 0.15;
+      var scr = add(new THREE.PlaneGeometry(sw, shh), new THREE.MeshBasicMaterial({ map: K.rcv }), 0.04, yD + 0.075, zD + 0.05); faceTo(scr, K.e0);
       var n2 = K.e0.clone().sub(scr.position).normalize(), sb = add(new THREE.BoxGeometry(sw + 0.016, shh + 0.016, 0.014), darkM, 0, 0, 0);
       sb.position.copy(scr.position).addScaledVector(n2, -0.009); sb.quaternion.copy(scr.quaternion);
-      add(new THREE.CylinderGeometry(0.012, 0.016, 0.07, 8), darkM, 0.02, yD + 0.025, zD + 0.08);
+      add(new THREE.CylinderGeometry(0.012, 0.016, 0.07, 8), darkM, 0.04, yD + 0.01, zD + 0.07);
     } else {
       var rad = add(new THREE.PlaneGeometry(0.17, 0.053), new THREE.MeshBasicMaterial({ map: K.rcv }), 0, yD - 0.13, zD + 0.005); faceTo(rad, K.e0);
       var n3 = K.e0.clone().sub(rad.position).normalize(), pan = add(new THREE.BoxGeometry(0.27, 0.15, 0.02), C.wood ? std(C.wood, 0.45, 0) : darkM, 0, 0, 0);
@@ -4649,7 +4658,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
   }
   function buildF1(K, m, C, ey, ez, accM) {
     var S = m.S, F = S.F, G = K.g;
-    var wz = ez + 0.3, wy = F.top(wz) + 0.06, wg = new THREE.Group(); wg.position.set(0, wy, wz); wg.rotation.x = 0.55; G.add(wg);
+    var wz = ez + 0.42, wy = F.top(wz) + 0.04, wg = new THREE.Group(); wg.position.set(0, wy, wz); wg.rotation.x = 0.55; G.add(wg);
     var spin = K.spin = new THREE.Group(); wg.add(spin);
     var cf = std(0x16171a, 0.35, 0.5), grip = std(0x1a1a1c, 0.88, 0);
     var plate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.03), cf); spin.add(plate);
@@ -4661,7 +4670,8 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     for (var i = 0; i < 10; i++) { var lm = new THREE.MeshBasicMaterial({ color: 0x1a1a1a }), led = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.007, 0.006), lm); led.position.set(-0.063 + i * 0.014, 0.047, -0.016); spin.add(led); K.leds.push(lm); }
     // зеркала на боковых понтонах
     [-1, 1].forEach(function (sd) {
-      var mz2 = ez + 0.42, mx = F.half(mz2) + 0.16, my2 = F.top(mz2) + 0.1;
+      var mz2 = ez + 0.6, mx = F.half(mz2) + 0.2, my2 = F.top(mz2) + 0.1;
+      if (sd > 0) { var hoop = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.022, 8, 40, Math.PI), cf); hoop.rotation.x = -Math.PI / 2 + 0.12; hoop.position.set(0, ey + 0.27, ez + 0.12); hoop.rotation.order = 'XYZ'; hoop.scale.y = -1.25; G.add(hoop); }
       var arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.012, 0.03), cf); arm.position.set(sd * (mx - 0.08), my2 - 0.03, mz2); arm.rotation.z = sd * 0.25; G.add(arm);
       var mh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 0.03), m.paint); mh.position.set(sd * mx, my2, mz2); G.add(mh);
       var mgl = new THREE.Mesh(new THREE.PlaneGeometry(0.105, 0.038), std(0xb4bcc6, 0.04, 1)); mgl.position.set(sd * mx, my2, mz2 - 0.016); mgl.rotation.y = Math.PI - sd * 0.12; G.add(mgl);
@@ -4817,7 +4827,7 @@ body:has(#menu:not([hidden])) .hbtn, body:has(#result:not([hidden])) .hbtn, body
     K.eye.position.set(K.e0.x - K.lat + (Math.random() - 0.5) * jit, K.e0.y + (Math.random() - 0.5) * jit, K.e0.z + K.lon);
     var look = clamp((r.steer || 0) * 0.1 + yr * 0.05, -0.22, 0.22);
     K.yaw = (K.yaw || 0) + (look - (K.yaw || 0)) * Math.min(1, dt * 3);
-    K.eye.rotation.set(K.pitch, Math.PI + K.yaw, 0, "YXZ");
+    K.eye.rotation.set(K.pitch - (m.bike ? 0 : 0.06), Math.PI + K.yaw, 0, "YXZ"); // чуть вниз, чтобы были видны приборы
     if (K.spin) K.spin.rotation.z = -(r.steer || 0) * (K.C.open ? 1.1 : 2.0);
     // кубики качаются на нитке
     if (K.dice) {
