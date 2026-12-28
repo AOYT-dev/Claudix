@@ -827,7 +827,7 @@ window.CX_TV_PR = function (w, h) { return Math.max(0.5, Math.min(window.deviceP
 "Выйти из комнаты": "Leave the room",
 "Ещё бой": "One more",
 "Бросок": "Throw",
-"Винт": "Vint",
+"Винт": "Bolt",
 "Гайка": "Gayka",
 "Дед Мазай": "Grandpa Mazay",
 "Жук": "Beetle",
