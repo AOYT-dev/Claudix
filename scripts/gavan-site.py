@@ -19,9 +19,9 @@ if CUT:
     R('// ---------- 12 квестов ----------','// ---------- 8 квестов: продолжение в приложении ----------')
     R('["vint", "Вот поэтому я с тобой и дружу. Ты чокнутый."]]);','["vint", "Вот поэтому я с тобой и дружу. Ты чокнутый."]]); yield credits("part");')
     R('TR(end === "king" ? "Концовка: Хозяин"','TR(end === "part" ? "Продолжение следует" : end === "king" ? "Концовка: Хозяин"')
-    R('[end === "king" ? "Город твой.','[end === "part" ? "Винт спасён, но Барон всё ещё на Холме. Чем закончится война, узнаешь в приложении Claudix." : end === "king" ? "Город твой.')
+    R('[end === "king" ? "Город твой.','[end === "part" ? "Винт спасён, но Барон всё ещё на Холме. Чем закончится война, узнаешь в приложении «Ржавая Гавань»." : end === "king" ? "Город твой.')
     R('done ? TR("Сюжет пройден")','done ? TR("Первая часть пройдена")')
-    R('"Можно пройти заново и выбрать другую концовку. Сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся."','"Война с Бароном продолжается в приложении Claudix. Можно пройти заново, но сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся."')
+    R('"Можно пройти заново и выбрать другую концовку. Сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся."','"Война с Бароном продолжается в приложении «Ржавая Гавань». Можно пройти заново, но сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся."')
     R('Сюжет на 12 квестов.','Сюжет на 8 квестов.')
 page=s
 s=open(B+'gavan-gfx.js').read()
@@ -31,9 +31,9 @@ gfx=s; life=open(B+'gavan-life.js').read(); menu=open(B+'gavan-menu.js').read();
 open(O+'gavan.html','w').write(page); open(O+'gavan-gfx.js','w').write(gfx); open(O+'gavan-life.js','w').write(life); open(O+'gavan-menu.js','w').write(menu); open(O+'gavan-online.js','w').write(net); open(O+'gavan-eggs.js','w').write(eggs)
 L8="""
 "Продолжение следует": "To be continued",
-"Винт спасён, но Барон всё ещё на Холме. Чем закончится война, узнаешь в приложении Claudix.": "Bolt is safe, but Baron is still up on the Hill. Find out how the war ends in the Claudix app.",
+"Винт спасён, но Барон всё ещё на Холме. Чем закончится война, узнаешь в приложении «Ржавая Гавань».": "Bolt is safe, but Baron is still up on the Hill. Find out how the war ends in the Rusty Harbor app.",
 "Первая часть пройдена": "Part one complete",
-"Война с Бароном продолжается в приложении Claudix. Можно пройти заново, но сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся.": "The war with Baron continues in the Claudix app. You can replay, but the story starts from zero: money, weapons, cars and apartments will be reset.",
+"Война с Бароном продолжается в приложении «Ржавая Гавань». Можно пройти заново, но сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся.": "The war with Baron continues in the Rusty Harbor app. You can replay, but the story starts from zero: money, weapons, cars and apartments will be reset.",
 "Сюжет на 8 квестов."""
 ln=open(B+'lang-gavan.js').read(); a='\n"Сюжет на 12 квестов.'; assert ln.count(a)==1 and ln.count('A story of 12 quests')==1
 new=(ln.replace(a,L8).replace('A story of 12 quests','A story of 8 quests') if CUT else ln).split('\n'); old=open(O+'lang-gavan.js').read(); al=page+gfx+life+menu+net+eggs; out=[]; drop=[]

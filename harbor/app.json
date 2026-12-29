@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Rusty Harbor",
+    "slug": "rusty-harbor",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "icon": "./icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b0c10",
+    "ios": {
+      "bundleIdentifier": "com.aoyt.gavan",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "locales": {
+      "ru": "./ru.json"
+    }
+  }
+}
