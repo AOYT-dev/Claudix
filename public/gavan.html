@@ -3381,7 +3381,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       K.ct = (K.ct || 0) - dt; if (K.ct <= 0) { K.ct = 0.06; K.C.cluster(K, cockInfo(C)); K.C.radio(K); }
       C.m.root.updateMatrixWorld(true); K.eye.getWorldPosition(camera.position); K.eye.getWorldQuaternion(camera.quaternion); camera.position.x += jx; camera.position.y += jy; camera.updateMatrixWorld(true);
       // аватар сидит так, чтобы глаза были в камере, а руки держали руль
-      R.updateMatrixWorld(true); c.head.getWorldPosition(_f1); K.eye.position.copy(K.e0); K.eye.updateWorldMatrix(true, false); K.eye.getWorldPosition(_f2); _f3.set(Math.sin(C.h) * 0.07, 0.1, Math.cos(C.h) * 0.07); R.position.x += _f2.x - _f1.x - _f3.x; R.position.y += _f2.y - _f1.y - _f3.y; R.position.z += _f2.z - _f1.z - _f3.z; R.updateMatrixWorld(true);
+      R.updateMatrixWorld(true); c.head.getWorldPosition(_f1); K.eye.position.copy(K.e0); K.eye.updateWorldMatrix(true, false); K.eye.getWorldPosition(_f2); var bk = K.bar ? -0.06 : 0.07; _f3.set(Math.sin(C.h) * bk, 0.1, Math.cos(C.h) * bk); R.position.x += _f2.x - _f1.x - _f3.x; R.position.y += _f2.y - _f1.y - _f3.y; R.position.z += _f2.z - _f1.z - _f3.z; R.updateMatrixWorld(true);
       if (K.spin && !(sl > 0.15)) { var r = K.R || 0.17, s = K.spin; [["L", -1], ["R", 1]].forEach(function (q) { _f1.set(q[1] * r, K.C.open ? 0 : 0.03, -0.02); s.localToWorld(_f1); handTo(q[0], _f1, q[1] * 0.7, -1, -0.1); }); }
       var sp = Math.abs(vf); setFov(fpFov(49) + Math.min(6, sp * 0.1), dt);
       cam.x = cam.tx = C.x; cam.z = cam.tz = C.z; cam.yaw = cam.tyaw = C.h + Math.PI; cam.dist = cam.tdist = 30; lightsAt(C.x + Math.sin(C.h) * 25, C.z + Math.cos(C.h) * 25);
@@ -5004,7 +5004,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function makeMoped(hex, title) {
       var m = mopedModel(hex, title), D = { m: m, model: { id: "moped", name: "Мопед", cls: "", color: hex, maxV: 17 }, e: { maxV: 18, accel: 8.5, grip: 9, turn: 2.9, mass: 0.35 }, x: 0, z: 0, h: 0, y: 0, vx: 0, vz: 0, vf: 0, vl: 0, th: 0, steer: 0, hand: false, roll: 0, pitch: 0, len: 1.7, wid: 0.7, w: 0, stuck: 0, mass: 0.35, isCar: true, moped: true, lean: 0 };
       scene.add(m.root); D.seat = { x: 0, y: 0.72, z: -0.3, door: 0.75, bust: 0 }; D.sit = { low: 0, k: 1, y: 0.02 };
-      var G = new THREE.Group(), eye = new THREE.Object3D(); m.body.add(G); G.add(eye); m.cock = { g: G, eye: eye, hide: [], C: { open: true, cluster: function () { /* нет щитка */ }, radio: function () { /* нет радио */ } }, e0: new THREE.Vector3(0, 1.52, -0.26), pitch: -0.2, lat: 0, lon: 0, t: 0, dice: null, spin: m.bar, bar: true, R: 0.27 };
+      var G = new THREE.Group(), eye = new THREE.Object3D(); m.body.add(G); G.add(eye); m.cock = { g: G, eye: eye, hide: [], C: { open: true, cluster: function () { /* нет щитка */ }, radio: function () { /* нет радио */ } }, e0: new THREE.Vector3(0, 1.45, -0.13), pitch: -0.23, lat: 0, lon: 0, t: 0, dice: null, spin: m.bar, bar: true, R: 0.27 };
       return D;
     }
     function mopedLean(D, dt) { var t = clamp(D.steer * Math.min(1, Math.abs(D.vf) / 9) * 0.42, -0.45, 0.45); D.lean += (t - D.lean) * Math.min(1, dt * 7); D.m.root.rotation.z += D.lean; }
