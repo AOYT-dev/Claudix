@@ -12,7 +12,7 @@
 (function () {
   "use strict";
   var SES = "claudix-session";
-  var GAMES = { lemon: "limonny-iks-v1", liga: "liga-ulic-v1", viraj: "viraj-9-v1", books: "cxbooks1", nitro: "nitrocola-v1", tower: "lemontower-v1", snow: "snowfight-v1" };
+  var GAMES = { lemon: "limonny-iks-v1", liga: "liga-ulic-v1", viraj: "viraj-9-v1", books: "cxbooks1", nitro: "nitrocola-v1", tower: "lemontower-v1", snow: "snowfight-v1", avatar: "claudix-avatar-v1" };
   var FLUSH_MS = 30000;
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -45,6 +45,21 @@
       function (err) { if (timer) clearTimeout(timer); throw err; });
   }
 
+  // ---------- аватар: игры читают его из общего ключа, а в облако он уходит как сохранение аккаунта ----------
+  // AOW — чей это аватар на устройстве: чужой в свой аккаунт не забираем. Картинку-превью в облако не кладём
+  var AK = "claudix-avatar-v1", AOW = "claudix-avatar-owner";
+  function avaObj(str) { try { var o = JSON.parse(str || "null"); return o && typeof o === "object" && o.a && typeof o.a === "object" ? o : null; } catch (e) { return null; } }
+  function avaOwn() { var r = []; for (var i = 0; i < arguments.length; i++) ((arguments[i] && arguments[i].own) || []).forEach(function (x) { if (typeof x === "string" && r.indexOf(x) < 0) r.push(x); }); return r; }
+  function avaMine(user) { var w = lsGet(AOW) || ""; return w === "" || w === user; }
+  // облако → устройство. true, если на устройстве нашлись вещи, которых в облаке не было
+  function avaDown(user, str) {
+    var c = avaObj(str), l = avaMine(user) ? avaObj(lsGet(AK)) : null; if (!c) return false; var own = avaOwn(c, l), o = { a: c.a, own: own };
+    lsSet(saveKey("avatar", user), JSON.stringify(o)); if (l && l.img && JSON.stringify(l.a) === JSON.stringify(c.a)) o.img = l.img; lsSet(AK, JSON.stringify(o)); lsSet(AOW, user); return own.length > avaOwn(c).length;
+  }
+  // устройство → сохранение аккаунта
+  function avaUp(user) { var l = avaMine(user) ? avaObj(lsGet(AK)) : null; if (!l) return false; lsSet(saveKey("avatar", user), JSON.stringify({ a: l.a, own: avaOwn(l, avaObj(lsGet(saveKey("avatar", user)))) })); lsSet(AOW, user); return true; }
+  function avatarSaved() { var s = session(); if (!s) { lsDel(AOW); return Promise.resolve(); } lsSet(AOW, s.user); avaUp(s.user); lsSet(dirtyKey("avatar", s.user), "1"); return flush("avatar"); }
+
   // ---------- облачные сохранения ----------
   var base = {}, lastSent = {}, timers = {}, inflight = {}, enabled = false, conflictCb = null;
   // frozen: после покупки в игре страница сейчас перезапустится — старый прогресс из памяти игры не отправляем
@@ -63,6 +78,8 @@
     if (lastSent[game] != null && normalized(raw) === normalized(lastSent[game])) { lsDel(dirtyKey(game, s.user)); return Promise.resolve(); }
     var p = api("/api/save/" + game, "PUT", { data: raw, base: base[game] || 0 }, keepalive).then(function (r) {
       if (r.status === 200) { base[game] = r.data.updated; lastSent[game] = raw; lsDel(dirtyKey(game, s.user)); }
+      else if (game === "avatar" && r.status === 409) { base.avatar = 0; } // поменяли на другом устройстве: догонит при следующей сверке
+      else if (r.status === 404) { lsDel(dirtyKey(game, s.user)); } // сервер ещё не знает такое сохранение
       else if (r.status === 409) { enabled = false; lsDel(dirtyKey(game, s.user)); if (conflictCb) conflictCb(); else banner(); }
       else if (r.status === 401) { enabled = false; }
     }).catch(function () { /* нет сети: останется «грязным», уйдёт при следующем заходе */ })
@@ -104,11 +121,12 @@
       var cloud = r.data || {}, jobs = [];
       enabled = true;
       Object.keys(GAMES).forEach(function (g) {
+        if (g === "avatar" && !cloud[g] && !lsGet(saveKey(g, s.user))) avaUp(s.user);
         var c = cloud[g], key = saveKey(g, s.user), local = lsGet(key), dirty = lsGet(dirtyKey(g, s.user)) === "1";
         if (c) {
           base[g] = c.updated; lastSent[g] = c.data;
           if (dirty && local && !frozen) jobs.push(flush(g));
-          else { lsSet(key, c.data); lsDel(dirtyKey(g, s.user)); }
+          else { lsSet(key, c.data); lsDel(dirtyKey(g, s.user)); if (g === "avatar" && avaDown(s.user, c.data)) jobs.push(flush(g)); }
         } else {
           base[g] = 0; lastSent[g] = null;
           if (local) jobs.push(flush(g));
@@ -135,7 +153,7 @@
   }
   function guestSaves() {
     var out = {};
-    Object.keys(GAMES).forEach(function (g) { var v = lsGet(saveKey(g, "")); if (v) out[g] = v; });
+    Object.keys(GAMES).forEach(function (g) { var v = lsGet(saveKey(g, "")); if (v && g === "avatar") { var o = avaMine("") ? avaObj(v) : null; v = o ? JSON.stringify({ a: o.a, own: avaOwn(o) }) : null; } if (v) out[g] = v; });
     return out;
   }
   function authCall(path, name, password, extra) {
@@ -314,7 +332,7 @@
     egg: egg, eggs: eggs, EGGS: EGGS.length,
     buzz: buzz, sound: sound, api: api,
     session: session, saveKey: saveKey, GAMES: GAMES,
-    ready: ready, pullAll: pullAll, push: push, flushAll: flushAll,
+    ready: ready, avatarSaved: avatarSaved, pullAll: pullAll, push: push, flushAll: flushAll,
     register: function (name, pw, withGuest, email) { var x = withGuest ? { saves: guestSaves() } : {}; if (email) x.email = email; return authCall("/api/register", name, pw, x); },
     // почта и восстановление пароля
     me: function () { return api("/api/me").then(function (r) { return r.status === 200 ? r.data : null; }, function () { return null; }); },
