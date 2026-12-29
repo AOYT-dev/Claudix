@@ -5,6 +5,7 @@ import { BackHandler, Linking, StatusBar } from 'react-native';
 import { WebView } from 'react-native-webview';
 import * as Haptics from 'expo-haptics';
 import GAMES from './games';
+import Intro from './Intro';
 
 const HOST = 'claudix.aoyt.workers.dev';
 const BASE = 'https://' + HOST + '/';
@@ -33,6 +34,7 @@ function onMessage(e) {
 export default function App() {
   const [page, setPage] = useState('index');
   const [n, setN] = useState(0); // увеличиваем, чтобы перезагрузить страницу
+  const [intro, setIntro] = useState(true); // заставка AO STUDIO, один раз за запуск
   const loading = useRef(true);
 
   function open(p) { loading.current = true; setPage(p); setN((x) => x + 1); }
@@ -80,6 +82,7 @@ export default function App() {
         javaScriptEnabled
         setSupportMultipleWindows={false}
       />
+      {intro && <Intro color="#0b0b0c" onDone={() => setIntro(false)} />}
     </>
   );
 }
