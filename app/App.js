@@ -67,7 +67,7 @@ export default function App() {
       <WebView
         key={n}
         originWhitelist={['*']}
-        source={{ html: GAMES[page], baseUrl: urlOf(page) }}
+        source={{ html: n ? GAMES[page] : GAMES[page].replace('window.CLAUDIX_APP=1', 'window.CX_COLD=1;window.CLAUDIX_APP=1'), baseUrl: urlOf(page) }}
         onShouldStartLoadWithRequest={onShouldStart}
         onLoadEnd={() => { loading.current = false; }}
         onMessage={onMessage}

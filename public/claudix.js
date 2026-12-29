@@ -308,7 +308,7 @@
   }
 
   window.Claudix = {
-    friends: friends, friendsCheck: frCheck, trade: trade, tradeInfo: function () { return call("/api/trade"); }, tradeGift: function () { return Promise.all(["liga", "viraj", "nitro"].map(function (g) { return flush(g); })).then(function () { return call("/api/trade/gift", "POST", {}); }).then(function (d) { return pullAll().then(function () { return d; }); }); },
+    friends: friends, friendsCheck: frCheck, trade: trade, tradeInfo: function () { return call("/api/trade"); }, tradeGift: function () { return Promise.all(["liga", "viraj", "nitro"].map(function (g) { return flush(g); })).then(function () { return call("/api/trade/gift", "POST", window.CLAUDIX_APP ? { no: "gavan" } : {}); }).then(function (d) { return pullAll().then(function () { return d; }); }); },
     rename: function (name) { return call("/api/rename", "POST", { name: name }).then(function (d) { var s = session(); if (d.ok && s) { s.name = d.name; lsSet(SES, JSON.stringify(s)); } return d; }); },
     newPassword: function (old, pw) { return call("/api/password", "POST", { old: old, password: pw }).then(function (d) { if (d.ok) startSession(d); return d; }); },
     egg: egg, eggs: eggs, EGGS: EGGS.length,

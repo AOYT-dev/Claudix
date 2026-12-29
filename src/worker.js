@@ -335,7 +335,8 @@ async function trade(env, me, req, path) {
   const put = (S, g, v) => { S.o[TRADE[g].key] = v; const d = JSON.stringify(S.o); return env.DB.prepare("UPDATE saves SET data = ?3, updated = ?4, score = ?5 WHERE uid = ?1 AND game = ?2 AND updated = ?6").bind(me.uid, g, d, Math.max(now, S.t + 1), scoreOf(g, d), S.t); };
   if (path === "/api/trade/gift") { // раз в день: 100–300 монет Лиги в случайной валюте
     if (info.gift) return fail("taken", 409);
-    const can = ["gavan"], S = {}; for (const g of ["liga", "viraj", "nitro"]) if ((S[g] = await saveOf(g))) can.push(g);
+    const q0 = await body(req, 200).catch(() => ({})), can = [], S = {}; for (const g of ["liga", "viraj", "nitro"]) if ((S[g] = await saveOf(g))) can.push(g);
+    if (!(q0 && q0.no === "gavan") || !can.length) can.push("gavan"); // приложение просит подарок не деньгами Гавани
     const rnd = crypto.getRandomValues(new Uint32Array(2)), g = can[rnd[0] % can.length], n = Math.max(1, Math.round((100 + rnd[1] % 201) / TRADE[g].w)), tag = g + ":" + n;
     const r = await env.DB.prepare("INSERT INTO trades (uid, day, used, gift) VALUES (?1, ?2, 0, ?3) ON CONFLICT(uid, day) DO UPDATE SET gift = ?3 WHERE gift IS NULL").bind(me.uid, day, tag).run();
     if (r.meta.changes !== 1) return fail("taken", 409);
