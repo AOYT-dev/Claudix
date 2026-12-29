@@ -1509,7 +1509,7 @@ window.CX_TV_PR = function (w, h) { return Math.max(0.5, Math.min(window.deviceP
 "Машина": "Car"
 };
   // словарь отдельной игры (например, lang-gavan.js)
-  if (window.CX_EN) for (var more in window.CX_EN) if (!Object.prototype.hasOwnProperty.call(EN, more)) EN[more] = window.CX_EN[more];
+  if (window.CX_EN) for (var more in window.CX_EN) if (Object.prototype.hasOwnProperty.call(window.CX_EN, more)) EN[more] = window.CX_EN[more]; // словарь игры главнее общего
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function detect() {
     var l = (navigator.language || "ru").toLowerCase();

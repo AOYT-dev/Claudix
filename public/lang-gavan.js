@@ -298,7 +298,7 @@ window.CX_EN = {
 "Кроссы": "Sneakers",
 "Берцы": "Combat boots",
 "Туфли": "Dress shoes",
-"Очки": "Glasses",
+"Очки": "Glasses", "Выйти": "Get out",
 "Без очков": "No glasses",
 "Круглые": "Round",
 "Оправа": "Frames",
