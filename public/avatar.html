@@ -2138,7 +2138,7 @@ function ligaMoney() { var v = ligaSave(); return v ? Math.max(0, Math.floor(+v.
 function ligaSpend(n) { var v = ligaSave(); if (!v || (+v.money || 0) < n) return false; v.money = Math.floor(+v.money) - n; try { localStorage.setItem(LKEY, JSON.stringify(v)); } catch (e) { return false; } if (LSES && window.Claudix) Claudix.push("liga"); return true; }
 function fmtN(n) { return Number(n || 0).toLocaleString("ru-RU"); }
 function paintMoney() { $("tok").textContent = "Монеты Лиги: " + fmtN(ligaMoney()); }
-function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ничего */ } }
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ничего */ } if (window.Claudix && Claudix.avatarSaved) Claudix.avatarSaved(); }
 
 // ---------- сцена ----------
 var view = $("view");
