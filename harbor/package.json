@@ -6,7 +6,8 @@
   "scripts": {
     "games": "node update-games.js",
     "start": "expo start",
-    "check": "node update-games.js && expo export -p ios --output-dir dist"
+    "check": "node update-games.js && expo export -p ios --output-dir dist",
+    "eas-build-post-install": "node update-games.js"
   },
   "dependencies": {
     "expo": "~58.1.5",
