@@ -7,7 +7,9 @@
     "games": "node update-games.js",
     "start": "expo start",
     "check": "node update-games.js && expo export -p ios --output-dir dist",
-    "eas-build-post-install": "node update-games.js"
+    "eas-build-post-install": "node update-games.js",
+    "obnova": "node update-games.js && npx eas-cli@latest update --platform ios --environment production --channel production",
+    "obnova-test": "node update-games.js && npx eas-cli@latest update --platform ios --environment production --channel test"
   },
   "dependencies": {
     "expo": "~58.1.5",
@@ -16,6 +18,7 @@
     "react-native-webview": "14.0.1",
     "expo-haptics": "~58.0.8",
     "expo-system-ui": "~58.0.7",
-    "expo-video": "~58.0.14"
+    "expo-video": "~58.0.14",
+    "expo-updates": "~58.0.25"
   }
 }
