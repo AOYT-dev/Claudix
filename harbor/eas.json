@@ -10,6 +10,15 @@
         "image": "latest",
         "resourceClass": "default"
       }
+    },
+    "qr": {
+      "autoIncrement": true,
+      "node": "22.23.5",
+      "ios": {
+        "image": "latest",
+        "resourceClass": "default"
+      },
+      "distribution": "internal"
     }
   },
   "submit": {
