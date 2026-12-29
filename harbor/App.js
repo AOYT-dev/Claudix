@@ -1,4 +1,4 @@
-// Rusty Harbor: вся игра лежит внутри приложения (папка games/), интернет не нужен.
+// Rusty Harbor: вся игра лежит внутри приложения (папка games/), интернет нужен только для игры с друзьями.
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Linking, StatusBar } from 'react-native';
 import { WebView } from 'react-native-webview';
@@ -66,13 +66,14 @@ export default function App() {
       <WebView
         key={n}
         originWhitelist={['*']}
-        source={{ html: GAMES[page], baseUrl: urlOf(page) }}
+        source={{ html: n ? GAMES[page] : GAMES[page].replace('window.CLAUDIX_APP=1', 'window.CX_COLD=1;window.CLAUDIX_APP=1'), baseUrl: urlOf(page) }}
         onShouldStartLoadWithRequest={onShouldStart}
         onLoadEnd={() => { loading.current = false; }}
         onMessage={onMessage}
         style={{ flex: 1, backgroundColor: '#0b0c10' }}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
+        mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
         bounces={false}
         domStorageEnabled
         javaScriptEnabled

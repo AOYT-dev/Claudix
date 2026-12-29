@@ -193,7 +193,7 @@
     if (!APP) return L;
     // отдельное приложение: здесь же выбор мира и аватар
     if (G.OPEN) L[0] = ["24", "В город", "Открытый мир", function () { end(false); }];
-    L.splice(2, 0, G.OPEN ? ["11", "Сюжет", G.STORY.n >= 12 ? "Пройден" : "Квесты", function () { G.modeGo(false); }] : ["11", "Открытый мир", "Без сюжета", function () { G.modeGo(true); }], ["03", "Аватар", "Лицо и одежда", function () { location.href = "avatar.html"; }]); if (G.OPEN) L.splice(1, 1); return L;
+    L.splice(2, 0, G.OPEN ? ["11", "Сюжет", G.STORY.n >= 12 ? "Пройден" : "Квесты", function () { G.modeGo(false); }] : ["11", "Открытый мир", "Без сюжета", function () { G.modeGo(true); }], ["15", "С друзьями", G.net && G.net.ses() ? "Онлайн" : "Нужен аккаунт", function () { if (G.net && G.net.ses()) $("dNetIn").hidden = false; else if (G.account) G.account(true); }], ["03", "Аватар", "Лицо и одежда", function () { location.href = "avatar.html"; }]); if (G.OPEN) L.splice(1, 1); return L;
   }
   function page(k) {
     var L = pages(k), n = 12; MN.page = k; MN.fr.querySelector(".hd span").textContent = TR(k === "set" ? "Настройки" : "Отправление"); MN.rows.forEach(function (r, i) { if (i >= L.length) { r.b.remove(); } }); MN.rows.length = Math.min(MN.rows.length, L.length); L.forEach(function (q, i) { var r = MN.rows[i]; if (!r) { var b = document.createElement("button"); b.type = "button"; b.className = "rw"; b.innerHTML = "<span class='fl nu'></span><span class='fl nm'></span><em></em>"; MN.fr.appendChild(b); r = MN.rows[i] = { b: b }; b.addEventListener("click", function () { if (!S || S.dead || S.leave) return; pick(i); G.audioOn(); clack(5); r.f(); }); b.addEventListener("pointerenter", function () { pick(i); }); b.addEventListener("focus", function () { pick(i); }); } r.f = q[3]; r.b.setAttribute("aria-label", TR(q[1])); flap(r.b.children[0], q[0], 2); flap(r.b.children[1], TR(q[1]).toUpperCase(), n); r.b.children[2].textContent = TR(q[2]); }); pick(0); clack(9);
@@ -220,10 +220,10 @@
     }, G.TEST ? 0 : 420);
   }
   window.addEventListener("keydown", function (e) { if (S && S.k === "menu" && MN) { if (/ArrowUp|KeyW/.test(e.code)) pick(MN.i - 1); else if (/ArrowDown|KeyS/.test(e.code)) pick(MN.i + 1); else if (/Enter|Space/.test(e.code) && !e.repeat) { e.preventDefault(); MN.rows[MN.i].b.click(); } else if (e.code === "Escape" && MN.page === "set") page("main"); return; } if (S && e.code === "Escape") end(true); else if (S && S.tapB && !S.on && /Enter|Space/.test(e.code)) { S.tapB.classList.add("off"); go(); } });
-  G.intro = { play: play, title: title, menu: menu, end: end, on: function () { return !!S; }, get S() { return S; }, get B() { return B; } };
+  G.intro = { play: play, title: title, menu: menu, end: end, repaint: function () { if (S && S.k === "menu" && MN) page(MN.page || "main"); }, on: function () { return !!S; }, get S() { return S; }, get B() { return B; } };
   // само включается только в отдельном приложении или по ссылке с ?intro=
   if (G.VR) { G.introVR = function () { var sn = false; try { sn = !!localStorage.getItem(KEY); } catch (e) { sn = false; } if (G.STORY.n === 0 && (!sn || ask) && !(window.__GV_TEST__ && !ask)) play(true); }; return stepper; }
-  setTimeout(function () { var seen = false; try { seen = !!localStorage.getItem(KEY); } catch (e) { seen = false; } if (ask) { if (ask[1] === "1") play(); else if (ask[1] === "0") menu(); else title(+ask[1] - 2); } else if (APP) menu(); void seen; }, 0);
+  setTimeout(function () { var seen = false; try { seen = !!localStorage.getItem(KEY); } catch (e) { seen = false; } if (ask) { if (ask[1] === "1") play(); else if (ask[1] === "0") menu(); else title(+ask[1] - 2); } else if (APP) { var nt = null; try { nt = sessionStorage.getItem("gavan-net"); } catch (e) { nt = null; } if (!(nt && G.OPEN)) menu(); } void seen; }, 0);
   stepper.late = function () { if (S && S.k === "menu" && B) G.LPOOL.forEach(function (l) { if (l.position.distanceTo(G.camera.position) < 10) l.intensity = Math.min(l.intensity, 0.38); }); };
   return stepper;
   function stepFn(dt) { if (!S || S.dead) return; $("fUse").hidden = true; G.taps.use = 0; if (S.on) S.t += dt; if (S.k === "bus") busStep(dt); else if (S.k === "menu") { if (!S.leave) menuStep(dt); } else S.sc.f(smooth(Math.min(1, S.t / 26)) * 0.5 + Math.min(1, S.t / 26) * 0.5); }

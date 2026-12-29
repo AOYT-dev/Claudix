@@ -10,7 +10,14 @@
     "ios": {
       "bundleIdentifier": "com.aoyt.claudix",
       "supportsTablet": true,
-      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSMicrophoneUsageDescription": "Walkie-talkie with friends in Street League: your voice is sent only while you hold the button.",
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "locales": {
+      "ru": "./ru.json"
     }
   }
 }

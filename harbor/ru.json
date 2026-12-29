@@ -1,5 +1,6 @@
 {
   "ios": {
-    "CFBundleDisplayName": "Ржавая Гавань"
+    "CFBundleDisplayName": "Ржавая Гавань",
+    "NSMicrophoneUsageDescription": "Рация с друзьями: голос передаётся, только пока ты держишь кнопку."
   }
 }

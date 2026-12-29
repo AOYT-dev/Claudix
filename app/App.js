@@ -74,6 +74,7 @@ export default function App() {
         style={{ flex: 1, backgroundColor: '#11141b' }}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
+        mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
         bounces={false}
         domStorageEnabled
         javaScriptEnabled
