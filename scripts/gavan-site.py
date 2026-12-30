@@ -7,7 +7,7 @@ s=open(B+'gavan.html').read()
 def R(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)
-for m in ['radio','bus','intro','line','scenes','fun']: R('<script src="gavan-%s.js"></script>\n'%m,'')
+for m in ['radio','bus','intro','line','scenes','fun','chase','nova']: R('<script src="gavan-%s.js"></script>\n'%m,'')
 R(' #bRadio { order: -1; }',''); 
 s,n=re.subn(r'<svg class="bus".*?</svg>','',s,flags=re.S); assert n==1
 s,n=re.subn(r'\n#load \.bus \{[^\n]*','',s); assert n==1

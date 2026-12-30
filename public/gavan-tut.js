@@ -52,7 +52,7 @@
   }
   function next() { var q = ST[T.L[T.i]]; if (q.e) q.e(); light(null); finger(null); T.i++; if (T.i < T.L.length) show(); else finish(); }
   function finish() {
-    T.end = true; mark(); box.classList.add("ok"); box.querySelector("small span").textContent = TR("Готово!"); box.querySelector(".x").hidden = true; box.querySelector(".pr").hidden = true; box.querySelector(".acts").innerHTML = ""; var story = !G.OPEN && G.STORY.n < G.QN;
+    T.end = true; mark(); try { localStorage.setItem("gavan-tut-done", "1"); } catch (e) { /* ничего */ } box.classList.add("ok"); box.querySelector("small span").textContent = TR("Готово!"); box.querySelector(".x").hidden = true; box.querySelector(".pr").hidden = true; box.querySelector(".acts").innerHTML = ""; var story = !G.OPEN && G.STORY.n < G.QN;
     box.querySelector("p").textContent = TR(!story ? "Теперь ты знаешь всё, что нужно. Город твой!" : G.STORY.n ? "Теперь ты знаешь всё, что нужно. Следующий квест ждёт в «Задачах»." : "Теперь ты знаешь всё, что нужно. Начнём первый квест?");
     if (story && !G.STORY.n) { btn("Начать квест", function () { stop(true, true); }, true); btn("Погулять", function () { stop(true); }); } else btn("Играть", function () { stop(true); }, true);
   }

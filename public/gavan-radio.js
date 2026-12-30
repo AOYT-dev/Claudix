@@ -168,6 +168,7 @@
   return { step: function (dt) {
     var c = inCar() && !G.menu, th = P.src === "theme"; btn.style.display = inCar() ? "" : "none"; if (!ready()) return;
     if (!th) { if (c && R.st >= 0 && !P.S) { tune(R.st); var a = label(); G.toast("♪ " + a[0] + " · " + a[1]); } else if (!inCar() && P.S && P.src === "radio") stop(0.3); }
-    var want = th ? 0.55 : inCar() ? (G.STO && G.STO.cine ? 0.1 : 0.26) : 0; P.gain.gain.setTargetAtTime(want, AC.currentTime, 0.15); pump(); void dt;
+    var want = th ? 0.55 : inCar() ? (G.chase ? 0 : G.STO && G.STO.cine ? 0.1 : 0.26) : 0; // в погоне радио уступает её музыке
+     P.gain.gain.setTargetAtTime(want, AC.currentTime, 0.15); pump(); void dt;
   } };
 });
