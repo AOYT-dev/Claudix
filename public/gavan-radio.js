@@ -149,7 +149,7 @@
   // ---------- проигрыватель ----------
   var P = { S: null, step: 0, next: 0, vol: 0, src: "", gain: null };
   function ready() {
-    var A = G.AU; if (!A || !A.ac) return false; if (AC !== A.ac) { AC = A.ac; NB = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); var d = NB.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; P.gain = AC.createGain(); P.gain.gain.value = 0; P.gain.connect(AC.destination); OUT = P.gain; RB = {}; IR = null; P.S = null; P.src = ""; } return true;
+    var A = G.AU; if (!A || !A.ac) return false; if (AC !== A.ac) { AC = A.ac; NB = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); var d = NB.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; P.gain = AC.createGain(); P.gain.gain.value = 0; P.fl = AC.createBiquadFilter(); P.fl.type = "allpass"; P.gain.connect(P.fl); P.fl.connect(AC.destination); OUT = P.gain; RB = {}; IR = null; P.S = null; P.src = ""; } return true;
   }
   function start(S, src) { radioBus(); RB.mix.gain.setValueAtTime(0.0001, AC.currentTime); RB.mix.gain.linearRampToValueAtTime(0.8, AC.currentTime + 0.6); P.S = S; P.src = src; P.step = 0; P.next = AC.currentTime + 0.1; }
   function stop(slow) { if (!P.S) return; P.S = null; P.src = ""; if (RB.mix) { var o = RB; o.mix.gain.cancelScheduledValues(AC.currentTime); o.mix.gain.setTargetAtTime(0, AC.currentTime, slow || 0.2); setTimeout(function () { o.nodes.forEach(function (n) { try { n.disconnect(); } catch (e) { /* уже */ } }); }, 4000); RB = {}; } }
@@ -160,15 +160,19 @@
   function tune(st, next) { R.st = st; if (st < 0) { stop(0.1); return; } var L = STAT[st].L; R.si = next ? (R.si + 1) % L.length : Math.floor(Math.random() * L.length); if (P.S) stop(0.08); start(L[R.si], "radio"); }
   function label() { return R.st < 0 ? [TR("Радио"), TR("выключено")] : [TR(STAT[R.st].name) + " " + STAT[R.st].fq, P.S && P.src === "radio" ? TR(P.S.name) : ""]; }
   function next() { var st = R.st >= 2 ? -1 : R.st + 1; R.st = st; try { localStorage.setItem("gavan-radio", st); } catch (e) { /* ничего */ } if (ready() && inCar()) { if (G.AU) G.AU.click(); tune(st); } var a = label(); G.toast(a[0] + (a[1] ? " · " + a[1] : "")); }
+  // пешком музыка играет только в наушниках; у треснутого телефона она хрипит
+  function ear() { return !!(G.phone && G.phone.ear && G.phone.ear() && G.me && G.me.mode !== "down"); }
+  function playAt(st, i) { R.st = st; try { localStorage.setItem("gavan-radio", st); } catch (e) { /* ничего */ } if (st < 0) { if (P.src === "radio") stop(0.15); return; } if (!ready() || !(inCar() || ear())) return; var L = STAT[st].L; R.si = (i + L.length) % L.length; if (P.S) stop(0.08); start(L[R.si], "radio"); }
   function inCar() { return G.me && G.me.mode === "car" && G.car && !G.car.moped && !G.car.dead; }
   var btn = document.createElement("button"); btn.type = "button"; btn.className = "btn"; btn.id = "bRadio"; btn.innerHTML = "♪"; btn.setAttribute("aria-label", TR("Радио")); btn.addEventListener("click", next); var zm = G.$("zoom"); if (zm) zm.appendChild(btn);
   window.addEventListener("keydown", function (e) { if (e.code === "KeyT" && !e.repeat && !G.menu && inCar()) next(); });
   window.radioLabel = label;
-  G.radio = { next: next, label: label, theme: function () { if (ready()) { stop(0.1); start(THEME, "theme"); P.vol = 0.9; } }, themeOff: function () { if (P.src === "theme") stop(0.9); }, songs: [HARBOR, SONGS, THEME], P: P, R: R };
+  G.radio = { STAT: STAT, playAt: playAt, inCar: inCar, ear: ear, next: next, label: label, theme: function () { if (ready()) { stop(0.1); start(THEME, "theme"); P.vol = 0.9; } }, themeOff: function () { if (P.src === "theme") stop(0.9); }, songs: [HARBOR, SONGS, THEME], P: P, R: R };
   return { step: function (dt) {
-    var c = inCar() && !G.menu, th = P.src === "theme"; btn.style.display = inCar() ? "" : "none"; if (!ready()) return;
-    if (!th) { if (c && R.st >= 0 && !P.S) { tune(R.st); var a = label(); G.toast("♪ " + a[0] + " · " + a[1]); } else if (!inCar() && P.S && P.src === "radio") stop(0.3); }
-    var want = th ? 0.55 : inCar() ? (G.chase ? 0 : G.STO && G.STO.cine ? 0.1 : 0.26) : 0; // в погоне радио уступает её музыке
+    var ic = inCar(), er = !ic && ear(), c = ic && !G.menu || er, th = P.src === "theme"; btn.style.display = inCar() ? "" : "none"; if (!ready()) return;
+    if (!th) { if (c && R.st >= 0 && !P.S) { tune(R.st); var a = label(); if (!(G.phone && G.phone.on())) G.toast("♪ " + a[0] + " · " + a[1]); } else if (!ic && !er && P.S && P.src === "radio") stop(0.3); }
+    var bad = er && G.phone.bad(); if (P.bad !== bad) { P.bad = bad; P.fl.type = bad ? "bandpass" : "allpass"; P.fl.frequency.value = bad ? 1500 : 1000; P.fl.Q.value = 0.6; }
+    var want = th ? 0.55 : er ? (G.chase ? 0 : G.STO && document.body.classList.contains("cine") ? 0.07 : bad ? 0.42 : 0.24) : ic ? (G.chase ? 0 : G.STO && G.STO.cine ? 0.1 : 0.26) : 0; // в погоне радио уступает её музыке
      P.gain.gain.setTargetAtTime(want, AC.currentTime, 0.15); pump(); void dt;
   } };
 });

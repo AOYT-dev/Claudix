@@ -17,7 +17,7 @@
   function halt() { if (C.src) C.src.forEach(function (s) { try { s.stop(); } catch (e) { /* уже */ } s.disconnect(); }); C.src = C.g = null; }
   function chase(dt) {
     var A = G.AU; if (!A || !A.ac) return; if (C.ac !== A.ac) { halt(); C.ac = A.ac; C.buf = null; C.load = false; }
-    var st = G.W.stars, off = G.radio && G.radio.R.st < 0, on = st > 0 && !(G.W.arrested > 0) && !busy() && !off; // выключил радио — значит, хочет тишины
+    var st = G.W.stars, off = G.radio && G.radio.R.st < 0, ears = !G.radio || !G.phone || G.radio.inCar() || G.radio.ear(), on = st > 0 && ears && !(G.W.arrested > 0) && !busy() && !off; // играет радио: в машине само, пешком в наушниках; // выключил радио — значит, хочет тишины
     if (st > 0) load(); if (on && C.buf && !C.src) play(); G.chase = !!(on && C.src); if (!C.src) return;
     var v = !on ? 0 : (G.STO && document.body.classList.contains("cine") ? 0.05 : G.menu ? 0.09 : 0.2), hot = st >= 3 ? 1 : 0, t = C.ac.currentTime; C.g[0].gain.setTargetAtTime(v * (1 - hot), t, on ? 0.12 : 0.55); C.g[1].gain.setTargetAtTime(v * hot, t, on ? 0.12 : 0.55);
     C.off = on ? 0 : C.off + dt; if (C.off > 3) { halt(); C.off = 0; }

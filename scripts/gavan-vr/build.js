@@ -10,7 +10,7 @@ R("<title>Ржавая Гавань | Claudix</title>", '<title>Ржавая Г�
 R('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/gavan-vr.webmanifest">');
 R("</style>\n</head>", rd("page.css") + "</style>\n</head>");
 R("<body>\n", "<body class=\"vr\">\n" + rd("page.html"));
-R('<script src="gavan-chase.js"></script>\n<script src="gavan-nova.js"></script>\n', "");
+R('<script src="gavan-chase.js"></script>\n<script src="gavan-nova.js"></script>\n<script src="gavan-phone.js"></script>\n', "");
 R('<script src="lang.js"></script>', '<script src="lang-gavan-vr.js"></script>\n<script src="lang.js"></script>');
 
 // ---------- качество: слабый уровень для всех, Quest 3 и 3S богаче ----------
