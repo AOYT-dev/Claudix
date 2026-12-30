@@ -20,6 +20,8 @@ const read = (page, f) => { const l = path.join(LITE, f); return fs.readFileSync
 // перезагрузка страницы в приложении открывает новое окно, и sessionStorage пропадает: для Гавани держим его в localStorage
 const SS = '(function(){try{var L=localStorage,P="ss:";Object.defineProperty(window,"sessionStorage",{configurable:true,value:{getItem:function(k){return L.getItem(P+k)},setItem:function(k,v){L.setItem(P+k,String(v))},removeItem:function(k){L.removeItem(P+k)}}})}catch(e){}})();';
 const CLR = 'if(window.CX_COLD)try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("ss:")===0)localStorage.removeItem(k)})}catch(e){};';
+// перезагрузка: на айфоне как обычно, на Андроиде просим приложение открыть страницу заново
+const RL = 'window.CXR=function(){if(/Android/.test(navigator.userAgent)&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:"reload"}));else location.reload()};';
 // в приложении нет токенов и заглушек «скоро»
 function forApp(name, html) {
   if (name !== "index") return html;
@@ -52,8 +54,9 @@ for (const name of PAGES) {
   });
   // метка «я внутри приложения» — до всех остальных скриптов
   if (!/<meta charset="utf-8">/i.test(html)) throw new Error(name + ": нет meta charset");
-  html = html.replace(/<meta charset="utf-8">/i, (t) => t + "<script>window.CLAUDIX_APP=1;" + (name === "index" ? CLR : name === "gavan" ? SS : "") + "</script>");
+  html = html.replace(/<meta charset="utf-8">/i, (t) => t + "<script>window.CLAUDIX_APP=1;" + RL + (name === "index" ? CLR : name === "gavan" ? SS : "") + "</script>");
   html = html.replace(/<link rel="manifest"[^>]*>/, "");
+  html = html.split("location.reload()").join("CXR()").replace("else CXR()}", "else location.reload()}");
   fs.writeFileSync(path.join(OUT, "page-" + name + ".js"), "export default " + JSON.stringify(html) + ";\n");
   console.log("✓ " + name + " (" + Math.round(html.length / 1024) + " КБ)");
 }

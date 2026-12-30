@@ -8,8 +8,8 @@
     "start": "expo start",
     "check": "node update-games.js && expo export -p ios --output-dir dist",
     "eas-build-post-install": "node update-games.js",
-    "obnova": "node update-games.js && npx eas-cli@latest update --platform ios --environment production --channel production",
-    "obnova-test": "node update-games.js && npx eas-cli@latest update --platform ios --environment production --channel test"
+    "obnova": "node update-games.js && npx eas-cli@latest update --platform all --environment production --channel production",
+    "obnova-test": "node update-games.js && npx eas-cli@latest update --platform all --environment production --channel test"
   },
   "dependencies": {
     "expo": "~58.1.5",

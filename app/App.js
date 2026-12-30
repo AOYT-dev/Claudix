@@ -48,6 +48,12 @@ export default function App() {
     return () => sub.remove();
   }, [page]);
 
+  // Android не говорит приложению про location.reload(), поэтому страница просит об этом сама (CXR в update-games.js)
+  function onMsg(e) {
+    if (e.nativeEvent.data === '{"type":"reload"}') open(page);
+    else onMessage(e);
+  }
+
   function onShouldStart(req) {
     const url = req.url || '';
     if (url.startsWith('about:') || url.startsWith('data:') || url.startsWith('blob:')) return true;
@@ -72,7 +78,7 @@ export default function App() {
         source={{ html: n ? GAMES[page] : GAMES[page].replace('window.CLAUDIX_APP=1', 'window.CX_COLD=1;window.CLAUDIX_APP=1'), baseUrl: urlOf(page) }}
         onShouldStartLoadWithRequest={onShouldStart}
         onLoadEnd={() => { loading.current = false; }}
-        onMessage={onMessage}
+        onMessage={onMsg}
         style={{ flex: 1, backgroundColor: '#11141b' }}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
@@ -81,6 +87,10 @@ export default function App() {
         domStorageEnabled
         javaScriptEnabled
         setSupportMultipleWindows={false}
+        textZoom={100}
+        setBuiltInZoomControls={false}
+        overScrollMode="never"
+        onRenderProcessGone={() => open(page)}
       />
       {intro && <Intro color="#0b0b0c" onDone={() => setIntro(false)} />}
     </>
