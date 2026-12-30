@@ -5687,9 +5687,14 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function scCam() { var c = SCN.cam; camera.position.set(c.x, c.y, c.z); camera.lookAt(c.tx, c.ty, c.tz); if (Math.abs(camera.fov - c.fov) > 0.05) { camera.fov = c.fov; camera.updateProjectionMatrix(); } CH.fov = c.fov; cam.x = cam.tx = c.tx; cam.z = cam.tz = c.tz; lightsAt(c.tx, c.tz); CF.init = false; CH.init = false; }
 
     // ---------- диалоги ----------
+    // собеседник не стоит вплотную: ближе полутора метров отходит на свободное место, сначала прямо назад
+    function elbow(o) {
+      if (me.mode !== "foot" || ROOM) return; var d = Math.hypot(o.x - me.x, o.z - me.z); if (d >= 1.5) return; var a0 = d > 0.15 ? Math.atan2(o.x - me.x, o.z - me.z) : me.h;
+      [1.9, 1.6].some(function (r) { return [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.14].some(function (q) { var x = me.x + Math.sin(a0 + q) * r, z = me.z + Math.cos(a0 + q) * r; if (cell(x, z) === 2 || meBlocked(x, z) || obsHit(x, z, 0.35) || !seeWall(x, z, me.x, me.z) || MEN.some(function (m) { return m !== o && Math.hypot(m.x - x, m.z - z) < 0.9; })) return false; manAt(o, x, z); return true; }); });
+    }
     function dlgLine() {
       var D = DLG, L = D.lines[D.i], w = L[0], nm = SNM[w] || SNM.n; $("dTalk").hidden = false; $("tkN").textContent = TR(w === "cl" && D.cl ? D.cl : nm[0]); $("tkN").style.color = nm[1]; var src = whoShot(w); $("tkP").hidden = !src; if (src) $("tkP").src = src; D.full = TR(L[1]); D.ch = 0; $("tkT").textContent = ""; $("tkC").innerHTML = "";
-      if (AU && w !== "n") AU.babble(0, 0.45, w === "disp"); var sp = w === "me" ? me : STO.npc[w], li = w === "me" ? D.last : me; if (sp && w !== "me") { D.last = sp; if (!sp.nof && me.mode !== "car" && Math.hypot(sp.x - me.x, sp.z - me.z) < 12) { face2(sp, me); me.h = Math.atan2(sp.x - me.x, sp.z - me.z); me.c.root.rotation.set(0, me.h, 0); } } if (D.cam) camAt.apply(null, D.cam); else if (sp && li && sp !== li && me.mode !== "car") camTalk(sp, li); MEN.forEach(function (o) { if (o.st) o.A.gest = o === sp; });
+      if (AU && w !== "n") AU.babble(0, 0.45, w === "disp"); var sp = w === "me" ? me : STO.npc[w], li = w === "me" ? D.last : me; if (sp && w !== "me") { D.last = sp; if (!sp.nof) elbow(sp); if (!sp.nof && me.mode !== "car" && Math.hypot(sp.x - me.x, sp.z - me.z) < 12) { face2(sp, me); me.h = Math.atan2(sp.x - me.x, sp.z - me.z); me.c.root.rotation.set(0, me.h, 0); } } if (D.cam) camAt.apply(null, D.cam); else if (sp && li && sp !== li && me.mode !== "car") camTalk(sp, li); MEN.forEach(function (o) { if (o.st) o.A.gest = o === sp; });
     }
     function dlgNext() {
       var D = DLG; if (!D) return; if (D.ch < D.full.length) { D.ch = D.full.length; $("tkT").textContent = D.full; return; }
@@ -5703,7 +5708,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     // разговор: lines — [кто, текст]; opts.choice — варианты ответа
     function talk(lines, o) {
       o = o || {}; var D = { lines: lines, i: 0, ch: 0, full: "", choice: o.choice, cam: o.cam, last: null, cl: o.cl, tst: 0 }; return { val: function () { return D.pick; }, tick: function (dt) {
-        if (!DLG) { DLG = D; menuOpen = true; if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* ничего */ } document.body.classList.add("cine"); me.A.spd = 0; if (me.mode === "foot") { me.A.m = "idle"; me.vx = me.vz = 0; var f = null; lines.some(function (L) { f = STO.npc[L[0]]; return !!f; }); if (f && Math.hypot(f.x - me.x, f.z - me.z) < 12) { me.h = CF.yaw = Math.atan2(f.x - me.x, f.z - me.z); me.c.root.rotation.set(0, me.h, 0); if (!f.nof) face2(f, me); D.last = f; } CF.pitch = 0.05; } if (me.A.gun) me.A.gun.aim = 0; dlgLine(); }
+        if (!DLG) { DLG = D; menuOpen = true; if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* ничего */ } document.body.classList.add("cine"); me.A.spd = 0; if (me.mode === "foot") { me.A.m = "idle"; me.vx = me.vz = 0; var f = null; lines.some(function (L) { f = STO.npc[L[0]]; return !!f; }); if (f && Math.hypot(f.x - me.x, f.z - me.z) < 12) { if (!f.nof) elbow(f); me.h = CF.yaw = Math.atan2(f.x - me.x, f.z - me.z); me.c.root.rotation.set(0, me.h, 0); if (!f.nof) face2(f, me); D.last = f; } CF.pitch = 0.05; } if (me.A.gun) me.A.gun.aim = 0; dlgLine(); }
         if (D.ch < D.full.length) { D.ch = Math.min(D.full.length, D.ch + dt * 48); $("tkT").textContent = D.full.slice(0, Math.ceil(D.ch)); } if (TEST && STO.auto) { D.ch = D.full.length; if (D.choice && D.i === D.lines.length - 1) { D.pick = STO.auto2 || 0; D.done = true; } else dlgNext(); }
         if (D.done) { dlgOff(); return true; } return false; } };
     }
