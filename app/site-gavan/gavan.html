@@ -29,7 +29,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
 .top > * { pointer-events: auto; }
 .brand { display: flex; flex-direction: column; gap: 4px; }
 .brand .row { display: flex; align-items: center; gap: 8px; }
-.back { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--fg); text-decoration: none; font: 700 .95rem var(--font); }
+.back { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--fg); text-decoration: none; font: 700 .95rem var(--font); }
 h1 { margin: 0; font: 700 clamp(1.5rem, 4.6vw, 2.3rem)/1 var(--font); letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
 h1 span { color: var(--rust); }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font: 700 .95rem var(--font); letter-spacing: .03em; }
@@ -69,7 +69,7 @@ body.fp #zIn, body.fp #zOut { display: none; }
 #load small { color: var(--dim); font: 500 1rem var(--font); }
 /* ---------- демо: езда ---------- */
 #mapWrap { bottom: auto; top: calc(150px + env(safe-area-inset-top, 0px)); width: clamp(110px, 18vw, 170px); }
-#dStars { left: 50%; transform: translateX(-50%); top: calc(12px + env(safe-area-inset-top, 0px)); display: flex; gap: 2px; font: 700 1.9rem/1 var(--font); pointer-events: none; }
+#dStars { left: max(16px, env(safe-area-inset-left, 0px)); top: calc(126px + env(safe-area-inset-top, 0px)); display: flex; gap: 2px; font: 700 1.9rem/1 var(--font); pointer-events: none; }
 #dStars i { font-style: normal; color: rgba(255,255,255,.18); text-shadow: 0 2px 6px rgba(0,0,0,.6); }
 #dStars i.on { color: #ffd23f; text-shadow: 0 0 10px rgba(255,200,40,.8), 0 2px 6px rgba(0,0,0,.6); }
 #dStars.hide i.on { animation: blink 0.8s steps(2) infinite; }
@@ -82,7 +82,7 @@ body.fp #zIn, body.fp #zOut { display: none; }
 .ped.on { background: rgba(58,224,255,.25); border-color: var(--neon); }
 #dGas { grid-row: 1 / 3; grid-column: 2; width: 86px; height: 150px; }
 #dBrake { width: 86px; height: 84px; }
-#dHand { width: 86px; height: 56px; font-size: .85rem; }
+#dHand { width: 86px; height: 56px; font-size: .85rem; } html[lang="en"] #dHand { font-size: .74rem; letter-spacing: 0; padding: 0; }
 #dToast { position: fixed; z-index: 7; left: 50%; top: calc(56px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -10px); padding: 8px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font: 700 1.15rem var(--font); letter-spacing: .03em; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; white-space: nowrap; }
 #dToast.show { opacity: 1; transform: translate(-50%, 0); }
 #dToast.good { border-color: #39ff88; color: #b8ffd4; }
@@ -99,7 +99,7 @@ body.fp #zIn, body.fp #zOut { display: none; }
 body.onbus #fRun, body.onbus #fPunch, body.onbus #fDodge, body.onbus #fBlock, body.onbus #aBox, body.onbus #joy, body.onbus #joyZone, body.onbus #dCross { display: none !important; }
 body.onfoot #dPedals, body.onfoot #dSpeedBox, body.onfoot #dExit { display: none; }
 body.incar #fBtns { display: none; }
-#hpBar { left: 50%; transform: translateX(-50%); top: calc(50px + env(safe-area-inset-top, 0px)); width: 170px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.2); overflow: hidden; pointer-events: none; }
+#hpBar { left: max(16px, env(safe-area-inset-left, 0px)); top: calc(166px + env(safe-area-inset-top, 0px)); width: 170px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.2); overflow: hidden; pointer-events: none; }
 #hpBar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #39d36a, #8aff9a); transition: width .2s; }
 #hpBar.low i { background: linear-gradient(90deg, #ff3a3a, #ff8a6a); }
 #dBlood { position: fixed; z-index: 3; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; } #dDark { position: fixed; z-index: 4; inset: 0; background: #000; opacity: 0; pointer-events: none; }
@@ -119,7 +119,7 @@ body.incar #fBtns { display: none; }
 #dCars .car i { flex: none; width: 26px; height: 14px; border-radius: 4px; }
 #dCars .car b { display: block; font-size: 1.15rem; }
 #dCars .car small { color: var(--dim); font-size: .92rem; }
-#armBar { left: 50%; transform: translateX(-50%); top: calc(60px + env(safe-area-inset-top, 0px)); width: 170px; height: 5px; border-radius: 3px; background: rgba(0,0,0,.45); overflow: hidden; pointer-events: none; }
+#armBar { left: max(16px, env(safe-area-inset-left, 0px)); top: calc(177px + env(safe-area-inset-top, 0px)); width: 170px; height: 5px; border-radius: 3px; background: rgba(0,0,0,.45); overflow: hidden; pointer-events: none; }
 #armBar i { display: block; height: 100%; background: #5ab8ff; }
 #dHurt { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: linear-gradient(var(--a, 0deg), rgba(255,30,30,.55), rgba(255,30,30,.12) 32%, transparent 60%); }
 #dCross { --g: 6px; position: fixed; z-index: 4; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; filter: drop-shadow(0 0 2px rgba(0,0,0,.9)); }
@@ -197,8 +197,10 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
   #dToast { top: 30%; }
 }
 @media (max-width: 700px) { #aChip b { font-size: .92rem; } #aRel { display: none; } #note { display: none; } .tools { max-width: 55vw; } }
+#where { white-space: nowrap; }
+@media (max-width: 560px) { .top h1, #clock { display: none; } .tools { flex: none; width: 178px; } #dStars { top: calc(84px + env(safe-area-inset-top, 0px)); font-size: 1.5rem; } #hpBar { top: calc(112px + env(safe-area-inset-top, 0px)); width: 128px; } #armBar { top: calc(122px + env(safe-area-inset-top, 0px)); width: 128px; } #nextBox, #jobBox { top: calc(134px + env(safe-area-inset-top, 0px)) !important; } }
 #bMore { display: none; }
-@media (max-height: 460px), (max-width: 760px) { #bMore { display: inline-flex; align-items: center; } body:not(.more) #bTime, body:not(.more) #bRain, body:not(.more) #bWinter, body:not(.more) #bGfx { display: none; } }
+@media (max-height: 460px), (max-width: 760px) { #bMore { display: inline-flex; align-items: center; } body:not(.more) #bTime, body:not(.more) #bRain, body:not(.more) #bWinter, body:not(.more) #bTut, body:not(.more) #bGfx { display: none; } }
 @media (max-width: 560px) { body.incar #zIn, body.incar #zOut { display: none; } }
 </style>
 </head>
@@ -208,11 +210,12 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
 
 <div class="ui top">
   <div class="brand">
-    <div class="row"><a class="back" href="./">← Claudix</a><span class="chip" id="dCashBox"><b id="dCash">$0</b></span><span id="dCashF"></span></div>
+    <div class="row"><a class="back" href="./">← Claudix</a><button class="back" id="bMenu" type="button">☰ Меню</button><span class="chip" id="dCashBox"><b id="dCash">$0</b></span><span id="dCashF"></span></div>
     <h1>Ржавая <span>Гавань</span></h1>
     <div class="row"><span class="chip" id="where"><i></i><span id="whereTxt">Центр</span></span><span class="chip clock" id="clock">18:40</span></div>
   </div>
   <div class="tools">
+    <button class="btn" id="bTask" type="button">Задачи</button>
     <button class="btn" id="bWork" type="button">Город</button>
     <button class="btn" id="bDist" type="button">Районы</button>
     <button class="btn" id="bMore" type="button">Ещё</button>
@@ -227,7 +230,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
 <div class="ui" id="joy"><div id="knob"></div></div>
 <div class="ui" id="zoom"><button class="btn" id="zIn" type="button" aria-label="Ближе">+</button><button class="btn" id="zOut" type="button" aria-label="Дальше">−</button><button class="btn" id="bView" type="button">1</button></div>
 <div class="ui" id="mapWrap"><canvas id="map" width="360" height="360"></canvas></div>
-<div class="ui" id="note"><b>Ты в городе пешком.</b> «Город» вверху: подработки, магазины и квартиры. Джойстик — идти, за край — бежать, «Бег», «Огонь» (держи и веди пальцем — прицел), внизу выбор оружия. Арсенал — оранжевый круг у гаража. У своей тачки — «Сесть», у чужой — «Угнать». На клаве: WASD, Shift, мышь — стрелять и целиться, Q и цифры — оружие, R, F, М — захватить или отпустить мышь. Драки и убийства злят полицию.</div>
+<div class="ui" id="note"><b>Ты в городе пешком.</b> «Задачи» вверху: сюжет. «Город»: подработки, магазины и квартиры. Джойстик — идти, за край — бежать, «Бег», «Огонь» (держи и веди пальцем — прицел), внизу выбор оружия. Арсенал — оранжевый круг у гаража. У своей тачки — «Сесть», у чужой — «Угнать». На клаве: WASD, Shift, мышь — стрелять и целиться, Q и цифры — оружие, R, F, М — захватить или отпустить мышь. Драки и убийства злят полицию.</div>
 <div class="ui" id="dStars"></div>
 <div class="ui" id="dSpeedBox"><span id="dSpeed">0</span><small>км/ч</small></div>
 <div class="ui" id="dPedals"><button class="ped" id="dBrake" type="button">Тормоз</button><button class="ped" id="dGas" type="button">Газ</button><button class="ped" id="dHand" type="button">Ручник</button></div>
@@ -247,7 +250,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
 <div class="ui" id="nextBox" hidden><span><small>Следующий квест</small><b id="nxT"></b></span><button class="btn" id="nxX" type="button">Отменить</button></div>
 <div class="ui" id="jobBox" hidden><button id="jobX" type="button" aria-label="Закончить смену">✕</button><b id="jobT"></b><small id="jobS"></small><div id="jobBar"><i></i></div></div>
 <div id="jobSay"></div>
-<div id="dWork" class="dlg" hidden><div class="box"><h2 id="woH">Работа</h2><p id="woS"></p><div id="woL"></div><div class="acts"><button class="btn" id="woEnd" type="button" hidden>Закончить смену</button><button class="btn" id="woM" type="button">Главное меню</button><button class="btn" id="woC" type="button">Закрыть</button></div></div></div>
+<div id="dWork" class="dlg" hidden><div class="box"><h2 id="woH">Работа</h2><p id="woS"></p><div id="woL"></div><div class="acts"><button class="btn" id="woEnd" type="button" hidden>Закончить смену</button><button class="btn" id="woC" type="button">Закрыть</button></div></div></div>
 <div id="dShop" class="dlg" hidden><div class="box"><div class="shTop"><i id="shFace"></i><div><small id="shN"></small><p id="shSay"></p><div class="pb" id="shPat"><i></i></div></div><button class="btn" id="shQuit" type="button">Уйти</button></div><div id="shBelt"></div><div id="shPay" hidden><div class="shSum"><span>Дал <b id="shGive"></b></span><span>Сдача <b id="shOut">$0</b></span></div><div id="shCash"></div><div class="acts"><button class="btn" id="shClr" type="button">Сброс</button><button class="btn on" id="shOk" type="button">Отдать сдачу</button></div></div><button class="btn on" id="shRun" type="button" hidden>Догнать вора!</button><div class="shSum"><span id="shMsg"></span><span>Итого $<b id="shTot">0</b></span></div></div></div>
 <div id="dWash" class="dlg" hidden><div class="box wide"><div class="shSum"><span id="waN"></span><span id="waT"></span></div><canvas id="waC"></canvas><div class="pb" id="waP"><i></i></div><div class="acts"><button class="btn" id="waSponge" type="button">🧽 Губка</button><button class="btn" id="waWater" type="button">🚿 Вода</button><span id="waMsg"></span><button class="btn" id="waOk" type="button">Готово</button><button class="btn" id="waQuit" type="button">Уйти</button></div></div></div>
 <div id="dSalon" class="dlg" hidden><div class="box wide"><div class="shSum"><h2>Автосалон</h2><button class="btn x" type="button">Закрыть</button></div><p id="saS"></p><div id="saL"></div></div></div>
@@ -259,6 +262,7 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
 <div id="dCard"><b id="cdT"></b><small id="cdS"></small></div>
 <div id="dStory" class="dlg" hidden><div class="box"><h2 id="stH">Сюжет</h2><p id="stT"></p><div class="acts"><button class="btn on" id="stGo" type="button">Начать</button><button class="btn x" type="button">Потом</button></div></div></div>
 <div id="dNew" class="dlg" hidden><div class="box"><h2>Начать сначала?</h2><p>Сюжет начнётся с нуля: деньги, оружие, тачки, одежда и квартиры обнулятся. Открытый мир и гараж Виража не тронем.</p><div class="acts"><button class="btn on" id="nwOk" type="button">Обнулить и начать</button><button class="btn" id="nwNo" type="button">Отмена</button></div></div></div>
+<div id="dQuit" class="dlg" hidden><div class="box"><h2>Выйти в меню?</h2><p id="quT"></p><div class="acts"><button class="btn on" id="quOk" type="button">Выйти в меню</button><button class="btn" id="quNo" type="button">Остаться</button></div></div></div>
 <div id="dFail" class="dlg" hidden><div class="box"><h2>Квест провален</h2><p id="faT"></p><div class="acts"><button class="btn on" id="faOk" type="button">Ещё раз</button><button class="btn x" type="button">Потом</button></div></div></div>
 <div id="dCred" hidden><h2>Хозяин Гавани</h2><b id="crT"></b><div id="crL"></div><button class="btn on" id="crOk" type="button">В город</button></div>
 <div id="dFade"></div>
@@ -278,6 +282,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
 <script src="vendor/three.min.js"></script>
 <script src="cars3d.js"></script>
 <script src="hero3d.js"></script>
+<script src="gavan-tut.js"></script>
 <script src="gavan-life.js"></script>
 <script src="gavan-gfx.js"></script>
 <script src="gavan-online.js"></script>
@@ -5414,9 +5419,9 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     }
 
     // ---------- меню «Город» ----------
-    function openWork(at) {
-      menuOpen = true; if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* ничего */ } $("dWork").hidden = false; $("woH").textContent = at ? TR(at.n) : TR("Город"); $("woS").textContent = JOB ? TR("Ты сейчас на смене. Заработано") + " " + fmt(JOB.sum) : at ? "" : TR("В кошельке") + " " + fmt(WAL.m); $("woEnd").hidden = !JOB && !STO; $("woM").hidden = !!JOB || !!STO || !!ORD || !!at || !(GX && GX.mainMenu); if (STO) $("woS").textContent = TR("Идёт квест") + ": " + TR(QST[STO.q].n); var L = $("woL"); L.innerHTML = ""; if (!at) storyMenu(L);
-      (at ? JPL : JPL.concat(SPL.filter(function (q) { return !q.kiosk; }), [nearKiosk()]).filter(Boolean)).forEach(function (p, pi) {
+    function openWork(at, task) {
+      menuOpen = true; if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* ничего */ } $("dWork").hidden = false; $("woH").textContent = at ? TR(at.n) : TR(task ? "Задачи" : "Город"); $("woS").textContent = JOB ? TR("Ты сейчас на смене. Заработано") + " " + fmt(JOB.sum) : at ? "" : TR("В кошельке") + " " + fmt(WAL.m); $("woEnd").hidden = !JOB && !STO; if (task) $("woS").textContent = STORY.n ? TR("Пройдено") + " " + Math.min(STORY.n, QST.length) + " / " + QST.length : ""; if (STO) $("woS").textContent = TR("Идёт квест") + ": " + TR(QST[STO.q].n); var L = $("woL"); L.innerHTML = ""; if (!at && (task || (GX && GX.VR))) storyMenu(L);
+      (task ? [] : at ? JPL : JPL.concat(SPL.filter(function (q) { return !q.kiosk; }), [nearKiosk()]).filter(Boolean)).forEach(function (p, pi) {
         if (!at && (pi === 0 || pi === JPL.length || p.kiosk)) { var hd = document.createElement("h3"); hd.textContent = TR(p.kiosk ? "Заказы" : pi ? "Магазины и дом" : "Подработки"); L.appendChild(hd); }
         if (!p.x || (at && at !== p)) return; var e = document.createElement("div"); e.className = "wo"; e.style.setProperty("--c", p.css); e.innerHTML = "<i></i><span><b></b><small></small><em></em></span><div></div>"; e.firstChild.textContent = TR(p.l); e.querySelector("b").textContent = TR(p.w); e.querySelector("small").textContent = TR(p.d); e.querySelector("em").textContent = (p.apt ? (SAVE.apt[p.apt] ? TR("Твоя") : price(p.price)) : TR(p.pay)) + (at ? "" : " · " + Math.round(Math.hypot(p.x - player.x, p.z - player.z)) + " " + TR("м")); var D = e.lastChild;
         function btn(t, f, on) { var b = document.createElement("button"); b.type = "button"; b.className = "btn" + (on ? " on" : ""); b.textContent = TR(t); b.addEventListener("click", f); D.appendChild(b); }
@@ -5429,7 +5434,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function storyMenu(L) {
       if (OPEN) { var ho = document.createElement("h3"); ho.textContent = TR("Открытый мир"); L.appendChild(ho); return; }
       var h = document.createElement("h3"); h.textContent = TR("Сюжет «Хозяин Гавани»"); L.appendChild(h); var i = Math.min(STORY.n, QST.length - 1), done = STORY.n >= QST.length, Q = QST[i], e = document.createElement("div"); e.className = "wo"; e.style.setProperty("--c", "#ffd23f"); e.innerHTML = "<i>★</i><span><b></b><small></small><em></em></span><div></div>"; e.querySelector("b").textContent = done ? TR("Первая часть пройдена") : (i + 1) + ". " + TR(Q.n); e.querySelector("small").textContent = TR(done ? "Война с Бароном продолжается в приложении «Ржавая Гавань». Можно пройти заново, но сюжет начнётся с нуля: деньги, оружие, тачки и квартиры обнулятся." : Q.d); e.querySelector("em").textContent = done ? "" : "+" + fmt(Q.m);
-      if (!STO && !JOB && !ORD && !done) { var rb = document.createElement("button"); rb.type = "button"; rb.className = "btn on"; rb.textContent = TR("Маршрут"); rb.addEventListener("click", function () { questRoute(i); }); e.lastChild.appendChild(rb); } if (!STO && !JOB && !ORD) { var nb = document.createElement("button"); nb.type = "button"; nb.className = "btn" + (done ? " on" : ""); nb.textContent = TR("Начать сначала"); nb.addEventListener("click", askNew); e.lastChild.appendChild(nb); } L.appendChild(e);
+      if (!STO && !JOB && !ORD && !done) { var rb = document.createElement("button"); rb.type = "button"; rb.className = "btn on"; rb.textContent = TR("Маршрут"); rb.addEventListener("click", function () { questRoute(i); }); e.lastChild.appendChild(rb); } if (!STO && !JOB && !ORD && STORY.n) { var nb = document.createElement("button"); nb.type = "button"; nb.className = "btn" + (done ? " on" : ""); nb.textContent = TR("Начать сначала"); nb.addEventListener("click", askNew); e.lastChild.appendChild(nb); } L.appendChild(e);
       if (!STO && !JOB && !ORD && GRATIS) { var r = document.createElement("div"); r.className = "qs"; r.textContent = TR("Маршрут к любому квесту:") + " "; QST.forEach(function (_, k) { if (!GRATIS && k >= STORY.n) return; var b = document.createElement("button"); b.type = "button"; b.className = "btn" + (k < STORY.n ? " on" : ""); b.textContent = k + 1; b.title = TR(QST[k].n); b.addEventListener("click", function () { questRoute(k); }); r.appendChild(b); }); L.appendChild(r); }
     }
     // Телепортов в игре нет: меню только строит маршрут, доехать надо самому
@@ -5453,7 +5458,13 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       if (W.stars > 0) { toast(TR("Сначала оторвись от полиции"), "bad"); return; } closeWork(); if (!car.mine) homeCar(null); placeAt(car, { out: p.out, oh: p.oh }); car.vx = car.vz = 0; car.y = H(car.x, car.z) + 0.1; navSet(null);
       me.mode = "foot"; me.A.m = "idle"; me.A.act = null; me.x = p.x + p.n0[0] * 2.2; me.z = p.z + p.n0[1] * 2.2; if (meBlocked(me.x, me.z)) { me.x = p.x; me.z = p.z; } me.y = H(me.x, me.z) + 0.18; me.vx = me.vz = 0; me.h = CF.yaw = Math.atan2(-p.n0[0], -p.n0[1]); CF.init = false; CF.pitch = pLim(FP.on ? 0 : 0.2); CH.init = false; workIn = null;
     }
-    $("bWork").addEventListener("click", function () { if (menuOpen) return; openWork(null); }); $("woC").addEventListener("click", closeWork); $("woM").addEventListener("click", function () { location.reload(); }); $("woEnd").addEventListener("click", function () { closeWork(); if (STO) { stClean(true); toast(TR("Квест остановлен")); } else jobEnd(); }); $("jobX").addEventListener("click", function () { if (STO) { stClean(true); toast(TR("Квест остановлен")); } else if (ORD) ordFail("Ты отказался от заказа"); else jobEnd(); });
+    $("bWork").addEventListener("click", function () { if (menuOpen) return; openWork(null); }); $("woC").addEventListener("click", closeWork); 
+    $("bTask").hidden = OPEN; $("bTask").addEventListener("click", function () { if (menuOpen) return; openWork(null, true); });
+    // выход на главный экран: выходим из комнаты с друзьями, сохраняемся и открываем игру заново
+    $("bMenu").addEventListener("click", function () { if (menuOpen) return; dlgOpen("dQuit"); $("quT").textContent = TR(STO ? "Деньги и пройденные квесты сохранены. Этот квест начнётся заново." : JOB || ORD ? "Деньги и пройденные квесты сохранены. То, что ты сейчас делаешь, не засчитается." : "Деньги, тачки и пройденные квесты сохранены."); });
+    $("quNo").addEventListener("click", function () { dlgClose("dQuit"); });
+    $("quOk").addEventListener("click", function () { if (GX && GX.net) GX.net.leave(); try { sessionStorage.removeItem("gavan-net"); sessionStorage.removeItem("gavan-go"); } catch (e) { /* ничего */ } saveSave(); location.reload(); });
+    $("woEnd").addEventListener("click", function () { closeWork(); if (STO) { stClean(true); toast(TR("Квест остановлен")); } else jobEnd(); }); $("jobX").addEventListener("click", function () { if (STO) { stClean(true); toast(TR("Квест остановлен")); } else if (ORD) ordFail("Ты отказался от заказа"); else jobEnd(); });
     window.addEventListener("keydown", function (e) { if (e.code === "Escape" && !$("dWork").hidden) closeWork(); });
 
     function jobsStep(dt, now) {
@@ -5643,7 +5654,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     var STAR = (function () { var r = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), new THREE.MeshBasicMaterial({ map: RINGT, color: col(0xffd23f).multiplyScalar(1.7), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); r.rotation.x = -Math.PI / 2; r.renderOrder = 4; r.visible = false; scene.add(r); return { r: r, i: -1, x: 0, z: 0, sh: false, pick: null }; })();
     function starPut(k) { if (STAR.i === k) return; STAR.i = k; STAR.sh = false; var a = QST[k].at(0), n = a.n0 || [0, 0]; STAR.x = a.x + n[0] * 2.3; STAR.z = a.z + n[1] * 2.3; if (meBlocked(STAR.x, STAR.z)) { STAR.x = a.x; STAR.z = a.z; } STAR.r.position.set(STAR.x, H(STAR.x, STAR.z) + 0.26, STAR.z); }
     function starStep(now) {
-      var k = STAR.pick != null ? STAR.pick : STORY.n, on = !OPEN && !STO && !JOB && !ORD && k < QST.length && !ROOM && !(GX && GX.intro && GX.intro.on && GX.intro.on()); STAR.r.visible = on; if (!on) return; starPut(k);
+      var k = STAR.pick != null ? STAR.pick : STORY.n, on = !OPEN && !STO && !JOB && !ORD && k < QST.length && !ROOM && !(GX && GX.intro && GX.intro.on && GX.intro.on()) && !(GX && GX.tut && GX.tut.on()); STAR.r.visible = on; if (!on) return; starPut(k);
       STAR.r.material.opacity = 0.6 + Math.sin(now * 3.4) * 0.3; var d = Math.hypot(STAR.x - me.x, STAR.z - me.z); if (d > 3) STAR.sh = false; else if (d < 1.4 && !STAR.sh && me.mode === "foot" && !menuOpen && W.stars === 0) { STAR.sh = true; storyAsk(); }
     }
     function storyAsk() { var k = STAR.i, Q = QST[k]; if (!Q) return; dlgOpen("dStory"); $("stH").textContent = TR("Квест") + " " + (k + 1) + ". " + TR(Q.n); $("stT").textContent = TR(Q.d); }
@@ -5801,7 +5812,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     drawStars();
     setTimeout(function () { var n = $("note"); if (n) n.style.display = "none"; }, 20000);
     drawHp();
-    if (!TEST && !OPEN && !STORY.n && !STORY.seen && !(GX.menuOn && GX.menuOn())) setTimeout(function () { if (menuOpen || STO || JOB) return; STORY.seen = 1; saveSave(); dlgOpen("dStory"); $("stH").textContent = TR("Хозяин Гавани"); $("stT").textContent = TR("Сюжет на 8 квестов. Ты приезжаешь в Гавань с пустым карманом, а городом тайно правит Барон. Начать?"); }, 1600);
+    if (!TEST && !OPEN && !STORY.n && !STORY.seen && !(GX.menuOn && GX.menuOn())) setTimeout(function () { if (menuOpen || STO || JOB || (GX.tut && GX.tut.on())) return; STORY.seen = 1; saveSave(); dlgOpen("dStory"); $("stH").textContent = TR("Хозяин Гавани"); $("stT").textContent = TR("Сюжет на 8 квестов. Ты приезжаешь в Гавань с пустым карманом, а городом тайно правит Барон. Начать?"); }, 1600);
     return { WSM: WSM, SHL: SHL, WEAP: WEAP, PUD: PUD, FPR: FPR, doorOf: doorOf, doorSet: doorSet, doorA: doorA, obsAt: obsAt, get STO() { return STO; }, storyStart: storyStart, QST: QST, STORY: STORY, SPT: SPT, SCARS: SCARS, SC: SCN, get ARENA() { return ARENA; }, get DLG() { return DLG; }, stClean: stClean, foeUp: foeUp, meBlocked: meBlocked, seeWall: seeWall, get ORD() { return ORD; }, ordStart: ordStart, mkOffer: mkOffer, kioskOpen: kioskOpen, get EX() { return EX; }, execStart: execStart, addStar: addStar, SPL: SPL, SAVE: SAVE, openArms: openArms, roomIn: roomIn, roomOut: roomOut, roomSleep: roomSleep, get ROOM() { return ROOM; }, redress: redress, addCar: addCar, giveMine: giveMine, slots: slots, openGarage: openGarage, JPL: JPL, get JOB() { return JOB; }, jobStart: jobStart, jobEnd: jobEnd, openWork: openWork, closeWork: closeWork, goPlace: goPlace, NAV: NAV, navSet: navSet, WAL: WAL, money: money, MEN: MEN, mkMan: mkMan, manAt: manAt, manGone: manGone, makeMoped: makeMoped, giveCar: giveCar, washRub: washRub, washTool: washTool, curbSpot: curbSpot, FP: FP, toggleView: toggleView, OFF: OFF, INV: INV, WEAP: WEAP, ARMS: ARMS, LOCK: LOCK, PROJ: PROJ, SMOKES: SMOKES, PICK: PICK, BURN: BURN, giveW: giveW, pickW: pickW, takeAll: takeAll, openArms: openArms, closeArms: closeArms, fireShot: fireShot, rayHit: rayHit, explode: explode, vehDmg: vehDmg, deploy: deploy, offHurt: offHurt, meShot: meShot, icon: icon, curW: curW, gunMuzzle: gunMuzzle, get AU() { return AU; }, MBY: MBY, makeDriver: makeDriver, dressCar: dressCar, takeCar: takeCar, dropCar: dropCar, animMan: animMan, mkChar: mkChar, cry: cry, CRIES: CRIES, TRAF: TRAF, PK: PK, LEFT: LEFT, FREE: FREE, SIGNALS: SIGNALS, BK: VBK, sigState: sigState, spawnTraf: spawnTraf, nearVeh: nearVeh, vehDoor: vehDoor, bump: bump, footBlocked: footBlocked, obsHit: obsHit, meBlocked: meBlocked, hitVeh: hitVeh, eachVeh: eachVeh, inVeh: inVeh, HERO: HERO, CM: CM, spawnCop: spawnCop, step: step, teleport: teleport, routeDist: routeDist, questRoute: questRoute, get STAR() { return STAR; }, mapDots: mapDots, get player() { return player; }, get car() { return car; }, me: me, W: W, COPS: COPS, PEDS: PEDS, GARAGES: GARAGES, LOOKS: LOOKS, addStar: addStar, spawnPlayer: spawnPlayer, openGarage: openGarage, cell: cell, CH: CH, CF: CF, taps: taps, ctl: ctl,
       warmAll: function () { LOOKS.forEach(function (L) { if (!L.farOk) { HERO.dispose(HERO.make(L.far)); L.farOk = true; } if (!L.nearOk) { HERO.dispose(HERO.make(L.near)); L.nearOk = true; } }); }, pedHit: pedHit, meDamage: meDamage, ACTS: ACTS,
       GROUPS: GROUPS, VENDORS: VENDORS, WALKB: WALKB, crime: crime, placePed: placePed, goSit: goSit, BENCHES: BENCHES, STOPS: STOPS, grpMake: grpMake, grpJoin: grpJoin, cornerCross: cornerCross, goStand: goStand, goStall: goStall, pedReact: pedReact, density: density };
