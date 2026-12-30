@@ -1280,6 +1280,7 @@ export class Room {
   webSocketError(ws) { this.drop(ws); }
 }
 
+const RH_MARK = "92de52ef9c3dc26861d9781ce24614128ffa121ff2a76ba6eda48c087a803bc3";
 const VR_MARK = "59058b6e8951d1e0837c984207fd6bb109059b77342f67e32e9913847dd902a2";
 
 export default {
@@ -1294,6 +1295,17 @@ export default {
       if ([...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("") === VR_MARK) {
         const r = await env.ASSETS.fetch(new Request(new URL("/gavan-vr", url), { headers: { accept: "text/html" } }));
         return new Response(r.body, { status: r.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer" } });
+      }
+    }
+    // Полная Гавань для компьютера: тоже только по секретному адресу. ?play — игра, ?download — та же игра файлом.
+    if (/^\/gavan-mac/i.test(url.pathname)) return new Response("Not found", { status: 404 });
+    if (/^\/rh-[a-z0-9-]{20,40}$/.test(url.pathname) && req.method === "GET") {
+      const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("claudix-rh|" + url.pathname));
+      if ([...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("") === RH_MARK) {
+        const file = url.searchParams.has("download"), r = await env.ASSETS.fetch(new Request(new URL(file || url.searchParams.has("play") ? "/gavan-mac-game" : "/gavan-mac", url), { headers: { accept: "text/html" } }));
+        const head = { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer" };
+        if (file) head["content-disposition"] = 'attachment; filename="Rusty Harbor.html"';
+        return new Response(r.body, { status: r.status, headers: head });
       }
     }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
