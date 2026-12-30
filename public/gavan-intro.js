@@ -188,7 +188,7 @@
   function hi() { return G.HI ? "Высокая" : "Низкая"; }
   function pages(k) {
     var seen = false; try { seen = !!localStorage.getItem(KEY); } catch (e) { seen = false; } var go2 = G.STORY.n > 0 || seen;
-    if (k === "set") return [["01", "Графика", hi(), function () { try { localStorage.setItem("gavan-gfx", G.HI ? "lo" : "hi"); } catch (e) { /* ничего */ } location.reload(); }], ["02", "Зима", G.winter && G.winter.on ? "Да" : "Нет", function () { if (G.setWinter) G.setWinter(!G.winter.on); page("set"); }], ["03", "Вид", G.FP.on ? "Из глаз" : "Сзади", function () { G.$("bView").click(); page("set"); }], ["04", "Назад", "", function () { page("main"); }]];
+    if (k === "set") return [["01", "Графика", hi(), function () { try { localStorage.setItem("gavan-gfx", G.HI ? "lo" : "hi"); } catch (e) { /* ничего */ } location.reload(); }], ["02", "Зима", G.winter && G.winter.on ? "Да" : "Нет", function () { if (G.setWinter) G.setWinter(!G.winter.on); page("set"); }], ["03", "Вид", G.FP.on ? "Из глаз" : "Сзади", function () { G.$("bView").click(); page("set"); }], ["04", "Управление", "Чувствительность", function () { G.sensOpen(); }], ["05", "Назад", "", function () { page("main"); }]];
     var L = [go2 ? ["24", "Продолжить", G.STORY.n ? TR("Квест") + " " + Math.min(G.STORY.n + 1, G.QN || 12) : "Посадка", function () { end(false); }] : ["24", "В Гавань", "Посадка", ride], ["24", go2 ? "Заставка" : "Без поездки", go2 ? "Смотреть" : "Сразу", go2 ? ride : function () { try { localStorage.setItem(KEY, "1"); } catch (e) { /* ничего */ } end(false); }], ["07", "Настройки", "Графика и вид", function () { page("set"); }]];
     if (!APP) return L;
     // отдельное приложение: здесь же выбор мира и аватар

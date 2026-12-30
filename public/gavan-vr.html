@@ -172,7 +172,7 @@ body.race #hpBar, body.race #armBar, body.race #dStars { display: none; } body.r
 @media (min-height: 461px) and (min-width: 761px) { body.race #mapWrap { width: clamp(210px, 26vw, 280px); } }
 #dFade { position: fixed; z-index: 9; inset: 0; background: #000; opacity: 0; transition: opacity .35s; pointer-events: none; } #dFade.on { opacity: 1; }
 #dCashBox b { color: #9dffbf; font: 800 1.05rem var(--font); } #dCashF { font: 800 1.1rem var(--font); color: #9dffbf; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .3s; text-shadow: 0 1px 4px #000; } #dCashF.show { opacity: 1; transform: none; } #dCashF.minus { color: #ff9a8a; }
-#navBox { left: 50%; top: calc(62px + env(safe-area-inset-top, 0px)); margin-left: 156px; display: flex; flex-direction: column; align-items: center; pointer-events: none; font: 800 .95rem var(--font); text-shadow: 0 1px 4px #000; } #navA { font: normal 30px/1 sans-serif; color: #39ff88; filter: drop-shadow(0 0 5px rgba(0,0,0,.8)); } #navBox[hidden], #jobBox[hidden] { display: none; }
+#navBox { left: 50%; top: calc(62px + env(safe-area-inset-top, 0px)); margin-left: 156px; display: flex; flex-direction: column; align-items: center; pointer-events: none; font: 800 .95rem var(--font); text-shadow: 0 1px 4px #000; } #navA { width: 40px; height: 48px; overflow: visible; fill: #39ff88; stroke: #06250f; stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 2px 4px rgba(0,0,0,.7)); } #navBox[hidden], #jobBox[hidden] { display: none; }
 #nextBox { left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top, 0px)); width: 290px; padding: 7px 8px 7px 12px; border-radius: 12px; background: var(--panel); border: 1px solid #ffd23f; display: flex; align-items: center; gap: 8px; } #nextBox[hidden] { display: none; } #nextBox span { flex: 1; min-width: 0; } #nextBox small { display: block; color: #ffd23f; font: 600 .82rem var(--font); } #nextBox b { display: block; font: 700 1.02rem/1.1 var(--font); } #nextBox .btn { min-height: 44px; pointer-events: auto; }
 @media (max-width: 560px) { #nextBox { left: 12px; transform: none; top: calc(110px + env(safe-area-inset-top, 0px)); width: min(240px, calc(100vw - 150px)); } }
 #jobBox { left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top, 0px)); width: 290px; padding: 6px 34px 8px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); text-align: center; } #jobT { display: block; font: 700 1.02rem var(--font); } #jobS { display: block; color: var(--dim); font: 600 .92rem var(--font); min-height: 1.1em; } #jobBar { height: 6px; margin-top: 4px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; } #jobBar i { display: block; height: 100%; } #jobX { position: absolute; right: 4px; top: 4px; width: 28px; height: 28px; border: 0; border-radius: 8px; background: rgba(255,255,255,.1); color: var(--fg); cursor: pointer; }
@@ -200,9 +200,10 @@ body.injob #dToast { top: calc(142px + env(safe-area-inset-top, 0px)); }
 }
 @media (max-width: 700px) { #aChip b { font-size: .92rem; } #aRel { display: none; } #note { display: none; } .tools { max-width: 55vw; } }
 #where { white-space: nowrap; }
+#dSens { z-index: 50; } #dSens label { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font: 700 1.1rem var(--font); } #dSens label b { color: #ffd23f; font-family: var(--mono); } #dSens input { grid-column: 1 / 3; width: 100%; height: 40px; margin: 0; accent-color: #ffd23f; touch-action: none; }
 @media (max-width: 560px) { .top h1, #clock { display: none; } .tools { flex: none; width: 178px; } #dStars { top: calc(84px + env(safe-area-inset-top, 0px)); font-size: 1.5rem; } #hpBar { top: calc(112px + env(safe-area-inset-top, 0px)); width: 128px; } #armBar { top: calc(122px + env(safe-area-inset-top, 0px)); width: 128px; } #nextBox, #jobBox { top: calc(134px + env(safe-area-inset-top, 0px)) !important; } }
 #bMore { display: none; } #bRadio { order: -1; }
-@media (max-height: 460px), (max-width: 760px) { #bMore { display: inline-flex; align-items: center; } body:not(.more) #bTime, body:not(.more) #bRain, body:not(.more) #bWinter, body:not(.more) #bTut, body:not(.more) #bPhoto, body:not(.more) #bGfx { display: none; } }
+@media (max-height: 460px), (max-width: 1700px) { #bMore { display: inline-flex; align-items: center; } body:not(.more) #bTime, body:not(.more) #bRain, body:not(.more) #bWinter, body:not(.more) #bTut, body:not(.more) #bSens, body:not(.more) #bPhoto, body:not(.more) #bGfx { display: none; } }
 @media (max-width: 560px) { body.incar #zIn, body.incar #zOut { display: none; } }
 /* VR: до входа в шлем видно только окошко входа */
 body.vr .ui, body.vr #aBox, body.vr #joyZone, body.vr #dPedals, body.vr #dCross { display: none !important; }
@@ -264,6 +265,7 @@ body.vr .ui, body.vr #aBox, body.vr #joyZone, body.vr #dPedals, body.vr #dCross 
     <button class="btn" id="bTime" type="button">Время: авто</button>
     <button class="btn" id="bRain" type="button">Дождь</button>
     <button class="btn" id="bStreet" type="button">С улицы</button>
+    <button class="btn" id="bSens" type="button">Управление</button>
     <button class="btn" id="bGfx" type="button">Графика</button>
     <span class="cx-lang-slot" id="bLang"></span>
   </div>
@@ -288,7 +290,7 @@ body.vr .ui, body.vr #aBox, body.vr #joyZone, body.vr #dPedals, body.vr #dCross 
 <div id="dDark"></div>
 <div id="dKO" hidden><b>Потрачено</b><small>Появишься у гаража</small></div>
 <div class="ui" id="dArrest">Окружают…<div><div id="dArrestBar"></div></div></div>
-<div class="ui" id="navBox" hidden><i id="navA">▲</i><b id="navD"></b></div>
+<div class="ui" id="navBox" hidden><svg id="navA" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 3 37 44 20 34 3 44Z"/></svg><b id="navD"></b></div>
 <div class="ui" id="nextBox" hidden><span><small>Следующий квест</small><b id="nxT"></b></span><button class="btn" id="nxX" type="button">Отменить</button></div>
 <div class="ui" id="jobBox" hidden><button id="jobX" type="button" aria-label="Закончить смену">✕</button><b id="jobT"></b><small id="jobS"></small><div id="jobBar"><i></i></div></div>
 <div id="jobSay"></div>
@@ -304,6 +306,7 @@ body.vr .ui, body.vr #aBox, body.vr #joyZone, body.vr #dPedals, body.vr #dCross 
 <div id="dCard"><b id="cdT"></b><small id="cdS"></small></div>
 <div id="dStory" class="dlg" hidden><div class="box"><h2 id="stH">Сюжет</h2><p id="stT"></p><div class="acts"><button class="btn on" id="stGo" type="button">Начать</button><button class="btn x" type="button">Потом</button></div></div></div>
 <div id="dNew" class="dlg" hidden><div class="box"><h2>Начать сначала?</h2><p>Сюжет начнётся с нуля: деньги, оружие, тачки, одежда и квартиры обнулятся. Открытый мир и гараж Виража не тронем.</p><div class="acts"><button class="btn on" id="nwOk" type="button">Обнулить и начать</button><button class="btn" id="nwNo" type="button">Отмена</button></div></div></div>
+<div id="dSens" class="dlg" hidden><div class="box"><h2>Управление</h2><label>Камера <b id="seLv"></b><input id="seL" type="range" min="30" max="200" step="5"></label><label>Руль <b id="seSv"></b><input id="seS" type="range" min="30" max="200" step="5"></label><p>Меньше: медленнее и точнее. Больше: быстрее и резче.</p><div class="acts"><button class="btn on" id="seOk" type="button">Готово</button><button class="btn" id="seR" type="button">Как было</button></div></div></div>
 <div id="dQuit" class="dlg" hidden><div class="box"><h2>Выйти в меню?</h2><p id="quT"></p><div class="acts"><button class="btn on" id="quOk" type="button">Выйти в меню</button><button class="btn" id="quNo" type="button">Остаться</button></div></div></div>
 <div id="dFail" class="dlg" hidden><div class="box"><h2>Квест провален</h2><p id="faT"></p><div class="acts"><button class="btn on" id="faOk" type="button">Ещё раз</button><button class="btn x" type="button">Потом</button></div></div></div>
 <div id="dCred" hidden><h2>Хозяин Гавани</h2><b id="crT"></b><div id="crL"></div><button class="btn on" id="crOk" type="button">В город</button></div>
@@ -3328,7 +3331,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function tap(id, k) { var b = $(id); if (!b) return; b.addEventListener("pointerdown", function (e) { e.preventDefault(); taps[k] = 1; b.classList.add("on"); setTimeout(function () { b.classList.remove("on"); }, 140); }); }
     (function () { // «Огонь»: держишь — стреляет, ведёшь пальцем — поворачиваешь прицел
       var b = $("fPunch"), id = null, x0 = 0, y0 = 0; b.addEventListener("pointerdown", function (e) { id = e.pointerId; x0 = e.clientX; y0 = e.clientY; ctl.fire = true; ctl.mouse = false; try { b.setPointerCapture(id); } catch (q) { /* ничего */ } });
-      b.addEventListener("pointermove", function (e) { if (e.pointerId !== id) return; CF.yaw -= (e.clientX - x0) * 0.0062; CF.pitch = pLim(CF.pitch + (e.clientY - y0) * 0.0042); CF.manT = 2; x0 = e.clientX; y0 = e.clientY; });
+      b.addEventListener("pointermove", function (e) { if (e.pointerId !== id) return; CF.yaw -= (e.clientX - x0) * 0.0062 * lookK(e); CF.pitch = pLim(CF.pitch + (e.clientY - y0) * 0.0042 * lookK(e)); CF.manT = 2; x0 = e.clientX; y0 = e.clientY; });
       ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (ev) { b.addEventListener(ev, function () { id = null; ctl.fire = false; }); });
       $("fBlock").addEventListener("pointerdown", function () { if (me && curW().kind === "gun") me.adsOn = !me.adsOn; });
       var el = renderer.domElement, lock = function () { return document.pointerLockElement === el; };
@@ -3337,7 +3340,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       var mOff = false;
       function mLock(on) { if (on) { try { var q = el.requestPointerLock(); if (q && q.catch) q.catch(function () { /* браузер не дал — водим зажатой кнопкой */ }); } catch (e2) { /* ничего */ } } else if (document.exitPointerLock) document.exitPointerLock(); }
       window.addEventListener("keydown", function (e) { if (e.code !== "KeyM" || e.repeat || menuOpen || !me || !el.requestPointerLock) return; ctl.mouse = true; if (lock()) { mOff = true; mLock(false); toast(TR("Мышь отпущена. М — снова смотреть мышкой")); } else { mOff = false; mLock(true); toast(TR("Мышь захвачена. М — отпустить")); } });
-      document.addEventListener("mousemove", function (e) { if (!lock()) return; if (menuOpen || !me) { document.exitPointerLock(); return; } if (me.mode === "car") { CH.yawOff -= e.movementX * 0.0026; CH.yawT = 2.2; return; } var k = 0.0024 * (1 - (me.ads || 0) * (curW().zoom ? 0.75 : 0.4)); CF.yaw -= e.movementX * k; CF.pitch = pLim(CF.pitch + e.movementY * k * 0.85); CF.manT = 2.5; });
+      document.addEventListener("mousemove", function (e) { if (!lock()) return; if (menuOpen || !me) { document.exitPointerLock(); return; } var mvx = clamp(e.movementX || 0, -160, 160), mvy = clamp(e.movementY || 0, -160, 160); /* браузер иногда шлёт дикий скачок */ if (me.mode === "car") { CH.yawOff -= mvx * 0.0026 * SENS.look; CH.yawT = 2.2; return; } var k = 0.0024 * SENS.look * (1 - (me.ads || 0) * (curW().zoom ? 0.75 : 0.4)); CF.yaw -= mvx * k; CF.pitch = pLim(CF.pitch + mvy * k * 0.85); CF.manT = 2.5; });
       el.addEventListener("touchstart", function () { ctl.mouse = false; }, { passive: true });
     })();
     hold("dGas", "gas"); hold("dBrake", "brake"); hold("dHand", "hand"); hold("fRun", "run"); hold("fBlock", "block");
@@ -3351,7 +3354,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     var gpPrev = {};
     function gpTap(gp, b) { var on = CXPad.down(gp, b), was = !!gpPrev[b]; gpPrev[b] = on; return on && !was; }
     function carInput(dt, gp) {
-      var st = joy.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
+      var st = clamp(joy.x * SENS.steer, -1, 1) + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
       var th = (ctl.gas || keys.KeyW || keys.ArrowUp ? 1 : 0) - (ctl.brake || keys.KeyS || keys.ArrowDown ? 1 : 0), hand = ctl.hand || !!keys.Space;
       if (!th && Math.abs(joy.y) > (joy.run === undefined ? 0.35 : 0.6) && Math.abs(joy.y) > Math.abs(joy.x)) th = -joy.y;
       if (gp) {
@@ -3368,6 +3371,9 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
 
     // ---------- камеры: за машиной и за плечом ----------
     var CH = { dist: 8.5, yawOff: 0, yawT: 0, x: 0, y: 6, z: 0, init: false, fov: 58 };
+    // чувствительность: ползунки 30–200 %. Мышь с зажатой кнопкой крутит почти так же, как захваченная (0.0065 × 0.42 ≈ 0.0027). На большом сенсорном экране тот же взмах крутит камеру на столько же, на сколько на телефоне
+    var SENS = (function () { var o = { look: 1, steer: 1 }; try { var v = JSON.parse(localStorage.getItem("gavan-sens-v1") || "null"); if (v) ["look", "steer"].forEach(function (k) { if (v[k] >= 0.3 && v[k] <= 2) o[k] = +v[k]; }); } catch (e) { /* без памяти */ } return o; })();
+    function lookK(e) { return SENS.look * (e && e.pointerType === "mouse" ? 0.42 : clamp(844 / Math.max(window.innerWidth, window.innerHeight), 0.55, 1)); }
     var CF = { yaw: 0, pitch: 0.24, dist: 3.4, x: 0, y: 2, z: 0, init: false, manT: 0 };
     (function () {
       var el = renderer.domElement, P = {}, moved = 0, t0 = 0;
@@ -3375,8 +3381,8 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       el.addEventListener("pointermove", function (e) {
         var p = P[e.pointerId]; if (!p || menuOpen) return; var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
         if (Object.keys(P).length > 1) return;
-        if (me && me.mode !== "car") { if (document.pointerLockElement) return; CF.yaw -= dx * 0.0065 * (1 - (me.ads || 0) * (curW().zoom ? 0.75 : 0.45)); CF.pitch = pLim(CF.pitch + dy * 0.0045 * (1 - (me.ads || 0) * 0.5)); CF.manT = 2.2; }
-        else { CH.yawOff -= dx * 0.006; CH.yawT = 1.6; }
+        if (me && me.mode !== "car") { if (document.pointerLockElement) return; var lk = lookK(e); CF.yaw -= dx * 0.0065 * lk * (1 - (me.ads || 0) * (curW().zoom ? 0.75 : 0.45)); CF.pitch = pLim(CF.pitch + dy * 0.0045 * lk * (1 - (me.ads || 0) * 0.5)); CF.manT = 2.2; }
+        else { CH.yawOff -= dx * 0.006 * lookK(e); CH.yawT = 1.6; }
       });
       function up(e) { var was = P[e.pointerId]; delete P[e.pointerId]; if (was && moved < 8 && performance.now() - t0 < 350 && e.pointerType === "mouse" && me && me.mode === "foot") taps.punch = 1; }
       el.addEventListener("pointerup", up); el.addEventListener("pointercancel", function (e) { delete P[e.pointerId]; });
@@ -5608,6 +5614,10 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     $("bTask").hidden = OPEN; $("bTask").addEventListener("click", function () { if (menuOpen) return; openWork(null, true); });
     // выход на главный экран: выходим из комнаты с друзьями, сохраняемся и открываем игру заново
     $("bMenu").addEventListener("click", function () { if (menuOpen) return; dlgOpen("dQuit"); $("quT").textContent = TR(STO ? "Деньги и пройденные квесты сохранены. Этот квест начнётся заново." : JOB || ORD ? "Деньги и пройденные квесты сохранены. То, что ты сейчас делаешь, не засчитается." : "Деньги, тачки и пройденные квесты сохранены."); });
+    function sensOpen() { var was = menuOpen; dlgOpen("dSens"); sensOpen.was = was; sensDraw(); }
+    function sensDraw() { $("seL").value = Math.round(SENS.look * 100); $("seS").value = Math.round(SENS.steer * 100); $("seLv").textContent = Math.round(SENS.look * 100) + "%"; $("seSv").textContent = Math.round(SENS.steer * 100) + "%"; try { localStorage.setItem("gavan-sens-v1", JSON.stringify(SENS)); } catch (e) { /* без памяти */ } }
+    [["seL", "look"], ["seS", "steer"]].forEach(function (q) { $(q[0]).addEventListener("input", function () { SENS[q[1]] = +$(q[0]).value / 100; sensDraw(); }); });
+    $("seR").addEventListener("click", function () { SENS.look = SENS.steer = 1; sensDraw(); }); $("seOk").addEventListener("click", function () { dlgClose("dSens"); menuOpen = !!sensOpen.was; }); $("bSens").addEventListener("click", function () { if (!menuOpen) sensOpen(); });
     $("quNo").addEventListener("click", function () { dlgClose("dQuit"); });
     $("quOk").addEventListener("click", function () { if (GX && GX.net) GX.net.leave(); try { sessionStorage.removeItem("gavan-net"); sessionStorage.removeItem("gavan-go"); } catch (e) { /* ничего */ } saveSave(); location.reload(); });
     $("woEnd").addEventListener("click", function () { closeWork(); if (STO) { stClean(true); toast(TR("Квест остановлен")); } else jobEnd(); }); $("jobX").addEventListener("click", function () { if (STO) { stClean(true); toast(TR("Квест остановлен")); } else if (ORD) ordFail("Ты отказался от заказа"); else jobEnd(); });
@@ -6058,7 +6068,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function signFree() { var p = SPT.vint; if (p && p.sign) { p.sign.material.map = boardTex("ВИНТ И КО", "#ffd23f", "#1a1208"); p.sign.material.needsUpdate = true; } } if (STORY.end === "free") signFree();
 
     // ================= ДОБАВКИ ИЗ ОТДЕЛЬНЫХ ФАЙЛОВ: автобус, живая гавань, погода, радио =================
-    var GX = { QN: 14, scene: scene, headShow: function (v) { if (me) headShow(v); }, camera: camera, renderer: renderer, NETP: NETP, setNet: function (o) { NB = o; }, meShot: meShot, meDamage: meDamage, tracer: tracer, muzzle: muzzle, shotSound: shotSound, explode: explode, vehDmg: vehDmg, WEAP: WEAP, INV: INV, HI: GFX_HI, LITE: LITE, TEST: TEST, $: $, TR: TR, col: col, clamp: clamp, smooth: smooth, tex: tex, canvas: canvas, grain: grain, angD: angD, H: H, gY: gY, cell: cell, state: state, applyTime: applyTime, XL: XL, ZL: ZL, node: node, district: district, DISTRICTS: DISTRICTS, QUAY: QUAY, HS: HS, GLOW: GLOW, LAMPS: LAMPS, drawNow: function () { draw(true); }, STOPS: STOPS, SPT: SPT, SCN: SCN, CF: CF, CH: CH, FP: FP, W: W, keys: keys, joy: joy, taps: taps, ctl: ctl, PEDS: PEDS, LOOKS: LOOKS, TRAF: TRAF, PK: PK, COPS: COPS, OFF: OFF, trafGone: trafGone, XV: XV, bump: bump, SIGNALS: SIGNALS, sigState: sigState, eachVeh: eachVeh, pkHide: function (V) { if (V.gone) return; pkTake(V); V.gone = true; boxShow(V, false); shDirty = true; }, mkChar: mkChar, animMan: animMan, HERO: HERO, toast: toast, card: card, route: route, navSet: navSet, NAV: NAV, money: money, pay: pay, fmt: fmt, WAL: WAL, curbSpot: curbSpot, meBlocked: meBlocked, putMe: putMe, putCar: putCar, lightsAt: lightsAt, fade: fade, srcPan: srcPan, inView: inView, puff: puff, audioOn: audioOn, skyU: skyU, sun: sun, moon: moon, hemi: hemi, sea: sea, rain: rain, MAT: MAT, MESH: MESH, M_ASPH: M_ASPH, M_WALK: M_WALK, SAVE: SAVE, saveSave: saveSave, STORY: STORY, QN: QST.length, OPEN: OPEN, modeGo: modeGo, askNew: askNew, storyStart: storyStart, nextRoute: nextRoute, storyAsk: storyAsk, seeWall: seeWall, SMC: SMC, FOUNT: FOUNT, BUILDINGS: BUILDINGS, LPOOL: LPOOL, makeDriver: makeDriver, makeMoped: makeMoped, dressCar: dressCar, pose: pose, mopedLean: mopedLean, dropCar: dropCar, CM: CM, MBY: MBY, myLook: myLook, HSK: HS, DISTR: DISTRICTS, closeWork: closeWork, facePlace: facePlace, XSOLID: function (x, z, r) { ROUND.push([x, z, r]); sbAdd({ x: x, z: z, hl: r * 0.8, hw: r * 0.8, c: 1, s: 0, h: 4 }, x - r - 0.6, z - r - 0.6, x + r + 0.6, z + r + 0.6); },
+    var GX = { QN: 14, scene: scene, headShow: function (v) { if (me) headShow(v); }, camera: camera, renderer: renderer, NETP: NETP, setNet: function (o) { NB = o; }, meShot: meShot, meDamage: meDamage, tracer: tracer, muzzle: muzzle, shotSound: shotSound, explode: explode, vehDmg: vehDmg, WEAP: WEAP, INV: INV, HI: GFX_HI, LITE: LITE, TEST: TEST, $: $, TR: TR, col: col, clamp: clamp, smooth: smooth, tex: tex, canvas: canvas, grain: grain, angD: angD, H: H, gY: gY, cell: cell, state: state, applyTime: applyTime, XL: XL, ZL: ZL, node: node, district: district, DISTRICTS: DISTRICTS, QUAY: QUAY, HS: HS, GLOW: GLOW, LAMPS: LAMPS, drawNow: function () { draw(true); }, STOPS: STOPS, SPT: SPT, SCN: SCN, CF: CF, CH: CH, FP: FP, W: W, keys: keys, joy: joy, taps: taps, ctl: ctl, PEDS: PEDS, LOOKS: LOOKS, TRAF: TRAF, PK: PK, COPS: COPS, OFF: OFF, trafGone: trafGone, XV: XV, bump: bump, SIGNALS: SIGNALS, sigState: sigState, eachVeh: eachVeh, pkHide: function (V) { if (V.gone) return; pkTake(V); V.gone = true; boxShow(V, false); shDirty = true; }, mkChar: mkChar, animMan: animMan, HERO: HERO, toast: toast, card: card, route: route, navSet: navSet, NAV: NAV, money: money, pay: pay, fmt: fmt, WAL: WAL, curbSpot: curbSpot, meBlocked: meBlocked, putMe: putMe, putCar: putCar, lightsAt: lightsAt, fade: fade, srcPan: srcPan, inView: inView, puff: puff, audioOn: audioOn, skyU: skyU, sun: sun, moon: moon, hemi: hemi, sea: sea, rain: rain, MAT: MAT, MESH: MESH, M_ASPH: M_ASPH, M_WALK: M_WALK, SAVE: SAVE, saveSave: saveSave, STORY: STORY, QN: QST.length, OPEN: OPEN, modeGo: modeGo, askNew: askNew, storyStart: storyStart, nextRoute: nextRoute, storyAsk: storyAsk, seeWall: seeWall, SMC: SMC, FOUNT: FOUNT, BUILDINGS: BUILDINGS, LPOOL: LPOOL, makeDriver: makeDriver, makeMoped: makeMoped, dressCar: dressCar, pose: pose, mopedLean: mopedLean, dropCar: dropCar, CM: CM, MBY: MBY, myLook: myLook, HSK: HS, DISTR: DISTRICTS, closeWork: closeWork, sensOpen: sensOpen, SENS: SENS, facePlace: facePlace, XSOLID: function (x, z, r) { ROUND.push([x, z, r]); sbAdd({ x: x, z: z, hl: r * 0.8, hw: r * 0.8, c: 1, s: 0, h: 4 }, x - r - 0.6, z - r - 0.6, x + r + 0.6, z + r + 0.6); },
       get me() { return me; }, get car() { return car; }, get player() { return player; }, get AU() { return AU; }, get night() { return NIGHT; }, get menu() { return menuOpen; }, set menu(v) { menuOpen = v; }, get STO() { return STO; }, get JOB() { return JOB; }, get ORD() { return ORD; }, get ROOM() { return ROOM; }, get VR() { return typeof VR === "undefined" ? null : VR; }, get fpEye() { return FP.e0 || 1.55; } };
     var GXS = (window.GVX || []).map(function (f) { try { return f(GX); } catch (e) { console.error("добавка", e); return null; } }).filter(Boolean);
     function gxStep(dt, now) { for (var i = 0; i < GXS.length; i++) if (GXS[i].step) GXS[i].step(dt, now); }
