@@ -128,7 +128,7 @@
     var t = S.t, x = B.x, me = G.me; S.out = false; if (S.st != null) return; void dt;
     var near = 0.3; if (!S.on) { camW(-566, G.H(-566, 9.5) + 1.1, 8.6, -600, G.H(-600, 2) + 2, 2.6, 40); G.camera.near = 0.3; return; }
     if (x < -548) { S.out = true; camW(-566, G.H(-566, 9) + 0.75 + t * 0.12, 8.2, B.x + 2, B.y + 1.6, B.z, 38 - Math.min(10, t * 1.2)); once("a", function () { say("AOYT", "Ржавая Гавань"); }); }
-    else if (x < -468) { once("b", function () { say("Рейс 24 · 18:40", "Последний автобус на сегодня"); }); near = 0.05; S.look = -0.9; var k = smooth((x + 548) / 80); camB(0.2 - k * 0.1, 1.78, -0.42 - k * 0.3, -0.98, 1.98, -1.7 + k * 0.15, 52 - k * 5); }
+    else if (x < -468) { once("b", function () { say("Рейс 24 · 18:40", "Последний автобус на сегодня"); }); near = 0.05; S.look = -0.9; var k = smooth((x + 548) / 80); camB(0.2 - k * 0.1, 1.78, -0.42 - k * 0.3, -0.98, 1.98, -1.36 + k * 0.12, 54 - k * 4); }
     else if (x < -385) { once("c", function () { say(); }); near = 0.05; S.look = -0.3; var k2 = smooth((x + 468) / 83); camB(0.05, 2.08 + k2 * 0.03, -4.2 + k2 * 1.5, 0.0, 1.86, 4, 62); }
     else if (x < -338) { S.out = true; once("d", function () { say(); }); var kd = smooth((x + 385) / 47); camW(-367 + kd * 2, G.H(-367, 12) + 1.15, 13.4, -350 + kd * 6, G.H(-350, 9) + 3.0 - kd * 0.4, 8.6 - kd * 3.4, 46); }
     else if (x < -205 && S.s < S.O.stop - 60) { S.out = true; once("e", function () { S.lg.classList.add("on"); }); var k3 = smooth((x + 338) / 120), hh = 5 + k3 * 30; camW(B.x - 20 - k3 * 18, B.y + hh, B.z + 9 - k3 * 5, B.x + 46 + k3 * 60, B.y + 4 + k3 * 3, B.z - 4, 56); }
