@@ -15,7 +15,7 @@
       "#gvI .bl { position: absolute; inset: 0; background: #000; transition: opacity .9s; } #gvI .bl.off { opacity: 0; } #gvI .bl.fast { transition-duration: .28s; }",
       "#gvI .tap { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 22px; text-align: center; padding: 24px; background: none; border: 0; color: #fff; font: inherit; cursor: pointer; transition: opacity .6s; } #gvI .tap.off { opacity: 0; pointer-events: none; }",
       "#gvI .tap b { font-weight: 500; letter-spacing: .34em; text-indent: .34em; font-size: clamp(16px, 2.4vw, 24px); color: #c9c2b4; } #gvI .tap span { font-weight: 700; font-size: clamp(24px, 4vw, 40px); padding: 14px 34px; border: 2px solid rgba(224,112,58,.9); border-radius: 14px; animation: gvP 1.9s ease-in-out infinite; } @keyframes gvP { 50% { background: rgba(224,112,58,.28); } }",
-      "#gvI .cr { position: absolute; z-index: 2; left: 6vw; bottom: 14vh; opacity: 0; transform: translateY(10px); transition: opacity .8s, transform .8s; text-shadow: 0 2px 14px rgba(0,0,0,.8); max-width: 70vw; } #gvI .cr.on { opacity: 1; transform: none; } #gvI .cr small { display: block; color: #d8c8a8; letter-spacing: .16em; text-transform: uppercase; font-size: clamp(13px, 1.7vw, 18px); font-weight: 500; } #gvI .cr b { font-size: clamp(24px, 4.2vw, 46px); font-weight: 700; line-height: 1.05; }",
+      "#gvI .cr { position: absolute; z-index: 2; left: 6vw; bottom: 11vh; opacity: 0; transform: translateY(10px); transition: opacity .8s, transform .8s; text-shadow: 0 2px 14px rgba(0,0,0,.8); max-width: 70vw; } #gvI .cr.on { opacity: 1; transform: none; } #gvI .cr small { display: block; color: #d8c8a8; letter-spacing: .16em; text-transform: uppercase; font-size: clamp(13px, 1.7vw, 18px); font-weight: 500; } #gvI .cr b { font-size: clamp(24px, 4.2vw, 46px); font-weight: 700; line-height: 1.05; }",
       "#gvI .lg { position: absolute; z-index: 2; inset: 0; display: grid; place-content: center; justify-items: center; opacity: 0; transition: opacity .5s; pointer-events: none; } #gvI .lg.on { opacity: 1; } #gvI .lg canvas { width: min(86vw, 980px, 118vh); height: auto; transform: scale(1.16); transition: transform 5.5s cubic-bezier(.12,.7,.2,1); filter: drop-shadow(0 8px 34px rgba(0,0,0,.65)); } #gvI .lg.on canvas { transform: scale(1); }",
       "#gvI .sk { position: absolute; z-index: 4; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(max(1.6vh, env(safe-area-inset-bottom, 0px)) + 2px); border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.45); color: #fff; font: 500 18px var(--font); padding: 8px 18px; border-radius: 999px; cursor: pointer; }",
       "body.gvintro #vrGate { z-index: 60; }"].join("\n"); document.head.appendChild(s);
@@ -89,13 +89,19 @@
   function play(tap) {
     if (S || !G.me) return false; S = base(true); S.k = "bus"; G.menu = true; var me = G.me; S.O = stationRoute(); B = G.bus.build({ light: true }); B.x = -640; var stp = on(S.O, S.O.stop); G.PK.slice().forEach(function (V) { if (!V.gone && Math.hypot(V.x - stp.x, V.z - stp.z) < 17) G.pkHide(V); }); G.trafClear = true; S.me0 = { x: me.x, z: me.z };
     // кто едет: ты у правого окна, водитель и попутчики
-    S.seat = [-0.97, -1.85]; me.mode = "bus"; me.A.act = null; me.A.gun = null; me.A.m = "bench"; me.A.sitK = 1; me.A.spd = 0; me.vx = me.vz = 0; me.c.root.visible = true; S.bag = bag(); S.bag.position.set(-0.54, G.bus.SEATY + 0.17, -1.87); S.bag.rotation.y = 0.2; B.body.add(S.bag);
+    S.seat = [-0.97, -1.85]; me.mode = "bus"; me.A.act = null; me.A.gun = null; me.A.m = "bench"; me.A.sitK = 1; me.A.spd = 0; me.vx = me.vz = 0; me.c.root.visible = true; S.bag = bag(); S.bag.position.set(-0.54, G.bus.SEATY + 0.17, -1.87); S.bag.rotation.y = 0.2; S.bag.children[3].rotation.x = 1.3; S.bag.children[3].scale.setScalar(0.8); B.body.add(S.bag); // ручка лежит
     var reg = G.LOOKS.filter(function (l) { return l.farOk && /reg|port|ind/.test(l.kind); }), n = 0; function look() { return reg.length ? reg[(n++ * 3) % reg.length].far : "gavanMe"; }
-    try { person(look(), [0.62, 3.95], { m: "sit" }).root.position.y = G.bus.FLOOR + 0.62 - 0.80 + 0.02; person(look(), [0.97, 1.35], { nod: true }); person(look(), [0.52, -1.05], { read: true }); person(look(), [-0.97, 2.15], {}); if (G.HI) { person(look(), [0.97, -2.65], { gest: true, ry: -0.5 }); person(look(), [0.52, -2.65], { ry: 0.5 }); } } catch (e) { console.warn("пассажиры", e); }
+    try { person(look(), [0.62, 3.95], { m: "sit" }).root.position.y = G.bus.FLOOR + 0.62 - 0.80 + 0.02; person(look(), [0.97, 1.35], { nod: true }); person(look(), [0.52, -1.05], { read: true }); person(look(), [-0.97, -2.65], {}); if (G.HI) { person(look(), [0.97, -2.65], { gest: true, ry: -0.5 }); person(look(), [0.52, -2.65], { ry: 0.5 }); } } catch (e) { console.warn("пассажиры", e); }
     G.state.t = 17.5; G.state.auto = false; G.state.rainOn = false; G.state.rain = 0; G.applyTime(); S.hold = !tap; if (S.hold) { var b = el("tap", "button"); b.type = "button"; b.innerHTML = "<b></b><span></span>"; b.firstChild.textContent = TR("ПОСЛЕДНИЙ РЕЙС"); b.lastChild.textContent = TR("Сесть в автобус"); b.addEventListener("click", function () { b.classList.add("off"); go(); }); S.tapB = b; S.sk.style.display = "none"; } else go();
     return true;
   }
-  function go() { if (!S || S.on) return; S.on = true; S.sk.style.display = ""; G.audioOn(); if (G.radio) G.radio.theme(); if (S.k === "bus") engine(); setTimeout(function () { if (S) black(false); }, 250); }
+  // Прогреваем сцены, пока экран чёрный: видеокарта заранее получает город, дорогу и автобус, и в пути ничего не дёргается
+  function warm() {
+    if (G.VR || S.k !== "bus") return; var c = G.camera, s0 = S.s, t0 = S.t, on0 = S.on; S.on = true; S.t = 1;
+    try { [14, 110, 190, 264, 330, 420, Math.max(430, S.O.stop - 70), S.O.stop - 20].forEach(function (s) { S.s = s; rideAt(S.O, s, B, 0); G.bus.pose(B, 0.01, true); B.root.updateMatrixWorld(true); shots(0); var q = G.SCN.cam; if (!q) return; c.position.set(q.x, q.y, q.z); c.lookAt(q.tx, q.ty, q.tz); c.fov = q.fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); G.drawNow(); }); } catch (e) { console.warn("прогрев", e); }
+    S.s = s0; S.t = t0; S.on = on0; S.seen = {}; S.out = false; if (S.hid) { G.headShow(true); S.hid = false; } S.lg.classList.remove("on"); say(); rideAt(S.O, S.s, B, 0); G.bus.pose(B, 0.01, true); G.SCN.cam = null;
+  }
+  function go() { if (!S || S.on) return; warm(); S.on = true; S.sk.style.display = ""; G.audioOn(); if (G.radio) G.radio.theme(); if (S.k === "bus") engine(); setTimeout(function () { if (S) black(false); }, 250); }
   // точка в осях автобуса → мир
   var a1 = new THREE.Vector3(), a2 = new THREE.Vector3();
   function inBus(x, y, z, o) { return B.body.localToWorld((o || a1).set(x, y, z)); }
@@ -105,7 +111,8 @@
   function busStep(dt) {
     var O = S.O, me = G.me, left = O.stop - S.s, SD = S.seat; if (!S.on) { S.s = 0; }
     var vm = B.x < -318 ? 17 : 11.5; for (var q = 0; q < 26; q += 4) { var c = curve(O, S.s + q); if (c > 0.16) vm = Math.min(vm, 5.6 + q * 0.32); } if (S.st == null) vm = Math.min(vm, Math.sqrt(Math.max(0, 2 * 1.7 * (left - 0.15)))); else if (S.st < 3) vm = 0; else vm = 9;
-    var v0 = S.v; if (S.on) S.v += clamp(vm - S.v, -dt * 3.2, dt * (S.st === 3 ? 1.5 : 2.4)); if (S.t < 0.1) S.v = 17; B.a = (S.v - v0) / Math.max(dt, 1e-3); S.s += S.v * dt; B.v = S.v; G.path.rideAt(S.st === 3 ? O.full : O, S.s, B, dt); G.bus.pose(B, dt, G.night > 0.25 || G.state.t > 18.2); B.root.updateMatrixWorld(true); if (S.on) engSet(S.v, S.out ? 0.05 : 0.11);
+    var v0 = S.v; if (S.on) S.v += clamp(vm - S.v, -dt * 3.2, dt * (S.st === 3 ? 1.5 : 2.4)); if (S.t < 0.1) S.v = 17; B.a = (S.v - v0) / Math.max(dt, 1e-3); S.s += S.v * dt; B.v = S.v; G.path.rideAt(S.st === 3 ? O.full : O, S.s, B, dt); G.bus.pose(B, dt, true); if (B.lamp) B.lamp.intensity *= 0.4; // вечер, фары горят всегда, свет в салоне мягкий
+    B.root.updateMatrixWorld(true); if (S.on) engSet(S.v, S.out ? 0.05 : 0.11);
     // встречные и попутные мимо автобуса не едут сквозь него
     G.TRAF.slice().forEach(function (V) { if (Math.hypot(V.x - B.x, V.z - B.z) < 26) { var f = (V.x - B.x) * Math.sin(B.h) + (V.z - B.z) * Math.cos(B.h), r = (V.x - B.x) * Math.cos(B.h) - (V.z - B.z) * Math.sin(B.h); if (Math.abs(r) < 2.6 && f > -9) G.trafGone(V); } });
     cast.forEach(function (p) { G.animMan(p.c, p.A, dt); });
@@ -121,7 +128,7 @@
     var t = S.t, x = B.x, me = G.me; S.out = false; if (S.st != null) return; void dt;
     var near = 0.3; if (!S.on) { camW(-566, G.H(-566, 9.5) + 1.1, 8.6, -600, G.H(-600, 2) + 2, 2.6, 40); G.camera.near = 0.3; return; }
     if (x < -548) { S.out = true; camW(-566, G.H(-566, 9) + 0.75 + t * 0.12, 8.2, B.x + 2, B.y + 1.6, B.z, 38 - Math.min(10, t * 1.2)); once("a", function () { say("AOYT", "Ржавая Гавань"); }); }
-    else if (x < -468) { once("b", function () { say("Рейс 24 · 18:40", "Последний автобус на сегодня"); }); near = 0.05; S.look = -0.9; var k = smooth((x + 548) / 80); camB(0.16 - k * 0.12, 2.06, -0.55 - k * 0.25, -0.98, 1.92, -1.75 + k * 0.2, 46 - k * 6); }
+    else if (x < -468) { once("b", function () { say("Рейс 24 · 18:40", "Последний автобус на сегодня"); }); near = 0.05; S.look = -0.9; var k = smooth((x + 548) / 80); camB(0.2 - k * 0.1, 1.78, -0.42 - k * 0.3, -0.98, 1.98, -1.7 + k * 0.15, 52 - k * 5); }
     else if (x < -385) { once("c", function () { say(); }); near = 0.05; S.look = -0.3; var k2 = smooth((x + 468) / 83); camB(0.05, 2.08 + k2 * 0.03, -4.2 + k2 * 1.5, 0.0, 1.86, 4, 62); }
     else if (x < -338) { S.out = true; once("d", function () { say(); }); var kd = smooth((x + 385) / 47); camW(-367 + kd * 2, G.H(-367, 12) + 1.15, 13.4, -350 + kd * 6, G.H(-350, 9) + 3.0 - kd * 0.4, 8.6 - kd * 3.4, 46); }
     else if (x < -205 && S.s < S.O.stop - 60) { S.out = true; once("e", function () { S.lg.classList.add("on"); }); var k3 = smooth((x + 338) / 120), hh = 5 + k3 * 30; camW(B.x - 20 - k3 * 18, B.y + hh, B.z + 9 - k3 * 5, B.x + 46 + k3 * 60, B.y + 4 + k3 * 3, B.z - 4, 56); }
@@ -138,7 +145,7 @@
     }
     if (S.st === 2) { me.A.m = "idle"; me.A.spd = 0; me.h += G.angD(Math.atan2(-rx, -rz) + 0.5, me.h) * Math.min(1, dt * 3); if (T > 0.9) G.bus.doors(B, false); if (T > 2.0) { S.st = 3; S.tt = 0; B.kneel = 0; } }
     if (S.st === 3) { B.kneel = 0; me.A.look = clamp(G.angD(Math.atan2(B.x - me.x, B.z - me.z), me.h), -0.9, 0.9); once("h", function () { say("Автовокзал · 18:55", "Ну здравствуй, Гавань"); }); if (T > 4.6) { end(false); return; } }
-    if (S.bag) { if (S.st >= 1 && S.bag.parent === B.body) { B.body.remove(S.bag); me.c.foreL.add(S.bag); S.bag.position.set(0, -0.62, 0.02); S.bag.rotation.set(0, Math.PI / 2, 0); S.bag.scale.setScalar(1 / G.HS); } }
+    if (S.bag) { if (S.st >= 1 && S.bag.parent === B.body) { B.body.remove(S.bag); S.bag.children[3].rotation.x = 0; S.bag.children[3].scale.setScalar(1); me.c.foreL.add(S.bag); S.bag.position.set(0, -0.62, 0.02); S.bag.rotation.set(0, Math.PI / 2, 0); S.bag.scale.setScalar(1 / G.HS); } }
     var cx, cy, cz, sx = Math.sin(B.h), cz0 = Math.cos(B.h); if (S.st < 2) { var kk = smooth(S.st ? T / 3 : 0); cx = B.x + sx * (8.6 - kk * 1.6) + rx * (4.6 + kk * 1.4); cz = B.z + cz0 * (8.6 - kk * 1.6) + rz * (4.6 + kk * 1.4); cy = G.gY(cx, cz, B.y) + 1.35; camW(cx, cy, cz, B.x + sx * 3.4 + rx * (1.6 + kk * 1.6), B.y + 1.35, B.z + cz0 * 3.4 + rz * (1.6 + kk * 1.6), 44); }
     else { var k5 = smooth(S.st === 3 ? T / 4.6 : 0), yw = Math.atan2(-rx, -rz); cx = me.x - Math.sin(yw + 0.75 - k5 * 0.5) * (4.2 - k5 * 0.9); cz = me.z - Math.cos(yw + 0.75 - k5 * 0.5) * (4.2 - k5 * 0.9); if (G.cell(cx, cz) === 2) { cx = me.x - Math.sin(yw) * 1.9 + sx * 1.2; cz = me.z - Math.cos(yw) * 1.9 + cz0 * 1.2; } cy = me.y + 1.75 + k5 * 0.35; camW(cx, cy, cz, me.x - Math.sin(yw) * -3, me.y + 1.35, me.z - Math.cos(yw) * -3, 50); } void P;
   }
