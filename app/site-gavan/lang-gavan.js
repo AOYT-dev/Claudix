@@ -860,7 +860,7 @@ window.CX_EN = {
 "Дядя Кнехт — Чайка над доком": "Uncle Bollard — Gull Over the Dock",
 "Третий Кран — Огни рейда": "Third Crane — Harbor Lights",
 "Гавань FM": "Harbor FM",
-"Фонк FM": "Phonk FM", "Вайб FM": "Vibe FM", "АО Студия — Найдите его": "AO Studio — Find Him", "Чугунный Кран — Красная зона": "Iron Crane — Red Zone", "Ночной Тариф — Ручник": "Night Rate — Handbrake", "DJ Мазут — Полный бак": "DJ Diesel — Full Tank", "Солнечный Причал — До утра": "Sunny Pier — Till Morning", "Чайка Зеро — Прыгай": "Seagull Zero — Jump", "Лимонад 2000 — Летим": "Lemonade 2000 — We’re Flying", "Докер Бит — На вайбе": "Docker Beat — On a Vibe",
+"Фонк FM": "Phonk FM", "Вайб FM": "Vibe FM", "АО Студия — Найдите его": "AO Studio — Find Him", "Чугунный Кран — Красная зона": "Iron Crane — Red Zone", "Ночной Тариф — Ручник": "Night Rate — Handbrake", "DJ Мазут — Полный бак": "DJ Diesel — Full Tank", "Чайка Зеро — Прыгай": "Seagull Zero — Jump", "Лимонад 2000 — Летим": "Lemonade 2000 — We’re Flying", "Стальной Трос — Сорвало крышу": "Steel Cable — Raise the Roof", "Перегруз — Кран падает": "Overload — Falling Crane", "Кувалда — Без тормозов": "Sledgehammer — No Brakes", "Ржавые Струны — Гроза над портом": "Rusty Strings — Storm over the Port",
 "Неон Драйв": "Neon Drive",
 "Радио": "Radio",
 "выключено": "off",

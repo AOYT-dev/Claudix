@@ -1134,7 +1134,7 @@ window.CX_EN = {
 "Дядя Кнехт — Чайка над доком": "Uncle Bollard — Gull Over the Dock",
 "Третий Кран — Огни рейда": "Third Crane — Harbor Lights",
 "Гавань FM": "Harbor FM",
-"Фонк FM": "Phonk FM", "Вайб FM": "Vibe FM", "АО Студия — Найдите его": "AO Studio — Find Him", "Чугунный Кран — Красная зона": "Iron Crane — Red Zone", "Ночной Тариф — Ручник": "Night Rate — Handbrake", "DJ Мазут — Полный бак": "DJ Diesel — Full Tank", "Солнечный Причал — До утра": "Sunny Pier — Till Morning", "Чайка Зеро — Прыгай": "Seagull Zero — Jump", "Лимонад 2000 — Летим": "Lemonade 2000 — We’re Flying", "Докер Бит — На вайбе": "Docker Beat — On a Vibe",
+"Фонк FM": "Phonk FM", "Вайб FM": "Vibe FM", "АО Студия — Найдите его": "AO Studio — Find Him", "Чугунный Кран — Красная зона": "Iron Crane — Red Zone", "Ночной Тариф — Ручник": "Night Rate — Handbrake", "DJ Мазут — Полный бак": "DJ Diesel — Full Tank", "Чайка Зеро — Прыгай": "Seagull Zero — Jump", "Лимонад 2000 — Летим": "Lemonade 2000 — We’re Flying", "Стальной Трос — Сорвало крышу": "Steel Cable — Raise the Roof", "Перегруз — Кран падает": "Overload — Falling Crane", "Кувалда — Без тормозов": "Sledgehammer — No Brakes", "Ржавые Струны — Гроза над портом": "Rusty Strings — Storm over the Port",
 "Неон Драйв": "Neon Drive",
 "Радио": "Radio",
 "выключено": "off",
@@ -8887,16 +8887,21 @@ function growHair(P, F, H, cover) {
         lead: [[0, 79, 4], [4, 78, 4], [8, 76, 8], [16, 76, 4], [20, 79, 4], [24, 83, 8], [32, 81, 4], [36, 79, 4], [40, 78, 4], [44, 74, 4], [48, 78, 8], [56, 76, 8]] }
     ]
   ];
-  // ---------- «Вайб FM»: самая энергичная. st — аккорды по шестнадцатым, bp — рисунок баса [шаг, сдвиг] ----------
+  // ---------- «Вайб FM»: злая электрогитара. rf — рифф по шестнадцатым: 0 глушёная струна, остальное открытые аккорды выше на столько полутонов
+  // ch — корни припева по полтакта, ld — мелодия, so — соло шестнадцатыми, dk — двойная бочка
   var VIBE = [
-    { name: "Солнечный Причал — До утра", bpm: 126, kind: "vb", BL: 64, arr: "IABXCXBX", ch: [[57, 60, 64, 67], [53, 57, 60, 64], [60, 64, 67, 71], [55, 59, 62, 65]], bs: [33, 29, 36, 31], st: [0, 3, 6, 10, 13], bp: [[2, 0], [6, 0], [10, 0], [14, 12]],
-      lead: [[0, 76, 3], [3, 79, 3], [6, 81, 4], [12, 79, 2], [14, 76, 2], [16, 77, 3], [19, 76, 3], [22, 72, 6], [32, 79, 3], [35, 83, 3], [38, 84, 4], [44, 83, 2], [46, 79, 2], [48, 81, 3], [51, 79, 3], [54, 74, 8]] },
-    { name: "Чайка Зеро — Прыгай", bpm: 150, kind: "vb", BL: 64, arr: "IBXCXABX", ch: [[62, 66, 69], [57, 61, 64], [59, 62, 66], [55, 59, 62]], bs: [38, 33, 35, 31], st: [0, 2, 4, 7, 10, 12, 14], bp: [[0, 0], [2, 12], [4, 0], [6, 12], [8, 0], [10, 12], [12, 0], [14, 12]],
+    { name: "Стальной Трос — Сорвало крышу", bpm: 168, kind: "rk", BL: 32, rt: 40, arr: "IAAXXASSXXHAXXSX", rf: "0.000.3.0.006.5.0.000.3.0.008.7.", ch: [40, 48, 43, 50], dk: true,
+      ld: [[0, 76, 6], [6, 79, 2], [8, 79, 4], [12, 76, 4], [16, 74, 6], [22, 79, 2], [24, 81, 5], [29, 78, 3]], so: [76, 79, 83, 79, 76, 79, 83, 88, 84, 79, 76, 79, 84, 88, 91, 88, 83, 79, 74, 79, 83, 86, 91, 86, 90, 86, 81, 78, 81, 86, 90, 93] },
+    { name: "Чайка Зеро — Прыгай", bpm: 156, kind: "vb", BL: 64, arr: "XXBCXXAX", ch: [[62, 66, 69], [57, 61, 64], [59, 62, 66], [55, 59, 62]], bs: [38, 33, 35, 31], st: [0, 2, 4, 7, 10, 12, 14], bp: [[0, 0], [2, 12], [4, 0], [6, 12], [8, 0], [10, 12], [12, 0], [14, 12]],
       lead: [[0, 81, 2], [2, 86, 2], [4, 85, 2], [6, 81, 4], [10, 78, 2], [12, 81, 4], [16, 76, 2], [18, 81, 2], [20, 79, 2], [22, 76, 6], [32, 78, 2], [34, 83, 2], [36, 81, 2], [38, 78, 4], [42, 74, 2], [44, 78, 4], [48, 79, 4], [52, 78, 4], [56, 76, 4], [60, 73, 4]] },
-    { name: "Лимонад 2000 — Летим", bpm: 138, kind: "vb", BL: 64, arr: "IAXBCXXB", ch: [[64, 67, 71], [60, 64, 67], [55, 59, 62], [62, 66, 69]], bs: [28, 36, 31, 38], st: [2, 6, 10, 14], bp: [[0, 0], [2, 0], [3, 12], [6, 0], [8, 0], [10, 0], [11, 12], [14, 0]],
+    { name: "Перегруз — Кран падает", bpm: 150, kind: "rk", BL: 32, rt: 38, arr: "IAAXXHAXXSSXHHXX", rf: "0.00.00.0.00.1.30.00.00.6.5.3.1.", ch: [38, 46, 41, 48], dk: false,
+      ld: [[0, 74, 4], [4, 77, 4], [8, 77, 3], [11, 76, 3], [14, 74, 2], [16, 72, 6], [22, 77, 2], [24, 79, 4], [28, 76, 4]], so: [74, 77, 81, 86, 81, 77, 74, 77, 82, 86, 89, 86, 82, 77, 74, 70, 72, 77, 81, 84, 89, 84, 81, 77, 79, 84, 88, 91, 88, 84, 79, 76] },
+    { name: "Кувалда — Без тормозов", bpm: 184, kind: "rk", BL: 32, rt: 40, arr: "IAXAXSXHAXSSXXAX", rf: "000.000.3.5.000.000.000.7.6.5.3.", ch: [45, 41, 48, 43], dk: true,
+      ld: [[0, 81, 4], [4, 76, 2], [6, 81, 2], [8, 84, 4], [12, 81, 4], [16, 79, 4], [20, 76, 2], [22, 79, 2], [24, 83, 4], [28, 79, 4]], so: [81, 84, 88, 84, 81, 84, 88, 93, 89, 84, 81, 84, 89, 93, 96, 93, 91, 88, 84, 79, 84, 88, 91, 96, 95, 91, 86, 83, 86, 91, 95, 98] },
+    { name: "Лимонад 2000 — Летим", bpm: 146, kind: "vb", BL: 64, arr: "XBXCXXBX", ch: [[64, 67, 71], [60, 64, 67], [55, 59, 62], [62, 66, 69]], bs: [28, 36, 31, 38], st: [2, 6, 10, 14], bp: [[0, 0], [2, 0], [3, 12], [6, 0], [8, 0], [10, 0], [11, 12], [14, 0]],
       lead: [[0, 83, 4], [4, 79, 2], [6, 76, 4], [10, 78, 2], [12, 79, 4], [16, 79, 4], [20, 76, 2], [22, 72, 4], [26, 74, 2], [28, 76, 4], [32, 74, 4], [36, 79, 2], [38, 83, 4], [42, 81, 2], [44, 79, 4], [48, 78, 6], [54, 81, 6], [60, 78, 4]] },
-    { name: "Докер Бит — На вайбе", bpm: 118, kind: "vb", BL: 64, arr: "IABXBCXX", ch: [[58, 62, 65, 69], [57, 60, 64, 67], [55, 58, 62, 65], [60, 64, 67, 70]], bs: [34, 33, 31, 36], st: [0, 3, 7, 10, 11, 14], bp: [[0, 0], [3, 0], [6, 12], [8, 0], [11, 7], [14, 12]],
-      lead: [[0, 77, 2], [3, 79, 2], [6, 81, 5], [12, 77, 2], [14, 74, 2], [16, 76, 3], [19, 74, 3], [22, 72, 6], [32, 74, 2], [35, 77, 2], [38, 79, 5], [44, 77, 2], [46, 74, 2], [48, 76, 3], [51, 79, 3], [54, 82, 8]] }
+    { name: "Ржавые Струны — Гроза над портом", bpm: 140, kind: "rk", BL: 32, rt: 36, arr: "IHAAXXASXXHHSXXX", rf: "0..0..0.3.0..0.0..0..0.06.5.3.1.", ch: [36, 44, 39, 46], dk: false,
+      ld: [[0, 72, 6], [6, 75, 2], [8, 80, 5], [13, 79, 3], [16, 75, 6], [22, 79, 2], [24, 77, 4], [28, 74, 4]], so: [72, 75, 79, 84, 79, 75, 72, 75, 80, 84, 87, 84, 80, 75, 72, 68, 75, 79, 82, 87, 82, 79, 75, 79, 82, 86, 89, 94, 89, 86, 82, 77] }
   ];
   // ---------- «Гавань FM»: своя музыка города. gt — перебор гитары, ac — гармонь, bs — бас ----------
   var HARBOR = [
@@ -8989,6 +8994,23 @@ function growHair(P, F, H, cover) {
   }
   // короткий яркий аккорд: пилы открываются и сразу закрываются
   function stab(t, notes, v) { var lp = flt("lowpass", 4600, 1.2), g = gn(0, RB.dry); lp.connect(g); g.connect(gn(0.35, RB.revIn)); lp.frequency.setValueAtTime(4600, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.2); notes.forEach(function (n) { [-9, 9].forEach(function (d) { osc("sawtooth", mf(n), t, t + 0.3, lp, d); }); }); env(g, t, 0.003, v, 0.22); }
+  // ---------- электрогитара: струна дрожит по-настоящему (кольцо задержки), потом сильный перегруз и динамик ----------
+  var STR = {};
+  function string(f, sec, mute, seed) {
+    var R = AC.sampleRate, n = Math.max(8, Math.round(R / f)), L = Math.floor(R * sec), o = new Float32Array(L), b = new Float32Array(n), i, q = 0, x = seed; for (i = 0; i < n; i++) { x = (x * 16807) % 2147483647; b[i] = x / 1073741823 - 1; } for (i = 1; i < n; i++) b[i] = b[i] * 0.72 + b[i - 1] * 0.28; var d = Math.floor(n * 0.13), c = b.slice(); for (i = 0; i < n; i++) b[i] = c[i] - c[(i + n - d) % n] * 0.9;
+    var k = Math.pow(mute ? 0.0009 : 0.12, 1 / (f * (mute ? 0.16 : 1.3))), m = mute ? 0.5 : 0.24, l = 0; for (i = 0; i < L; i++) { var v = b[q]; o[i] = v; l = v * (1 - m) + l * m; b[q] = l * k; q = (q + 1) % n; } return o;
+  }
+  function strBuf(key, L, sec, mute) { var id = key + (mute ? "m" : "o") + AC.sampleRate; if (STR[id]) return STR[id]; var b = AC.createBuffer(1, Math.floor(AC.sampleRate * sec), AC.sampleRate), d = b.getChannelData(0); L.forEach(function (q, i) { var o = string(q[0], sec, mute, 7001 + i * 977 + (key.charCodeAt(0) % 9) * 131); for (var j = 0; j < o.length; j++) d[j] += o[j] * q[1]; }); return STR[id] = b; }
+  function amp(pan, drive, out) { // усилитель и колонка
+    var pre = flt("highpass", 120, 0.7), g = gn(drive, pre), ws = AC.createWaveShaper(), cu = new Float32Array(2048); for (var i = 0; i < 2048; i++) { var x = i / 1023.5 - 1; cu[i] = x > 0 ? 1 - Math.exp(-x * 9) : -0.86 * (1 - Math.exp(x * 11)); } ws.curve = cu; ws.oversample = G.LITE ? "2x" : "4x"; pre.connect(ws);
+    var a = flt("highpass", 70, 0.8), b = flt("lowshelf", 210, 0.7), c = flt("peaking", 2100, 0.8), d = flt("lowpass", 4600, 0.7), e = flt("lowpass", 5800, 0.6); b.gain.value = 1.5; c.gain.value = 5; ws.connect(a); a.connect(b); b.connect(c); c.connect(d); d.connect(e); var o = gn(out), p = AC.createStereoPanner ? AC.createStereoPanner() : null; e.connect(o); if (p) { p.pan.value = pan; o.connect(p); p.connect(RB.mix); RB.nodes.push(p); } else o.connect(RB.mix); RB.nodes.push(pre, g, ws, a, b, c, d, e, o); o.connect(gn(0.10, RB.revIn)); return g;
+  }
+  function pick(t, buf, dur, v, to, det) { var s = AC.createBufferSource(), g = gn(0, to); s.buffer = buf; if (det) s.detune.value = det; s.connect(g); g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + Math.max(0.02, dur - 0.012)); g.gain.linearRampToValueAtTime(0, t + dur); s.start(t); s.stop(t + dur + 0.02); return s; }
+  function gtr(t, m, dur, mute, v) { if (!RB.gl) { RB.gl = amp(-0.8, 2.6, 0.15); RB.gr = amp(0.8, 2.3, 0.15); } ["L", "R"].forEach(function (c, i) { var w = i ? 1.0025 : 0.9985; pick(t + i * 0.007, strBuf(c + m, [[mf(m) * w, 0.5], [mf(m + 7) * (i ? 0.999 : 1.001), 0.42], [mf(m + 12) * w, 0.3]], mute ? 0.4 : 1.4, mute), dur, v, i ? RB.gr : RB.gl); }); }
+  function solo(t, m, dur, v) { if (!RB.gs) { RB.gs = amp(0.08, 3.4, 0.19); RB.gs2 = gn(0.25, RB.delIn); } var b = strBuf("S" + m, [[mf(m), 0.8]], 1.6, false), s = pick(t, b, dur, v, RB.gs); if (dur > 0.28 && s.detune) { s.detune.setValueAtTime(-160, t); s.detune.linearRampToValueAtTime(0, t + 0.07); var l = AC.createOscillator(), lg = gn(0); l.frequency.value = 6.2; l.connect(lg); lg.connect(s.detune); lg.gain.setValueAtTime(0, t + 0.15); lg.gain.linearRampToValueAtTime(38, t + dur); l.start(t); l.stop(t + dur + 0.02); } }
+  function stomp(t, v) { var g = gn(0, RB.dry), o = osc("sine", 190, t, t + 0.3, g); o.frequency.exponentialRampToValueAtTime(52, t + 0.05); env(g, t, 0.001, 1.25 * v, 0.2); var hp = flt("bandpass", 3600, 0.8), c = gn(0, RB.dry); hp.connect(c); noise(t, 0.03, hp); env(c, t, 0.001, 0.55 * v, 0.018); }
+  function snap(t, v) { var bp = flt("bandpass", 2300, 0.5), g = gn(0, RB.dry); bp.connect(g); noise(t, 0.25, bp); env(g, t, 0.001, 0.95 * v, 0.13); var b = gn(0, RB.dry), o = osc("triangle", 260, t, t + 0.16, b); o.frequency.exponentialRampToValueAtTime(170, t + 0.05); env(b, t, 0.001, 0.7 * v, 0.09); g.connect(gn(0.35, RB.revIn)); }
+  function crash(t) { var hp = flt("highpass", 4200, 0.6), g = gn(0, RB.dry); hp.connect(g); noise(t, 1.5, hp); env(g, t, 0.002, 0.26, 1.3); }
   function playStep(S, k, t) {
     var sec = S.arr[Math.floor(k / S.BL) % S.arr.length], s = k % S.BL, sp = 60 / S.bpm / 4;
     if (S.kind === "ph") {
@@ -9010,6 +9032,18 @@ function growHair(P, F, H, cover) {
       if (dv) S.bp.forEach(function (n) { if (n[0] === vq) bassN(t, mf(S.bs[vb] + n[1]), sp * 1.5, 1.05); });
       if (vq === 0) pad(t, vc, sp * 16, sec === "C" ? 0.08 : 0.035, true);
       if (sec === "B" || sec === "C" || hot) S.lead.forEach(function (n) { if (n[0] === s) { lead(t, mf(n[1]), n[2] * sp * 0.9); if (hot) arp(t, mf(n[1] + 12), 1.3); } });
+    } else if (S.kind === "rk") {
+      var rb = s >> 3, rq = s % 16, cr = S.ch[rb], on = S.rf.charAt(s), nx = 1; while (nx < 8 && S.rf.charAt((s + nx) % 32) === ".") nx++;
+      if (sec === "I" || sec === "A" || sec === "S") { if (on !== ".") gtr(t, S.rt + parseInt(on, 16), on === "0" ? sp * 0.9 : sp * nx * 0.96, on === "0", sec === "S" ? 0.7 : 1); }
+      if (sec === "X" && s % 2 === 0) gtr(t, cr, sp * 1.95, false, s % 8 === 0 ? 1.1 : 0.8);
+      if (sec === "H" && (s % 32 === 0 || s === 6 || s === 12 || s === 16 || s === 22 || s === 28)) gtr(t, S.rt + (s === 28 ? 1 : s === 12 ? 3 : 0), sp * (s % 16 === 0 ? 5 : 3.4), false, 1.15);
+      if (sec === "X") S.ld.forEach(function (n) { if (n[0] === s) solo(t, n[1], n[2] * sp * 0.96, 1); }); if (sec === "S") solo(t, S.so[s], sp * 1.05, 0.9);
+      if (sec === "I") { if (s % 4 === 0) hat(t, 0.8, false); if (s >= 24) snap(t, 0.5 + (s - 24) * 0.06); return; }
+      if (s === 0 || (sec === "X" && s === 16)) crash(t); var hv = sec === "H";
+      if (hv ? rq === 8 : rq === 4 || rq === 12) snap(t, 1); if (s >= 28 && Math.floor(k / S.BL) % 2 === 1) snap(t, 0.75);
+      if (hv ? rq % 8 === 0 && rq !== 8 || rq === 6 || rq === 11 : sec === "X" && S.dk || sec === "S" ? true : rq % 4 === 0 || on === "0" && rq % 2 === 0) stomp(t, rq % 4 === 0 ? 1 : 0.72);
+      if (rq % (hv ? 4 : 2) === 0) hat(t, 0.75, rq % 4 === 0 || sec === "X");
+      if (sec === "X" ? s % 2 === 0 : on !== ".") bassN(t, mf((sec === "X" ? cr : S.rt + (hv ? 0 : parseInt(on, 16))) - 12), sp * 1.6, 1.5);
     } else if (S.kind === "sw") {
       var bar = Math.floor(s / 16), q = s % 16, chord = S.ch[bar], dr = sec === "A" || sec === "B";
       if (dr && q % 4 === 0) kick(t);
@@ -9031,7 +9065,7 @@ function growHair(P, F, H, cover) {
   function ready() {
     var A = G.AU; if (!A || !A.ac) return false; if (AC !== A.ac) { AC = A.ac; NB = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); var d = NB.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; P.gain = AC.createGain(); P.gain.gain.value = 0; P.fl = AC.createBiquadFilter(); P.fl.type = "allpass"; P.gain.connect(P.fl); P.fl.connect(AC.destination); OUT = P.gain; RB = {}; IR = null; P.S = null; P.src = ""; } return true;
   }
-  function start(S, src) { radioBus(); RB.mix.gain.setValueAtTime(0.0001, AC.currentTime); RB.mix.gain.linearRampToValueAtTime(S.kind === "vb" ? 1.15 : 0.8, AC.currentTime + 0.6); P.S = S; P.src = src; P.step = 0; P.next = AC.currentTime + 0.1; }
+  function start(S, src) { radioBus(); RB.mix.gain.setValueAtTime(0.0001, AC.currentTime); RB.mix.gain.linearRampToValueAtTime(S.kind === "vb" ? 1.2 : S.kind === "rk" ? 1 : 0.8, AC.currentTime + 0.6); P.S = S; P.src = src; P.step = 0; P.next = AC.currentTime + 0.1; }
   function stop(slow) { if (!P.S) return; P.S = null; P.src = ""; if (RB.mix) { var o = RB; o.mix.gain.cancelScheduledValues(AC.currentTime); o.mix.gain.setTargetAtTime(0, AC.currentTime, slow || 0.2); setTimeout(function () { o.nodes.forEach(function (n) { try { n.disconnect(); } catch (e) { /* уже */ } }); }, 4000); RB = {}; } }
   function pump() { if (!P.S || AC.state !== "running") return; if (P.next < AC.currentTime) P.next = AC.currentTime + 0.05; var g = 0, S = P.S; while (P.next < AC.currentTime + 0.3 && g++ < 24) { if (S.kind === "hb") playHarbor(S, P.step, P.next); else playStep(S, P.step, P.next); P.next += 60 / S.bpm / 4; P.step++; if (P.step >= S.arr.length * S.BL) { if (P.src === "radio") tune(R.st, true); else P.step = 0; return; } } }
 
@@ -10551,7 +10585,7 @@ window.CXP = [
     music: function (p) {
       var R = G.radio; head(p, "Музыка"); if (!R) return; var car = R.inCar(), can = car || S.ear;
       if (!can) { row(p, TR("Нужны наушники"), TR("Без них музыка играет только в машине. Наушники продают в «Связисте»."), "", shop.x ? "Маршрут" : "", function () { ride(shop); }, busyNow()); return; }
-      var d = document.createElement("div"); d.className = "mu"; p.appendChild(d); var on = R.R.st >= 0, st = on ? R.R.st : mus.st, C = [["#ff9f5a", "#4a2a7a"], ["#ff3d6e", "#2a1030"], ["#3ae0ff", "#5a1d9a"], ["#ffe14a", "#ff4fa0"]][st]; d.innerHTML = "<div class='cv" + (on ? " on" : "") + "' style='--a:" + C[0] + ";--b:" + C[1] + "'></div><div><b style='font-size:19px'>" + L(on ? R.STAT[st].L[R.R.si % R.STAT[st].L.length].name || R.STAT[st].name : "Тишина") + "</b><br><small>" + L(R.STAT[st].name) + " " + R.STAT[st].fq + "</small></div>";
+      var d = document.createElement("div"); d.className = "mu"; p.appendChild(d); var on = R.R.st >= 0, st = on ? R.R.st : mus.st, C = [["#ff9f5a", "#4a2a7a"], ["#ff3d6e", "#2a1030"], ["#3ae0ff", "#5a1d9a"], ["#ffe14a", "#e01818"]][st]; d.innerHTML = "<div class='cv" + (on ? " on" : "") + "' style='--a:" + C[0] + ";--b:" + C[1] + "'></div><div><b style='font-size:19px'>" + L(on ? R.STAT[st].L[R.R.si % R.STAT[st].L.length].name || R.STAT[st].name : "Тишина") + "</b><br><small>" + L(R.STAT[st].name) + " " + R.STAT[st].fq + "</small></div>";
       function re() { ST.pop(); go("music", null, true); } function play(s, i) { mus.st = s; R.playAt(s, i); re(); } var c = document.createElement("div"); c.className = "ctl"; d.appendChild(c);
       btn(c, "<svg viewBox='0 0 24 24'><path d='M6 4h3v16H6zM20 4v16L9 12z'/></svg>", function () { play(st, R.R.si - 1); }, "g2").setAttribute("aria-label", TR("Назад")); btn(c, on ? "<svg viewBox='0 0 24 24'><path d='M6 4h4v16H6zM14 4h4v16h-4z'/></svg>" : "<svg viewBox='0 0 24 24'><path d='M6 3l15 9L6 21z'/></svg>", function () { if (on) { mus.st = st; R.playAt(-1, 0); re(); } else play(st, R.R.si); }).setAttribute("aria-label", TR(on ? "Пауза" : "Играть")); btn(c, "<svg viewBox='0 0 24 24'><path d='M15 4h3v16h-3zM4 4l11 8L4 20z'/></svg>", function () { play(st, R.R.si + 1); }, "g2").setAttribute("aria-label", TR("Дальше"));
       var s = document.createElement("div"); s.className = "sts"; d.appendChild(s); R.STAT.forEach(function (q, i) { btn(s, L(q.name), function () { play(i, 0); }, i === st ? "on" : "g2"); }); var h = document.createElement("h4"); h.textContent = TR(car ? "Играет в машине" : S.cur === "crack" ? "Наушники на месте. Хрипит телефон, а не ты" : "Играет в наушниках"); p.appendChild(h);
