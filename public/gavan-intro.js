@@ -41,9 +41,9 @@
   function lane(P, m, rad) {
     var L = [], i, n = P.length; for (i = 0; i < n; i++) { var a = i ? right(P[i - 1], P[i]) : null, b = i < n - 1 ? right(P[i], P[i + 1]) : null, o = !a ? b : !b ? a : Math.abs(a[0] * b[0] + a[1] * b[1]) > 0.9 ? a : [a[0] + b[0], a[1] + b[1]]; L.push([P[i][0] + o[0] * m, P[i][1] + o[1] * m]); }
     var O = [], acc = 0; function add(x, z) { var e = O[O.length - 1]; if (e) { var d = Math.hypot(x - e[0], z - e[1]); if (d < 0.05) return; acc += d; } O.push([x, z, acc]); }
-    add(L[0][0], L[0][1]); for (i = 1; i < n; i++) {
-      var p = L[i - 1], q = L[i], r = L[i + 1], d1 = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / d1, uz = (q[1] - p[1]) / d1; if (!r) { for (var s = 4; s < d1; s += 4) add(q[0] - ux * (d1 - s), q[1] - uz * (d1 - s)); add(q[0], q[1]); break; }
-      var d2 = Math.hypot(r[0] - q[0], r[1] - q[1]), vx = (r[0] - q[0]) / d2, vz = (r[1] - q[1]) / d2, k = Math.min(rad, d1 / 2.2, d2 / 2.2), x0 = q[0] - ux * k, z0 = q[1] - uz * k, x1 = q[0] + vx * k, z1 = q[1] + vz * k; add(x0, z0); for (var t = 1; t <= 10; t++) { var w = t / 10; add((1 - w) * (1 - w) * x0 + 2 * w * (1 - w) * q[0] + w * w * x1, (1 - w) * (1 - w) * z0 + 2 * w * (1 - w) * q[1] + w * w * z1); }
+    var k0 = 0; add(L[0][0], L[0][1]); for (i = 1; i < n; i++) {
+      var p = L[i - 1], q = L[i], r = L[i + 1], d1 = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / d1, uz = (q[1] - p[1]) / d1; if (!r) { for (var s = k0 + 4; s < d1; s += 4) add(q[0] - ux * (d1 - s), q[1] - uz * (d1 - s)); add(q[0], q[1]); break; }
+      var d2 = Math.hypot(r[0] - q[0], r[1] - q[1]), vx = (r[0] - q[0]) / d2, vz = (r[1] - q[1]) / d2, k = Math.min(rad, d1 / 2.2, d2 / 2.2), x0 = q[0] - ux * k, z0 = q[1] - uz * k, x1 = q[0] + vx * k, z1 = q[1] + vz * k; k0 = k; add(x0, z0); for (var t = 1; t <= 10; t++) { var w = t / 10; add((1 - w) * (1 - w) * x0 + 2 * w * (1 - w) * q[0] + w * w * x1, (1 - w) * (1 - w) * z0 + 2 * w * (1 - w) * q[1] + w * w * z1); }
     } O.len = acc; return O;
   }
   function on(O, s) { s = clamp(s, 0, O.len); var a = 0, b = O.length - 1; while (b - a > 1) { var m = (a + b) >> 1; if (O[m][2] <= s) a = m; else b = m; } var p = O[a], q = O[b], k = (s - p[2]) / ((q[2] - p[2]) || 1); return { x: p[0] + (q[0] - p[0]) * k, z: p[1] + (q[1] - p[1]) * k, h: Math.atan2(q[0] - p[0], q[1] - p[1]) }; }
@@ -59,7 +59,7 @@
     var end = [rx, rz], pts = [[-640, 0]], v = [Math.sign(end[0] - back[0]), Math.sign(end[1] - back[1])]; // в последний узел входим не навстречу
     if (alongX) { if (back[1] === 0) pts.push(end); else { var cx = v[0] > 0 ? back[0] : back[0]; pts.push([cx, 0], back, end); } }
     else { var side = back[1] > 0 ? -1 : 1; if (v[1] === -Math.sign(back[1] || 1) || back[1] === 0) { if (back[1] === 0) pts.push([back[0], 0], end); else pts.push([back[0] - 50, 0], [back[0] - 50, back[1]], back, end); } else pts.push([back[0], 0], back, end); void side; }
-    pts = pts.filter(function (p, i) { return !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 1; }); var O = lane(pts, 2.9, 11), tail = [[end[0], end[1]], [end[0] + dx * 60, end[1] + dz * 60]]; O.pts = pts; O.h = h; O.stop = O.len; O.full = lane(pts.slice(0, -1).concat([[tail[1][0], tail[1][1]]]), 2.9, 11); return O;
+    pts = pts.filter(function (p, i) { return !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 1; }); var O = lane(pts, 2.9, 8), tail = [[end[0], end[1]], [end[0] + dx * 60, end[1] + dz * 60]]; O.pts = pts; O.h = h; O.stop = O.len - 1.3; O.full = lane(pts.slice(0, -1).concat([[tail[1][0], tail[1][1]]]), 2.9, 8); return O;
   }
 
   // ---------- знак на въезде: остаётся в городе насовсем ----------
@@ -87,7 +87,7 @@
   function black(on, fast) { S.dark = on; S.bl.classList.toggle("fast", !!fast); S.bl.classList.toggle("off", !on); }
   function say(a, b) { S.cr.innerHTML = ""; if (a || b) { var s = document.createElement("small"), t = document.createElement("b"); s.textContent = TR(a || ""); t.textContent = TR(b || ""); S.cr.appendChild(s); S.cr.appendChild(t); } S.cr.classList.toggle("on", !!(a || b)); S.cr.classList.toggle("rt", a === "Автовокзал · 18:55"); if ((a || b) && G.VR && G.VR.on && G.VR.ui) G.VR.ui.note(b || a, 4); }
   function play(tap) {
-    if (S || !G.me) return false; S = base(true); S.k = "bus"; G.menu = true; var me = G.me; S.O = stationRoute(); B = G.bus.build({ light: true }); B.x = -640; var stp = on(S.O, S.O.stop); G.PK.slice().forEach(function (V) { if (!V.gone && Math.hypot(V.x - stp.x, V.z - stp.z) < 17) G.pkHide(V); }); G.trafClear = true; S.me0 = { x: me.x, z: me.z };
+    if (S || !G.me) return false; S = base(true); S.k = "bus"; G.menu = true; var me = G.me; S.O = stationRoute(); B = G.bus.build({ light: true }); B.x = -640; var stp = on(S.O, S.O.stop); G.PK.slice().forEach(function (V) { if (!V.gone && Math.hypot(V.x - stp.x, V.z - stp.z) < 17) G.pkHide(V); }); G.trafClear = true; S.me0 = { x: me.x, z: me.z }; if (G.gate) G.gate(false);
     // кто едет: ты у правого окна, водитель и попутчики
     S.seat = [-0.97, -1.85]; me.mode = "bus"; me.A.act = null; me.A.gun = null; me.A.m = "bench"; me.A.sitK = 1; me.A.spd = 0; me.vx = me.vz = 0; me.c.root.visible = true; S.bag = bag(); S.bag.position.set(-0.54, G.bus.SEATY + 0.17, -1.87); S.bag.rotation.y = 0.2; S.bag.children[3].rotation.x = 1.3; S.bag.children[3].scale.setScalar(0.8); B.body.add(S.bag); // ручка лежит
     var reg = G.LOOKS.filter(function (l) { return l.farOk && /reg|port|ind/.test(l.kind); }), n = 0; function look() { return reg.length ? reg[(n++ * 3) % reg.length].far : "gavanMe"; }
@@ -98,8 +98,8 @@
   // Прогреваем сцены, пока экран чёрный: видеокарта заранее получает город, дорогу и автобус, и в пути ничего не дёргается
   function warm() {
     if (G.VR || S.k !== "bus") return; var c = G.camera, s0 = S.s, t0 = S.t, on0 = S.on; S.on = true; S.t = 1;
-    try { [14, 110, 190, 264, 330, 420, Math.max(430, S.O.stop - 70), S.O.stop - 20].forEach(function (s) { S.s = s; rideAt(S.O, s, B, 0); G.bus.pose(B, 0.01, true); B.root.updateMatrixWorld(true); shots(0); var q = G.SCN.cam; if (!q) return; c.position.set(q.x, q.y, q.z); c.lookAt(q.tx, q.ty, q.tz); c.fov = q.fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); G.drawNow(); }); } catch (e) { console.warn("прогрев", e); }
-    S.s = s0; S.t = t0; S.on = on0; S.seen = {}; S.out = false; if (S.hid) { G.headShow(true); S.hid = false; } S.lg.classList.remove("on"); say(); rideAt(S.O, S.s, B, 0); G.bus.pose(B, 0.01, true); G.SCN.cam = null;
+    try { [14, 110, 190, 264, 330, 420, Math.max(430, S.O.stop - 70), S.O.stop - 20].forEach(function (s) { S.s = s; rideAt(S.O.full, s, B, 0); G.bus.pose(B, 0.01, true); B.root.updateMatrixWorld(true); shots(0); var q = G.SCN.cam; if (!q) return; c.position.set(q.x, q.y, q.z); c.lookAt(q.tx, q.ty, q.tz); c.fov = q.fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); G.drawNow(); }); } catch (e) { console.warn("прогрев", e); }
+    S.s = s0; S.t = t0; S.on = on0; S.seen = {}; S.out = false; if (S.hid) { G.headShow(true); S.hid = false; } S.lg.classList.remove("on"); say(); rideAt(S.O.full, S.s, B, 0); G.bus.pose(B, 0.01, true); G.SCN.cam = null;
   }
   function go() { if (!S || S.on) return; warm(); S.on = true; S.sk.style.display = ""; G.audioOn(); if (G.radio) G.radio.theme(); if (S.k === "bus") engine(); setTimeout(function () { if (S) black(false); }, 250); }
   // точка в осях автобуса → мир
@@ -111,7 +111,7 @@
   function busStep(dt) {
     var O = S.O, me = G.me, left = O.stop - S.s, SD = S.seat; if (!S.on) { S.s = 0; }
     var vm = B.x < -318 ? 17 : 11.5; for (var q = 0; q < 26; q += 4) { var c = curve(O, S.s + q); if (c > 0.16) vm = Math.min(vm, 5.6 + q * 0.32); } if (S.st == null) vm = Math.min(vm, Math.sqrt(Math.max(0, 2 * 1.7 * (left - 0.15)))); else if (S.st < 3) vm = 0; else vm = 9;
-    var v0 = S.v; if (S.on) S.v += clamp(vm - S.v, -dt * 3.2, dt * (S.st === 3 ? 1.5 : 2.4)); if (S.t < 0.1) S.v = 17; B.a = (S.v - v0) / Math.max(dt, 1e-3); S.s += S.v * dt; B.v = S.v; G.path.rideAt(S.st === 3 ? O.full : O, S.s, B, dt); G.bus.pose(B, dt, true); if (B.lamp) B.lamp.intensity *= 0.4; if (B.halo) B.halo.opacity = 0.42; // вечер, фары горят всегда, свет в салоне мягкий
+    var v0 = S.v; if (S.on) S.v += clamp(vm - S.v, -dt * 3.2, dt * (S.st === 3 ? 1.5 : 2.4)); if (S.t < 0.1) S.v = 17; B.a = (S.v - v0) / Math.max(dt, 1e-3); S.s += S.v * dt; B.v = S.v; G.path.rideAt(O.full, S.s, B, dt); G.bus.pose(B, dt, true); if (B.lamp) B.lamp.intensity *= 0.4; if (B.halo) B.halo.opacity = 0.42; // вечер, фары горят всегда, свет в салоне мягкий
     B.root.updateMatrixWorld(true); if (S.on) engSet(S.v, S.out ? 0.05 : 0.11);
     // встречные и попутные мимо автобуса не едут сквозь него
     G.TRAF.slice().forEach(function (V) { if (Math.hypot(V.x - B.x, V.z - B.z) < 26) { var f = (V.x - B.x) * Math.sin(B.h) + (V.z - B.z) * Math.cos(B.h), r = (V.x - B.x) * Math.cos(B.h) - (V.z - B.z) * Math.sin(B.h); if (Math.abs(r) < 2.6 && f > -9) G.trafGone(V); } });
@@ -186,7 +186,7 @@
   function clack(n) { var A = G.AU; if (!A || !A.tink) return; for (var i = 0; i < n; i++) setTimeout(function () { if (G.AU) G.AU.tink(0.5); }, i * 48 + Math.random() * 20); }
   function menu() {
     if (S || !G.me) return false; menuCss(); S = base(false); S.k = "menu"; S.sk.style.display = "none"; ov.classList.add("mn"); var sh = el("sh"), me = G.me, O = S.O = stationRoute(); ov.insertBefore(sh, ov.firstChild); G.menu = true;
-    var stp = on(O, O.stop); G.PK.slice().forEach(function (V) { if (!V.gone && Math.hypot(V.x - stp.x, V.z - stp.z) < 17) G.pkHide(V); }); B = G.bus.build({ light: true }); B.h = stp.h; rideAt(O, O.stop, B, 0); B.v = 0; B.kneel = 1; G.bus.doors(B, true); G.bus.pose(B, 3, true); B.root.updateMatrixWorld(true);
+    var stp = on(O, O.stop); G.PK.slice().forEach(function (V) { if (!V.gone && Math.hypot(V.x - stp.x, V.z - stp.z) < 17) G.pkHide(V); }); B = G.bus.build({ light: true }); B.h = stp.h; rideAt(O.full, O.stop, B, 0); B.v = 0; B.kneel = 1; G.bus.doors(B, true); G.bus.pose(B, 3, true); B.root.updateMatrixWorld(true);
     var reg = G.LOOKS.filter(function (l) { return l.farOk && /reg|port|ind/.test(l.kind); }); function look(i) { return reg.length ? reg[(i * 3) % reg.length].far : "gavanMe"; } try { person(look(0), [0.62, 3.95], { m: "sit" }).root.position.y = G.bus.FLOOR - 0.16; person(look(1), [0.97, 1.35], { nod: true }); person(look(2), [-0.97, -1.85], { read: true }); person(look(3), [0.52, -1.05], {}); } catch (e) { console.warn("пассажиры", e); }
     G.state.t = 20.35; G.state.auto = false; G.state.rainOn = true; G.state.rain = 0.62; G.applyTime(); S.me0 = { x: me.x, z: me.z, h: me.h }; me.mode = "bus"; me.A.act = null; me.A.gun = null; me.A.m = "idle"; me.A.spd = 0; me.c.root.visible = true; S.bag = bag(); me.c.foreL.add(S.bag); S.bag.position.set(0, -0.62, 0.02); S.bag.rotation.set(0, Math.PI / 2, 0); S.bag.scale.setScalar(1 / G.HS);
     // само табло
@@ -201,7 +201,7 @@
     if (!APP) return L;
     // отдельное приложение: здесь же выбор мира и аватар
     if (G.OPEN) L[0] = ["24", "В город", "Открытый мир", function () { end(false); }];
-    L.splice(2, 0, G.OPEN ? ["11", "Сюжет", G.STORY.n >= 12 ? "Пройден" : "Квесты", function () { G.modeGo(false); }] : ["11", "Открытый мир", "Без сюжета", function () { G.modeGo(true); }], ["15", "С друзьями", G.net && G.net.ses() ? "Онлайн" : "Нужен аккаунт", function () { if (G.net && G.net.ses()) $("dNetIn").hidden = false; else if (G.account) G.account(true); }], ["03", "Аватар", "Лицо и одежда", function () { location.href = "avatar.html"; }]); if (G.OPEN) L.splice(1, 1); return L;
+    L.splice(2, 0, G.OPEN ? ["11", "Сюжет", G.STORY.n >= (G.QN || 12) ? "Пройден" : "Квесты", function () { G.modeGo(false); }] : ["11", "Открытый мир", "Без сюжета", function () { G.modeGo(true); }], ["15", "С друзьями", G.net && G.net.ses() ? "Онлайн" : "Нужен аккаунт", function () { if (G.net && G.net.ses()) $("dNetIn").hidden = false; else if (G.account) G.account(true); }], ["03", "Аватар", "Лицо и одежда", function () { location.href = "avatar.html"; }]); if (G.OPEN) L.splice(1, 1); return L;
   }
   function page(k) {
     var L = pages(k), n = 12; MN.page = k; MN.fr.querySelector(".hd span").textContent = TR(k === "set" ? "Настройки" : "Отправление"); MN.rows.forEach(function (r, i) { if (i >= L.length) { r.b.remove(); } }); MN.rows.length = Math.min(MN.rows.length, L.length); L.forEach(function (q, i) { var r = MN.rows[i]; if (!r) { var b = document.createElement("button"); b.type = "button"; b.className = "rw"; b.innerHTML = "<span class='fl nu'></span><span class='fl nm'></span><em></em>"; MN.fr.appendChild(b); r = MN.rows[i] = { b: b }; b.addEventListener("click", function () { if (!S || S.dead || S.leave) return; pick(i); G.audioOn(); clack(5); r.f(); }); b.addEventListener("pointerenter", function () { pick(i); }); b.addEventListener("focus", function () { pick(i); }); } r.f = q[3]; r.b.setAttribute("aria-label", TR(q[1])); flap(r.b.children[0], q[0], 2); flap(r.b.children[1], TR(q[1]).toUpperCase(), n); r.b.children[2].textContent = TR(q[2]); }); pick(0); clack(9);
@@ -224,7 +224,7 @@
       var me = G.me; G.SCN.cam = null; G.camera.near = s.keep.near; G.camera.updateProjectionMatrix(); G.state.auto = s.keep.auto; G.state.t = bus ? 18.4 : s.keep.t; G.state.rainOn = s.keep.rain; if (!s.keep.rain) G.state.rain = 0; G.applyTime(); G.headShow(true); me.c.root.visible = true; me.A.look = 0; G.menu = false; if (s.bag && s.bag.parent) s.bag.parent.remove(s.bag);
       if (s.k === "menu") { wipe(s); var P0 = G.SPT.station, ms = s.me0; if (ms) { me.x = ms.x; me.z = ms.z; } G.putMe(me.x, me.z, ms ? ms.h : Math.atan2(P0.n0[0], P0.n0[1])); }
       if (bus) { cast.forEach(function (p) { if (p.c.root.parent) p.c.root.parent.remove(p.c.root); try { G.HERO.dispose(p.c); } catch (e) { /* ничего */ } }); cast = []; var P = G.SPT.station, x = s.x1 != null ? s.x1 : P.x, z = s.z1 != null ? s.z1 : P.z; if (G.meBlocked(x, z)) { x = P.x; z = P.z; } if (G.STORY.n === 0) { G.putCar(P); } G.putMe(x, z, Math.atan2(P.n0[0], P.n0[1])); if (B) { G.bus.drop(B); B = null; } }
-      G.trafClear = false; document.body.classList.remove("gvintro"); s.bl.classList.remove("fast"); s.bl.classList.add("off"); s.lg.classList.remove("on"); s.cr.classList.remove("on"); s.sk.remove(); S = null; setTimeout(function () { s.bl.parentNode && s.bl.parentNode.remove(); }, 1000); void skip;
+      if (G.gate) G.gate(true); G.trafClear = false; document.body.classList.remove("gvintro"); s.bl.classList.remove("fast"); s.bl.classList.add("off"); s.lg.classList.remove("on"); s.cr.classList.remove("on"); s.sk.remove(); S = null; setTimeout(function () { s.bl.parentNode && s.bl.parentNode.remove(); }, 1000); void skip;
     }, G.TEST ? 0 : 420);
   }
   window.addEventListener("keydown", function (e) { if (S && S.k === "menu" && MN) { if (/ArrowUp|KeyW/.test(e.code)) pick(MN.i - 1); else if (/ArrowDown|KeyS/.test(e.code)) pick(MN.i + 1); else if (/Enter|Space/.test(e.code) && !e.repeat) { e.preventDefault(); MN.rows[MN.i].b.click(); } else if (e.code === "Escape" && MN.page === "set") page("main"); return; } if (S && e.code === "Escape") end(true); else if (S && S.tapB && !S.on && /Enter|Space/.test(e.code)) { S.tapB.classList.add("off"); go(); } });

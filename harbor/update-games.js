@@ -16,6 +16,8 @@ for (const [name, file] of Object.entries(PAGES)) {
   if (name === "index") {
     html = once(html, '<a class="back" href="./">← Claudix</a>', "", "ссылка на Claudix в игре");
     html = once(html, '<script src="gavan-online.js"></script>\n', '<script src="gavan-online.js"></script>\n<script src="gavan-acct.js"></script>\n<script src="chat-phrases.js"></script>\n<script src="chat.js"></script>\n', "онлайн и аккаунт");
+    html = once(html, '<script src="lang.js"></script>', '<script src="lang-gavan-act4.js"></script>\n<script src="lang.js"></script>', "слова акта 4");
+    require("../scripts/gavan-act4.js")((a, b) => { html = once(html, a, b, "акт 4: " + a.slice(0, 80)); });
     if (!RADIO) html = once(html, '<script src="gavan-radio.js"></script>\n', "", "радио");
     html = html.replace(/<title>[^<]*<\/title>/, "<title>Rusty Harbor</title>");
   } else {

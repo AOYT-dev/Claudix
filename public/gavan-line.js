@@ -5,7 +5,7 @@
   // круг по часовой стрелке: Старый город → Холм → Центр → Промзона → Порт → рынок
   var LOOP = [[-200, 0], [-200, -200], [50, -200], [50, 0], [200, 0], [200, 200], [-50, 200], [-50, 100], [-200, 100], [-200, 0]];
   var S0 = [["Старый город", -200, -28], ["Холм", -70, -200], ["Центр", 50, -72], ["Промзона", 150, 0], ["Порт", 72, 200], ["Рынок", -122, 100]];
-  var O = P.lane(LOOP.concat([[-200, -100]]), 2.9, 10), LEN = 0, ST = [];
+  var O = P.lane(LOOP.concat([[-200, -100]]), 2.9, 9), LEN = 0, ST = [];
   (function () { // круг замыкаем: конец там же, где начало
     var a = O[0], b = 1e9, bi = 0; for (var i = Math.floor(O.length * 0.6); i < O.length; i++) { var d = Math.hypot(O[i][0] - a[0], O[i][1] - a[1]); if (d < b) { b = d; bi = i; } } LEN = O[bi][2];
     S0.forEach(function (s) { var bd = 1e9, bs = 0; for (var q = 0; q < LEN; q += 1) { var p = P.on(O, q), d = Math.hypot(p.x - s[1], p.z - s[2]); if (d < bd) { bd = d; bs = q; } } ST.push({ n: s[0], s: bs }); }); ST.sort(function (a, b) { return a.s - b.s; });
