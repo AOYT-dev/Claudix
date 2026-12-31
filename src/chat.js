@@ -28,10 +28,13 @@ const adults = (env) => String(env.CHAT_ADULT || "").toLowerCase().split(/[\s,]+
 async function flag(env, k) { const r = await env.DB.prepare("SELECT v FROM flags WHERE k = ?1").bind(k).first(); return !!r && r.v === "1"; }
 export async function chatOn(env) { return adults(env).length > 0 && (await flag(env, "chat")); }
 // Кого пускаем: тех, кого взрослый сам добавил в список, и самого взрослого. Флаг open («для всех») ставит только взрослый на /adult, сам он не включается
-export async function chatFor(env, uid) { if (!(await chatOn(env))) return false; if (await flag(env, "open")) return true; if (await env.DB.prepare("SELECT uid FROM chatok WHERE uid = ?1").bind(uid).first()) return true; const u = await env.DB.prepare("SELECT login FROM users WHERE uid = ?1").bind(uid).first(); return adults(env).includes((u && u.login) || uid); }
+async function listed(env, uid) { if (await env.DB.prepare("SELECT uid FROM chatok WHERE uid = ?1").bind(uid).first()) return true; const u = await env.DB.prepare("SELECT login FROM users WHERE uid = ?1").bind(uid).first(); return adults(env).includes((u && u.login) || uid); }
+export async function chatFor(env, uid) { return (await chatOn(env)) && ((await flag(env, "open")) || (await listed(env, uid))); }
+// рация — только для людей из списка, даже если письменный чат открыт для всех
+async function voiceFor(env, uid) { return (await voiceOn(env)) && (await listed(env, uid)); }
 export async function voiceOn(env) { return (await chatOn(env)) && (await flag(env, "voice")); }
 const friends = async (env, a, b) => { const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE st = 2 AND ((uid = ?1 AND fid = ?2) OR (uid = ?2 AND fid = ?1))").bind(a, b).first(); return r.n === 2; };
-export async function voiceOk(env, a, b) { if (!(await voiceOn(env)) || !(await friends(env, a, b)) || !(await chatFor(env, a)) || !(await chatFor(env, b))) return false; const now = Date.now(), r = await env.DB.prepare("SELECT COUNT(*) AS n FROM chatters WHERE uid IN (?1, ?2) AND ever = 0 AND until < ?3").bind(a, b, now).first(); return r.n === 2; }
+export async function voiceOk(env, a, b) { if (!(await friends(env, a, b)) || !(await voiceFor(env, a)) || !(await voiceFor(env, b))) return false; const now = Date.now(), r = await env.DB.prepare("SELECT COUNT(*) AS n FROM chatters WHERE uid IN (?1, ?2) AND ever = 0 AND until < ?3").bind(a, b, now).first(); return r.n === 2; }
 const hub = (env) => env.ROOM.get(env.ROOM.idFromName("chat"));
 const push = async (env, to, m) => { try { await hub(env).fetch("https://room.internal/chatpub", { method: "POST", body: JSON.stringify({ to, m }) }); } catch (e) { /* увидят при следующем открытии */ } };
 
@@ -65,10 +68,10 @@ export async function chatApi(env, me, req, path, H) {
       return json({ ok: O.map((x) => ({ uid: x.uid, name: x.name, joined: !!x.joined })), chat: await flag(env, "chat"), open: await flag(env, "open"), voice: await flag(env, "voice"), ai: !!env.AI, list: L, bans: B });
     }
     if (!POST) return fail("not_found", 404); const b = await body(req);
-    if (path === "/api/chat/adult/flag") { if (!["chat", "voice", "open"].includes(b.k)) return fail("bad", 400); await env.DB.prepare("INSERT INTO flags (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?2").bind(b.k, b.v ? "1" : "0").run(); await push(env, null, { t: "cfg" });
+    if (path === "/api/chat/adult/flag") { if (!["chat", "voice", "open"].includes(b.k)) return fail("bad", 400); await env.DB.prepare("INSERT INTO flags (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?2").bind(b.k, b.v ? "1" : "0").run(); if (b.k !== "open" && !b.v) await push(env, null, { t: "novoice" }); await push(env, null, { t: "cfg" });
       if (b.k !== "voice" && !b.v) { const L = b.k === "chat" ? [] : [me.uid, ...((await env.DB.prepare("SELECT uid FROM chatok").all()).results || []).map((x) => x.uid)]; await push(env, L, { t: "only" }); } return json({ ok: true }); } // закрыли: лишних отключаем сразу
     if (path === "/api/chat/adult/list") { // добавить человека по нику или убрать его
-      if (b.del) { const u = String(b.del); await env.DB.prepare("DELETE FROM chatok WHERE uid = ?1").bind(u).run(); await push(env, [u], { t: "cfg" }); await push(env, [u], { t: "kick" }); return json({ ok: true }); }
+      if (b.del) { const u = String(b.del); await env.DB.prepare("DELETE FROM chatok WHERE uid = ?1").bind(u).run(); await push(env, [u], { t: "novoice" }); await push(env, [u], { t: "cfg" }); if (!(await chatFor(env, u))) await push(env, [u], { t: "kick" }); return json({ ok: true }); }
       const n = String(b.add || "").trim().toLowerCase().slice(0, 60); if (!n) return fail("bad", 400); const u = await env.DB.prepare("SELECT uid, name FROM users WHERE login = ?1 OR (login IS NULL AND uid = ?1)").bind(n).first(); if (!u) return fail("no_user", 404);
       if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM chatok").first()).n >= 50) return fail("full", 400); await env.DB.prepare("INSERT OR IGNORE INTO chatok (uid, t) VALUES (?1, ?2)").bind(u.uid, now).run(); return json({ ok: true, name: u.name });
     }
@@ -82,7 +85,7 @@ export async function chatApi(env, me, req, path, H) {
   }
   const on = await chatFor(env, me.uid); if (GET && path === "/api/chat/state" && !on) return json({ on: false, adult }); if (!on) return fail("chat_off", 403);
   const c = await env.DB.prepare("SELECT * FROM chatters WHERE uid = ?1").bind(me.uid).first(), ban = c && (c.ever ? { ever: 1 } : c.until > now ? { until: c.until, wait: c.strikes >= 4 ? 1 : 0 } : null);
-  if (GET && path === "/api/chat/state") { const bl = (await env.DB.prepare("SELECT fid FROM blocks WHERE uid = ?1").bind(me.uid).all()).results || []; return json({ on: true, adult, voice: await voiceOn(env), bot: !!env.AI, joined: !!c, ban, me: me.uid, max: CHAT_MAX, blocked: bl.map((q) => q.fid) }); }
+  if (GET && path === "/api/chat/state") { const bl = (await env.DB.prepare("SELECT fid FROM blocks WHERE uid = ?1").bind(me.uid).all()).results || []; return json({ on: true, adult, voice: await voiceFor(env, me.uid), bot: !!env.AI, joined: !!c, ban, me: me.uid, max: CHAT_MAX, blocked: bl.map((q) => q.fid) }); }
   if (POST && path === "/api/chat/join") { const b = await body(req); if (await blocked(env, "cq:" + me.uid, 20, H1)) return fail("slow_down", 429); if (!b.parents || !Array.isArray(b.a) || b.a.length !== QUIZ.length || QUIZ.some((v, i) => b.a[i] !== v)) { await bump(env, "cq:" + me.uid, H1); return json({ error: "quiz", bad: QUIZ.map((v, i) => (Array.isArray(b.a) && b.a[i] === v ? 0 : 1)) }, 400); } await env.DB.prepare("INSERT OR IGNORE INTO chatters (uid, t) VALUES (?1, ?2)").bind(me.uid, now).run(); return json({ ok: true }); }
   if (!c) return fail("join_first", 403);
   // комната: main или uid друга
@@ -116,7 +119,7 @@ export async function chatApi(env, me, req, path, H) {
 
 // ---- комната чата в Durable Object: рассылка сообщений и голос по кнопке между двумя друзьями. Звук нигде не сохраняется ----
 export const chatHub = {
-  async pub(room, req) { const { to, m } = await req.json(), s = JSON.stringify(m); if (m.t === "kick" || m.t === "only") { for (const w of room.live()) { const a = w.deserializeAttachment(); if (a.g === "chat" && to && to.includes(a.u) === (m.t === "kick")) { w.serializeAttachment({ ...a, dead: true }); chatHub.leave(room, a); try { w.close(4000, "kick"); } catch (e) { /* закрыт */ } } } return new Response("ok"); } for (const w of room.live()) { const a = w.deserializeAttachment(); if (a.g === "chat" && (!to || to.includes(a.u))) try { w.send(s); } catch (e) { /* закрыт */ } } return new Response("ok"); },
+  async pub(room, req) { const { to, m } = await req.json(), s = JSON.stringify(m); if (m.t === "novoice") { for (const w of room.live()) { const a = w.deserializeAttachment(); if (a.g === "chat" && a.vc && (!to || to.includes(a.u))) { chatHub.leave(room, a); w.serializeAttachment({ ...a, vc: "" }); room.sendTo(w, { t: "vcs", u: "", on: 0 }); } } return new Response("ok"); } if (m.t === "kick" || m.t === "only") { for (const w of room.live()) { const a = w.deserializeAttachment(); if (a.g === "chat" && to && to.includes(a.u) === (m.t === "kick")) { w.serializeAttachment({ ...a, dead: true }); chatHub.leave(room, a); try { w.close(4000, "kick"); } catch (e) { /* закрыт */ } } } return new Response("ok"); } for (const w of room.live()) { const a = w.deserializeAttachment(); if (a.g === "chat" && (!to || to.includes(a.u))) try { w.send(s); } catch (e) { /* закрыт */ } } return new Response("ok"); },
   peer(room, a) { if (!a.vc) return null; const o = room.sockOf(a.vc), b = o && o.deserializeAttachment(); return b && b.vc === a.u ? o : null; },
   async text(room, ws, m) {
     let a = ws.deserializeAttachment(); if (m.t !== "vc") return; const u = String(m.u || "").toLowerCase(), old = chatHub.peer(room, a); if (old && a.vc !== u) room.sendTo(old, { t: "vcs", u: a.u, on: 0 });
