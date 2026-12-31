@@ -16,7 +16,24 @@
       { name: "Северный Фонк — Ледяной дрифт", bpm: 128, kind: "ph", BL: 32, arr: "IIMMXBMXIMMXBMXX",
         cow: [[0, 76], [4, 81], [6, 79], [8, 76], [11, 74], [12, 72], [14, 74], [16, 76], [20, 81], [22, 83], [24, 84], [27, 83], [28, 79], [30, 76]],
         bass: [[0, 33, 6], [8, 33, 2], [11, 31, 3], [14, 29, 2], [16, 33, 6], [24, 36, 2], [26, 35, 2], [28, 31, 4]], clap: [8, 24],
-        pad: [[0, [57, 60, 64], 16], [16, [53, 57, 60], 16]] }
+        pad: [[0, [57, 60, 64], 16], [16, [53, 57, 60], 16]] },
+      // песня из трейлера: k4 — бочка на каждую долю, hi — верхний голос в припеве
+      { name: "АО Студия — Найдите его", bpm: 141.5, kind: "ph", BL: 32, k4: true, hi: true, arr: "IMXXBXXXIMXXBXXX",
+        cow: [[0, 81], [2, 81], [3, 84], [6, 81], [8, 79], [10, 77], [11, 79], [14, 76], [16, 81], [18, 81], [19, 84], [22, 86], [24, 88], [26, 86], [27, 84], [30, 79]],
+        bass: [[0, 26, 3], [3, 26, 3], [6, 29, 2], [8, 26, 5], [13, 33, 3], [16, 34, 3], [19, 34, 3], [22, 29, 2], [24, 24, 5, 26], [29, 24, 3]], clap: [4, 12, 20, 28],
+        pad: [[0, [62, 65, 69], 16], [16, [58, 62, 65], 16]] },
+      { name: "Чугунный Кран — Красная зона", bpm: 156, kind: "ph", BL: 32, k4: true, arr: "IMXXBMXXIMXXBMXX",
+        cow: [[0, 76], [1, 76], [3, 79], [4, 76], [6, 83], [8, 82], [10, 79], [12, 76], [14, 74], [16, 76], [17, 76], [19, 79], [20, 76], [22, 86], [24, 83], [26, 82], [28, 79], [30, 74]],
+        bass: [[0, 28, 4], [4, 28, 2], [6, 31, 2], [8, 28, 4], [12, 26, 4], [16, 28, 4], [20, 28, 2], [22, 34, 2], [24, 33, 4, 31], [28, 26, 4]], clap: [4, 12, 20, 28],
+        pad: [[0, [52, 55, 59], 16], [16, [48, 52, 55], 16]] },
+      { name: "Ночной Тариф — Ручник", bpm: 134, kind: "ph", BL: 32, hi: true, arr: "IMMXBXMXIMMXBXXX",
+        cow: [[0, 79], [3, 79], [4, 82], [7, 79], [8, 86], [11, 84], [12, 82], [14, 81], [16, 79], [19, 79], [20, 82], [23, 84], [24, 87], [26, 86], [28, 82], [30, 78]],
+        bass: [[0, 31, 6], [6, 31, 2], [8, 34, 3], [11, 31, 3], [14, 29, 2], [16, 27, 6], [22, 27, 2], [24, 26, 4, 38], [28, 26, 4]], clap: [8, 24, 30],
+        pad: [[0, [55, 58, 62], 16], [16, [51, 55, 58], 16]] },
+      { name: "DJ Мазут — Полный бак", bpm: 146, kind: "ph", BL: 32, k4: true, hi: true, arr: "IXMXBXXMIXMXBXXX",
+        cow: [[0, 84], [2, 87], [4, 84], [5, 82], [7, 79], [8, 84], [10, 87], [12, 89], [14, 87], [16, 84], [18, 87], [20, 91], [21, 89], [23, 87], [24, 86], [26, 84], [28, 82], [30, 83]],
+        bass: [[0, 24, 3], [3, 24, 3], [6, 27, 2], [8, 32, 5], [13, 31, 3], [16, 24, 3], [19, 24, 3], [22, 34, 2], [24, 31, 5, 23], [29, 23, 3]], clap: [4, 12, 20, 28],
+        pad: [[0, [60, 63, 67], 16], [16, [56, 60, 63], 16]] }
     ],
     [
       { name: "Неоновый Мотель — Полночь 1986", bpm: 100, kind: "sw", BL: 64, arr: "IABABCAB",
@@ -30,6 +47,17 @@
         lead: [[0, 79, 4], [4, 78, 4], [8, 76, 8], [16, 76, 4], [20, 79, 4], [24, 83, 8], [32, 81, 4], [36, 79, 4], [40, 78, 4], [44, 74, 4], [48, 78, 8], [56, 76, 8]] }
     ]
   ];
+  // ---------- «Вайб FM»: самая энергичная. st — аккорды по шестнадцатым, bp — рисунок баса [шаг, сдвиг] ----------
+  var VIBE = [
+    { name: "Солнечный Причал — До утра", bpm: 126, kind: "vb", BL: 64, arr: "IABXCXBX", ch: [[57, 60, 64, 67], [53, 57, 60, 64], [60, 64, 67, 71], [55, 59, 62, 65]], bs: [33, 29, 36, 31], st: [0, 3, 6, 10, 13], bp: [[2, 0], [6, 0], [10, 0], [14, 12]],
+      lead: [[0, 76, 3], [3, 79, 3], [6, 81, 4], [12, 79, 2], [14, 76, 2], [16, 77, 3], [19, 76, 3], [22, 72, 6], [32, 79, 3], [35, 83, 3], [38, 84, 4], [44, 83, 2], [46, 79, 2], [48, 81, 3], [51, 79, 3], [54, 74, 8]] },
+    { name: "Чайка Зеро — Прыгай", bpm: 150, kind: "vb", BL: 64, arr: "IBXCXABX", ch: [[62, 66, 69], [57, 61, 64], [59, 62, 66], [55, 59, 62]], bs: [38, 33, 35, 31], st: [0, 2, 4, 7, 10, 12, 14], bp: [[0, 0], [2, 12], [4, 0], [6, 12], [8, 0], [10, 12], [12, 0], [14, 12]],
+      lead: [[0, 81, 2], [2, 86, 2], [4, 85, 2], [6, 81, 4], [10, 78, 2], [12, 81, 4], [16, 76, 2], [18, 81, 2], [20, 79, 2], [22, 76, 6], [32, 78, 2], [34, 83, 2], [36, 81, 2], [38, 78, 4], [42, 74, 2], [44, 78, 4], [48, 79, 4], [52, 78, 4], [56, 76, 4], [60, 73, 4]] },
+    { name: "Лимонад 2000 — Летим", bpm: 138, kind: "vb", BL: 64, arr: "IAXBCXXB", ch: [[64, 67, 71], [60, 64, 67], [55, 59, 62], [62, 66, 69]], bs: [28, 36, 31, 38], st: [2, 6, 10, 14], bp: [[0, 0], [2, 0], [3, 12], [6, 0], [8, 0], [10, 0], [11, 12], [14, 0]],
+      lead: [[0, 83, 4], [4, 79, 2], [6, 76, 4], [10, 78, 2], [12, 79, 4], [16, 79, 4], [20, 76, 2], [22, 72, 4], [26, 74, 2], [28, 76, 4], [32, 74, 4], [36, 79, 2], [38, 83, 4], [42, 81, 2], [44, 79, 4], [48, 78, 6], [54, 81, 6], [60, 78, 4]] },
+    { name: "Докер Бит — На вайбе", bpm: 118, kind: "vb", BL: 64, arr: "IABXBCXX", ch: [[58, 62, 65, 69], [57, 60, 64, 67], [55, 58, 62, 65], [60, 64, 67, 70]], bs: [34, 33, 31, 36], st: [0, 3, 7, 10, 11, 14], bp: [[0, 0], [3, 0], [6, 12], [8, 0], [11, 7], [14, 12]],
+      lead: [[0, 77, 2], [3, 79, 2], [6, 81, 5], [12, 77, 2], [14, 74, 2], [16, 76, 3], [19, 74, 3], [22, 72, 6], [32, 74, 2], [35, 77, 2], [38, 79, 5], [44, 77, 2], [46, 74, 2], [48, 76, 3], [51, 79, 3], [54, 82, 8]] }
+  ];
   // ---------- «Гавань FM»: своя музыка города. gt — перебор гитары, ac — гармонь, bs — бас ----------
   var HARBOR = [
     { name: "Ржавый Якорь — Последний автобус", bpm: 76, kind: "hb", BL: 64, arr: "IABABCAB", ch: [[57, 60, 64], [53, 57, 60], [48, 55, 64], [52, 56, 59]], bs: [33, 29, 36, 28],
@@ -42,7 +70,7 @@
   // заставка: тихое начало, потом всё шире, на логотипе удар
   var THEME = { name: "", bpm: 80, kind: "hb", BL: 64, arr: "IBXB", ch: [[62, 65, 69], [58, 62, 65], [53, 57, 60], [57, 61, 64]], bs: [38, 34, 29, 33],
     lead: [[0, 69, 6], [6, 74, 2], [8, 77, 6], [14, 76, 2], [16, 74, 6], [22, 72, 2], [24, 70, 8], [32, 69, 4], [36, 72, 4], [40, 77, 6], [46, 79, 2], [48, 76, 12]] };
-  var STAT = [{ name: "Гавань FM", fq: "92.4", L: HARBOR }, { name: "Фонк FM", fq: "99.9", L: SONGS[0] }, { name: "Неон Драйв", fq: "104.2", L: SONGS[1] }];
+  var STAT = [{ name: "Гавань FM", fq: "92.4", L: HARBOR }, { name: "Фонк FM", fq: "99.9", L: SONGS[0] }, { name: "Неон Драйв", fq: "104.2", L: SONGS[1] }, { name: "Вайб FM", fq: "107.7", L: VIBE }];
   // шины одной песни: сухая, с перегрузом (808 и колокол), ревербератор и эхо. При смене станции старые глушатся
   function radioBus() {
     var c = AC, old = RB, t = c.currentTime;
@@ -119,6 +147,8 @@
     if (sec !== "I" && sec !== "C") { if (q % 8 === 4) brush(t, 1); if (q % 4 === 2) brush(t, 0.45); if (q === 0 || (big && q === 8)) kick(t); } if (big && q === 8) snare(t); if (big && s === 0) { kick(t); pad(t, [C[0] - 12, C[0], C[2] + 12], sp * 24, 0.09, true); }
     if (sec === "B" || sec === "C" || big) S.lead.forEach(function (n) { if (n[0] === s) { squeeze(t, mf(n[1]), n[2] * sp * 0.96, big ? 1.35 : 1); if (big) lead(t, mf(n[1] + 12), n[2] * sp); } });
   }
+  // короткий яркий аккорд: пилы открываются и сразу закрываются
+  function stab(t, notes, v) { var lp = flt("lowpass", 4600, 1.2), g = gn(0, RB.dry); lp.connect(g); g.connect(gn(0.35, RB.revIn)); lp.frequency.setValueAtTime(4600, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.2); notes.forEach(function (n) { [-9, 9].forEach(function (d) { osc("sawtooth", mf(n), t, t + 0.3, lp, d); }); }); env(g, t, 0.003, v, 0.22); }
   function playStep(S, k, t) {
     var sec = S.arr[Math.floor(k / S.BL) % S.arr.length], s = k % S.BL, sp = 60 / S.bpm / 4;
     if (S.kind === "ph") {
@@ -129,7 +159,17 @@
       if (s % 2 === 0 && (sec !== "B" || s % 8 === 4)) hat(t, s % 4 === 2 ? 0.75 : 0.5, false);
       else if (full && s % 16 >= 12) hat(t, 0.4, false);
       if (full && (s === 14 || s === 30)) hat(t, 0.5, true);
+      if (S.k4 && drums && s % 4 === 0) kick(t); if (S.k4 && full && s % 4 === 2) hat(t, 0.45, true);
+      if (S.hi && full) S.cow.forEach(function (n) { if (n[0] === s) lead(t, mf(n[1] - 12), sp * 1.7); });
       S.pad.forEach(function (p) { if (p[0] === s) pad(t, p[1], p[2] * sp, 0.045, false); });
+    } else if (S.kind === "vb") {
+      var vb = Math.floor(s / 16), vq = s % 16, vc = S.ch[vb], hot = sec === "X", dv = sec === "A" || sec === "B" || hot, up = sec === "C" && vb === 3;
+      if (dv && vq % 4 === 0) kick(t); if (dv && (vq === 4 || vq === 12)) clap(t); if (dv && vq % 4 === 2) hat(t, 0.7, true); if ((dv || sec === "I") && vq % 2 === 1) hat(t, 0.3, false);
+      if (up && vq % (vq < 8 ? 2 : 1) === 0) clap(t); // разгон перед припевом
+      if (sec !== "C" && S.st.indexOf(vq) >= 0) stab(t, hot ? vc.concat([vc[0] + 12]) : vc, hot ? 0.13 : 0.10);
+      if (dv) S.bp.forEach(function (n) { if (n[0] === vq) bassN(t, mf(S.bs[vb] + n[1]), sp * 1.5, 1.05); });
+      if (vq === 0) pad(t, vc, sp * 16, sec === "C" ? 0.08 : 0.035, true);
+      if (sec === "B" || sec === "C" || hot) S.lead.forEach(function (n) { if (n[0] === s) { lead(t, mf(n[1]), n[2] * sp * 0.9); if (hot) arp(t, mf(n[1] + 12), 1.3); } });
     } else if (S.kind === "sw") {
       var bar = Math.floor(s / 16), q = s % 16, chord = S.ch[bar], dr = sec === "A" || sec === "B";
       if (dr && q % 4 === 0) kick(t);
@@ -151,15 +191,15 @@
   function ready() {
     var A = G.AU; if (!A || !A.ac) return false; if (AC !== A.ac) { AC = A.ac; NB = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); var d = NB.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; P.gain = AC.createGain(); P.gain.gain.value = 0; P.fl = AC.createBiquadFilter(); P.fl.type = "allpass"; P.gain.connect(P.fl); P.fl.connect(AC.destination); OUT = P.gain; RB = {}; IR = null; P.S = null; P.src = ""; } return true;
   }
-  function start(S, src) { radioBus(); RB.mix.gain.setValueAtTime(0.0001, AC.currentTime); RB.mix.gain.linearRampToValueAtTime(0.8, AC.currentTime + 0.6); P.S = S; P.src = src; P.step = 0; P.next = AC.currentTime + 0.1; }
+  function start(S, src) { radioBus(); RB.mix.gain.setValueAtTime(0.0001, AC.currentTime); RB.mix.gain.linearRampToValueAtTime(S.kind === "vb" ? 1.15 : 0.8, AC.currentTime + 0.6); P.S = S; P.src = src; P.step = 0; P.next = AC.currentTime + 0.1; }
   function stop(slow) { if (!P.S) return; P.S = null; P.src = ""; if (RB.mix) { var o = RB; o.mix.gain.cancelScheduledValues(AC.currentTime); o.mix.gain.setTargetAtTime(0, AC.currentTime, slow || 0.2); setTimeout(function () { o.nodes.forEach(function (n) { try { n.disconnect(); } catch (e) { /* уже */ } }); }, 4000); RB = {}; } }
   function pump() { if (!P.S || AC.state !== "running") return; if (P.next < AC.currentTime) P.next = AC.currentTime + 0.05; var g = 0, S = P.S; while (P.next < AC.currentTime + 0.3 && g++ < 24) { if (S.kind === "hb") playHarbor(S, P.step, P.next); else playStep(S, P.step, P.next); P.next += 60 / S.bpm / 4; P.step++; if (P.step >= S.arr.length * S.BL) { if (P.src === "radio") tune(R.st, true); else P.step = 0; return; } } }
 
   // ---------- радио в машине ----------
-  var R = { st: 0, si: 0 }; try { var v0 = localStorage.getItem("gavan-radio"); if (v0 != null) R.st = Math.max(-1, Math.min(2, +v0 | 0)); } catch (e) { /* ничего */ }
+  var R = { st: 0, si: 0 }; try { var v0 = localStorage.getItem("gavan-radio"); if (v0 != null) R.st = Math.max(-1, Math.min(STAT.length - 1, +v0 | 0)); } catch (e) { /* ничего */ }
   function tune(st, next) { R.st = st; if (st < 0) { stop(0.1); return; } var L = STAT[st].L; R.si = next ? (R.si + 1) % L.length : Math.floor(Math.random() * L.length); if (P.S) stop(0.08); start(L[R.si], "radio"); }
   function label() { return R.st < 0 ? [TR("Радио"), TR("выключено")] : [TR(STAT[R.st].name) + " " + STAT[R.st].fq, P.S && P.src === "radio" ? TR(P.S.name) : ""]; }
-  function next() { var st = R.st >= 2 ? -1 : R.st + 1; R.st = st; try { localStorage.setItem("gavan-radio", st); } catch (e) { /* ничего */ } if (ready() && inCar()) { if (G.AU) G.AU.click(); tune(st); } var a = label(); G.toast(a[0] + (a[1] ? " · " + a[1] : "")); }
+  function next() { var st = R.st >= STAT.length - 1 ? -1 : R.st + 1; R.st = st; try { localStorage.setItem("gavan-radio", st); } catch (e) { /* ничего */ } if (ready() && inCar()) { if (G.AU) G.AU.click(); tune(st); } var a = label(); G.toast(a[0] + (a[1] ? " · " + a[1] : "")); }
   // пешком музыка играет только в наушниках; у треснутого телефона она хрипит
   function ear() { return !!(G.phone && G.phone.ear && G.phone.ear() && G.me && G.me.mode !== "down"); }
   function playAt(st, i) { R.st = st; try { localStorage.setItem("gavan-radio", st); } catch (e) { /* ничего */ } if (st < 0) { if (P.src === "radio") stop(0.15); return; } if (!ready() || !(inCar() || ear())) return; var L = STAT[st].L; R.si = (i + L.length) % L.length; if (P.S) stop(0.08); start(L[R.si], "radio"); }
@@ -172,7 +212,7 @@
     var ic = inCar(), er = !ic && ear(), c = ic && !G.menu || er, th = P.src === "theme"; btn.style.display = inCar() ? "" : "none"; if (!ready()) return;
     if (!th) { if (c && R.st >= 0 && !P.S) { tune(R.st); var a = label(); if (!(G.phone && G.phone.on())) G.toast("♪ " + a[0] + " · " + a[1]); } else if (!ic && !er && P.S && P.src === "radio") stop(0.3); }
     var bad = er && G.phone.bad(); if (P.bad !== bad) { P.bad = bad; P.fl.type = bad ? "bandpass" : "allpass"; P.fl.frequency.value = bad ? 1500 : 1000; P.fl.Q.value = 0.6; }
-    var want = th ? 0.55 : er ? (G.chase ? 0 : G.STO && document.body.classList.contains("cine") ? 0.07 : bad ? 0.42 : 0.24) : ic ? (G.chase ? 0 : G.STO && G.STO.cine ? 0.1 : 0.26) : 0; // в погоне радио уступает её музыке
+    var want = th ? 0.55 : er ? (G.STO && document.body.classList.contains("cine") ? 0.07 : bad ? 0.42 : 0.24) : ic ? (G.STO && G.STO.cine ? 0.1 : 0.26) : 0;
      P.gain.gain.setTargetAtTime(want, AC.currentTime, 0.15); pump(); void dt;
   } };
 });

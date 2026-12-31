@@ -1,27 +1,10 @@
-// Ржавая Гавань: музыка погони, новогодний салют и Критик у автовокзала.
+// Ржавая Гавань: новогодний салют и Критик у автовокзала.
 (window.GVX = window.GVX || []).push(function (G) {
   "use strict";
   if (G.VR) return null;
   var $ = G.$, TR = G.TR, THREE = window.THREE;
   function busy() { return G.intro && G.intro.on && G.intro.on() || G.menuOn && G.menuOn() && G.menuDbg && G.menuDbg.M; }
   function now() { return window.__GV_NOW__ ? new Date(window.__GV_NOW__) : new Date(); }
-
-  // ================= ПОГОНЯ =================
-  // обе петли идут вместе, меняется только громкость: так музыка злеет точно в такт
-  var LOOP = 13.5689, C = { ac: null, buf: null, load: false, src: null, g: null, off: 0 };
-  function load() {
-    if (C.load || !window.CX_CHASE) return; C.load = true; var ac = C.ac;
-    Promise.all(window.CX_CHASE.map(function (b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Promise(function (ok, no) { var p = ac.decodeAudioData(u.buffer, ok, no); if (p && p.catch) p.catch(no); }); })).then(function (L) { if (C.ac === ac) C.buf = L; }, function (e) { console.warn("музыка погони", e); });
-  }
-  function play() { var t = C.ac.currentTime + 0.03; C.g = []; C.src = C.buf.map(function (b) { var s = C.ac.createBufferSource(), g = C.ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = 0.06; s.loopEnd = 0.06 + LOOP; g.gain.value = 0; s.connect(g); g.connect(C.ac.destination); s.start(t, 0.06); C.g.push(g); return s; }); }
-  function halt() { if (C.src) C.src.forEach(function (s) { try { s.stop(); } catch (e) { /* уже */ } s.disconnect(); }); C.src = C.g = null; }
-  function chase(dt) {
-    var A = G.AU; if (!A || !A.ac) return; if (C.ac !== A.ac) { halt(); C.ac = A.ac; C.buf = null; C.load = false; }
-    var st = G.W.stars, off = G.radio && G.radio.R.st < 0, ears = !G.radio || !G.phone || G.radio.inCar() || G.radio.ear(), on = st > 0 && ears && !(G.W.arrested > 0) && !busy() && !off; // играет радио: в машине само, пешком в наушниках; // выключил радио — значит, хочет тишины
-    if (st > 0) load(); if (on && C.buf && !C.src) play(); G.chase = !!(on && C.src); if (!C.src) return;
-    var v = !on ? 0 : (G.STO && document.body.classList.contains("cine") ? 0.05 : G.menu ? 0.09 : 0.2), hot = st >= 3 ? 1 : 0, t = C.ac.currentTime; C.g[0].gain.setTargetAtTime(v * (1 - hot), t, on ? 0.12 : 0.55); C.g[1].gain.setTargetAtTime(v * hot, t, on ? 0.12 : 0.55);
-    C.off = on ? 0 : C.off + dt; if (C.off > 3) { halt(); C.off = 0; }
-  }
 
   // ================= САЛЮТ =================
   // 31 декабря — 2 января каждую ночь над заливом, а в полночь по часам телефона — самый большой
@@ -67,6 +50,6 @@
     if (me.mode === "foot" && d < 2.2 && G.W.stars === 0 && !G.eggUse && !G.JOB && !G.ORD) G.eggUse = { l: "Поговорить", fn: talk };
     K.mut -= dt; if (K.mut < 0 && d < 7 && d > 2.2 && !paid() && !G.JOB && !G.ORD && !G.menu && !(G.tut && G.tut.on())) { K.mut = 22; say(done() ? "Эй! Ты прошёл обучение? Подойди!" : "Ничего не понимаю…"); }
   }
-  G.nova = { C: C, F: F, K: K, talk: talk };
-  return { step: function (dt) { chase(dt); salute(dt); gaze(dt); critic(dt); } };
+  G.nova = { F: F, K: K, talk: talk };
+  return { step: function (dt) { salute(dt); gaze(dt); critic(dt); } };
 });
