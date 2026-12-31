@@ -5228,7 +5228,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     ];
     SPL.forEach(function (p) { if (p.apt) p.open = function () { openHome(p); }; var at = DISTRICTS[p.dk].at, q = facePlace(p.dk, at[0] + (p.k === "mode" ? 50 : p.k === "a2" ? -50 : 0), at[1] + (p.k === "a2" ? 40 : p.k === "a1" ? -40 : 0)); if (!q) return; p.n0 = q.n; delete q.n; delete q.d; Object.assign(p, q); facade(p, p.n, p.css, p.hex); });
     function price(n) { return GRATIS ? TR("бесплатно") : fmt(n); }
-    function pay(n) { if (GRATIS) return true; if (WAL.m < n) { toast(TR("Не хватает") + " " + fmt(n - WAL.m) + ". " + TR(GX && GX.phone && GX.phone.has() ? "Подработай: «Подкинь» в телефоне" : "Подработай: кнопка «Город»"), "bad"); return false; } money(-n); return true; }
+    function pay(n) { if (GRATIS) return true; if (WAL.m < n) { toast(TR("Не хватает") + " " + fmt(n - WAL.m) + ". " + TR(GX && GX.phone && GX.phone.has() ? "Подработай: «Подкинь» в телефоне" : GX && GX.phone && GX.phone.news() ? "Подработай: объявления в «Газете»" : "Подработай: кнопка «Город»"), "bad"); return false; } money(-n); return true; }
     function dlgOpen(id) { menuOpen = true; if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* ничего */ } $(id).hidden = false; }
     function dlgClose(id) { menuOpen = false; $(id).hidden = true; }
     ["dSalon", "dMode", "dHome"].forEach(function (id) { $(id).querySelector(".x").addEventListener("click", function () { dlgClose(id); }); window.addEventListener("keydown", function (e) { if (e.code === "Escape" && !$(id).hidden) dlgClose(id); }); });
@@ -5778,7 +5778,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
         yield talk([["shilo", "Опа, турист! Заблудился? Чемоданчик тяжёлый, давай поможем."], ["me", "Спасибо, я сам."], ["shilo", "Ты не понял. Мы уже помогли. Кошелёк где? А, вот он."], ["me", "Эй! Там всё, что у меня есть!"], ["shilo", "Было. Парни, проводите гостя. Добро пожаловать в Гавань!"]]);
         S.each = runOff(sh, 5); yield kill(f, "Отбейся! Бей кнопкой «Удар», уходи кнопкой «Уворот»"); S.each = null;
         var b = spotBy(me.x, me.z, 2.5, 5), m = addMesh(new THREE.Mesh(weapGeo("bat"), WMAT)); m.position.set(b[0], gY(b[0], b[1]) + 0.12, b[1]); m.rotation.set(0, 1, Math.PI / 2); m.scale.setScalar(1.15); yield act(b[0], b[1], "Поднять", 0, "Они уронили биту. Подними"); m.visible = false; gift("bat");
-        yield talk([["me", "Кошелька нет, телефона нет. Зато есть бита. Начало положено."], ["me", "Шило, значит. Запомнил. А пока нужны деньги. Говорят, в Порту берут курьеров."]]);
+        yield talk([["me", GX && GX.phone ? "Кошелька нет, телефона нет. Зато есть бита. И газета из автобуса: её даже они не взяли." : "Кошелька нет, телефона нет. Зато есть бита. Начало положено."], ["me", GX && GX.phone ? "Шило, значит. Запомнил. А пока нужны деньги. Так… «Посылки 24» ищут курьера. Документы не спрашивают. Моя тема." : "Шило, значит. Запомнил. А пока нужны деньги. Говорят, в Порту берут курьеров."]]);
       } },
       { n: "Своя копейка", s: "Акт 1. Никто", d: "В «Посылках 24» нужен курьер. Документы не спрашивают, шлем не выдают.", m: 120, at: function () { return JPL.filter(function (p) { return p.k === "cour"; })[0]; }, run: function* (S) {
         var P = this.at(), q = sideOf(P, 1.2, 1.8), D, V = SPT.vint, v = sideOf(V, 1.2, 1.7); S.noStar = true; npc("disp", q[0], q[1], q[2]);
