@@ -10376,14 +10376,13 @@ window.CXP = [
   open(); return { step: step, late: late };
 });
 </script>
-<script>// Ржавая Гавань: новогодний салют и Критик у автовокзала.
+<script>// Ржавая Гавань: Новый год. Отсчёт по часам телефона, большой салют в полночь и салюты каждую ночь с 31 декабря по 2 января.
 (window.GVX = window.GVX || []).push(function (G) {
   "use strict";
   if (G.VR) return null;
-  var $ = G.$, TR = G.TR, THREE = window.THREE;
+  var TR = G.TR;
   function busy() { return G.intro && G.intro.on && G.intro.on() || G.menuOn && G.menuOn() && G.menuDbg && G.menuDbg.M; }
   function now() { return window.__GV_NOW__ ? new Date(window.__GV_NOW__) : new Date(); }
-
   // ================= САЛЮТ =================
   // 31 декабря — 2 января каждую ночь над заливом, а в полночь по часам телефона — самый большой
   var F = { t: 1, gap: 6, sec: -1, year: 0, T: 0, back: null };
@@ -10401,6 +10400,17 @@ window.CXP = [
   }
   // прохожие у воды поднимают головы
   function gaze(dt) { if (F.T > 0) F.look = 1; if (!(F.look > 0)) return; F.look -= dt; G.PEDS.forEach(function (p) { if (p.st === "off" || p.st === "down" || p.st === "fly" || Math.abs(p.z - G.QUAY) > 90) return; p.A.look = G.clamp(G.angD(0, p.yaw || 0), -1, 1); }); }
+
+  G.ny = { F: F };
+  return { step: function (dt) { salute(dt); gaze(dt); } };
+});
+</script>
+<script>// Ржавая Гавань: Критик у автовокзала.
+(window.GVX = window.GVX || []).push(function (G) {
+  "use strict";
+  if (G.VR) return null;
+  var $ = G.$, TR = G.TR, THREE = window.THREE;
+  function busy() { return G.intro && G.intro.on && G.intro.on() || G.menuOn && G.menuOn() && G.menuDbg && G.menuDbg.M; }
 
   // ================= КРИТИК =================
   var K = { q: null, c: null, A: null, i: 0, mut: 4, bad: false };
@@ -10428,8 +10438,8 @@ window.CXP = [
     if (me.mode === "foot" && d < 2.2 && G.W.stars === 0 && !G.eggUse && !G.JOB && !G.ORD) G.eggUse = { l: "Поговорить", fn: talk };
     K.mut -= dt; if (K.mut < 0 && d < 7 && d > 2.2 && !paid() && !G.JOB && !G.ORD && !G.menu && !(G.tut && G.tut.on())) { K.mut = 22; say(done() ? "Эй! Ты прошёл обучение? Подойди!" : "Ничего не понимаю…"); }
   }
-  G.nova = { F: F, K: K, talk: talk };
-  return { step: function (dt) { salute(dt); gaze(dt); critic(dt); } };
+  G.nova = { K: K, talk: talk };
+  return { step: function (dt) { critic(dt); } };
 });
 </script>
 <script>// Ржавая Гавань: телефон вместо «Города». Четыре модели со своими системами, сообщения вместо чутья,
