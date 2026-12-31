@@ -2137,17 +2137,30 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       return false;
     }
     var hitFx = null;
+    // Дрифт. sl — насколько сорвался зад (0..1), yr — скорость вращения кузова. Ручник с рулём срывает, газ держит занос, руль в обратную сторону его ловит
+    function slide(P, dt, e, vf, vl) {
+      var v = Math.hypot(vf, vl), b = v > 1 ? Math.atan2(vl, Math.max(0.1, vf)) : 0, ab = Math.abs(b), st = P.steer, on = P.sl || 0, to = 0; if (vf < 2.5 || v < 4) { P.sl = Math.max(0, on - dt * 3); P.yr = (P.yr || 0) * Math.exp(-dt * 6); return P.sl; }
+      if (P.hand && (Math.abs(st) > 0.15 || ab > 0.12)) to = 1; else if (on > 0.25 && ab > 0.14 && P.th > 0) to = 0.95; else if (P.th > 0.6 && Math.abs(st) > 0.85 && v > 11 && v < 21) to = 0.32; // газ в пол в повороте: зад чуть плывёт
+      on += clamp(to - on, -dt * (P.th > 0 ? 1.7 : 2.4), dt * 6); P.sl = on; if (on <= 0.02) { P.yr = -st * e.turn * 0.55; return 0; }
+      // руль крутит, корма сама тянется за скоростью; чем больше угол, тем сильнее выравнивает — развернуть задом наперёд трудно
+      var into = st * b > 0 ? 1 : 0, yt = -st * e.turn * (P.hand ? 1.12 : into || ab < 0.1 ? 0.88 : 1.0) * Math.min(1, v / 8) + b * (0.75 + Math.max(0, ab - 0.62) * 7);
+      P.yr = (P.yr || 0) + (yt - (P.yr || 0)) * Math.min(1, dt * 5.5); return on;
+    }
+    var vx0 = 0, vz0 = 0;
     function drive(P, dt, e) {
       var fx = Math.sin(P.h), fz = Math.cos(P.h), rx = fz, rz = -fx;
       var vf = P.vx * fx + P.vz * fz, vl = P.vx * rx + P.vz * rz, th = P.th;
-      if (th > 0) vf += th * e.accel * dt * Math.max(0, 1 - Math.max(0, vf) / e.maxV);
+      if (th > 0) vf += th * e.accel * (P === car && P.sl ? 1 - 0.62 * P.sl : 1) * dt * Math.max(0, 1 - Math.max(0, vf) / e.maxV);
       else if (th < 0) { if (vf > 0.5) vf = Math.max(0, vf + th * 34 * dt); else vf = Math.max(-10, vf + th * 11 * dt); }
       vf -= vf * (th ? 0.05 : 0.35) * dt;
-      if (P.hand) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 8 * dt);
-      var sp = Math.abs(vf), steerK = Math.min(1, sp / 5) * (1 - 0.55 * Math.min(1, sp / e.maxV)), h0 = P.h;
-      P.h -= P.steer * e.turn * steerK * dt * (vf >= 0 ? 1 : -1); if (P.w) { P.h += P.w * dt; P.w *= Math.exp(-dt * 4); if (Math.abs(P.w) < 0.02) P.w = 0; }
+      if (P.hand) vf -= Math.sign(vf) * Math.min(Math.abs(vf), (P.sl > 0.3 ? 3.2 : 8) * dt);
+      var sp = Math.abs(vf), steerK = Math.min(1, sp / 5) * (1 - 0.55 * Math.min(1, sp / e.maxV)), h0 = P.h, mine = P === car && !P.moped && !!me && me.mode === "car", sl = mine ? slide(P, dt, e, vf, vl) : 0;
+      if (sl > 0.02) { var yg = -P.steer * e.turn * steerK * (vf >= 0 ? 1 : -1); P.h += (yg * (1 - sl) + P.yr * sl) * dt; // занос: кузов крутится сам, а скорость летит куда летела
+        vx0 = fx * vf + rx * vl; vz0 = fz * vf + rz * vl; var fx1 = Math.sin(P.h), fz1 = Math.cos(P.h), vf1 = vx0 * fx1 + vz0 * fz1, vl1 = vx0 * fz1 - vz0 * fx1; vf += (vf1 - vf) * sl; vl += (vl1 - vl) * sl;
+      } else P.h -= P.steer * e.turn * steerK * dt * (vf >= 0 ? 1 : -1); if (P.w) { P.h += P.w * dt; P.w *= Math.exp(-dt * 4); if (Math.abs(P.w) < 0.02) P.w = 0; }
       if (footBlocked(P.x, P.z, P.h, P) && !footBlocked(P.x, P.z, h0, P)) P.h = h0;
-      vl *= Math.exp(-e.grip * (P.hand ? 0.22 : 1) * dt);
+      if (sl > 0.02) { var v1 = Math.hypot(vf, vl); vl *= Math.exp(-(e.grip * (1 - sl) + 1.45 * sl) * dt); var v2 = Math.hypot(vf, vl), kp = Math.min(1.25, (v1 - (v1 - v2) * (1 - 0.62 * sl)) / Math.max(v2, 0.1)); vf *= kp; vl *= kp; } // резина держит вбок, но скорость почти не съедает
+      else vl *= Math.exp(-e.grip * (P.hand ? 0.22 : 1) * dt);
       fx = Math.sin(P.h); fz = Math.cos(P.h); rx = fz; rz = -fx;
       P.vx = fx * vf + rx * vl; P.vz = fz * vf + rz * vl; P.vf = vf; P.vl = vl;
       var nx = P.x + P.vx * dt, nz = P.z + P.vz * dt, imp = 0;
@@ -2499,7 +2512,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     // A — состояние анимации: { m: режим, spd, ph, t, act: {k, t, d}, look, ... } и накладки: phone, film, shock, gest, nod, cross, pocket, chin, lean, umb, hunch, read
     function animMan(c, A, dt) {
       A.t = (A.t || 0) + dt; poseReset(c);
-      var m = A.m || "idle", spd = A.spd || 0;
+      var m = A.m || "idle", spd = A.spd || 0; A.gs = A.gs == null ? spd : A.gs + (spd - A.gs) * Math.min(1, dt * (spd > A.gs ? 14 : 11)); spd = A.gs;
       var br = Math.sin(A.t * 1.9 + (A.seed || 0)) * 0.5 + 0.5; c.torso.scale.set(1 + br * 0.008, 1 + br * 0.006, 1 + br * 0.012);
       if (m === "sit") poseSit(c, A);
       else if (m === "bench") poseBench(c, A);
@@ -2544,25 +2557,31 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       c.armL.rotation.set(0.02 + Math.sin(t * 0.7) * 0.015, 0, -0.045 - f * 0.02); c.armR.rotation.set(0.02 - Math.sin(t * 0.7) * 0.015, 0, 0.045 + f * 0.02);
       c.foreL.rotation.x = -0.14; c.foreR.rotation.x = -0.14; c.torso.rotation.x = 0.015; c.head.rotation.x = -0.02;
     }
+    // Походка. Стопа встаёт на землю и стоит на месте, пока тело проходит над ней; бедро и колено считаются от неё, поэтому ноги не скользят.
+    // Точка опоры перекатывается с пятки на носок. Размеры в единицах скелета: бедро 0.585, голень до подошвы 0.635, таз на 1.22
+    var GA = 0.585, GB = 0.635, GO = [0, 0];
+    function legIK(D, Z, zc) { var b = Math.sqrt(GB * GB + zc * zc), be = Math.atan2(zc, GB), q = Math.min(D * D + Z * Z, (GA + b) * (GA + b) * 0.9995), ck = clamp((q - GA * GA - b * b) / (2 * GA * b), -0.9, 1), kn = Math.acos(ck); GO[0] = Math.atan2(-Z, D) - Math.atan2(b * Math.sin(kn), GA + b * ck); GO[1] = Math.max(0, kn + be); }
     function poseGait(c, A, dt, spd, guard) {
-      var run = clamp((spd - 2.3) / 2.4, 0, 1), k = clamp(spd / 1.3, 0, 1), f = A.fem ? 1 : 0;
-      var rate = guard ? 7.5 : 4.2 + spd * 1.25 - run * 0.9;            // шагов в секунду × π: ходьба ~1,9 шага/с, бег ~2,8
-      A.ph = (A.ph || 0) + dt * rate;
-      var L = A.ph, R = L + Math.PI, aT = (guard ? 0.22 : 0.34 + run * 0.42) * k;
-      function leg(psi, th, sh) {
-        var kn = (0.2 + run * 0.35) * gauss(cdist(psi, 0.45), 0.5) + (0.95 + run * 0.95) * gauss(cdist(psi, 4.05), 0.75) + 0.05;
-        th.rotation.x = -aT * Math.cos(psi) + run * 0.12; sh.rotation.x = kn * k + 0.04;
+      var run = guard ? 0 : ease(clamp((spd - 2.2) / 1.9, 0, 1)), f = A.fem ? 1 : 0, v = Math.max(0.2, spd) / HS, k = clamp(spd / 1.1, 0, 1), mv = A.mv || 0, back = Math.abs(mv) > 1.9; if (back) mv += mv > 0 ? -Math.PI : Math.PI;
+      var du = 0.57 - run * 0.24, T0 = 2 / (1.55 + spd * 0.24 + run * 0.35), S = Math.min(guard ? 0.62 : 0.98 + run * 0.44, v * du * T0), T = S / (v * du);
+      A.ph = (A.ph || 0) + (back ? -1 : 1) * dt * 6.2832 / T; var u0 = ((A.ph / 6.2832) % 1 + 1) % 1, L = u0 * 6.2832, lift = (0.10 + 0.05 * k) * (1 - run) + run * 0.50, fr = 0.5 - run * 0.10;
+      // таз: в ходьбе выше всего над опорной ногой, в беге проседает на приземлении и взлетает в полёте
+      var ms = (u0 % 0.5) / 0.5, h = 1.22 - 0.006 - 0.046 * k * (1 - run) - run * 0.117 + (1 - run) * 0.042 * k * Math.cos(6.2832 * (ms - 0.67)) + run * 0.055 * Math.cos(6.2832 * (ms - du - (0.5 - du) * 0.5));
+      function leg(u, th, sh) {
+        var Z, y = 0, zc, e; if (u < du) { e = u / du; zc = -0.05 + 0.19 * ease((e - 0.45) / 0.55); Z = S * (fr - e) + (zc + 0.05); }
+        else { e = (u - du) / (1 - du); var zb = S * (fr - 1) + 0.19, zf = S * fr, w = e * e * (3 - 2 * e); zc = 0.14 - 0.19 * ease(e * 1.5); Z = zb + (zf - zb) * (w + run * 0.10 * Math.sin(6.2832 * e) * (e > 0.5 ? -1 : 0.4)); y = lift * Math.pow(Math.max(0, Math.sin(3.1415 * Math.pow(e, 0.78))), 1.15) + run * 0.05 * Math.sin(3.1416 * e); }
+        legIK(h - y, Z, zc); var ph = GO[0] + GO[1], lo = h - GA * Math.cos(GO[0]) - GB * Math.cos(ph) - Math.max(0.14 * Math.sin(ph), -0.05 * Math.sin(ph)); if (lo < -0.004) legIK(h - y + lo, Z, zc); th.rotation.x = GO[0]; sh.rotation.x = GO[1];
       }
-      leg(L, c.legL, c.shinL); leg(R, c.legR, c.shinR);
-      c.legL.rotation.z = -0.02 - f * 0.012; c.legR.rotation.z = 0.02 + f * 0.012;
-      c.hips.rotation.y = (0.11 + f * 0.05) * Math.cos(L) * k; c.hips.rotation.z = -(0.035 + f * 0.03) * Math.sin(L) * k * (1 - run);
-      c.torso.rotation.y = -0.075 * Math.cos(L) * k * (1 - run * 0.4); c.torso.rotation.x = 0.035 + run * 0.17;
-      c.body.position.y = run ? 0.05 * run * Math.abs(Math.sin(L)) - 0.03 * run + (1 - run) * 0.022 * k * (1 - Math.cos(2 * L)) * 0.5 : 0.022 * k * (1 - Math.cos(2 * L)) * 0.5;
-      c.body.position.x = -0.018 * Math.sin(L) * k * (1 - run);
-      var aA = (0.28 + run * 0.55) * k;
-      c.armL.rotation.set(aA * Math.cos(L), 0, -0.05 - run * 0.08 - f * 0.02); c.armR.rotation.set(aA * Math.cos(R), 0, 0.05 + run * 0.08 + f * 0.02);
-      c.foreL.rotation.x = -(0.18 + run * 1.15) - 0.22 * Math.max(0, -Math.cos(L)) * k; c.foreR.rotation.x = -(0.18 + run * 1.15) - 0.22 * Math.max(0, -Math.cos(R)) * k;
-      c.head.rotation.x = -c.torso.rotation.x * 0.6 + 0.02 * Math.sin(2 * L); c.head.rotation.y = -c.torso.rotation.y * 0.8;
+      leg(u0, c.legL, c.shinL); leg((u0 + 0.5) % 1, c.legR, c.shinR); c.body.position.y = h - 1.22;
+      var sw = Math.cos(L - 0.35), si = Math.sin(L - 0.35); // sw > 0 — левая нога впереди
+      c.legL.rotation.z = -0.015 - f * 0.014; c.legR.rotation.z = 0.015 + f * 0.014; var hy = (0.09 + f * 0.05 + run * 0.08) * sw * k; c.hips.rotation.y = hy + clamp(mv, -0.85, 0.85); c.hips.rotation.z = -(0.03 + f * 0.035) * si * k * (1 - run * 0.5);
+      c.body.position.x = -(0.022 - run * 0.012) * si * k; A.la = (A.la || 0) + (clamp((spd - (A.ls == null ? spd : A.ls)) / Math.max(dt, 1e-3) * 0.022, -0.16, 0.14) - (A.la || 0)) * Math.min(1, dt * 7); A.ls = spd;
+      c.torso.rotation.y = -(0.10 + run * 0.12) * sw * k; c.torso.rotation.x = 0.03 * k + run * 0.17 + A.la + 0.018 * k * Math.cos(2 * L); c.torso.rotation.z = (0.018 + f * 0.012) * si * k;
+      // руки: плечо ведёт, предплечье чуть запаздывает; в беге локти согнуты и работают вперёд-назад
+      var aA = (0.36 + run * 0.52) * k, lag = Math.cos(L - 0.85);
+      c.armL.rotation.set(aA * sw - run * 0.10, run * 0.14, -0.06 - run * 0.09 - f * 0.02); c.armR.rotation.set(-aA * sw - run * 0.10, -run * 0.14, 0.06 + run * 0.09 + f * 0.02);
+      c.foreL.rotation.x = -(0.20 + run * 1.32) - (0.24 + run * 0.16) * k * Math.max(-0.35, -lag); c.foreR.rotation.x = -(0.20 + run * 1.32) - (0.24 + run * 0.16) * k * Math.max(-0.35, lag);
+      c.head.rotation.x = -c.torso.rotation.x * 0.7 + 0.012 * k * Math.cos(2 * L + 0.6); c.head.rotation.y = -c.torso.rotation.y * 0.85; c.head.rotation.z = -c.torso.rotation.z * 0.7;
     }
     function poseGuard(c, A, spd) {
       var b = Math.sin(A.t * 6.5) * 0.008;
@@ -3401,7 +3420,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     function chaseCam(dt) {
       var P = car, sp = Math.hypot(P.vx, P.vz);
       CH.yawT -= dt; if (CH.yawT <= 0) CH.yawOff *= Math.exp(-dt * 2.5);
-      var face = P.vf < -2 ? P.h + Math.PI : P.h, yaw = face + CH.yawOff, dist = CH.dist * (P.moped ? 0.58 : 1) + sp * 0.06, hgt = (P.moped ? 1.5 : 2.6) + dist * 0.22;
+      var face = P.vf < -2 ? P.h + Math.PI : P.h + (P.sl > 0.05 ? clamp(Math.atan2(P.vl, Math.max(1, P.vf)), -0.9, 0.9) * 0.55 * P.sl : 0), yaw = face + CH.yawOff, dist = CH.dist * (P.moped ? 0.58 : 1) + sp * 0.06, hgt = (P.moped ? 1.5 : 2.6) + dist * 0.22;
       var tx = P.x - Math.sin(yaw) * dist, tz = P.z - Math.cos(yaw) * dist, ty = Math.max(P.y + hgt, H(tx, tz) + 1.5);
       if (!CH.init) { CH.x = tx; CH.y = ty; CH.z = tz; CH.init = true; }
       var k = 1 - Math.exp(-dt * 5); CH.x += (tx - CH.x) * k; CH.y += (ty - CH.y) * k; CH.z += (tz - CH.z) * k;
@@ -3694,7 +3713,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       var tg = fight ? meTarget(5) : null, wantH = tg ? Math.atan2(tg.x - me.x, tg.z - me.z) : sp > 0.3 && !(me.A.act && me.A.act.k === "dodge") ? Math.atan2(me.vx, me.vz) : me.h;
       if (FP.on) me.h += angD(CF.yaw, me.h) * Math.min(1, dt * 24); else if (!armed) me.h += angD(wantH, me.h) * Math.min(1, dt * (tg ? 12 : 9));
       footMove(me, dt);
-      me.A.m = fight ? "guard" : "walk"; me.A.spd = sp; me.A.look = 0;
+      me.A.m = fight ? "guard" : "walk"; me.A.spd = sp; me.A.look = 0; var mva = sp > 0.3 && (armed || fight || FP.on) ? angD(Math.atan2(me.vx, me.vz), me.h) : 0; me.A.mv = (me.A.mv || 0) + angD(mva, me.A.mv || 0) * Math.min(1, dt * 10);
       if (me.hpT > 4 && me.hp < 100) { me.hp = Math.min(100, me.hp + dt * 9); drawHp(); } me.hpT += dt;
     }
     function CF2x(mx, mz) { var fx = Math.sin(CF.yaw), fz = Math.cos(CF.yaw); return fx * -mz + -fz * mx; }
