@@ -1,5 +1,6 @@
 // Ржавая Гавань: английский словарь. Подключается перед lang.js, русский текст в gavan.html остаётся как есть.
 window.CX_EN = {
+"С Новым годом!": "Happy New Year!", "Счастья всем в Ржавой Гавани": "Good luck to everyone in Rusty Harbor", "До Нового года": "Until the New Year",
 "Ржавая Гавань, демо: катайся по портовому городу на машинах из Виража, удирай от полиции. Порт, центр, старый город, промзона и холм с виллами.": "Rusty Harbor, demo: cruise a port city in cars from Viraj and outrun the police. The Port, Downtown, Old Town, the Industrial Zone and the Hill with its villas.",
 "лицо": "1st person",
 "Выбрать оружие": "Choose a weapon",
