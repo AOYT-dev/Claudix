@@ -495,7 +495,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     var ex = Math.max(0, Math.abs(x) - 320), ez = Math.max(0, -330 - z);
     if (ex > 0 || ez > 0) {
       // горы вокруг: пологие гряды; у моря сходят на нет, по дороге за город — перевал
-      var e = ex + ez, k = ez > 0 ? 1 : smooth((Math.abs(z) - 13) / 75) * smooth((QUAY - 6 - z) / 90);
+      var e = ex + ez, k = ez > 0 ? 1 : smooth((Math.abs(z) - 13) / (x < 0 ? (z > 0 ? 260 : 135) : 75)) * smooth((QUAY - 6 - z) / 90); // у въездной дороги долина шире: из автобуса видно небо
       var ridge = 0.62 + 0.2 * Math.sin(x * 0.0105 + z * 0.0068) + 0.13 * Math.sin(x * 0.021 - z * 0.0173 + 1.7) + 0.05 * Math.sin(x * 0.052 + 0.6) * Math.sin(z * 0.047);
       h += (165 * (1 - Math.exp(-e / 260)) * ridge + 2.5 * Math.sin(x * 0.05) * Math.sin(z * 0.04) * smooth(e / 40)) * k;
     }
@@ -1545,7 +1545,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       var fh = H(fx, fz); if (fh < 1.5 || fh > 240) continue;
       var patch = Math.sin(fx * 0.011 + 1.3) * Math.sin(fz * 0.013 + 0.4) + Math.sin(fx * 0.031) * Math.sin(fz * 0.027) * 0.5;
       if (patch < -0.15 || rnd() > (fh < 160 ? 1 : (240 - fh) / 80)) continue;
-      F.push([fx, fh, fz, rr(0.7, 1.4)]);
+      F.push([fx, Math.min(fh, H(fx - 1.6, fz), H(fx + 1.6, fz), H(fx, fz - 1.6), H(fx, fz + 1.6)), fz, rr(0.7, 1.4)]); // на склоне корни уходят в землю
     }
     // на слабой графике — каждая третья ель (случайные числа тратим те же, чтобы город не менялся)
     var keep = GFX_HI ? 1 : LITE ? 5 : 3, forest = new THREE.InstancedMesh(FB.geom(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), Math.ceil(F.length / keep));
@@ -1770,7 +1770,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
     M_POOL.emissiveIntensity = state.black ? 0 : night * 0.22;
     beam.material.opacity = night * 0.18;
     // мокрый асфальт в дождь
-    M_ASPH.roughness = 1 - r * 0.82; M_ASPH.normalScale.setScalar(0.7 - r * 0.58); M_WALK.roughness = 0.9 - r * 0.45;
+    M_ASPH.roughness = 1 - r * 0.82; M_ASPH.normalScale.setScalar((0.7 - r * 0.58) * (1 - dusk * 0.62)); // низкое солнце не превращает асфальт в мокрую брусчатку M_WALK.roughness = 0.9 - r * 0.45;
     M_PUD.opacity = r * 0.92; if (MESH.pud) MESH.pud.visible = r > 0.02;
     M_ASPH.color.setScalar(1 - r * 0.35);
     state.lampsOn = lampsOn; lampVis(lampsOn > 0.05);
@@ -1959,7 +1959,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
   var DYN = { k: 1, base: renderer.getPixelRatio(), n: -60, s: 0, was: 0, good: 0, lock: 0, wait: 20, up: 10 };
   function dynSet(k) { DYN.k = k; renderer.setPixelRatio(DYN.base * k); if (POST) POST.size(); renderer.getDrawingBufferSize(_dbs); halo.material.uniforms.scale.value = _dbs.y * 0.5; }
   function dynRes(ms, now) {
-    var D = DYN; if (ms > 200) { D.n = -20; D.s = 0; return; } if (++D.n <= 0) return; D.s += ms; if (D.n < 45) return;
+    var D = DYN, gi = window.__gvx && window.__gvx.intro; if (gi && gi.on && gi.on()) { D.n = -20; D.s = 0; return; } if (ms > 200) { D.n = -20; D.s = 0; return; } if (++D.n <= 0) return; D.s += ms; if (D.n < 45) return;
     var a = D.s / D.n; D.n = -6; D.s = 0;
     if (D.was) { var w = D.was; D.was = 0; if (a > w * 0.94) { dynSet(Math.min(1, D.k / 0.85)); D.lock = now + D.wait; D.wait = Math.min(600, D.wait * 2); return; } }
     if (a > 23 && D.k > (LITE ? 0.8 : 0.62) && now > D.lock) { if (D.good < 0) D.up = Math.min(80, D.up * 2); D.good = 0; D.was = a; dynSet(D.k * 0.85); return; }
@@ -2631,7 +2631,7 @@ if (window.CLX && CLX.lang === "en") ["fillText", "strokeText", "measureText"].f
       c.legL.rotation.set(-1.38 * k, 0, -0.07 * k); c.legR.rotation.set(-1.38 * k, 0, 0.07 * k); c.shinL.rotation.x = 1.42 * k; c.shinR.rotation.x = 1.36 * k;
       c.torso.rotation.x = -0.05 * k + (1 - k) * 0.2; c.head.rotation.x = 0.04;
       if (A.read) { c.armL.rotation.set(-0.72, 0.38, 0.05); c.foreL.rotation.x = -1.3; c.armR.rotation.set(-0.72, -0.38, -0.05); c.foreR.rotation.x = -1.35; c.head.rotation.x = 0.4; }
-      else { c.armL.rotation.set(-0.4 * k, 0, -0.05); c.foreL.rotation.x = -0.95 * k; c.armR.rotation.set(-0.4 * k, 0, 0.05); c.foreR.rotation.x = -0.95 * k; }
+      else { c.armL.rotation.set(-0.08 * k, 0, -0.07); c.foreL.rotation.set(-1.04 * k, 0, 0.16 * k); c.armR.rotation.set(-0.08 * k, 0, 0.07); c.foreR.rotation.set(-1.04 * k, 0, -0.16 * k); } // ладони лежат на коленях
       if (A.gest) poseGest(c, A, 0);
     }
     // упал: от стояния к лежанию на спине (fall), лежит (down), встаёт (getup)
