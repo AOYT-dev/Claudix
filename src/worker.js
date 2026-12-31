@@ -1,7 +1,7 @@
 // Claudix: аккаунты и облачные сохранения (Cloudflare Worker + D1).
 // Пароли хранятся только как PBKDF2-хеш с солью. Сессия живёт 60 дней.
 
-import { CHAT_SCHEMA, chatApi, chatHub, chatOn } from "./chat.js";
+import { CHAT_SCHEMA, chatApi, chatHub, chatFor } from "./chat.js";
 
 const NAME_RE = /^[A-Za-zА-Яа-яЁё0-9_-]{3,16}$/;
 const GAMES = ["lemon", "liga", "viraj", "books", "nitro", "tower", "snow", "avatar"]; // avatar — внешность и купленные вещи; books — прогресс чтения и отметки «прочитано», в таблицу лидеров не идёт
@@ -537,7 +537,7 @@ async function route(req, env) {
   if (path === "/api/chat/ws") {
     if (req.headers.get("upgrade") !== "websocket") return fail("expected_websocket", 426);
     const proto = (req.headers.get("sec-websocket-protocol") || "").split(",")[0].trim(), who = await authToken(env, proto);
-    if (!who) return fail("unauthorized", 401); if (!(await chatOn(env)) || !(await env.DB.prepare("SELECT uid FROM chatters WHERE uid = ?1").bind(who.uid).first())) return fail("chat_off", 403);
+    if (!who) return fail("unauthorized", 401); if (!(await chatFor(env, who.uid)) || !(await env.DB.prepare("SELECT uid FROM chatters WHERE uid = ?1").bind(who.uid).first())) return fail("chat_off", 403);
     return env.ROOM.get(env.ROOM.idFromName("chat")).fetch("https://room.internal/ws", { headers: { upgrade: "websocket", "x-uid": who.uid, "x-name": encodeURIComponent(who.name), "x-proto": proto, "x-mode": "chat" } });
   }
 
@@ -743,6 +743,7 @@ async function route(req, env) {
       env.DB.prepare("DELETE FROM chat WHERE uid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM chatrep WHERE uid = ?1 OR by = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM chatters WHERE uid = ?1").bind(me.uid),
+      env.DB.prepare("DELETE FROM chatok WHERE uid = ?1").bind(me.uid),
       env.DB.prepare("DELETE FROM users WHERE uid = ?1").bind(me.uid),
     ]);
     return json({ ok: true });
